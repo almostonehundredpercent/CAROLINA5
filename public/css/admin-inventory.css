@@ -217,3 +217,11 @@ html.dark-mode .ops-page .ops-priority-choice[data-priority="urgent"]{--priority
 .ops-priority-choice:has(input:checked) .ops-priority-check{display:block}
 .ops-page .ops-priority-choice:has(input:checked) span{gap:6px;border-width:3px;font-weight:850;outline-width:3px;outline-offset:3px}
 .ops-page .ops-priority-choice span{min-width:94px}
+.ops-page .ops-work-action[value="in_progress"]{background:#286398;color:#fff}
+.ops-page .ops-work-action[value="in_progress"]:hover{background:#1d4d79}
+.ops-page .ops-work-action[value="complete"]{background:#287043;color:#fff}
+.ops-page .ops-work-action[value="complete"]:hover{background:#1d5632}
+html.dark-mode .ops-page .ops-work-action[value="in_progress"]{background:#a6cff5;color:#162c40}
+html.dark-mode .ops-page .ops-work-action[value="in_progress"]:hover{background:#c3e1fc}
+html.dark-mode .ops-page .ops-work-action[value="complete"]{background:#a3dcb4;color:#153721}
+html.dark-mode .ops-page .ops-work-action[value="complete"]:hover{background:#c1edcd}
