@@ -154,16 +154,16 @@ html:not(.dark-mode) .frontdesk-page .admin-sidebar .admin-logout .logout-button
 .frontdesk-metric-icon { position: absolute; top: 18px; right: 18px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: #f8e9d9; color: #9f5006; font-size: 1.15rem; font-weight: 800; }
 
 .frontdesk-feature-grid,
-.frontdesk-secondary-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; }
-.frontdesk-feature { padding: 22px 24px; }
-.frontdesk-feature-title { display: flex; align-items: center; gap: 13px; margin-bottom: 20px; }
+.frontdesk-secondary-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; gap: 12px; }
+.frontdesk-feature { padding: 15px 18px; }
+.frontdesk-feature-title { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .frontdesk-feature-title .admin-kicker { margin-bottom: 4px; color: #a1500a; }
 .frontdesk-feature-title h2 { margin: 0; color: var(--frontdesk-ink); font-family: "DM Sans", sans-serif; font-size: 1.2rem; letter-spacing: -.02em; }
-.frontdesk-feature-icon { display: grid; place-items: center; width: 39px; height: 39px; flex: 0 0 39px; border-radius: 11px; background: #fff0df; color: #a1500a; font-size: 1.3rem; font-weight: 800; }
+.frontdesk-feature-icon { display: grid; place-items: center; width: 33px; height: 33px; flex: 0 0 33px; border-radius: 9px; background: #fff0df; color: #a1500a; font-size: 1.15rem; font-weight: 800; }
 .frontdesk-attention { background: #fff8ef; border-color: #e8c9a6; }
-.frontdesk-attention > p { margin: 0 0 17px; color: var(--frontdesk-ink); font-size: 1rem; }
+.frontdesk-attention > p { margin: 0 0 9px; color: var(--frontdesk-ink); font-size: 1rem; }
 .frontdesk-attention > p strong { font-size: 1.28rem; }
-.frontdesk-priority-list { margin: -4px 0 14px; }
+.frontdesk-priority-list { margin: 0 0 8px; }
 .frontdesk-priority-row {
     display: flex;
     align-items: center;
@@ -191,14 +191,15 @@ html.dark-mode .frontdesk-priority-row strong { color: #ffc16b; }
 .frontdesk-status-list .is-occupied { background: #d07b19; }
 .frontdesk-status-list .is-reserved { background: #5e7fa4; }
 .frontdesk-status-list .is-cleaning { background: #9a6a4e; }
-.frontdesk-text-link { display: inline-flex; align-items: center; gap: 7px; margin-top: 14px; color: #995006 !important; text-decoration: none; font-size: .86rem; font-weight: 800; }
+.frontdesk-text-link { display: inline-flex; align-items: center; gap: 7px; margin-top: 4px; color: #995006 !important; text-decoration: none; font-size: .86rem; font-weight: 800; }
 .frontdesk-text-link:hover { text-decoration: underline; }
 .frontdesk-feature-title + .frontdesk-activity-row { border-top: 0; }
-.frontdesk-activity-row { display: flex; gap: 11px; align-items: start; padding: 10px 0; border-top: 1px solid var(--frontdesk-border); }
+.frontdesk-activity-row { display: flex; gap: 9px; align-items: start; padding: 7px 0; border-top: 1px solid var(--frontdesk-border); }
 .frontdesk-activity-row strong { display: block; color: var(--frontdesk-ink); font-size: .88rem; line-height: 1.35; }
 .frontdesk-activity-row small { display: block; margin-top: 4px; color: var(--frontdesk-muted); font-size: .74rem; }
 .frontdesk-activity-dot { flex: 0 0 9px; width: 9px; height: 9px; margin-top: 5px; border-radius: 50%; background: #c0741b; }
 .frontdesk-carol { background: #f6eee4; }
+.frontdesk-carol :is(.carol-recommendation-card, .carol-reminder-status) { gap: 6px; padding: 10px 11px; }
 .frontdesk-carol h3 { margin: 0 0 8px; color: var(--frontdesk-ink); font-size: 1.02rem; }
 .frontdesk-carol > p, .frontdesk-empty { margin: 0; color: var(--frontdesk-muted); font-size: .89rem; line-height: 1.5; }
 .frontdesk-details-heading { margin: 38px 0 18px; }
@@ -258,8 +259,8 @@ html.dark-mode .frontdesk-page .frontdesk-feature-title .admin-kicker { color: #
     .frontdesk-metric small { font-size: .7rem; }
     .frontdesk-metric-icon { top: 12px; right: 11px; width: 25px; height: 25px; font-size: .9rem; }
     .frontdesk-feature-grid, .frontdesk-secondary-grid, .frontdesk-page .today-grid { grid-template-columns: 1fr; gap: 11px; }
-    .frontdesk-feature { padding: 17px; border-radius: 11px; }
-    .frontdesk-feature-title { margin-bottom: 14px; }
+    .frontdesk-feature { padding: 14px; border-radius: 11px; }
+    .frontdesk-feature-title { margin-bottom: 10px; }
     .frontdesk-feature-title h2 { font-size: 1.08rem; }
     .frontdesk-details-heading { margin-top: 30px; }
     .frontdesk-mobile-tabs { position: fixed; z-index: 25; right: 0; bottom: 0; left: 0; display: flex; justify-content: space-around; gap: 2px; padding: 6px 7px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid #5a3e2d; background: #281c16; box-shadow: 0 -5px 16px rgba(0,0,0,.15); }
