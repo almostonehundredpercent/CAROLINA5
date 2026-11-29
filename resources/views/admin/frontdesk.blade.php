@@ -421,8 +421,8 @@
                     <table class="shift-details-table"><thead><tr><th scope="col">Room &amp; status</th><th scope="col">Schedule &amp; notes</th><th scope="col">Checkup &amp; countdown</th></tr></thead><tbody>
                     @forelse($roomOperationBlocks as $block)
                         <tr><td>
-                            <span class="today-maintenance-label">{{ ucfirst($block->status) }} · {{ $block->starts_at->lte($propertyNow) && $block->ends_at->gt($propertyNow) ? 'In progress' : 'Scheduled today' }}</span>
                             <b>{{ $block->room?->name ?? 'Room' }}</b>
+                            <span class="today-maintenance-label {{ $block->starts_at->lte($propertyNow) && $block->ends_at->gt($propertyNow) ? 'is-active-work' : '' }}">{{ ucfirst($block->status) }} · {{ $block->starts_at->lte($propertyNow) && $block->ends_at->gt($propertyNow) ? 'In progress' : 'Scheduled today' }}</span>
                             </td><td>
                             <small>{{ $block->starts_at->format('M j · g:i A') }} – {{ $block->ends_at->format('M j · g:i A') }}</small>
                             @if($block->notes)<p class="today-maintenance-note">{{ $block->notes }}</p>@endif

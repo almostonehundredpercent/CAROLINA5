@@ -413,3 +413,7 @@ html.dark-mode .frontdesk-page .today-actions .balance-due-link{background:#4931
 .frontdesk-page #shift-in-house .today-actions > :is(a,button),.frontdesk-page #shift-in-house .today-actions > form > button{width:100%;min-height:38px;box-sizing:border-box;justify-content:center;text-align:center;margin:0;white-space:normal}
 .frontdesk-page #shift-in-house .today-actions > dialog{grid-column:1/-1}
 .today-work-countdown{display:table;margin-top:8px;padding:7px 10px;border:1px solid var(--line);border-radius:7px;font-size:.9rem;font-variant-numeric:tabular-nums;color:var(--ink)}
+.frontdesk-page #shift-operations .shift-details-table td:first-child > b{display:block;margin:0 0 10px;font-size:1rem}
+.frontdesk-page #shift-operations .today-maintenance-label{margin:0;padding:7px 10px;font-size:.8rem}
+.frontdesk-page #shift-operations .today-maintenance-label.is-active-work{background:#fff0ec;border-color:#dfa69d;color:#963729}
+html.dark-mode .frontdesk-page #shift-operations .today-maintenance-label.is-active-work{background:#482923;border-color:#a25b50;color:#ffd0c5}
