@@ -272,3 +272,7 @@ html.dark-mode .ops-inspection-choice[data-result="na"]:has(input:checked){backg
 .ops-page .ops-resupply-quantity input{min-height:36px;padding:6px 8px}
 .ops-top-work-queue{align-self:start}
 .ops-top-work-queue .ops-work-table{min-width:640px}
+.ops-supply-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:1 1 100%;min-width:0}
+.ops-supply-entry .ops-inspection-choice{flex:1;min-width:0}
+.ops-page .ops-supply-entry .ops-resupply-quantity{flex:0 0 125px}
+@media(max-width:400px){.ops-supply-entry{gap:6px}.ops-page .ops-supply-entry .ops-resupply-quantity{flex-basis:100px}}

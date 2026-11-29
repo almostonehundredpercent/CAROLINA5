@@ -136,7 +136,7 @@ class InventoryOperationsController extends Controller
     {
         $data = $request->validate(['findings' => 'nullable|array|max:6', 'findings.*' => 'string|in:AC / fan,TV and remote,Lights and outlets,Door locks,Furniture,Plumbing',
             'resupply' => 'nullable|array|max:4', 'resupply.*' => 'string|in:Towels,Hygiene kits,Bottled water,Tissue',
-            'resupply_quantities' => 'nullable|array:Towels,Hygiene kits,Bottled water,Tissue', 'resupply_quantities.*' => 'required|integer|min:0|max:10000',
+            'resupply_quantities' => 'nullable|array:Towels,Hygiene kits,Bottled water,Tissue', 'resupply_quantities.*' => 'required|integer|min:0|max:'.(int) $checkup->room->guests,
             'cleaned' => 'nullable|boolean', 'items_checked' => 'nullable|boolean', 'supplies_checked' => 'nullable|boolean',
             'details' => 'required|array', 'details.*.status' => 'nullable|in:checked,attention',
             'details.*.notes' => 'nullable|string|max:500', 'mode' => 'required|in:save,complete']);
