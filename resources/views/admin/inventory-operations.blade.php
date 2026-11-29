@@ -103,7 +103,15 @@
                                 <label class="ops-work-type"><input type="radio" name="duration_unit" value="{{ $value }}" @checked(old('duration_unit', 'hours') === $value) required>{{ $label }}</label>
                             @endforeach
                         </div></fieldset>
-                        <label>Duration<input type="number" name="duration" min="0.5" max="720" step="0.5" value="{{ old('duration', 1) }}" required></label>
+                        <label>Duration
+                            <select class="ops-duration-select" name="duration" data-hour-duration @disabled(old('duration_unit') === 'days') @if(old('duration_unit') === 'days') hidden @endif required>
+                                @for($halfHours = 1; $halfHours <= 24; $halfHours++)
+                                    @php($hours = $halfHours / 2)
+                                    <option value="{{ $hours }}" @selected((string) old('duration', '1') === (string) $hours)>{{ $hours === 0.5 ? '30 minutes' : ($hours === 1 ? '1 hour' : $hours.' hours') }}</option>
+                                @endfor
+                            </select>
+                            <input type="number" name="duration" data-day-duration min="1" max="30" step="1" value="{{ old('duration_unit') === 'days' ? old('duration', 1) : 1 }}" @disabled(old('duration_unit') !== 'days') @if(old('duration_unit') !== 'days') hidden @endif required>
+                        </label>
                         <label><span data-start-caption>Start date and time (Manila)</span><input type="{{ old('duration_unit') === 'days' ? 'date' : 'datetime-local' }}" name="starts_at" value="{{ old('starts_at') }}" required></label>
                     </div>
                     <output data-block-end aria-live="polite"></output>

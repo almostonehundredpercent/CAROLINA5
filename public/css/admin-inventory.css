@@ -31,6 +31,8 @@ html.dark-mode .ops-page .ops-work-type:has(input:checked) { background: #452a17
 .ops-page .ops-room-choice input { position: absolute; inset: 8px 8px auto auto; width: 15px; min-height: 0; height: 15px; margin: 0; opacity: 0; }
 .ops-room-tile { display: grid; gap: 10px; min-height: 101px; padding: 11px 13px; border: 1px solid var(--line); border-top: 4px solid var(--room-accent); border-radius: 11px; background: #fffaf4; color: #2b211b; }
 .ops-duration-unit { min-width: 0; border: 0; padding: 0; margin: 0; }
+.ops-page .ops-duration-select { font-weight: 700; border-color: #c5905a; cursor: pointer; }
+.ops-page :is([data-hour-duration], [data-day-duration])[hidden] { display: none; }
 .ops-page [data-block-end] { display: block; margin-top: 6px; }
 html.dark-mode .ops-room-tile { background: #2b2019; color: #fff8f1; }
 .ops-room-top { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 4px; }

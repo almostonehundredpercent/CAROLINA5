@@ -128,7 +128,7 @@ class InventoryOperationsController extends Controller
             'starts_at' => 'required|date_format:'.$format,
             'duration_unit' => 'required|in:hours,days',
             'duration' => $request->input('duration_unit') === 'days'
-                ? 'required|integer|min:1|max:30' : 'required|numeric|min:0.5|max:720|multiple_of:0.5',
+                ? 'required|integer|min:1|max:30' : 'required|numeric|min:0.5|max:12|multiple_of:0.5',
         ]);
 
         DB::transaction(function () use ($request, $data, $schedule, $format, $days) {
