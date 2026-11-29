@@ -102,7 +102,6 @@
                         </div>
                         <label>Missing or broken items<input name="findings" maxlength="500" value="{{ old('findings', $checkup->findings) }}"></label>
                         <label>Supplies to replenish<input name="resupply" maxlength="500" value="{{ old('resupply', $checkup->resupply) }}"></label>
-                        <button type="submit" name="mode" value="save">Save progress</button>
                         <button type="submit" name="mode" value="complete">Complete checkup</button>
                     </form>
                 @else
