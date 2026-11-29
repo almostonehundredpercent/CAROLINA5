@@ -110,11 +110,11 @@
                                     <div class="ops-supply-entry">
                                     <label class="ops-inspection-choice"><input type="checkbox" name="{{ $field }}[]" value="{{ $label }}" @checked(in_array($label, (array) old($field, array_filter(explode(', ', $checkup->$field ?? ''))), true))><span>{{ $label }}</span></label>
                                     @if($field === 'resupply')
-                                        <label class="ops-resupply-quantity">Quantity (max {{ $room->guests }})<select name="resupply_quantities[{{ $label }}]" aria-label="{{ $label }} quantity to replenish">
+                                        <div class="ops-resupply-quantity"><details class="ops-quantity-picker"><summary aria-label="{{ $label }} quantity to replenish"><span data-quantity-display>{{ old('resupply_quantities.'.$label, $checkup->details['_resupply_quantities'][$label] ?? 0) }}</span><svg width="12" height="12" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="ops-quantity-options">
                                             @for($quantity = 0; $quantity <= $room->guests; $quantity++)
-                                                <option value="{{ $quantity }}" @selected((int) old('resupply_quantities.'.$label, $checkup->details['_resupply_quantities'][$label] ?? 0) === $quantity)>{{ $quantity }}</option>
+                                                <label><input type="radio" name="resupply_quantities[{{ $label }}]" value="{{ $quantity }}" @checked((int) old('resupply_quantities.'.$label, $checkup->details['_resupply_quantities'][$label] ?? 0) === $quantity)><span>{{ $quantity }}</span></label>
                                             @endfor
-                                        </select></label>
+                                        </div></details></div>
                                     @endif
                                     </div>
                                 @endforeach
@@ -315,6 +315,13 @@
 <script>
 document.addEventListener('change', (event) => {
     const input = event.target;
+    if (input.closest('.ops-quantity-picker')) {
+        const picker = input.closest('.ops-quantity-picker');
+        picker.querySelector('[data-quantity-display]').textContent = input.value;
+        picker.open = false;
+        picker.querySelector('summary').focus();
+        return;
+    }
     if (!input.matches('.ops-inspection-choice input') || !input.checked) return;
     input.closest('.ops-inspection-choices').querySelectorAll('input').forEach(other => {
         if (other !== input) other.checked = false;
