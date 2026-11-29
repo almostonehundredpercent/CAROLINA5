@@ -157,7 +157,7 @@ html:not(.dark-mode) .frontdesk-page .admin-sidebar .admin-logout .logout-button
 .frontdesk-feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; }
 .frontdesk-feature-grid.has-recommendation > .frontdesk-carol { grid-column: 1 / -1; }
 @container (min-width: 940px) {
-    .frontdesk-feature-grid.has-recommendation { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.18fr); }
+    .frontdesk-feature-grid.has-recommendation { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
     .frontdesk-feature-grid.has-recommendation > .frontdesk-carol { grid-column: auto; }
 }
 .frontdesk-feature { min-width: 0; overflow-wrap: anywhere; padding: 15px 18px; }
