@@ -225,3 +225,7 @@ html.dark-mode .ops-page .ops-work-action[value="in_progress"]{background:#a3dcb
 html.dark-mode .ops-page .ops-work-action[value="in_progress"]:hover{background:#c1edcd}
 html.dark-mode .ops-page .ops-work-action[value="complete"]{background:#f3a89c;color:#4a1711}
 html.dark-mode .ops-page .ops-work-action[value="complete"]:hover{background:#ffc5bc}
+.ops-checkup-table{min-width:440px}
+.ops-checkup-table td{line-height:1.5}
+.ops-checkup-table time{font-weight:650}
+.ops-page .ops-checkup-table .ops-link{font-size:.82rem;min-height:40px;padding:7px 10px}

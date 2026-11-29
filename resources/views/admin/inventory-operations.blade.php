@@ -126,13 +126,15 @@
     @elseif($section === 'operations')
         <div class="ops-checkup-work-grid">
         <section class="panel ops-panel ops-checkup-card"><h2>Checkout room checkups</h2>
-            <div class="ops-list">
+            <div class="ops-work-table-scroll" role="region" aria-label="Checkout room checkups" tabindex="0">
+                <table class="ops-work-table ops-checkup-table"><thead><tr><th scope="col">Room</th><th scope="col">Due time</th><th scope="col">Action</th></tr></thead><tbody>
                 @forelse($checkups as $pendingCheckup)
-                    <article class="ops-row"><strong>{{ $pendingCheckup->room->name }}</strong>
-                        <p>{{ $pendingCheckup->due_at->lte(\App\Support\PropertyTime::now()) ? 'Overdue since' : 'Due' }} {{ $pendingCheckup->due_at->format('M j, g:i A') }}</p>
-                        <a class="ops-link" href="{{ route('admin.room-operations.checkups.show', $pendingCheckup) }}">Open room checkup</a>
-                    </article>
-                @empty<p>No checkout checkups waiting.</p>@endforelse
+                    <tr><th scope="row">{{ $pendingCheckup->room->name }}</th>
+                        <td>{{ $pendingCheckup->due_at->lte(\App\Support\PropertyTime::now()) ? 'Overdue since' : 'Due' }}<br><time datetime="{{ $pendingCheckup->due_at->toIso8601String() }}">{{ $pendingCheckup->due_at->format('M j, g:i A') }}</time></td>
+                        <td><a class="ops-link" href="{{ route('admin.room-operations.checkups.show', $pendingCheckup) }}">Open room checkup</a></td>
+                    </tr>
+                @empty<tr><td colspan="3">No checkout checkups waiting.</td></tr>@endforelse
+                </tbody></table>
             </div>
             @include('admin.partials.inventory-pagination', ['pages' => $checkups])
         </section>
