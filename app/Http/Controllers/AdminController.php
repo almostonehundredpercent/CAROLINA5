@@ -1794,7 +1794,7 @@ class AdminController extends Controller
         ];
     }
 
-    private function roomsWithDisplayStatus()
+    public function roomsWithDisplayStatus()
     {
         $now = PropertyTime::now();
         $today = $now->copy()->startOfDay();

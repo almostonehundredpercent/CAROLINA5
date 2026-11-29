@@ -68,9 +68,24 @@
     @elseif($section === 'operations')
         <section class="panel ops-panel"><h2>New work order</h2><p>Work orders track the job. Schedule or clear a room block separately to change booking availability.</p>
             <form class="ops-form" method="POST" action="{{ route('admin.room-operations.store') }}">@csrf
-                <label>Room<select name="room_id" required><option value="">Select room</option>@foreach($rooms as $option)<option value="{{ $option->id }}">{{ $option->name }}</option>@endforeach</select></label>
+                <fieldset class="ops-room-picker"><legend>Select a room</legend>
+                    <div class="ops-room-grid">
+                        @forelse($rooms as $option)
+                            @php($status = $option->display_status)
+                            <label class="ops-room-choice" data-status="{{ $status }}">
+                                <input type="radio" name="room_id" value="{{ $option->id }}" @checked((string) old('room_id') === (string) $option->id) required>
+                                <span class="ops-room-tile">
+                                    <span class="ops-room-top"><strong>{{ preg_match('/\d+/', $option->name, $number) ? $number[0] : $loop->iteration }}</strong><small>{{ $status === 'reserved' ? 'Booked soon' : ucfirst($status) }}</small></span>
+                                    <span>{{ $option->name }}</span>
+                                </span>
+                            </label>
+                        @empty
+                            <p>No active rooms to select.</p>
+                        @endforelse
+                    </div>
+                </fieldset>
                 <label>Work type<select name="kind"><option value="cleaning">Cleaning</option><option value="maintenance">Maintenance</option><option value="repair">Repair</option></select></label>
-                <label>Work needed<input name="notes" maxlength="500" required></label><button type="submit">Add work order</button>
+                <label>Work needed<input name="notes" maxlength="500" required></label><button type="submit" @disabled($rooms->isEmpty())>Add work order</button>
             </form>
         </section>
         <section class="panel ops-panel"><h2>Cleaning & maintenance blocks</h2><p>These are the same availability blocks shown on Rooms.</p>

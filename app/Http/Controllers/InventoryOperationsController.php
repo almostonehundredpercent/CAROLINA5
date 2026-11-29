@@ -105,10 +105,10 @@ class InventoryOperationsController extends Controller
         return back()->with('success', 'Inspection saved.');
     }
 
-    public function operations()
+    public function operations(AdminController $admin)
     {
         return view('admin.inventory-operations', ['section' => 'operations',
-            'rooms' => Room::where('is_active', true)->orderBy('name')->get(),
+            'rooms' => $admin->roomsWithDisplayStatus()->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE),
             'jobs' => DB::table('room_work_orders')->join('rooms', 'rooms.id', '=', 'room_work_orders.room_id')
                 ->select('room_work_orders.*', 'rooms.name AS room_name')
                 ->orderByRaw("CASE WHEN room_work_orders.status = 'complete' THEN 1 ELSE 0 END")
@@ -119,7 +119,7 @@ class InventoryOperationsController extends Controller
 
     public function createJob(Request $request)
     {
-        $data = $request->validate(['room_id' => 'required|exists:rooms,id',
+        $data = $request->validate(['room_id' => ['required', \Illuminate\Validation\Rule::exists('rooms', 'id')->where('is_active', true)],
             'kind' => 'required|in:cleaning,maintenance,repair', 'notes' => 'required|string|max:500']);
         DB::table('room_work_orders')->insert($data + ['status' => 'pending', 'updated_by' => $request->user()->id,
             'created_at' => now(), 'updated_at' => now()]);
