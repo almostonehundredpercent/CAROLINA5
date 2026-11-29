@@ -64,12 +64,18 @@ html.dark-mode :is(.ops-availability-calendar, .ops-time-picker) { --ops-free: #
 :is(.ops-availability-calendar, .ops-time-picker) [data-availability="limited"] { --ops-marker: var(--ops-limited); }
 :is(.ops-availability-calendar, .ops-time-picker) [data-availability="blocked"] { --ops-marker: var(--ops-busy); }
 .ops-availability-calendar .report-calendar-day[data-availability] { position: relative; }
-.ops-availability-calendar .report-calendar-day[data-availability="past"] { --ops-marker: #8b7b6c; }
-.ops-availability-calendar .report-calendar-day[data-availability="blocked"]:disabled { opacity: 1; }
-.ops-availability-calendar .report-calendar-day[data-availability]::after { content: ''; position: absolute; inset: auto auto 3px 50%; width: 7px; height: 7px; transform: translateX(-50%); }
+.ops-availability-calendar .report-calendar-day:is([data-availability="available"], [data-availability="limited"], [data-availability="blocked"]) {
+    background: color-mix(in srgb, var(--ops-marker) 20%, transparent) !important;
+    border-color: color-mix(in srgb, var(--ops-marker) 45%, transparent) !important;
+    color: inherit !important;
+    opacity: 1;
+}
+.ops-availability-calendar .report-calendar-day[data-availability]:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--ops-marker, currentColor) 30%, transparent) !important;
+}
+.ops-availability-calendar .report-calendar-day.selected { box-shadow: inset 0 0 0 2px currentColor; }
 .ops-availability-calendar [data-availability]::after,
 .ops-time-picker button[data-availability]::before { width: 5px; height: 5px; border-radius: 50%; background: var(--ops-marker, transparent); }
-.ops-availability-calendar .report-calendar-day.selected::after,
 .ops-time-picker button[aria-pressed="true"]::before { background: currentColor; }
 .ops-availability-legend { display: flex; flex-wrap: wrap; gap: 5px 11px; margin-top: 9px; font-size: .72rem; }
 .ops-availability-legend span { display: inline-flex; align-items: center; gap: 5px; }
