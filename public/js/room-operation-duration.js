@@ -129,8 +129,13 @@
         form.querySelector('[data-kind-duration]').hidden = cleaning;
         form.querySelector('[data-kind-notes]').hidden = cleaning;
         form.elements.notes.disabled = cleaning;
-        form.elements.notes.required = repair;
-        form.querySelector('[data-kind-notes-label]').textContent = repair ? 'Why is this repair needed?' : 'Maintenance notes (optional)';
+        form.elements.notes.required = false;
+        form.querySelector('[data-kind-notes-label]').textContent = repair ? 'Repair notes (optional)' : 'Maintenance notes (optional)';
+        form.querySelector('[data-repair-fields]').hidden = !repair;
+        for (const name of ['problem', 'priority']) {
+            form.elements[name].disabled = !repair;
+            form.elements[name].required = repair;
+        }
         form.querySelector('[data-kind-help]').textContent = cleaning ? 'Cleaning is scheduled for today and lasts two hours.' : '';
         form.querySelector('[data-kind-submit]').textContent = cleaning ? 'Schedule cleaning' : repair ? 'Schedule repair' : 'Schedule maintenance';
         calendarTrigger.hidden = cleaning;

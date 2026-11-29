@@ -215,7 +215,9 @@ class InventoryOperationsController extends Controller
         $days = ! $cleaning && $request->input('duration_unit') === 'days';
         $format = $days ? 'Y-m-d' : 'Y-m-d\TH:i';
         $data = $request->validate(['room_id' => ['required', \Illuminate\Validation\Rule::exists('rooms', 'id')->where('is_active', true)],
-            'kind' => 'required|in:cleaning,maintenance,repair', 'notes' => 'required_if:kind,repair|nullable|string|max:500']);
+            'kind' => 'required|in:cleaning,maintenance,repair', 'notes' => 'nullable|string|max:500',
+            'problem' => 'exclude_unless:kind,repair|required|string|max:500',
+            'priority' => 'exclude_unless:kind,repair|required|in:low,normal,high,urgent']);
         $data['notes'] = $data['notes'] ?? match ($data['kind']) {
             'cleaning' => 'Room cleaning',
             'maintenance' => 'Scheduled maintenance',

@@ -174,6 +174,14 @@
                     </div>
                 </fieldset>
                 <p class="ops-work-notes" data-kind-help></p>
+                <div class="ops-work-notes" data-repair-fields hidden>
+                    <label>Problem or damaged facility<textarea name="problem" maxlength="500" rows="3" disabled>{{ old('problem', request('notes')) }}</textarea></label>
+                    <label>Repair priority<select name="priority" disabled>
+                        @foreach(['low' => 'Low', 'normal' => 'Normal', 'high' => 'High', 'urgent' => 'Urgent'] as $value => $label)
+                            <option value="{{ $value }}" @selected(old('priority', 'normal') === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select></label>
+                </div>
                 <label class="ops-work-notes" data-kind-notes><span data-kind-notes-label>Work notes</span><input name="notes" maxlength="500" value="{{ old('notes', request('notes')) }}"></label>
                 <fieldset class="ops-room-picker">
                     <legend>Work duration</legend>
@@ -231,7 +239,10 @@
             <thead><tr><th scope="col">Room &amp; work</th><th scope="col">Schedule</th><th scope="col">Countdown</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
             <tbody>
             @forelse($jobs as $job)
-                <tr><th scope="row">{{ $job->room_name }} · {{ ucfirst($job->kind) }}<small>{{ $job->notes }}</small></th>
+                <tr><th scope="row">{{ $job->room_name }} · {{ ucfirst($job->kind) }}
+                    @if($job->kind === 'repair' && $job->priority)<small><strong>{{ ucfirst($job->priority) }} priority</strong></small>@endif
+                    @if($job->problem)<small>{{ $job->problem }}</small>@endif
+                    <small>{{ $job->notes }}</small></th>
                     <td>
                     @if($job->starts_at && $job->ends_at)
                         @php($start = \Carbon\Carbon::parse($job->starts_at, 'UTC'))
