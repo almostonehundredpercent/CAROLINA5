@@ -7,12 +7,14 @@
 .ops-page .ops-checkup-toggle input { width: 17px; min-height: 17px; flex: none; accent-color: #914507; }
 .ops-checkup-form { margin-bottom: 12px; }
 .ops-work-table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; }
-.ops-work-table { width: 100%; min-width: 700px; border-collapse: collapse; font-size: .85rem; }
+.ops-work-table { width: 100%; min-width: 700px; border-collapse: collapse; font-size: .9375rem; }
 .ops-work-table :is(th, td) { padding: 8px 11px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--line); }
 .ops-work-table tbody tr:last-child > * { border-bottom: 0; }
 .ops-work-table thead th { background: #efe7dc; color: #534238; font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; }
 html.dark-mode .ops-work-table thead th { background: #37271e; color: #f1d7be; }
-.ops-work-table tbody th small { display: block; margin-top: 3px; font-weight: 400; overflow-wrap: anywhere; }
+.ops-page .ops-work-table tbody th { font-size: 1rem; color: inherit; text-transform: none; letter-spacing: normal; }
+.ops-page .ops-work-table tbody th small { display: block; margin-top: 3px; font-size: .875rem; font-weight: 500; color: inherit; overflow-wrap: anywhere; }
+.ops-page .ops-work-table tbody td { font-size: .9375rem; line-height: 1.45; }
 .ops-work-table :is(.ops-job-timer, .ops-job-status) { display: inline-block; border: 1px solid var(--line); border-radius: 7px; padding: 4px 7px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ops-work-table td:last-child { white-space: nowrap; }
 .ops-hour-picker summary[aria-disabled="true"] { opacity: .65; cursor: not-allowed; }
