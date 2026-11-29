@@ -33,8 +33,7 @@
             <div class="stockroom-grid">
             @foreach($group as $item)
                 <article class="ops-row stockroom-card">
-                    <header><span>{{ ucfirst($item->category) }}</span>@if($item->stock <= $item->minimum)<strong class="stockroom-low">Low stock</strong>@endif</header>
-                    <h3>{{ $item->name }}</h3>
+                    <header><h3>{{ $item->name }}</h3>@if($item->stock <= $item->minimum)<strong class="stockroom-low">Low stock</strong>@endif</header>
                     <dl class="stockroom-counts">
                         <div><dt>In stock</dt><dd>{{ $item->stock }}</dd></div>
                         <div><dt>Assigned</dt><dd>{{ $assigned[$item->id] ?? 0 }}</dd></div>
