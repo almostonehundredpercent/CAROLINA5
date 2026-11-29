@@ -83,7 +83,7 @@
             @empty<p>No items assigned yet. An admin can assign them from Inventory.</p>@endforelse
         </div></section>
     @elseif($section === 'operations')
-        <section class="panel ops-panel ops-new-work"><h2>New work order</h2><p>For an occupied room, schedule work after checkout. Work cannot overlap a booking. Manage existing blocks on <a href="{{ route('admin.rooms') }}">Rooms</a>.</p>
+        <section class="panel ops-panel ops-new-work"><h2>New work order</h2>
             <form class="ops-form" method="POST" action="{{ route('admin.room-operations.store') }}">@csrf
                 <fieldset class="ops-room-picker"><legend>Select a room</legend>
                     <div class="ops-room-grid">
