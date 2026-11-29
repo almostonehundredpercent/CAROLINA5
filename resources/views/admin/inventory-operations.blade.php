@@ -105,6 +105,9 @@
                                 @php($choices = $field === 'findings' ? \App\Models\CheckoutRoomCheckup::CHECKS['Equipment and fixtures'] : \App\Models\CheckoutRoomCheckup::CHECKS['Supplies'])
                                 @foreach($choices as $label)
                                     <label class="ops-inspection-choice"><input type="checkbox" name="{{ $field }}[]" value="{{ $label }}" @checked(in_array($label, (array) old($field, array_filter(explode(', ', $checkup->$field ?? ''))), true))><span>{{ $label }}</span></label>
+                                    @if($field === 'resupply')
+                                        <label class="ops-resupply-quantity">{{ $label }} quantity<input type="number" name="resupply_quantities[{{ $label }}]" min="0" max="10000" step="1" value="{{ old('resupply_quantities.'.$label, $checkup->details['_resupply_quantities'][$label] ?? 0) }}" aria-label="{{ $label }} quantity to replenish"></label>
+                                    @endif
                                 @endforeach
                             </fieldset>
                         @endforeach

@@ -136,6 +136,7 @@ class InventoryOperationsController extends Controller
     {
         $data = $request->validate(['findings' => 'nullable|array|max:6', 'findings.*' => 'string|in:AC / fan,TV and remote,Lights and outlets,Door locks,Furniture,Plumbing',
             'resupply' => 'nullable|array|max:4', 'resupply.*' => 'string|in:Towels,Hygiene kits,Bottled water,Tissue',
+            'resupply_quantities' => 'nullable|array:Towels,Hygiene kits,Bottled water,Tissue', 'resupply_quantities.*' => 'required|integer|min:0|max:10000',
             'cleaned' => 'nullable|boolean', 'items_checked' => 'nullable|boolean', 'supplies_checked' => 'nullable|boolean',
             'details' => 'required|array', 'details.*.status' => 'nullable|in:checked,attention',
             'details.*.notes' => 'nullable|string|max:500', 'mode' => 'required|in:save,complete']);
@@ -146,6 +147,13 @@ class InventoryOperationsController extends Controller
         $complete = $data['mode'] === 'complete';
         $data['findings'] = implode(', ', array_unique($data['findings'] ?? []));
         $data['resupply'] = implode(', ', array_unique($data['resupply'] ?? []));
+        $quantities = $data['resupply_quantities'] ?? [];
+        $data['details']['_resupply_quantities'] = $quantities;
+        $resupplyLines = [];
+        foreach ($quantities as $supply => $quantity) {
+            if ((int) $quantity > 0) $resupplyLines[] = $supply.' × '.(int) $quantity;
+        }
+        if ($resupplyLines) $data['resupply'] = implode(', ', $resupplyLines);
         foreach (array_values(CheckoutRoomCheckup::CHECKS) as $index => $items) {
             $groupOk = true;
             foreach ($items as $key => $label) {
