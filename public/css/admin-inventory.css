@@ -320,3 +320,6 @@ html.dark-mode .ops-quantity-picker summary,html.dark-mode .ops-quantity-options
 html.dark-mode .ops-quantity-options span{color:#fff8ef}
 html.dark-mode .ops-quantity-options label:hover span,html.dark-mode .ops-quantity-options input:checked+span{background:#51351d;color:#ffda9e}
 .ops-page .ops-checkup-form > button[value="complete"]{grid-column:1/-1;justify-self:center;min-width:min(100%,320px);min-height:50px;padding:12px 24px;font-size:1rem;margin-top:6px}
+.ops-validation-alert{padding:14px 18px;border:1px solid #d99e92;border-radius:10px;background:#fff0ec;color:#8a3022}
+.ops-validation-alert ul{margin:8px 0 0;padding-left:20px}
+html.dark-mode .ops-validation-alert{background:#40251f;border-color:#985849;color:#ffd2c5}

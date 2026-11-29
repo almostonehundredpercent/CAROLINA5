@@ -13,8 +13,8 @@
 <body><div class="admin-shell">@include('admin.partials.sidebar')
 <main class="admin-main ops-page" data-section="{{ $section }}">
     <header class="admin-topbar"><div><p class="admin-kicker">{{ $section === 'equipment' ? 'REPORTS' : 'PROPERTY OPERATIONS' }}</p><h1>{{ $title }}</h1></div></header>
-    @include('admin.partials.flash')
-    @if($errors->any())<section class="panel ops-panel" role="alert"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></section>@endif
+    @if(session('success'))<div class="admin-flash" role="status">{{ session('success') }}</div>@endif
+    @if($errors->any())<section class="ops-validation-alert" role="alert"><strong>Checkup could not be completed</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></section>@endif
     @if($section === 'inventory')
         <section class="panel ops-panel">
             <h2>Add stock item</h2><p>Stockroom counts exclude quantities assigned to rooms.</p>

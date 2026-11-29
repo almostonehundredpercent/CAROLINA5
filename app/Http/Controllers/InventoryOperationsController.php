@@ -145,6 +145,7 @@ class InventoryOperationsController extends Controller
             $status[$key] = $request->boolean($key);
         }
         $complete = $data['mode'] === 'complete';
+        $unresolved = [];
         $data['findings'] = implode(', ', array_unique($data['findings'] ?? []));
         $data['resupply'] = implode(', ', array_unique($data['resupply'] ?? []));
         $quantities = $data['resupply_quantities'] ?? [];
@@ -158,12 +159,15 @@ class InventoryOperationsController extends Controller
             $groupOk = true;
             foreach ($items as $key => $label) {
                 $choice = $data['details'][$key]['status'] ?? null;
-                if ($choice !== 'checked') $groupOk = false;
+                if ($choice !== 'checked') {
+                    $groupOk = false;
+                    $unresolved[] = $label.($choice === 'attention' ? ' (needs attention)' : ' (not checked)');
+                }
             }
             $status[array_keys($status)[$index]] = $groupOk;
         }
         if ($complete && in_array(false, $status, true)) {
-            throw ValidationException::withMessages(['mode' => 'Confirm cleaning, room items, and supplies before completing the checkup.']);
+            throw ValidationException::withMessages(['mode' => 'Resolve these items before completing: '.implode(', ', $unresolved).'.']);
         }
         DB::transaction(function () use ($request, $checkup, $data, $status, $complete) {
             $locked = CheckoutRoomCheckup::whereKey($checkup->id)->lockForUpdate()->firstOrFail();
@@ -177,7 +181,10 @@ class InventoryOperationsController extends Controller
                     $item = DB::table('inventory_items')->whereIn('name', [$name, $label])->orderBy('id')->lockForUpdate()->first();
                     if (!$item) throw ValidationException::withMessages(['resupply' => $label.' is not registered in inventory.']);
                     $reserved = DB::table('booking_supplies')->where('inventory_item_id', $item->id)->whereNull('deducted')->sum('quantity');
-                    if ($item->stock - $amount < $reserved) throw ValidationException::withMessages(['resupply' => 'Not enough unreserved stock for '.$label.'.']);
+                    if ($item->stock - $amount < $reserved) {
+                        $available = max(0, $item->stock - $reserved);
+                        throw ValidationException::withMessages(['resupply' => $label.': requested '.$amount.', available '.$available.', short by '.($amount - $available).'. Stockroom total: '.$item->stock.'; reserved for bookings: '.$reserved.'. Restock inventory or lower the replenishment quantity.']);
+                    }
                     DB::table('inventory_items')->where('id', $item->id)->decrement('stock', $amount);
                     $key = ['room_id' => $locked->room_id, 'inventory_item_id' => $item->id];
                     $existing = DB::table('room_inventory')->where($key)->lockForUpdate()->first();
