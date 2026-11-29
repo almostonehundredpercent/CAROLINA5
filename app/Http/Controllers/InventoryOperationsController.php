@@ -18,11 +18,33 @@ class InventoryOperationsController extends Controller
         $assigned = DB::table('room_inventory')->selectRaw('inventory_item_id, SUM(quantity) AS total')
             ->whereIn('inventory_item_id', collect($items->items())->pluck('id'))->groupBy('inventory_item_id')->pluck('total', 'inventory_item_id');
 
-        return view('admin.inventory-operations', ['section' => 'inventory', 'items' => $items, 'assigned' => $assigned,
+        $reserved = DB::table('booking_supplies')->whereNull('deducted')->groupBy('inventory_item_id')
+            ->selectRaw('inventory_item_id, SUM(quantity) AS total')->pluck('total', 'inventory_item_id');
+        return view('admin.inventory-operations', ['section' => 'inventory', 'items' => $items, 'assigned' => $assigned, 'reserved' => $reserved,
+            'supplyItems' => DB::table('inventory_items')->where('category', 'amenities')->whereIn('name', \App\Services\BookingSupplies::ITEMS)->orderBy('name')->get(),
+            'supplyRules' => DB::table('room_supply_rules')->join('rooms', 'rooms.id', '=', 'room_supply_rules.room_id')
+                ->join('inventory_items', 'inventory_items.id', '=', 'room_supply_rules.inventory_item_id')->orderBy('rooms.name')
+                ->get(['rooms.name AS room_name', 'inventory_items.name AS item_name', 'per_guest']),
             'rooms' => Room::where('is_active', true)->orderBy('name')->get(),
             'movements' => DB::table('inventory_movements')->join('inventory_items', 'inventory_items.id', '=', 'inventory_movements.inventory_item_id')
                 ->leftJoin('rooms', 'rooms.id', '=', 'inventory_movements.room_id')->orderByDesc('inventory_movements.id')
                 ->limit(15)->get(['inventory_movements.*', 'inventory_items.name', 'rooms.name AS room_name'])]);
+    }
+
+    public function supplyRule(Request $request)
+    {
+        $data = $request->validate(['room_id' => 'required|exists:rooms,id', 'item_id' => 'required|exists:inventory_items,id',
+            'per_guest' => 'required|integer|min:0|max:20']);
+        abort_unless(DB::table('inventory_items')->where('id', $data['item_id'])->where('category', 'amenities')
+            ->whereIn('name', \App\Services\BookingSupplies::ITEMS)->exists(), 422);
+        $key = ['room_id' => $data['room_id'], 'inventory_item_id' => $data['item_id']];
+        if ((int) $data['per_guest'] === 0) {
+            DB::table('room_supply_rules')->where($key)->delete();
+        } else {
+            DB::table('room_supply_rules')->updateOrInsert($key, ['per_guest' => $data['per_guest']]);
+        }
+
+        return back()->with('success', 'Booking supply rule saved.');
     }
 
     public function createItem(Request $request)
@@ -47,7 +69,7 @@ class InventoryOperationsController extends Controller
             'action' => 'required|in:receive,use,assign,return,register',
             'room_id' => 'required_if:action,assign,return,register|nullable|exists:rooms,id',
             'amount' => 'required|integer|min:1|max:1000000',
-            'reason' => 'required|string|max:240',
+            'reason' => 'nullable|string|max:240',
         ]);
         $amount = (int) $data['amount'];
         $transfer = in_array($data['action'], ['assign', 'return', 'register'], true);
@@ -58,6 +80,12 @@ class InventoryOperationsController extends Controller
             abort_unless($stock, 404);
             if ($stock->stock + $stockDelta < 0 || $stock->stock + $stockDelta > 1000000) {
                 throw ValidationException::withMessages(['amount' => 'The resulting stockroom count is outside the allowed range.']);
+            }
+            if ($stockDelta < 0) {
+                $reserved = DB::table('booking_supplies')->where('inventory_item_id', $item)->whereNull('deducted')->sum('quantity');
+                if ($stock->stock + $stockDelta < $reserved) {
+                    throw ValidationException::withMessages(['amount' => 'This stock is reserved for confirmed bookings.']);
+                }
             }
             if ($roomId !== null) {
                 $key = ['room_id' => $roomId, 'inventory_item_id' => $item];
@@ -75,9 +103,14 @@ class InventoryOperationsController extends Controller
                 ]);
             }
             DB::table('inventory_items')->where('id', $item)->update(['stock' => $stock->stock + $stockDelta, 'updated_at' => now()]);
-            $this->movement($request, $item, $roomId, $stockDelta, $data['action'] === 'register'
-                ? 'Opening room count ('.$amount.'): '.$data['reason']
-                : ucfirst($data['action']).': '.$data['reason']);
+            $reason = match ($data['action']) {
+                'receive' => 'Delivery received',
+                'use' => 'Stock used outside a booking',
+                'assign' => 'Moved to room',
+                'return' => 'Returned to stockroom',
+                'register' => 'Opening room count ('.$amount.')',
+            };
+            $this->movement($request, $item, $roomId, $stockDelta, $reason.(!empty($data['reason']) ? ': '.$data['reason'] : ''));
         });
 
         return back()->with('success', 'Stock updated.');

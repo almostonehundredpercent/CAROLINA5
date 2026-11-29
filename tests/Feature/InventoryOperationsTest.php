@@ -4,6 +4,36 @@ use App\Models\Room;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
+test('confirmed bookings reserve supplies, cancellations release them and check-in deducts once', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+    $guest = User::factory()->create();
+    $room = Room::create(['name' => 'Supply room', 'slug' => 'supply-room-test', 'room_type' => 'Fan room',
+        'description' => 'Test', 'beds' => 1, 'guests' => 2, 'price_per_night' => 450, 'rate_label' => 'per stay', 'is_active' => true]);
+    $item = DB::table('inventory_items')->where('name', 'Hygiene kit')->value('id');
+    DB::table('inventory_items')->where('id', $item)->update(['stock' => 5]);
+    $this->actingAsStaff($admin)->post(route('admin.inventory.supply-rules'), [
+        'room_id' => $room->id, 'item_id' => $item, 'per_guest' => 1,
+    ])->assertRedirect()->assertSessionHasNoErrors();
+    $attributes = ['user_id' => $guest->id, 'room_id' => $room->id, 'guest_name' => $guest->name,
+        'guest_email' => $guest->email, 'guest_phone' => '09171234567', 'check_in' => today()->toDateString(),
+        'check_out' => today()->addDay()->toDateString(), 'guests' => 2, 'nights' => 1,
+        'total_amount' => 450, 'status' => 'pending'];
+    $booking = \App\Models\Booking::create($attributes);
+    $this->assertDatabaseCount('booking_supplies', 0);
+    $booking->update(['status' => 'confirmed']);
+    $this->assertDatabaseHas('booking_supplies', ['booking_id' => $booking->id, 'quantity' => 2, 'deducted' => null]);
+    $this->assertDatabaseHas('inventory_items', ['id' => $item, 'stock' => 5]);
+    $this->post(route('admin.inventory.move', $item), ['action' => 'use', 'amount' => 4])->assertSessionHasErrors('amount');
+    $booking->update(['status' => 'cancelled']);
+    $this->assertDatabaseCount('booking_supplies', 0);
+    $next = \App\Models\Booking::create(array_replace($attributes, ['status' => 'confirmed']));
+    $next->update(['checked_in_at' => now()]);
+    $next->update(['checked_in_at' => now()->addMinute()]);
+    $this->assertDatabaseHas('booking_supplies', ['booking_id' => $next->id, 'quantity' => 2, 'deducted' => 2]);
+    $this->assertDatabaseHas('inventory_items', ['id' => $item, 'stock' => 3]);
+    $this->assertDatabaseCount('inventory_movements', 1);
+});
+
 test('stock moves atomically and inspection issues appear in reports', function () {
     $admin = User::factory()->create(['is_admin' => true]);
     $room = Room::create(['name' => 'Inventory test room', 'slug' => 'inventory-test-room', 'room_type' => 'Fan room',

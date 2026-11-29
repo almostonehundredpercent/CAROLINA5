@@ -36,18 +36,36 @@
                         <div><dt>Assigned</dt><dd>{{ $assigned[$item->id] ?? 0 }}</dd></div>
                         <div><dt>Threshold</dt><dd>{{ $item->minimum }}</dd></div>
                     </dl>
-                    <details><summary>Record a stock movement</summary>
+                    @if($reserved[$item->id] ?? 0)
+                        <p>{{ $reserved[$item->id] }} reserved for bookings · {{ max(0, $item->stock - $reserved[$item->id]) }} unreserved @if($reserved[$item->id] > $item->stock) · <strong>{{ $reserved[$item->id] - $item->stock }} short</strong>@endif</p>
+                    @endif
+                    @foreach(['receive' => 'Receive delivery', 'assign' => 'Move to room', 'return' => 'Return from room', 'register' => 'Count items already in room', 'use' => 'Record other stock use'] as $action => $actionLabel)
+                    <details><summary>{{ $actionLabel }}</summary>
                         <form class="ops-form" method="POST" action="{{ route('admin.inventory.move', $item->id) }}">@csrf
-                            <label>Movement<select name="action"><option value="receive">Receive stock</option><option value="use">Use stock</option><option value="assign">Assign to room</option><option value="return">Return from room</option><option value="register">Register items already in room</option></select></label>
-                            <label>Room (if applicable)<select name="room_id"><option value="">Select room</option>@foreach($rooms as $option)<option value="{{ $option->id }}">{{ $option->name }}</option>@endforeach</select></label>
+                            <input type="hidden" name="action" value="{{ $action }}">
+                            @if(in_array($action, ['assign', 'return', 'register'], true))
+                                <label>Room<select name="room_id" required><option value="">Select room</option>@foreach($rooms as $option)<option value="{{ $option->id }}">{{ $option->name }}</option>@endforeach</select></label>
+                            @endif
                             <label>Quantity<input type="number" name="amount" min="1" max="1000000" required></label>
-                            <label>Reason<input name="reason" maxlength="240" required></label>
-                            <button type="submit">Save movement</button>
+                            <label>Note (optional)<input name="reason" maxlength="240"></label>
+                            <button type="submit">Confirm</button>
                         </form>
                     </details>
+                    @endforeach
                 </article>
             @empty<p>No stock items added yet.</p>@endforelse
         </div>@include('admin.partials.inventory-pagination', ['pages' => $items])</section>
+        <section class="panel ops-panel">
+            <h2>Booking supplies</h2>
+            <p>Confirmed bookings reserve these supplies. Check-in deducts stock, and cancellation before check-in releases the reservation. Use zero per guest to turn a rule off.</p>
+            <form class="ops-form" method="POST" action="{{ route('admin.inventory.supply-rules') }}">@csrf
+                <label>Room<select name="room_id" required><option value="">Select room</option>@foreach($rooms as $option)<option value="{{ $option->id }}">{{ $option->name }}</option>@endforeach</select></label>
+                <label>Supply<select name="item_id" required><option value="">Select supply</option>@foreach($supplyItems as $item)<option value="{{ $item->id }}">{{ $item->name }}</option>@endforeach</select></label>
+                <label>Quantity per guest<input type="number" name="per_guest" min="0" max="20" value="1" required></label>
+                <button type="submit">Save room rule</button>
+            </form>
+            @forelse($supplyRules as $rule)<p>{{ $rule->room_name }} · {{ $rule->item_name }} · {{ $rule->per_guest }} per guest</p>@empty<p>No rules configured yet.</p>@endforelse
+        </section>
         <section class="panel ops-panel"><h2>Recent stock movements</h2><div class="ops-list">
             @forelse($movements as $movement)
                 <article class="ops-row"><strong>{{ $movement->name }}{{ $movement->room_name ? ' · '.$movement->room_name : '' }}</strong>

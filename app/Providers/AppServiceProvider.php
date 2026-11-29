@@ -28,6 +28,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Booking::saved(fn (Booking $booking) => app(\App\Services\BookingSupplies::class)->sync($booking));
         RateLimiter::for('staff-login', function (Request $request) {
             $identifier = strtolower(str_replace('\\@', '@', trim((string) $request->input('email'))));
             $account = hash('sha256', $identifier);
