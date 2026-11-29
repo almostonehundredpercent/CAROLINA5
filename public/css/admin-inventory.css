@@ -3,7 +3,10 @@
 .ops-page h2 { margin: 0 0 8px; }
 .ops-page p { margin: 0 0 10px; overflow-wrap: anywhere; }
 .ops-page .ops-list { display: grid; gap: 10px; }
-.stockroom-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); align-items: start; gap: 12px; }
+.stockroom-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; }
+.stockroom-group + .stockroom-group { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.stockroom-group > h3 { margin: 0 0 8px; font-size: 1rem; }
+@media (max-width: 600px) { .stockroom-grid { grid-template-columns: minmax(0, 1fr); } }
 .ops-page .stockroom-card { background: #fffaf4; color: #2b211b; padding: 14px; border-radius: 12px; }
 html.dark-mode .ops-page .stockroom-card { background: #291e17; color: #fff8ef; }
 .stockroom-card header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px; font-size: .76rem; font-weight: 700; }
