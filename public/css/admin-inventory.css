@@ -270,3 +270,5 @@ html.dark-mode .ops-inspection-choice[data-result="na"]:has(input:checked){backg
 @media(max-width:700px){.ops-issue-checklist{grid-column:1}}
 .ops-page .ops-resupply-quantity{display:grid;gap:5px;flex:1 1 130px;font-size:.76rem}
 .ops-page .ops-resupply-quantity input{min-height:36px;padding:6px 8px}
+.ops-top-work-queue{align-self:start}
+.ops-top-work-queue .ops-work-table{min-width:640px}
