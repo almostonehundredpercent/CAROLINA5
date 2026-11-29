@@ -376,3 +376,5 @@ html:not(.dark-mode) .frontdesk-page .admin-sidebar .admin-logout .logout-button
 .shift-details-table .today-schedule dt{color:var(--muted)}
 .shift-details-table .today-actions{min-width:170px}
 .today-list:has(> .shift-details-table){display:block!important;overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.frontdesk-page .today-arrival-status.is-overdue{display:inline-flex;align-items:center;max-width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid #e5b5a9;border-radius:7px;background:#fff0e9;color:#953a25;font-size:.78rem;font-weight:750;letter-spacing:0;line-height:1.4;text-transform:none;white-space:normal}
+html.dark-mode .frontdesk-page .today-arrival-status.is-overdue{border-color:#865141;background:#482c23;color:#ffceba}
