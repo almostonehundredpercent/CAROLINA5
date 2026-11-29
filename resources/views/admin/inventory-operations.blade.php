@@ -89,12 +89,11 @@
                             <fieldset><legend>{{ $group }}</legend>
                             @foreach($checks as $key => $label)
                                 <div class="ops-detailed-check"><strong>{{ $label }}</strong>
-                                    <select name="details[{{ $key }}][status]" aria-label="{{ $label }} status">
-                                        <option value="">Not checked</option>
+                                    <div class="ops-inspection-choices" role="group" aria-label="{{ $label }} status">
                                         @foreach(['checked' => 'Checked', 'attention' => 'Needs attention', 'na' => 'Not applicable'] as $value => $caption)
-                                            <option value="{{ $value }}" @selected(old("details.$key.status", $checkup->details[$key]['status'] ?? '') === $value)>{{ $caption }}</option>
+                                            <label class="ops-inspection-choice" data-result="{{ $value }}"><input type="radio" name="details[{{ $key }}][status]" value="{{ $value }}" @checked(old("details.$key.status", $checkup->details[$key]['status'] ?? '') === $value)><span>{{ $caption }}</span></label>
                                         @endforeach
-                                    </select>
+                                    </div>
                                     <input name="details[{{ $key }}][notes]" aria-label="{{ $label }} notes" placeholder="Issue notes (optional)" maxlength="500" value="{{ old("details.$key.notes", $checkup->details[$key]['notes'] ?? '') }}">
                                 </div>
                             @endforeach
