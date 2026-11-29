@@ -193,6 +193,12 @@ html.dark-mode .frontdesk-priority-row strong { color: #ffc16b; }
 .shift-jump a:focus-visible { outline: 2px solid #c97900; outline-offset: 2px; }
 .shift-jump b { font-variant-numeric: tabular-nums; color: #914507; }
 html.dark-mode .shift-jump b { color: #ffc16b; }
+.shift-jump [aria-selected="true"] { background: #914507; color: #fff8ee; border-color: transparent; }
+.shift-jump [aria-selected="true"] b,
+html.dark-mode .shift-jump [aria-selected="true"] b { color: inherit; }
+.frontdesk-page .today-grid.shift-tabbed { grid-template-columns: minmax(0, 1fr); }
+.frontdesk-page .today-grid.shift-tabbed > [role="tabpanel"][hidden] { display: none; }
+.frontdesk-page .shift-tabbed > [role="tabpanel"] .today-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); align-items: start; }
 .shift-operations-link { margin-bottom: 10px; }
 .frontdesk-page .today-item .today-schedule dd:last-child { font-size: 1.05rem; font-weight: 750; color: var(--frontdesk-ink); font-variant-numeric: tabular-nums; }
 .frontdesk-page .today-item { overflow-wrap: anywhere; }

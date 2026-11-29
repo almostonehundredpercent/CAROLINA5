@@ -250,7 +250,7 @@
         @endif
 
         <div class="frontdesk-details-heading"><div><p class="admin-kicker">FRONT DESK</p><h2>Shift details</h2></div>
-            <nav class="shift-jump" aria-label="Shift details">
+            <nav class="shift-jump" aria-label="Shift details" data-shift-tabs>
                 <a href="#shift-arrivals">Arrivals <b>{{ $arrivals->count() }}</b></a>
                 <a href="#shift-in-house">In house <b>{{ $activeStays->count() }}</b></a>
                 <a href="#shift-departures">Departures <b>{{ $departures->count() }}</b></a>
@@ -428,6 +428,7 @@
     @endforeach
 </nav>
 @include('admin.partials.confirmation-dialog')
+<script src="{{ asset('js/frontdesk-shift-tabs.js') }}?v={{ filemtime(public_path('js/frontdesk-shift-tabs.js')) }}" defer></script>
 <script>
     (() => {
         const trigger = document.querySelector('[data-frontdesk-request-dialog-open]');
