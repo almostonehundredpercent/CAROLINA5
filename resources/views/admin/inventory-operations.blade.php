@@ -178,7 +178,7 @@
                     <label>Problem or damaged facility<textarea name="problem" maxlength="500" rows="3" disabled>{{ old('problem', request('notes')) }}</textarea></label>
                     <fieldset class="ops-repair-priority"><legend>Repair priority <span class="ops-priority-required">(required)</span></legend><div class="ops-priority-options">
                         @foreach(['low' => 'Low', 'normal' => 'Normal', 'high' => 'High', 'urgent' => 'Urgent'] as $value => $label)
-                            <label class="ops-priority-choice" data-priority="{{ $value }}"><input type="radio" name="priority" value="{{ $value }}" @checked(old('priority') === $value) disabled><span>{{ $label }}</span></label>
+                            <label class="ops-priority-choice" data-priority="{{ $value }}"><input type="radio" name="priority" value="{{ $value }}" @checked(old('priority') === $value) disabled><span><svg class="ops-priority-check" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>{{ $label }}</span></label>
                         @endforeach
                     </div></fieldset>
                 </div>
