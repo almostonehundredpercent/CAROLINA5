@@ -352,14 +352,14 @@
                 </div>
             </section>
 
-            <section class="panel" id="shift-in-house" tabindex="-1">
+<section class="panel" id="shift-in-house" tabindex="-1">
                 <div class="panel-heading"><div><p class="admin-kicker">IN HOUSE</p><h2>{{ $activeStays->count() }} active stay{{ $activeStays->count() === 1 ? '' : 's' }}</h2></div></div>
                 <div class="today-list">
-                    <table class="shift-details-table"><thead><tr><th scope="col">Guest &amp; room</th><th scope="col">Stay schedule</th><th scope="col">Actions</th></tr></thead><tbody>
+                    <table class="shift-details-table"><thead><tr><th scope="col">Guest &amp; status</th><th scope="col">Room &amp; payment</th><th scope="col">Stay schedule</th><th scope="col">Actions</th></tr></thead><tbody>
                     @forelse($activeStays as $booking)
                         <tr><td>
                             @php($activeStayBalance = \App\Support\FinancialSummary::forBooking($booking)['outstanding'])
-                            <b>{{ $booking->reference }} · {{ $booking->guest_name ?? $booking->user?->name ?? 'Guest' }}</b><small>{{ $booking->room?->name }}</small>
+                            <b>{{ $booking->reference }} · {{ $booking->guest_name ?? $booking->user?->name ?? 'Guest' }}</b><span class="today-arrival-status">Checked in</span></td><td><div class="shift-room-payment"><span>{{ $booking->room?->name }}</span><span class="shift-payment-status {{ $booking->payment_status === 'paid' ? 'is-paid' : 'is-pending' }}">Payment: {{ ucfirst((string) ($booking->payment_status ?: 'Not recorded')) }}</span></div>
                             </td><td>
                             <dl class="today-schedule">
                                 <div><dt>Check-in</dt><dd><time datetime="{{ $booking->check_in_at?->toIso8601String() }}">{{ $booking->check_in_at?->format('M j, Y') ?? $booking->check_in?->format('M j, Y') }}</time></dd><dd>{{ $booking->check_in_at?->format('g:i A') ?? 'Time not recorded' }}</dd></div>
@@ -377,7 +377,7 @@
                             </div>
                         </td></tr>
                     @empty
-                        <tr><td colspan="3" class="empty-copy">No guests are currently checked in.</td></tr>
+                        <tr><td colspan="4" class="empty-copy">No guests are currently checked in.</td></tr>
                     @endforelse
                     </tbody></table>
                 </div>
@@ -386,17 +386,17 @@
             <section class="panel" id="shift-departures" tabindex="-1">
                 <div class="panel-heading"><div><p class="admin-kicker">DEPARTURES</p><h2>{{ $departures->count() }} due today</h2></div></div>
                 <div class="today-list">
-                    <table class="shift-details-table"><thead><tr><th scope="col">Guest &amp; room</th><th scope="col">Stay schedule &amp; actions</th></tr></thead><tbody>
+                    <table class="shift-details-table"><thead><tr><th scope="col">Guest &amp; status</th><th scope="col">Room &amp; payment</th><th scope="col">Stay schedule</th><th scope="col">Actions</th></tr></thead><tbody>
                     @forelse($departures as $booking)
                         <tr><td>
                             @php($departureBalance = \App\Support\FinancialSummary::forBooking($booking)['outstanding'])
-                            <b>{{ $booking->reference }} · {{ $booking->guest_name ?? $booking->user?->name ?? 'Guest' }}</b><small>{{ $booking->room?->name }}</small>
+                            <b>{{ $booking->reference }} · {{ $booking->guest_name ?? $booking->user?->name ?? 'Guest' }}</b><span class="today-arrival-status">Checked in</span></td><td><div class="shift-room-payment"><span>{{ $booking->room?->name }}</span><span class="shift-payment-status {{ $booking->payment_status === 'paid' ? 'is-paid' : 'is-pending' }}">Payment: {{ ucfirst((string) ($booking->payment_status ?: 'Not recorded')) }}</span></div>
                             </td><td>
                             <dl class="today-schedule">
                                 <div><dt>Check-in</dt><dd><time datetime="{{ $booking->check_in_at?->toIso8601String() }}">{{ $booking->check_in_at?->format('M j, Y') ?? $booking->check_in?->format('M j, Y') }}</time></dd><dd>{{ $booking->check_in_at?->format('g:i A') ?? 'Time not recorded' }}</dd></div>
                                 <div><dt>Check-out</dt><dd><time datetime="{{ $booking->check_out_at?->toIso8601String() }}">{{ $booking->check_out_at?->format('M j, Y') ?? $booking->check_out?->format('M j, Y') }}</time></dd><dd>{{ $booking->check_out_at?->format('g:i A') ?? 'Time not recorded' }}</dd></div>
                             </dl>
-                            <div class="today-actions">
+                            </td><td><div class="today-actions">
                                 <form method="POST" action="{{ route('admin.bookings.check-out', $booking) }}" data-admin-confirm data-confirm-kicker="GUEST DEPARTURE" data-confirm-title="{{ $booking->early_checkout_status === 'requested' ? 'Confirm early check-out?' : 'Check out this guest?' }}" data-confirm-message="{{ $booking->early_checkout_status === 'requested' ? 'Confirm this guest’s requested departure now? This records check-out and starts room cleaning.' : 'Check out ' . ($booking->guest_name ?? $booking->user?->name ?? 'this guest') . ' now? This records the departure and marks the room for cleaning.' }}" data-confirm-action="Check out guest">
                                     @csrf<input type="hidden" name="action" value="check_out"><button class="checkout-action-button" type="submit" @disabled($departureBalance > 0.001)>{{ $booking->early_checkout_status === 'requested' ? 'Confirm request' : 'Check out' }}</button>
                                 </form>
@@ -407,7 +407,7 @@
                             </div>
                         </td></tr>
                     @empty
-                        <tr><td colspan="2" class="empty-copy">No departures are waiting today.</td></tr>
+                        <tr><td colspan="4" class="empty-copy">No departures are waiting today.</td></tr>
                     @endforelse
                     </tbody></table>
                 </div>
