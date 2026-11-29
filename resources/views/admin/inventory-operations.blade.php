@@ -66,7 +66,7 @@
             @empty<p>No items assigned yet. An admin can assign them from Inventory.</p>@endforelse
         </div></section>
     @elseif($section === 'operations')
-        <section class="panel ops-panel"><h2>New work order</h2><p>Choose a room and optionally block guest bookings for the work window. Manage existing blocks on <a href="{{ route('admin.rooms') }}">Rooms</a>.</p>
+        <section class="panel ops-panel"><h2>New work order</h2><p>Guest bookings are blocked during the selected work window. Manage existing blocks on <a href="{{ route('admin.rooms') }}">Rooms</a>.</p>
             <form class="ops-form" method="POST" action="{{ route('admin.room-operations.store') }}">@csrf
                 <fieldset class="ops-room-picker"><legend>Select a room</legend>
                     <div class="ops-room-grid">
@@ -96,12 +96,15 @@
                 </fieldset>
                 <label>Work needed<input name="notes" maxlength="500" value="{{ old('notes') }}" required></label>
                 <fieldset class="ops-room-picker">
-                    <legend>Booking availability</legend>
-                    <label class="ops-block-toggle"><input type="checkbox" name="block_room" value="1" @checked(old('block_room'))> Block room for this duration</label>
+                    <legend>Work duration</legend>
                     <div class="ops-form" data-block-schedule>
-                        <label>Start date and time (Manila)<input type="datetime-local" name="starts_at" value="{{ old('starts_at', \App\Support\PropertyTime::now()->ceilMinute()->format('Y-m-d\TH:i')) }}"></label>
-                        <label>Duration unit<select name="duration_unit"><option value="hours" @selected(old('duration_unit') !== 'days')>Hours</option><option value="days" @selected(old('duration_unit') === 'days')>Days</option></select></label>
-                        <label>Duration<input type="number" name="duration" min="0.5" max="720" step="0.5" value="{{ old('duration', 1) }}"></label>
+                        <fieldset class="ops-duration-unit"><legend>Duration unit</legend><div class="ops-work-types">
+                            @foreach(['hours' => 'Hours', 'days' => 'Days'] as $value => $label)
+                                <label class="ops-work-type"><input type="radio" name="duration_unit" value="{{ $value }}" @checked(old('duration_unit', 'hours') === $value) required>{{ $label }}</label>
+                            @endforeach
+                        </div></fieldset>
+                        <label>Duration<input type="number" name="duration" min="0.5" max="720" step="0.5" value="{{ old('duration', 1) }}" required></label>
+                        <label><span data-start-caption>Start date and time (Manila)</span><input type="{{ old('duration_unit') === 'days' ? 'date' : 'datetime-local' }}" name="starts_at" value="{{ old('starts_at') }}" required></label>
                     </div>
                     <output data-block-end aria-live="polite"></output>
                 </fieldset>

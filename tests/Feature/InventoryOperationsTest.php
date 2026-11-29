@@ -30,18 +30,21 @@ test('stock moves atomically and inspection issues appear in reports', function 
     $this->assertDatabaseHas('room_inventory', ['inventory_item_id' => $chairs, 'quantity' => 2]);
 });
 
-test('housekeeping tracks repair jobs without gaining inventory access or blocking the room', function () {
+test('housekeeping schedules work and room blocks without gaining inventory access', function () {
     $staff = User::factory()->create(['staff_role' => 'housekeeping']);
     $room = Room::create(['name' => 'Repair test room', 'slug' => 'repair-test-room', 'room_type' => 'Fan room',
         'description' => 'Test', 'beds' => 1, 'guests' => 2, 'price_per_night' => 450, 'rate_label' => 'per stay', 'is_active' => true]);
     $this->actingAsStaff($staff)->get(route('admin.inventory'))->assertForbidden();
     $this->get(route('admin.room-operations'))->assertOk();
-    $this->post(route('admin.room-operations.store'), ['room_id' => $room->id, 'kind' => 'repair', 'notes' => 'Replace lamp'])->assertRedirect();
+    $jobDate = \App\Support\PropertyTime::now()->addDays(3)->startOfDay();
+    $this->post(route('admin.room-operations.store'), ['room_id' => $room->id, 'kind' => 'repair', 'notes' => 'Replace lamp',
+        'starts_at' => $jobDate->toDateString(), 'duration_unit' => 'days', 'duration' => 2])->assertRedirect()->assertSessionHasNoErrors();
     $job = DB::table('room_work_orders')->where('room_id', $room->id)->value('id');
     $this->patch(route('admin.room-operations.update', $job), ['status' => 'in_progress'])->assertRedirect();
     $this->patch(route('admin.room-operations.update', $job), ['status' => 'complete'])->assertRedirect();
     $this->assertDatabaseHas('room_work_orders', ['id' => $job, 'status' => 'complete']);
-    $this->assertDatabaseMissing('room_blocks', ['room_id' => $room->id]);
+    $this->assertDatabaseHas('room_blocks', ['room_id' => $room->id, 'starts_at' => $jobDate->toDateTimeString(),
+        'ends_at' => $jobDate->copy()->addDays(2)->toDateTimeString()]);
     $start = \App\Support\PropertyTime::now()->addDay();
     $this->patch(route('admin.rooms.status', $room), ['operational_status' => 'cleaning',
         'operational_starts_at' => $start->format('Y-m-d H:i:s'), 'operational_until' => $start->copy()->addHour()->format('Y-m-d H:i:s')])->assertRedirect();

@@ -120,23 +120,23 @@ class InventoryOperationsController extends Controller
 
     public function createJob(Request $request)
     {
-        $block = $request->boolean('block_room');
+        $days = $request->input('duration_unit') === 'days';
+        $format = $days ? 'Y-m-d' : 'Y-m-d\TH:i';
         $data = $request->validate(['room_id' => ['required', \Illuminate\Validation\Rule::exists('rooms', 'id')->where('is_active', true)],
             'kind' => 'required|in:cleaning,maintenance,repair', 'notes' => 'required|string|max:500']);
-        $schedule = $block ? $request->validate([
-            'starts_at' => 'required|date_format:Y-m-d\TH:i',
+        $schedule = $request->validate([
+            'starts_at' => 'required|date_format:'.$format,
             'duration_unit' => 'required|in:hours,days',
             'duration' => $request->input('duration_unit') === 'days'
                 ? 'required|integer|min:1|max:30' : 'required|numeric|min:0.5|max:720|multiple_of:0.5',
-        ]) : null;
+        ]);
 
-        DB::transaction(function () use ($request, $data, $schedule) {
-            if ($schedule) {
+        DB::transaction(function () use ($request, $data, $schedule, $format, $days) {
                 $room = Room::whereKey($data['room_id'])->where('is_active', true)->lockForUpdate()->firstOrFail();
-                $start = Carbon::createFromFormat('!Y-m-d\TH:i', $schedule['starts_at'], 'UTC');
+                $start = Carbon::createFromFormat('!'.$format, $schedule['starts_at'], 'UTC');
                 $end = $start->copy()->addMinutes((int) ($schedule['duration'] * ($schedule['duration_unit'] === 'days' ? 1440 : 60)));
                 if ($start->lt(PropertyTime::now()->startOfMinute())) {
-                    throw ValidationException::withMessages(['starts_at' => 'Choose a start time of now or later (Manila time).']);
+                    throw ValidationException::withMessages(['starts_at' => $days ? 'Choose a future date for a full-day block (Manila time).' : 'Choose a start time of now or later (Manila time).']);
                 }
                 if ($room->bookings()->blocking()->overlapping($start, $end, includeCleaning: false)->exists()
                     || $room->blocks()->overlapping($start, $end)->exists()) {
@@ -145,12 +145,11 @@ class InventoryOperationsController extends Controller
                 RoomBlock::create(['room_id' => $room->id, 'status' => $data['kind'] === 'cleaning' ? 'cleaning' : 'maintenance',
                     'starts_at' => $start, 'ends_at' => $end, 'notes' => \Illuminate\Support\Str::limit($data['notes'], 255, ''),
                     'created_by' => $request->user()->id]);
-            }
             DB::table('room_work_orders')->insert($data + ['status' => 'pending', 'updated_by' => $request->user()->id,
                 'created_at' => now(), 'updated_at' => now()]);
         });
 
-        return back()->with('success', $block ? 'Work order created and room block scheduled.' : 'Work order created.');
+        return back()->with('success', 'Work order created and room block scheduled.');
     }
 
     public function updateJob(Request $request, int $job)

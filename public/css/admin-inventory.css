@@ -30,9 +30,7 @@ html.dark-mode .ops-page .ops-work-type:has(input:checked) { background: #452a17
 .ops-page .ops-room-choice[data-status="reserved"] { --room-accent: #bd780b; }
 .ops-page .ops-room-choice input { position: absolute; inset: 8px 8px auto auto; width: 15px; min-height: 0; height: 15px; margin: 0; opacity: 0; }
 .ops-room-tile { display: grid; gap: 10px; min-height: 101px; padding: 11px 13px; border: 1px solid var(--line); border-top: 4px solid var(--room-accent); border-radius: 11px; background: #fffaf4; color: #2b211b; }
-.ops-page .ops-block-toggle { display: flex; align-items: center; gap: 8px; min-height: 44px; }
-.ops-page .ops-block-toggle input { width: 18px; min-height: 18px; accent-color: #914507; }
-.ops-page [data-block-schedule][hidden] { display: none; }
+.ops-duration-unit { min-width: 0; border: 0; padding: 0; margin: 0; }
 .ops-page [data-block-end] { display: block; margin-top: 6px; }
 html.dark-mode .ops-room-tile { background: #2b2019; color: #fff8f1; }
 .ops-room-top { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 4px; }
