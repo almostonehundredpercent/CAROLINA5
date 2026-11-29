@@ -94,7 +94,10 @@
                                             <label class="ops-inspection-choice" data-result="{{ $value }}"><input type="checkbox" name="details[{{ $key }}][status]" value="{{ $value }}" @checked(old("details.$key.status", $checkup->details[$key]['status'] ?? '') === $value)><span>{{ $caption }}</span></label>
                                         @endforeach
                                     </div>
-                                    <input name="details[{{ $key }}][notes]" aria-label="{{ $label }} notes" placeholder="Issue notes (optional)" maxlength="500" value="{{ old("details.$key.notes", $checkup->details[$key]['notes'] ?? '') }}">
+                                    <details class="ops-item-notes" @if(old("details.$key.notes", $checkup->details[$key]['notes'] ?? '')) open @endif>
+                                        <summary>Add notes (optional)</summary>
+                                        <input name="details[{{ $key }}][notes]" aria-label="{{ $label }} notes" placeholder="Describe the issue or comment" maxlength="500" value="{{ old("details.$key.notes", $checkup->details[$key]['notes'] ?? '') }}">
+                                    </details>
                                 </div>
                             @endforeach
                             </fieldset>

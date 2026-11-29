@@ -284,3 +284,8 @@ html.dark-mode .ops-inspection-choice[data-result="na"]:has(input:checked){backg
 .ops-page .ops-issue-checklist .ops-inspection-choice input{width:20px;height:20px;min-height:20px}
 .ops-page .ops-issue-checklist .ops-resupply-quantity{font-size:.82rem}
 .ops-page .ops-issue-checklist .ops-resupply-quantity select{min-height:44px;font-size:.95rem}
+.ops-page .ops-detailed-check .ops-inspection-choice{min-height:42px;padding:8px 10px;font-size:.85rem;gap:8px}
+.ops-page .ops-detailed-check .ops-inspection-choice input{width:21px;height:21px;min-height:21px}
+.ops-page .ops-item-notes summary{padding:7px 0;font-size:.8rem;font-weight:600;color:var(--muted);min-height:32px;box-sizing:border-box}
+.ops-item-notes[open] summary{margin-bottom:5px}
+.ops-item-notes input{margin-bottom:3px}
