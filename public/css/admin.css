@@ -6613,3 +6613,10 @@ html.dark-mode .admin-main .carol-action-result {
 .admin-main .detail-card .detail-payment-form{margin:0;gap:9px}
 .admin-main .detail-card .payment-ledger{margin-top:8px;gap:10px}
 .admin-main .detail-card :is(dd,p){overflow-wrap:anywhere}
+.admin-main .detail-grid{display:block;columns:2;column-gap:16px}
+.admin-main .detail-grid > .detail-card{break-inside:avoid;page-break-inside:avoid;margin:0 0 16px;display:inline-grid;width:100%;box-sizing:border-box;vertical-align:top}
+.admin-main .detail-card .detail-payment-form{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.admin-main .detail-card .detail-payment-form > :is(button,p){grid-column:1/-1}
+.admin-main .detail-card .detail-payment-form :is(input,select,textarea){box-sizing:border-box}
+@media(max-width:900px){.admin-main .detail-grid{columns:1}}
+@media(max-width:500px){.admin-main .detail-card .detail-payment-form{grid-template-columns:1fr}}
