@@ -90,7 +90,7 @@
                 <article class="frontdesk-metric"><span class="frontdesk-metric-icon" aria-hidden="true">✓</span><p>Rooms ready</p><strong>{{ $roomStatusCounts['available'] }}</strong><small>Available right now</small></article>
             </div>
 
-            <div class="frontdesk-feature-grid">
+            <div class="frontdesk-feature-grid{{ $canSeeDecisionSupport ? ' has-recommendation' : '' }}">
                 <section class="frontdesk-feature frontdesk-attention">
                     <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">!</span><div><p class="admin-kicker">SHIFT PRIORITIES</p><h2>Needs attention</h2></div></div>
                     <div class="frontdesk-priority-list">
@@ -116,10 +116,14 @@
                     <p class="today-panel-note">Held arrivals count here before staff records the guest’s check-in.</p>
                     <a class="frontdesk-text-link" href="{{ route('admin.rooms') }}">View all rooms <span aria-hidden="true">→</span></a>
                 </section>
+                @if($canSeeDecisionSupport)
+                    <section class="frontdesk-feature frontdesk-carol">
+                        <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">✦</span><div><p class="admin-kicker">CAROL · DECISION SUPPORT</p><h2>Recommendation</h2></div></div>
+                        @include('admin.partials.carol-recommendation-deck', ['signals' => $carolSignals ?? collect(), 'paymentReminderEnabled' => $carolPaymentReminderEnabled])
+                    </section>
+                @endif
             </div>
-
             @if($canSeeDecisionSupport)
-            <div class="frontdesk-secondary-grid">
                 <section class="frontdesk-feature frontdesk-activity">
                     <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">◷</span><div><p class="admin-kicker">LATEST UPDATES</p><h2>Recent activity</h2></div></div>
                     @forelse($recentActivity as $activity)
@@ -128,11 +132,6 @@
                         <p class="frontdesk-empty">No recent activity recorded.</p>
                     @endforelse
                 </section>
-                <section class="frontdesk-feature frontdesk-carol">
-                    <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">✦</span><div><p class="admin-kicker">CAROL · DECISION SUPPORT</p><h2>Recommendation</h2></div></div>
-                    @include('admin.partials.carol-recommendation-deck', ['signals' => $carolSignals ?? collect(), 'paymentReminderEnabled' => $carolPaymentReminderEnabled])
-                </section>
-            </div>
             @endif
         </section>
 
