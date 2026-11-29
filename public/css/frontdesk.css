@@ -386,3 +386,8 @@ html.dark-mode .shift-details-table .shift-payment-status{border-color:#8c5148;b
 html.dark-mode .shift-details-table .shift-payment-status.is-paid{border-color:#477358;background:#223d2d;color:#b8ebc8}
 .shift-room-payment{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .frontdesk-page .shift-details-table .shift-room-payment .shift-payment-status{margin-top:0}
+.frontdesk-page :is(#shift-arrivals,#shift-in-house,#shift-departures) .shift-details-table{table-layout:fixed;min-width:1050px}
+.frontdesk-page :is(#shift-arrivals,#shift-in-house,#shift-departures) .shift-details-table :is(th,td):nth-child(1){width:28%}
+.frontdesk-page :is(#shift-arrivals,#shift-in-house,#shift-departures) .shift-details-table :is(th,td):nth-child(2){width:16%}
+.frontdesk-page :is(#shift-arrivals,#shift-in-house,#shift-departures) .shift-details-table :is(th,td):nth-child(3){width:30%}
+.frontdesk-page :is(#shift-arrivals,#shift-in-house,#shift-departures) .shift-details-table :is(th,td):nth-child(4){width:26%}
