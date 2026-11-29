@@ -51,8 +51,9 @@
             }
         });
     });
-    document.querySelectorAll('.frontdesk-priority-row[href^="#"]').forEach(link => {
-        link.addEventListener('click', () => {
+    document.querySelectorAll('.frontdesk-priority-row[href^="#"], .frontdesk-metric[href^="#"]').forEach(link => {
+        link.addEventListener('click', event => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
             const index = tabs.findIndex(tab => tab.hash === link.hash);
             if (index >= 0) select(index);
         });

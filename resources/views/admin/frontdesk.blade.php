@@ -84,10 +84,10 @@
 
         <section class="frontdesk-summary" aria-label="Today's overview">
             <div class="frontdesk-metrics">
-                <article class="frontdesk-metric"><span class="frontdesk-metric-icon" aria-hidden="true">↗</span><p>Arrivals</p><strong>{{ $arrivals->count() }}</strong><small>Awaiting check-in</small></article>
-                <article class="frontdesk-metric"><span class="frontdesk-metric-icon" aria-hidden="true">⌂</span><p>In house</p><strong>{{ $activeStays->count() }}</strong><small>Active stays</small></article>
-                <article class="frontdesk-metric"><span class="frontdesk-metric-icon" aria-hidden="true">↗</span><p>Departures</p><strong>{{ $departures->count() }}</strong><small>Due today</small></article>
-                <article class="frontdesk-metric"><span class="frontdesk-metric-icon" aria-hidden="true">✓</span><p>Rooms ready</p><strong>{{ $roomStatusCounts['available'] }}</strong><small>Available right now</small></article>
+                <a class="frontdesk-metric" href="#shift-arrivals"><span class="frontdesk-metric-icon" aria-hidden="true">↗</span><p>Arrivals</p><strong>{{ $arrivals->count() }}</strong><small>Awaiting check-in</small></a>
+                <a class="frontdesk-metric" href="#shift-in-house"><span class="frontdesk-metric-icon" aria-hidden="true">⌂</span><p>In house</p><strong>{{ $activeStays->count() }}</strong><small>Active stays</small></a>
+                <a class="frontdesk-metric" href="#shift-departures"><span class="frontdesk-metric-icon" aria-hidden="true">↗</span><p>Departures</p><strong>{{ $departures->count() }}</strong><small>Due today</small></a>
+                <a class="frontdesk-metric" href="{{ route('admin.rooms') }}"><span class="frontdesk-metric-icon" aria-hidden="true">✓</span><p>Rooms ready</p><strong>{{ $roomStatusCounts['available'] }}</strong><small>Available right now</small></a>
             </div>
 
             <div class="frontdesk-feature-grid{{ $canSeeDecisionSupport ? ' has-recommendation' : '' }}">

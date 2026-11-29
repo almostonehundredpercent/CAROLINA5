@@ -148,6 +148,9 @@ html:not(.dark-mode) .frontdesk-page .admin-sidebar .admin-logout .logout-button
 }
 
 .frontdesk-metric { position: relative; padding: 19px 21px 17px; }
+a.frontdesk-metric { display: block; text-decoration: none; }
+a.frontdesk-metric:hover { border-color: #c97900; }
+a.frontdesk-metric:focus-visible { outline: 2px solid #c97900; outline-offset: 3px; }
 .frontdesk-metric p { margin: 0 0 8px; color: var(--frontdesk-muted); font-size: .9rem; font-weight: 650; }
 .frontdesk-metric strong { display: block; color: var(--frontdesk-ink); font-size: clamp(1.85rem, 3vw, 2.5rem); line-height: 1; letter-spacing: -.04em; }
 .frontdesk-metric small { display: block; margin-top: 9px; color: var(--frontdesk-muted); font-size: .78rem; }
