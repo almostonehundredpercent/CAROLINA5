@@ -17,6 +17,13 @@ html.dark-mode .ops-page :is(input, select) { background: #211914; color: #fff8f
 .ops-page .ops-nav [aria-current] { font-weight: 750; text-decoration: underline; text-underline-offset: 4px; }
 .ops-room-picker { grid-column: 1 / -1; min-width: 0; margin: 0 0 4px; padding: 0; border: 0; }
 .ops-room-picker legend { margin-bottom: 8px; font-weight: 750; }
+.ops-work-types { display: flex; flex-wrap: wrap; gap: 8px; }
+.ops-page .ops-work-type { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 9px; background: #fffaf4; color: #2b211b; cursor: pointer; }
+html.dark-mode .ops-page .ops-work-type { background: #2b2019; color: #fff8f1; }
+.ops-page .ops-work-type input { width: 16px; height: 16px; min-height: 0; margin: 0; accent-color: #914507; }
+.ops-page .ops-work-type:hover { border-color: #c97900; }
+.ops-page .ops-work-type:has(input:checked) { background: #fff0dc; border-color: #b96917; color: #713805; }
+html.dark-mode .ops-page .ops-work-type:has(input:checked) { background: #452a17; border-color: #d99349; color: #ffe1b8; }
 .ops-room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr)); gap: 12px; }
 .ops-page .ops-room-choice { position: relative; display: block; cursor: pointer; --room-accent: #b34537; }
 .ops-page .ops-room-choice[data-status="available"] { --room-accent: #398656; }

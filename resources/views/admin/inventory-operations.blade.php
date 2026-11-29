@@ -84,7 +84,16 @@
                         @endforelse
                     </div>
                 </fieldset>
-                <label>Work type<select name="kind"><option value="cleaning">Cleaning</option><option value="maintenance">Maintenance</option><option value="repair">Repair</option></select></label>
+                <fieldset class="ops-room-picker"><legend>Work type</legend>
+                    <div class="ops-work-types">
+                        @foreach(['cleaning' => 'Cleaning', 'maintenance' => 'Maintenance', 'repair' => 'Repair'] as $value => $label)
+                            <label class="ops-work-type">
+                                <input type="radio" name="kind" value="{{ $value }}" @checked(old('kind', 'cleaning') === $value) required>
+                                <span>{{ $label }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                </fieldset>
                 <label>Work needed<input name="notes" maxlength="500" value="{{ old('notes') }}" required></label>
                 <fieldset class="ops-room-picker">
                     <legend>Booking availability</legend>
