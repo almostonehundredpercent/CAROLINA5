@@ -384,3 +384,5 @@ html.dark-mode .frontdesk-page .today-maintenance-label{border-color:#805d30;bac
 .frontdesk-page .shift-details-table .shift-payment-status.is-paid{border-color:#a6cfb2;background:#eaf5ed;color:#23653b}
 html.dark-mode .shift-details-table .shift-payment-status{border-color:#8c5148;background:#462923;color:#ffd0c5}
 html.dark-mode .shift-details-table .shift-payment-status.is-paid{border-color:#477358;background:#223d2d;color:#b8ebc8}
+.shift-room-payment{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.frontdesk-page .shift-details-table .shift-room-payment .shift-payment-status{margin-top:0}
