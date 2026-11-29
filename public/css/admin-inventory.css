@@ -319,3 +319,4 @@ html.dark-mode .ops-inspection-choice[data-result="na"]:has(input:checked){backg
 html.dark-mode .ops-quantity-picker summary,html.dark-mode .ops-quantity-options{background:#2b2019;color:#fff8ef}
 html.dark-mode .ops-quantity-options span{color:#fff8ef}
 html.dark-mode .ops-quantity-options label:hover span,html.dark-mode .ops-quantity-options input:checked+span{background:#51351d;color:#ffda9e}
+.ops-page .ops-checkup-form > button[value="complete"]{grid-column:1/-1;justify-self:center;min-width:min(100%,320px);min-height:50px;padding:12px 24px;font-size:1rem;margin-top:6px}
