@@ -380,7 +380,7 @@ html:not(.dark-mode) .frontdesk-page .admin-sidebar .admin-logout .logout-button
 html.dark-mode .frontdesk-page .today-arrival-status.is-overdue{border-color:#865141;background:#482c23;color:#ffceba}
 .frontdesk-page .today-maintenance-label{display:inline-flex;align-items:center;max-width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid #e3be86;border-radius:7px;background:#fff3df;color:#885006;font-size:.78rem;font-weight:750;letter-spacing:0;line-height:1.4;text-transform:none;white-space:normal}
 html.dark-mode .frontdesk-page .today-maintenance-label{border-color:#805d30;background:#42301b;color:#ffda9c}
-.shift-details-table .shift-payment-status{display:table;margin-top:8px;padding:7px 10px;border:1px solid #e1aca4;border-radius:7px;background:#fff0ec;color:#963729;font-size:.84rem;font-weight:750;line-height:1.4}
-.shift-details-table .shift-payment-status.is-paid{border-color:#a6cfb2;background:#eaf5ed;color:#23653b}
+.frontdesk-page .shift-details-table .shift-payment-status{display:inline-flex;align-items:center;max-width:100%;box-sizing:border-box;margin-top:8px;padding:7px 10px;border:1px solid #e1aca4;border-radius:7px;background:#fff0ec;color:#963729;font-size:.78rem;font-weight:750;letter-spacing:0;line-height:1.4;text-transform:none;white-space:normal;text-decoration:none}
+.frontdesk-page .shift-details-table .shift-payment-status.is-paid{border-color:#a6cfb2;background:#eaf5ed;color:#23653b}
 html.dark-mode .shift-details-table .shift-payment-status{border-color:#8c5148;background:#462923;color:#ffd0c5}
 html.dark-mode .shift-details-table .shift-payment-status.is-paid{border-color:#477358;background:#223d2d;color:#b8ebc8}
