@@ -168,6 +168,23 @@ class InventoryOperationsController extends Controller
         DB::transaction(function () use ($request, $checkup, $data, $status, $complete) {
             $locked = CheckoutRoomCheckup::whereKey($checkup->id)->lockForUpdate()->firstOrFail();
             abort_if($locked->completed_at, 422, 'This checkup is already complete.');
+            if ($complete) {
+                $names = ['Towels' => 'Towel', 'Hygiene kits' => 'Hygiene kit', 'Bottled water' => 'Bottled mineral water', 'Tissue' => 'Tissue'];
+                foreach ($names as $label => $name) {
+                    if (!in_array($label, $request->input('resupply', []), true)) continue;
+                    $amount = (int) ($data['details']['_resupply_quantities'][$label] ?? 0);
+                    if ($amount < 1) throw ValidationException::withMessages(['resupply' => 'Choose a quantity for '.$label.'.']);
+                    $item = DB::table('inventory_items')->whereIn('name', [$name, $label])->orderBy('id')->lockForUpdate()->first();
+                    if (!$item) throw ValidationException::withMessages(['resupply' => $label.' is not registered in inventory.']);
+                    $reserved = DB::table('booking_supplies')->where('inventory_item_id', $item->id)->whereNull('deducted')->sum('quantity');
+                    if ($item->stock - $amount < $reserved) throw ValidationException::withMessages(['resupply' => 'Not enough unreserved stock for '.$label.'.']);
+                    DB::table('inventory_items')->where('id', $item->id)->decrement('stock', $amount);
+                    $key = ['room_id' => $locked->room_id, 'inventory_item_id' => $item->id];
+                    $existing = DB::table('room_inventory')->where($key)->lockForUpdate()->first();
+                    DB::table('room_inventory')->updateOrInsert($key, ['quantity' => ($existing->quantity ?? 0) + $amount]);
+                    $this->movement($request, $item->id, $locked->room_id, -$amount, 'Checkup #'.$locked->id.' replenishment');
+                }
+            }
             $locked->update($status + ['details' => $data['details'], 'findings' => $data['findings'] ?? null, 'resupply' => $data['resupply'] ?? null]
                 + ($complete ? ['completed_at' => now(), 'completed_by' => $request->user()->id] : []));
         });

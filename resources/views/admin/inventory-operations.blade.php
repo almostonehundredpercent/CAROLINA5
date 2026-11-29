@@ -129,12 +129,7 @@
                 @if($checkup->findings && \App\Support\AdminPermissions::allows(auth()->user(), 'room_operations'))
                     <a class="ops-link" href="{{ route('admin.room-operations', ['kind' => 'repair', 'room_id' => $room->id, 'notes' => $checkup->findings]) }}#new-work-order">Schedule repair from findings</a>
                 @endif
-                <nav class="ops-nav">
-                    <a class="ops-link" href="{{ route('admin.room-operations') }}#checkout-supply-returns">Return unopened supplies</a>
-                    @if(\App\Support\AdminPermissions::allows(auth()->user(), 'inventory'))
-                        <a class="ops-link" href="{{ route('admin.inventory') }}">Record stock movement</a>
-                    @endif
-                </nav>
+                <p>Unselected supplies remain in the room. Selected quantities are transferred from stockroom inventory when this checkup is completed.</p>
             </section>
         @endif
         <section class="panel ops-panel"><h2>Room inspection</h2><p>Count every item physically present, including broken items. Missing quantities are calculated from the assigned count.</p><div class="ops-list">
