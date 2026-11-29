@@ -251,10 +251,10 @@
 
         <div class="frontdesk-details-heading"><div><p class="admin-kicker">FRONT DESK</p><h2>Shift details</h2></div>
             <nav class="shift-jump" aria-label="Shift details" data-shift-tabs>
-                <a href="#shift-arrivals">Arrivals <b>{{ $arrivals->count() }}</b></a>
-                <a href="#shift-in-house">In house <b>{{ $activeStays->count() }}</b></a>
-                <a href="#shift-departures">Departures <b>{{ $departures->count() }}</b></a>
-                <a href="#shift-operations">Room operations <b>{{ $roomOperationBlocks->count() }}</b></a>
+                <a class="shift-tab" href="#shift-arrivals">Arrivals <b>{{ $arrivals->count() }}</b></a>
+                <a class="shift-tab" href="#shift-in-house">In house <b>{{ $activeStays->count() }}</b></a>
+                <a class="shift-tab" href="#shift-departures">Departures <b>{{ $departures->count() }}</b></a>
+                <a class="shift-tab" href="#shift-operations">Room operations <b>{{ $roomOperationBlocks->count() }}</b></a>
             </nav>
         </div>
 
