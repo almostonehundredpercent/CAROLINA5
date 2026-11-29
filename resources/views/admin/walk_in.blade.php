@@ -34,7 +34,7 @@
                 <input type="hidden" name="hours" id="walkin-hours" value="{{ old('hours') }}">
                 <input type="hidden" name="cooling_type" id="walkin-cooling" value="{{ old('cooling_type') }}">
                 <input type="hidden" name="guests" id="walkin-guests" value="{{ old('guests') }}">
-                <input type="hidden" name="check_in" id="walkin-check-in" value="{{ old('check_in') }}">
+                <input type="hidden" name="check_in" id="walkin-check-in" value="{{ $walkInPricingData['today'] }}">
                 <input type="hidden" name="check_in_time" id="walkin-check-in-time" value="{{ old('check_in_time') }}">
 
                 <section class="walkin-section">
@@ -50,7 +50,7 @@
                             <div class="walkin-choice-panel-heading"><strong>Select a room</strong><button type="button" data-close-room-options>Close</button></div>
                             <div class="walkin-room-options" role="group" aria-label="Rooms">
                                 @foreach($rooms as $room)
-                                    <button class="walkin-room-option" type="button" data-room-option data-room-id="{{ $room->id }}" data-room-name="{{ $room->name }}" data-room-type="{{ $room->room_type ?: 'Room' }}" data-room-guests="{{ $room->booking_guest_limit }}" aria-pressed="false">
+                                    <button class="walkin-room-option" type="button" data-room-option data-room-id="{{ $room->id }}" data-room-name="{{ $room->name }}" data-room-type="{{ $room->room_type ?: 'Room' }}" data-room-guests="{{ $room->booking_guest_limit }}" data-promo-quote-url="{{ route('rooms.promos.quote', ['room' => $room->slug]) }}" aria-pressed="false">
                                         <strong>{{ $room->name }}</strong>
                                         <small>{{ $room->room_type ?: 'Room' }} · up to {{ $room->booking_guest_limit }} guests</small>
                                     </button>
@@ -81,27 +81,30 @@
                 <section class="walkin-section walkin-time-section" id="walkin-arrival-section" hidden>
                     <div class="walkin-section-heading">
                         <span class="walkin-step">4</span>
-                        <div><h2>Select date and time</h2><p>Checkout is calculated from the selected rate.</p></div>
+                        <div><h2>Select check-in time</h2><p>Walk-ins use today's date. Checkout is calculated from the selected rate.</p></div>
                     </div>
                     <div class="walkin-date-time-buttons">
                         <div class="walkin-date-time-field">
                             <span class="walkin-field-title">Check-in date</span>
-                            <button class="walkin-choice-trigger" id="walkin-date-trigger" type="button" aria-expanded="false" aria-controls="walkin-calendar"><span id="walkin-date-copy">Choose a date</span><span class="walkin-chevron" aria-hidden="true">⌄</span></button>
-                            <div class="walkin-choice-panel walkin-calendar" id="walkin-calendar" hidden>
-                                <div class="walkin-calendar-heading"><button type="button" id="walkin-calendar-prev" aria-label="Previous month">‹</button><strong id="walkin-calendar-month" aria-live="polite"></strong><button type="button" id="walkin-calendar-next" aria-label="Next month">›</button></div>
-                                <div class="walkin-calendar-week" aria-hidden="true"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
-                                <div class="walkin-calendar-days" id="walkin-calendar-days" role="group" aria-label="Choose check-in date"></div>
-                            </div>
+                            <strong class="walkin-current-date" id="walkin-date-copy">{{ \Carbon\Carbon::parse($walkInPricingData['today'])->locale('en_PH')->isoFormat('ddd, MMM D, YYYY') }}</strong>
                         </div>
                         <div class="walkin-date-time-field">
                             <span class="walkin-field-title">Check-in time</span>
-                            <button class="walkin-choice-trigger" id="walkin-time-trigger" type="button" aria-expanded="false" aria-controls="walkin-time-options" disabled><span id="walkin-time-copy">Choose a time</span><span class="walkin-chevron" aria-hidden="true">⌄</span></button>
+                            <button class="walkin-choice-trigger" id="walkin-time-trigger" type="button" aria-expanded="false" aria-controls="walkin-time-options"><span id="walkin-time-copy">Choose a time</span><span class="walkin-chevron" aria-hidden="true">⌄</span></button>
                             <div class="walkin-choice-panel walkin-time-options" id="walkin-time-options" role="group" aria-label="Choose check-in time" hidden></div>
                         </div>
                     </div>
                 </section>
 
                 <div class="walkin-finish" id="walkin-finish-section" hidden>
+                    <section class="walkin-optional-details" aria-labelledby="walkin-promo-label">
+                        <div class="walkin-optional-heading"><strong id="walkin-promo-label"><label for="walkin-promo-code">Promo code</label></strong><span>Optional</span></div>
+                        <div class="walkin-promo-entry">
+                            <div class="walkin-field"><input id="walkin-promo-code" name="promo_code" value="{{ old('promo_code') }}" maxlength="40" placeholder="Enter promo code" autocomplete="off" spellcheck="false" aria-describedby="walkin-promo-message"></div>
+                            <button class="walkin-choice-trigger" id="walkin-apply-promo" type="button">Apply</button>
+                        </div>
+                        <p class="walkin-promo-message" id="walkin-promo-message" role="status"></p>
+                    </section>
                     <section class="walkin-summary" aria-live="polite">
                         <div class="walkin-summary-item"><span>Suggested checkout</span><strong id="walkin-checkout">—</strong></div>
                         <div class="walkin-summary-total"><span>Estimated total</span><strong id="walkin-total">—</strong><small id="walkin-total-copy"></small></div>

@@ -132,6 +132,15 @@
     .promo-entry[open]>summary { border-radius:8px 8px 0 0; }
     .promo-entry>summary:hover { background:var(--surface); }
     .promo-entry>summary:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+    .promo-offer { flex-wrap:wrap; }
+    .promo-offer-actions { display:flex; min-width:0; flex-wrap:wrap; align-items:center; gap:8px; }
+    .promo-offer-actions code { overflow-wrap:anywhere; }
+    .promo-copy-button { min-height:36px; padding:0 10px; border:1px solid var(--line); border-radius:7px; background:var(--paper); color:var(--ink); font:inherit; font-size:.8rem; font-weight:700; cursor:pointer; }
+    .promo-copy-button:hover { border-color:var(--gold); }
+    .promo-copy-button:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+    .promo-copy-status { color:var(--ink); }
+    .promo-copy-status:empty { position:absolute; }
+    @media(max-width:520px) { .promo-copy-button { min-height:44px; } }
     .dark-mode .promo-entry>summary { background:var(--deep); }
     .dark-mode .promo-entry[open] { background:var(--deep); }
     .dark-mode .promo-entry>summary::after { color:#FFE6C2; }
@@ -269,8 +278,15 @@
                     <summary>Promo code <span>Optional</span></summary>
                     <div class="promo-entry-body">
                     @foreach($roomPromos as $availablePromo)
-                        <div class="promo-offer"><span><b>{{ $availablePromo->name }}</b><br><small>{{ $availablePromo->description }}</small></span><code>{{ $availablePromo->code }}</code></div>
+                        <div class="promo-offer">
+                            <span><b>{{ $availablePromo->name }}</b><br><small>{{ $availablePromo->description }}</small></span>
+                            <div class="promo-offer-actions">
+                                <code>{{ $availablePromo->code }}</code>
+                                <button type="button" class="promo-copy-button" data-copy-promo="{{ $availablePromo->code }}" aria-label="Copy promo code {{ $availablePromo->code }}">Copy</button>
+                            </div>
+                        </div>
                     @endforeach
+                    <p class="promo-message promo-copy-status" role="status"></p>
                     <div class="promo-entry-row"><input id="promo-code" name="promo_code" value="{{ old('promo_code') }}" maxlength="40" placeholder="Enter promo code" autocomplete="off"><button id="apply-promo" type="button">Apply</button></div>
                     <p class="promo-message" id="promo-message" role="status" aria-live="polite">Choose your stay, enter a code, then tap Apply to see the discounted total.</p>
                     </div>
@@ -701,6 +717,34 @@ document.addEventListener('DOMContentLoaded', () => {
     const form = section.closest('form'), input = document.getElementById('promo-code'), button = document.getElementById('apply-promo'), message = document.getElementById('promo-message');
     const money = value => Number(value).toLocaleString('en-PH', { style: 'currency', currency: 'PHP' });
     const resetMessage = () => { message.className = 'promo-message'; message.textContent = input.value.trim() ? 'Stay details changed. Tap Apply to refresh this promo.' : 'Choose your stay, enter a code, then tap Apply to see the discounted total.'; };
+    const copyStatus = section.querySelector('.promo-copy-status');
+    section.querySelectorAll('[data-copy-promo]').forEach(copyButton => {
+        copyButton.addEventListener('click', async () => {
+            const code = copyButton.dataset.copyPromo;
+            try {
+                if (navigator.clipboard?.writeText) {
+                    await navigator.clipboard.writeText(code);
+                } else {
+                    const field = document.createElement('textarea');
+                    field.value = code;
+                    field.readOnly = true;
+                    field.style.position = 'fixed';
+                    field.style.opacity = '0';
+                    document.body.append(field);
+                    try {
+                        field.select();
+                        if (!document.execCommand('copy')) throw new Error('Clipboard unavailable');
+                    } finally {
+                        field.remove();
+                        copyButton.focus({ preventScroll: true });
+                    }
+                }
+                copyStatus.textContent = `Copied ${code} to clipboard.`;
+            } catch {
+                copyStatus.textContent = `Could not copy ${code}. Select the code to copy it manually.`;
+            }
+        });
+    });
     button.addEventListener('click', async () => {
         const code = input.value.trim().toUpperCase();
         input.value = code;

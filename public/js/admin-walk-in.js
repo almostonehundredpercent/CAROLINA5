@@ -23,36 +23,32 @@
     const capacityCopy = document.getElementById('walkin-capacity-copy');
     const checkInDate = document.getElementById('walkin-check-in');
     const checkInTime = document.getElementById('walkin-check-in-time');
-    const dateTrigger = document.getElementById('walkin-date-trigger');
     const dateCopy = document.getElementById('walkin-date-copy');
-    const calendar = document.getElementById('walkin-calendar');
-    const calendarMonth = document.getElementById('walkin-calendar-month');
-    const calendarDays = document.getElementById('walkin-calendar-days');
-    const calendarPrevious = document.getElementById('walkin-calendar-prev');
-    const calendarNext = document.getElementById('walkin-calendar-next');
     const timeTrigger = document.getElementById('walkin-time-trigger');
     const timeCopy = document.getElementById('walkin-time-copy');
     const timeOptions = document.getElementById('walkin-time-options');
     const checkoutOutput = document.getElementById('walkin-checkout');
     const totalOutput = document.getElementById('walkin-total');
     const totalCopy = document.getElementById('walkin-total-copy');
+    const promoInput = document.getElementById('walkin-promo-code');
+    const promoButton = document.getElementById('walkin-apply-promo');
+    const promoMessage = document.getElementById('walkin-promo-message');
     const selectionError = document.getElementById('walkin-selection-error');
 
     const initialRoomId = roomInput.value;
     const initialHours = hoursInput.value;
     const initialCooling = coolingInput.value;
     const initialGuests = guestsInput.value;
-    const today = parseDate(pricingData.today);
     const [nowDatePart, nowTimePart = '00:00'] = String(pricingData.now || '').split(' ');
     const propertyNow = parseDate(nowDatePart || pricingData.today);
     const [propertyNowHour, propertyNowMinute = '00'] = nowTimePart.split(':');
     propertyNow.setHours(Number(propertyNowHour) || 0, Number(propertyNowMinute) || 0, 0, 0);
-    let calendarCursor = new Date(today.getFullYear(), today.getMonth(), 1);
     let selectedRoom = null;
     let selectedPackage = null;
     let roomCapacity = 0;
+    let promoRequest = null;
 
-    const money = amount => `₱${new Intl.NumberFormat('en-PH', { maximumFractionDigits: 0 }).format(amount)}`;
+    const money = amount => `₱${new Intl.NumberFormat('en-PH', { maximumFractionDigits: 2 }).format(amount)}`;
 
     function parseDate(value) {
         const [year, month, day] = String(value || '').split('-').map(Number);
@@ -63,10 +59,6 @@
         return new Date().getFullYear();
     }
 
-    function toIsoDate(date) {
-        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-    }
-
     function formatLongDate(value) {
         if (!value) return 'Choose a date';
         const date = parseDate(value);
@@ -74,7 +66,7 @@
     }
 
     function closePanels(except = null) {
-        [[roomPanel, roomTrigger], [calendar, dateTrigger], [timeOptions, timeTrigger]].forEach(([panel, trigger]) => {
+        [[roomPanel, roomTrigger], [timeOptions, timeTrigger]].forEach(([panel, trigger]) => {
             if (panel !== except) {
                 panel.hidden = true;
                 trigger.setAttribute('aria-expanded', 'false');
@@ -82,7 +74,14 @@
         });
     }
 
-    function updateSummary() {
+    function updateSummary(promo = null) {
+        if (!promo) {
+            promoRequest?.abort();
+            promoRequest = null;
+            promoButton.disabled = false;
+            promoMessage.textContent = promoInput.value.trim() ? 'Tap Apply to preview the discount.' : '';
+        }
+
         if (!selectedPackage || !guestsInput.value || !checkInDate.value || !checkInTime.value) {
             finishSection.hidden = true;
             return;
@@ -92,10 +91,14 @@
         const extraGuests = Math.max(0, guestCount - 2);
         const extraGuestRate = Number(pricingData.extraGuestRate || 0);
         const total = selectedPackage.rate + extraGuests * extraGuestRate;
-        totalOutput.textContent = money(total);
-        totalCopy.textContent = extraGuests
-            ? `${money(selectedPackage.rate)} package + ${extraGuests} extra guest${extraGuests === 1 ? '' : 's'} at ${money(extraGuestRate)} each.`
-            : 'The selected package includes up to 2 guests.';
+        totalOutput.textContent = money(promo?.total ?? total);
+        if (promo) {
+            totalCopy.textContent = `${money(promo.original)} before promo.`;
+        } else {
+            totalCopy.textContent = extraGuests
+                ? `${money(selectedPackage.rate)} package + ${extraGuests} extra guest${extraGuests === 1 ? '' : 's'} at ${money(extraGuestRate)} each.`
+                : 'The selected package includes up to 2 guests.';
+        }
 
         const [year, month, day] = checkInDate.value.split('-').map(Number);
         const [hour, minute] = checkInTime.value.split(':').map(Number);
@@ -115,6 +118,56 @@
         const time = checkOut.toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' });
         checkoutOutput.textContent = `${date} · ${time}`;
         finishSection.hidden = false;
+    }
+
+    async function applyPromo() {
+        const code = promoInput.value.trim().toUpperCase();
+        promoInput.value = code;
+        updateSummary();
+        if (!code) {
+            promoMessage.textContent = 'Enter a promo code first.';
+            promoInput.focus();
+            return;
+        }
+
+        const request = new AbortController();
+        promoRequest = request;
+        const timeout = window.setTimeout(() => request.abort(), 12000);
+        promoButton.disabled = true;
+        promoMessage.textContent = 'Checking promo…';
+
+        try {
+            const response = await fetch(selectedRoom.promoQuoteUrl, {
+                method: 'POST',
+                headers: { Accept: 'application/json' },
+                body: new URLSearchParams({
+                    _token: form.elements._token.value,
+                    booking_type: form.elements.booking_type.value,
+                    promo_code: code,
+                    hours: hoursInput.value,
+                    cooling_type: coolingInput.value,
+                    guests: guestsInput.value,
+                    check_in: checkInDate.value,
+                }),
+                signal: request.signal,
+            });
+            const quote = await response.json().catch(() => ({}));
+            if (promoRequest !== request) return;
+            if (!response.ok || !Number.isFinite(quote.total)) {
+                promoMessage.textContent = quote.errors?.promo_code?.[0] || 'Could not check this promo. Try again.';
+                return;
+            }
+            updateSummary(quote);
+            promoMessage.textContent = quote.message;
+        } catch {
+            if (promoRequest === request) promoMessage.textContent = 'Could not check this promo. Try again.';
+        } finally {
+            window.clearTimeout(timeout);
+            if (promoRequest === request) {
+                promoRequest = null;
+                promoButton.disabled = false;
+            }
+        }
     }
 
     function selectGuestCount(count, button) {
@@ -210,6 +263,7 @@
             name: button.dataset.roomName,
             type: button.dataset.roomType,
             capacity: Number(button.dataset.roomGuests || 2),
+            promoQuoteUrl: button.dataset.promoQuoteUrl,
         };
         roomCapacity = selectedRoom.capacity;
         roomInput.value = roomId;
@@ -227,38 +281,6 @@
         renderPackages(roomId, restore);
     }
 
-    function renderCalendar() {
-        const year = calendarCursor.getFullYear();
-        const month = calendarCursor.getMonth();
-        calendarMonth.textContent = calendarCursor.toLocaleDateString('en-PH', { month: 'long', year: 'numeric' });
-        calendarPrevious.disabled = year === today.getFullYear() && month === today.getMonth();
-        calendarDays.replaceChildren();
-
-        const firstWeekday = new Date(year, month, 1).getDay();
-        const lastDay = new Date(year, month + 1, 0).getDate();
-        for (let blank = 0; blank < firstWeekday; blank += 1) {
-            const spacer = document.createElement('span');
-            spacer.className = 'walkin-calendar-spacer';
-            spacer.setAttribute('aria-hidden', 'true');
-            calendarDays.append(spacer);
-        }
-
-        for (let day = 1; day <= lastDay; day += 1) {
-            const date = new Date(year, month, day);
-            const value = toIsoDate(date);
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.className = 'walkin-calendar-day';
-            button.textContent = String(day);
-            button.disabled = value < pricingData.today || (value === pricingData.today && date.getTime() < new Date(today).getTime());
-            if (value === checkInDate.value) button.classList.add('is-selected');
-            if (value === pricingData.today) button.classList.add('is-today');
-            button.setAttribute('aria-label', date.toLocaleDateString('en-PH', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }));
-            button.addEventListener('click', () => selectDate(value));
-            calendarDays.append(button);
-        }
-    }
-
     function renderTimeOptions() {
         timeOptions.replaceChildren();
         for (let hour = 0; hour < 24; hour += 1) {
@@ -272,20 +294,6 @@
             button.addEventListener('click', () => selectTime(value));
             timeOptions.append(button);
         }
-    }
-
-    function selectDate(value) {
-        checkInDate.value = value;
-        dateCopy.textContent = formatLongDate(value);
-        calendar.hidden = true;
-        dateTrigger.setAttribute('aria-expanded', 'false');
-        timeTrigger.disabled = false;
-        if (value === pricingData.today && checkInTime.value && Number(checkInTime.value.slice(0, 2)) <= propertyNow.getHours()) {
-            checkInTime.value = '';
-            timeCopy.textContent = 'Choose a time';
-        }
-        renderTimeOptions();
-        updateSummary();
     }
 
     function selectTime(value) {
@@ -315,25 +323,6 @@
         }
     });
 
-    dateTrigger.addEventListener('click', () => {
-        const opening = calendar.hidden;
-        closePanels(opening ? calendar : null);
-        if (checkInDate.value) {
-            const selectedDate = parseDate(checkInDate.value);
-            calendarCursor = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
-        }
-        renderCalendar();
-        calendar.hidden = !opening;
-        dateTrigger.setAttribute('aria-expanded', opening ? 'true' : 'false');
-    });
-    calendarPrevious.addEventListener('click', () => {
-        calendarCursor.setMonth(calendarCursor.getMonth() - 1);
-        renderCalendar();
-    });
-    calendarNext.addEventListener('click', () => {
-        calendarCursor.setMonth(calendarCursor.getMonth() + 1);
-        renderCalendar();
-    });
     timeTrigger.addEventListener('click', () => {
         if (!checkInDate.value) return;
         const opening = timeOptions.hidden;
@@ -349,9 +338,7 @@
             roomTrigger.setAttribute('aria-expanded', 'false');
         }
         if (!event.target.closest('.walkin-date-time-field')) {
-            calendar.hidden = true;
             timeOptions.hidden = true;
-            dateTrigger.setAttribute('aria-expanded', 'false');
             timeTrigger.setAttribute('aria-expanded', 'false');
         }
     });
@@ -360,6 +347,15 @@
         if (event.key !== 'Escape') return;
         closePanels();
         roomTrigger.focus();
+    });
+
+    promoButton.addEventListener('click', applyPromo);
+    promoInput.addEventListener('input', () => updateSummary());
+    promoInput.addEventListener('keydown', event => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            promoButton.click();
+        }
     });
 
     form.addEventListener('submit', event => {
@@ -374,9 +370,6 @@
         } else if (!guestsInput.value) {
             message = 'Select the number of guests.';
             target = guestOptions.querySelector('button');
-        } else if (!checkInDate.value) {
-            message = 'Choose a check-in date.';
-            target = dateTrigger;
         } else if (!checkInTime.value) {
             message = 'Choose a check-in time.';
             target = timeTrigger;
@@ -392,7 +385,6 @@
     });
 
     dateCopy.textContent = formatLongDate(checkInDate.value);
-    timeTrigger.disabled = !checkInDate.value;
     if (checkInTime.value) {
         const [hour] = checkInTime.value.split(':').map(Number);
         timeCopy.textContent = new Date(2000, 0, 1, hour).toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' });

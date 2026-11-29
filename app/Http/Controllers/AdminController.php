@@ -24,6 +24,7 @@ use App\Services\PayMongoCheckout;
 use App\Services\PayMongoPaymentReconciler;
 use App\Support\AdminPermissions;
 use App\Support\FinancialSummary;
+use App\Support\PromoPricing;
 use App\Support\PropertyTime;
 use App\Support\StayPricing;
 use Carbon\Carbon;
@@ -760,8 +761,7 @@ class AdminController extends Controller
     public function walkInForm()
     {
         $this->refreshInventory();
-        // Future reservations are handled by the date calendar. Only rooms that
-        // are currently unavailable for operational reasons are excluded here.
+        // Room availability is checked again when the walk-in is confirmed.
         $rooms = Room::query()
             ->where('is_active', true)
             ->orderBy('id')
@@ -881,13 +881,14 @@ class AdminController extends Controller
             'guest_name' => 'nullable|string|max:255',
             'guest_email' => 'nullable|email:rfc|max:255',
             'guest_phone' => 'nullable|string|max:30',
+            'promo_code' => 'nullable|string|max:40',
             'guests' => 'required|integer|min:1|max:30',
             'booking_type' => 'required|in:hourly',
             'hours' => 'required|integer|min:3|max:720',
             'cooling_type' => 'required|in:fan,aircon',
-            'check_in' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.PropertyTime::today()],
+            'check_in' => ['required', 'date_format:Y-m-d', Rule::in([PropertyTime::today()])],
             'check_in_time' => ['required', 'date_format:H:i', 'regex:/^\d{2}:00$/'],
-        ]);
+        ], ['check_in.in' => 'Walk-in check-in must be today. Refresh the form and try again.']);
 
         $room = Room::whereKey($data['room_id'])->firstOrFail();
         abort_unless($room->is_active, 422, 'This room is unavailable.');
@@ -924,10 +925,15 @@ class AdminController extends Controller
 
             $packageRate = StayPricing::rate($hours, $coolingType, $room);
             $total = StayPricing::total($hours, $coolingType, $guests, $room);
+            $promoCode = $data['promo_code'] ?? '';
+            $pricing = $promoCode !== '' ? PromoPricing::quote($promoCode, $room, $hours, $total, $checkInAt, true) : null;
+            $promo = $pricing['promo'] ?? null;
 
-            return Booking::create([
+            $booking = Booking::create([
                 'user_id' => null,
                 'room_id' => $room->id,
+                'promo_code_id' => $promo?->id,
+                'promo_code' => $promo?->code,
                 'booking_type' => 'hourly',
                 'hours' => $hours,
                 'cooling_type' => $coolingType,
@@ -946,9 +952,9 @@ class AdminController extends Controller
                 'check_out_at' => $checkOutAt,
                 'guests' => $guests,
                 'nights' => $nights,
-                'total_amount' => $total,
+                'total_amount' => $pricing['total'] ?? $total,
                 'original_amount' => $total,
-                'discount_amount' => 0,
+                'discount_amount' => $pricing['discount'] ?? 0,
                 'add_ons' => [
                     'cooling_type' => $coolingType,
                     'package_rate' => $packageRate,
@@ -958,6 +964,10 @@ class AdminController extends Controller
                 'payment_method' => 'cash',
                 'special_request' => 'Walk-in booking created by admin.',
             ]);
+
+            $promo?->increment('times_used');
+
+            return $booking;
         });
 
         return redirect()->route('admin.bookings')->with('success', 'Walk-in booking confirmed.');
