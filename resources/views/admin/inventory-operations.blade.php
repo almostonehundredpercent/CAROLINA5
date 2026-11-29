@@ -58,17 +58,6 @@
                 </article>
             @empty<p>No stock items added yet.</p>@endforelse
         </div>@include('admin.partials.inventory-pagination', ['pages' => $items])</section>
-        <section class="panel ops-panel">
-            <h2>Booking supplies</h2>
-            <p>Confirmed bookings reserve these supplies. Check-in deducts stock, and cancellation before check-in releases the reservation. Use zero per guest to turn a rule off.</p>
-            <form class="ops-form" method="POST" action="{{ route('admin.inventory.supply-rules') }}">@csrf
-                <label>Room<select name="room_id" required><option value="">Select room</option>@foreach($rooms as $option)<option value="{{ $option->id }}">{{ $option->name }}</option>@endforeach</select></label>
-                <label>Supply<select name="item_id" required><option value="">Select supply</option>@foreach($supplyItems as $item)<option value="{{ $item->id }}">{{ $item->name }}</option>@endforeach</select></label>
-                <label>Quantity per guest<input type="number" name="per_guest" min="0" max="20" value="1" required></label>
-                <button type="submit">Save room rule</button>
-            </form>
-            @forelse($supplyRules as $rule)<p>{{ $rule->room_name }} · {{ $rule->item_name }} · {{ $rule->per_guest }} per guest</p>@empty<p>No rules configured yet.</p>@endforelse
-        </section>
         <section class="panel ops-panel"><h2>Recent stock movements</h2><div class="ops-list">
             @forelse($movements as $movement)
                 <article class="ops-row"><strong>{{ $movement->name }}{{ $movement->room_name ? ' · '.$movement->room_name : '' }}</strong>

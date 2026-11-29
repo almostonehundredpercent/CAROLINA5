@@ -21,10 +21,6 @@ class InventoryOperationsController extends Controller
         $reserved = DB::table('booking_supplies')->whereNull('deducted')->groupBy('inventory_item_id')
             ->selectRaw('inventory_item_id, SUM(quantity) AS total')->pluck('total', 'inventory_item_id');
         return view('admin.inventory-operations', ['section' => 'inventory', 'items' => $items, 'assigned' => $assigned, 'reserved' => $reserved,
-            'supplyItems' => DB::table('inventory_items')->where('category', 'amenities')->whereIn('name', \App\Services\BookingSupplies::ITEMS)->orderBy('name')->get(),
-            'supplyRules' => DB::table('room_supply_rules')->join('rooms', 'rooms.id', '=', 'room_supply_rules.room_id')
-                ->join('inventory_items', 'inventory_items.id', '=', 'room_supply_rules.inventory_item_id')->orderBy('rooms.name')
-                ->get(['rooms.name AS room_name', 'inventory_items.name AS item_name', 'per_guest']),
             'rooms' => Room::where('is_active', true)->orderBy('name')->get(),
             'movements' => DB::table('inventory_movements')->join('inventory_items', 'inventory_items.id', '=', 'inventory_movements.inventory_item_id')
                 ->leftJoin('rooms', 'rooms.id', '=', 'inventory_movements.room_id')->orderByDesc('inventory_movements.id')
