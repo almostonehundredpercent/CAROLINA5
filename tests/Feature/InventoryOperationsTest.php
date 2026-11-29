@@ -43,7 +43,7 @@ test('confirmed bookings reserve supplies, cancellations release them and check-
     $this->assertDatabaseCount('inventory_movements', 2);
 });
 
-test('room operations shows the number of unfinished work orders beside checkout checkups', function () {
+test('room operations shows side-by-side checkup and work queue cards with the unfinished count', function () {
     $staff = User::factory()->create(['staff_role' => 'housekeeping']);
     $room = Room::create(['name' => 'Work count room', 'slug' => 'work-count-room-test', 'room_type' => 'Fan room',
         'description' => 'Test', 'beds' => 1, 'guests' => 2, 'price_per_night' => 450, 'rate_label' => 'per stay', 'is_active' => true]);
@@ -52,8 +52,12 @@ test('room operations shows the number of unfinished work orders beside checkout
             'notes' => 'Test '.$status, 'updated_by' => $staff->id, 'created_at' => now(), 'updated_at' => now()]);
     }
 
-    $this->actingAsStaff($staff)->get(route('admin.room-operations'))->assertOk()->assertSee('Work queue')
-        ->assertSee('<strong>2</strong><span>to do</span>', false);
+    $this->actingAsStaff($staff)->get(route('admin.room-operations'))->assertOk()
+        ->assertSee('class="ops-checkup-work-grid"', false)
+        ->assertSee('ops-work-queue-summary', false)
+        ->assertSee('<strong class="ops-work-queue-value">2</strong>', false)
+        ->assertSee('open work orders to do')
+        ->assertSee('View work queue');
 });
 
 test('stock moves atomically and inspection issues appear in reports', function () {

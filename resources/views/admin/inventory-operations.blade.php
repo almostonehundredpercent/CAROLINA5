@@ -124,11 +124,8 @@
             @empty<p>No items assigned yet. An admin can assign them from Inventory.</p>@endforelse
         </div></section>
     @elseif($section === 'operations')
-        <section class="panel ops-panel"><header class="ops-checkup-heading"><h2>Checkout room checkups</h2>
-            <a class="ops-work-queue-count" href="#work-queue-title" aria-label="{{ $openWorkOrderCount }} unfinished work orders. Go to work queue">
-                <span>Work queue</span><strong>{{ $openWorkOrderCount }}</strong><span>to do</span>
-            </a>
-        </header>
+        <div class="ops-checkup-work-grid">
+        <section class="panel ops-panel ops-checkup-card"><h2>Checkout room checkups</h2>
             <div class="ops-list">
                 @forelse($checkups as $pendingCheckup)
                     <article class="ops-row"><strong>{{ $pendingCheckup->room->name }}</strong>
@@ -139,6 +136,14 @@
             </div>
             @include('admin.partials.inventory-pagination', ['pages' => $checkups])
         </section>
+        <section class="panel ops-panel ops-work-queue-summary" aria-labelledby="work-queue-summary-title">
+            <h2 id="work-queue-summary-title">Work queue</h2>
+            <p class="ops-work-queue-metric"><strong class="ops-work-queue-value">{{ $openWorkOrderCount }}</strong>
+                <span>{{ $openWorkOrderCount === 1 ? 'open work order to do' : 'open work orders to do' }}</span>
+            </p>
+            <a class="ops-link" href="#work-queue-title">View work queue</a>
+        </section>
+        </div>
         <section class="panel ops-panel ops-new-work" id="new-work-order"><h2>New work order</h2>
             <form class="ops-form" method="POST" action="{{ route('admin.room-operations.store') }}">@csrf
                 <fieldset class="ops-room-picker"><legend>Work type</legend>
