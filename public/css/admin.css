@@ -6605,3 +6605,11 @@ html.dark-mode .admin-main .carol-action-result {
     background: #302118;
     color: #fff4e8;
 }
+.admin-main .detail-grid{align-items:start;gap:16px}
+.admin-main .detail-grid .detail-card{align-content:start;grid-auto-rows:max-content;min-height:0;height:auto;padding:20px;gap:10px}
+.admin-main .detail-card .panel-heading{margin-bottom:4px}
+.admin-main .detail-card dl{margin:0;align-content:start;gap:12px 16px}
+.admin-main .detail-card .booking-note{margin:0;line-height:1.5}
+.admin-main .detail-card .detail-payment-form{margin:0;gap:9px}
+.admin-main .detail-card .payment-ledger{margin-top:8px;gap:10px}
+.admin-main .detail-card :is(dd,p){overflow-wrap:anywhere}
