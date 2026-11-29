@@ -233,3 +233,4 @@ html.dark-mode .ops-page .ops-work-action[value="complete"]:hover{background:#ff
 .ops-page .ops-checkup-table thead th{font-size:.82rem}
 .ops-page .ops-checkup-table :is(th,td){padding:14px 16px}
 .ops-page .ops-checkup-table tbody td{font-size:1rem}
+.ops-page .ops-checkup-card > .ops-nav{justify-content:center;gap:12px}
