@@ -47,6 +47,9 @@
                 @if($block)
                     <b>{{ ucfirst($block->status) }}</b>
                     <span>{{ $block->starts_at->format('M j, g A') }} – {{ $block->ends_at->format('M j, g A') }}</span>
+                    @if($block->checkoutCheckup && \App\Support\AdminPermissions::allows(auth()->user(), 'room_operations'))
+                        <a class="room-action-link" href="{{ route('admin.room-operations.checkups.show', $block->checkoutCheckup) }}">Room checkup</a>
+                    @endif
                     @if($block->status === 'cleaning' && $block->starts_at->lte($propertyNow) && $block->ends_at->gt($propertyNow))
                         @include('admin.partials.cleaning-countdown', ['remainingSeconds' => max(0, $block->ends_at->getTimestamp() - $propertyNow->getTimestamp())])
                     @endif

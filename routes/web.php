@@ -153,6 +153,8 @@ Route::middleware(['auth', 'admin', 'staff.mfa'])->prefix('admin')->name('admin.
         Route::middleware('admin.permission:room_operations')->group(function () {
             Route::patch('/rooms/{room}/checklist/{item}', 'inspect')->whereNumber('item')->name('rooms.inspect');
             Route::get('/room-operations', 'operations')->name('room-operations');
+            Route::get('/room-operations/checkups/{checkup}', 'checkoutCheckup')->name('room-operations.checkups.show');
+            Route::patch('/room-operations/checkups/{checkup}', 'saveCheckoutCheckup')->name('room-operations.checkups.update');
             Route::post('/room-operations/bookings/{booking}/supplies/{item}/return', 'returnBookingSupply')->whereNumber('item')->name('room-operations.supplies.return');
             Route::post('/room-operations', 'createJob')->name('room-operations.store');
             Route::patch('/room-operations/{job}', 'updateJob')->whereNumber('job')->name('room-operations.update');

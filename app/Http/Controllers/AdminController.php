@@ -248,7 +248,7 @@ class AdminController extends Controller
                     ];
                 }
                 $lockedBooking->update($attributes);
-                RoomBlock::create([
+                $cleaningBlock = RoomBlock::create([
                     'room_id' => $lockedRoom->id,
                     'status' => 'cleaning',
                     'starts_at' => $checkedOutAt,
@@ -258,6 +258,7 @@ class AdminController extends Controller
                         : 'Automatic 2-hour cleaning period after check-out.',
                     'created_by' => $request->user()->id,
                 ]);
+                \App\Models\CheckoutRoomCheckup::start($lockedBooking, $cleaningBlock);
                 return ['booking' => $lockedBooking, 'early_request' => $wasEarlyCheckoutRequest, 'checked_out_at' => $checkedOutAt];
             });
             $checkedOutBooking = $checkout['booking'];
@@ -447,7 +448,7 @@ class AdminController extends Controller
                     'early_checkout_reviewed_at' => $resolvedAt,
                     'early_checkout_reviewed_by' => $request->user()->id,
                 ]);
-                RoomBlock::create([
+                $cleaningBlock = RoomBlock::create([
                     'room_id' => $room->id,
                     'status' => 'cleaning',
                     'starts_at' => $resolvedAt,
@@ -455,6 +456,7 @@ class AdminController extends Controller
                     'notes' => 'Automatic 2-hour cleaning period after staff-confirmed early check-out.',
                     'created_by' => $request->user()->id,
                 ]);
+                \App\Models\CheckoutRoomCheckup::start($locked, $cleaningBlock);
             } else {
                 $locked->update([
                     'early_checkout_status' => 'declined',
@@ -834,7 +836,7 @@ class AdminController extends Controller
             'earlyCheckoutRequests' => Booking::with(['user', 'room', 'payments'])->where('early_checkout_status', 'requested')->whereNull('checked_out_at')->orderBy('early_checkout_requested_at')->get(),
             'cancellationRequests' => Booking::with(['user', 'room'])->where('cancellation_request_status', 'requested')->where('status', '!=', 'cancelled')->whereNull('checked_in_at')->whereNull('checked_out_at')->orderBy('cancellation_requested_at')->get(),
             'departures' => Booking::with(['user', 'room', 'payments'])->whereNotNull('checked_in_at')->whereNull('checked_out_at')->whereDate('check_out', '<=', $today)->get(),
-            'roomOperationBlocks' => RoomBlock::with('room')->whereIn('status', ['cleaning', 'maintenance'])->overlapping($today, $tomorrow)->orderBy('starts_at')->get(),
+            'roomOperationBlocks' => RoomBlock::with(['room', 'checkoutCheckup'])->whereIn('status', ['cleaning', 'maintenance'])->overlapping($today, $tomorrow)->orderBy('starts_at')->get(),
             'propertyNow' => $propertyNow,
             'roomStatusCounts' => $roomStatusCounts,
             'pendingRequests' => $pendingBookingRequests->count(),
@@ -1820,7 +1822,7 @@ class AdminController extends Controller
             ->with('user')
             ->blocking()
             ->where('check_out', '>=', $today->toDateString())
-            ->orderBy('check_in'), 'blocks' => fn ($query) => $query->whereNull('completed_at')
+            ->orderBy('check_in'), 'blocks' => fn ($query) => $query->with('checkoutCheckup')->whereNull('completed_at')
                 ->where(fn ($active) => $active->whereNull('hold_expires_at')->orWhere('hold_expires_at', '>', $now))
                 ->where('ends_at', '>', $now)->orderBy('starts_at')])
             ->orderBy('id')

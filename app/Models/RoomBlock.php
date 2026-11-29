@@ -18,6 +18,11 @@ class RoomBlock extends Model
         return $this->belongsTo(Room::class);
     }
 
+    public function checkoutCheckup()
+    {
+        return $this->hasOne(CheckoutRoomCheckup::class);
+    }
+
     public function scopeOverlapping($query, $startsAt, $endsAt)
     {
         return $query->whereNull('completed_at')

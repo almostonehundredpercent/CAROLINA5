@@ -3,6 +3,9 @@
 .ops-page h2 { margin: 0 0 8px; }
 .ops-page p { margin: 0 0 10px; overflow-wrap: anywhere; }
 .ops-page .ops-list { display: grid; gap: 10px; }
+.ops-page .ops-checkup-toggle { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.ops-page .ops-checkup-toggle input { width: 17px; min-height: 17px; flex: none; accent-color: #914507; }
+.ops-checkup-form { margin-bottom: 12px; }
 .stockroom-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .stockroom-group + .stockroom-group { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
 .stockroom-group > h3 { margin: 0 0 10px; font-size: 1.25rem; line-height: 1.25; text-align: center; }

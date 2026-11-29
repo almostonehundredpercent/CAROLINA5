@@ -323,6 +323,8 @@ test('checkout starts one two-hour cleaning timer and cannot be repeated', funct
             'checked_in_at' => now()->subHours(2),
             'status' => 'confirmed',
         ]);
+        \App\Models\Payment::create(['booking_id' => $booking->id, 'amount' => $booking->total_amount,
+            'method' => 'cash', 'status' => 'paid', 'paid_at' => now()]);
 
         $this->actingAsStaff($admin)
             ->post(route('admin.bookings.check-out', $booking), ['action' => 'check_out'])
@@ -335,6 +337,20 @@ test('checkout starts one two-hour cleaning timer and cannot be repeated', funct
             ->and($block->starts_at->equalTo(PropertyTime::now()))->toBeTrue()
             ->and($block->ends_at->equalTo(PropertyTime::now()->addHours(2)))->toBeTrue()
             ->and($block->completed_at)->toBeNull();
+
+        $checkup = $block->checkoutCheckup()->firstOrFail();
+        expect($checkup->booking_id)->toBe($booking->id);
+        $url = route('admin.room-operations.checkups.show', $checkup);
+        $save = route('admin.room-operations.checkups.update', $checkup);
+        $this->get($url)->assertOk()->assertSee('Checkout checkup');
+        $this->patch($save, ['mode' => 'complete'])->assertSessionHasErrors('mode');
+        $this->patch($save, ['mode' => 'save', 'cleaned' => 1, 'resupply' => 'Water'])->assertSessionHasNoErrors();
+        expect($checkup->fresh()->resupply)->toBe('Water');
+        $this->patch($save, ['mode' => 'complete', 'cleaned' => 1, 'items_checked' => 1, 'supplies_checked' => 1,
+            'repair' => 1, 'findings' => 'Lamp not working', 'resupply' => 'Water'])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('checkout_room_checkups', ['id' => $checkup->id, 'completed_by' => $admin->id]);
+        $this->assertDatabaseHas('room_work_orders', ['room_id' => $room->id, 'kind' => 'repair', 'status' => 'pending']);
+        expect($block->fresh()->completed_at)->toBeNull();
 
         $this->actingAsStaff($admin)
             ->post(route('admin.bookings.check-out', $booking), ['action' => 'check_out'])

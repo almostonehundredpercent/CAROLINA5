@@ -75,6 +75,36 @@
         </div></section>
     @elseif($section === 'checklist')
         <nav class="ops-nav"><a class="ops-link" href="{{ route('admin.rooms') }}">Back to Rooms</a></nav>
+        @if($checkup)
+            <section class="panel ops-panel"><h2>Checkout checkup</h2>
+                <p>Cleaning window ends {{ $checkup->due_at->format('M j, g:i A') }}.
+                    @if($checkup->completed_at) <strong>Completed {{ $checkup->completed_at->setTimezone('Asia/Manila')->format('M j, g:i A') }}.</strong>
+                    @elseif($checkup->due_at->lte(\App\Support\PropertyTime::now())) <strong>Overdue — checkup not completed.</strong>@endif
+                </p>
+                @if(!$checkup->completed_at)
+                    <p>Record item counts below. Note anything that needs repair or replenishment, and confirm only work that was done.</p>
+                    <form class="ops-form ops-checkup-form" method="POST" action="{{ route('admin.room-operations.checkups.update', $checkup) }}">@csrf @method('PATCH')
+                        @foreach(['cleaned' => 'Room cleaned', 'items_checked' => 'Equipment and room items checked', 'supplies_checked' => 'Supplies checked'] as $key => $label)
+                            <label class="ops-checkup-toggle"><input type="checkbox" name="{{ $key }}" value="1" @checked(old($key, $checkup->$key))>{{ $label }}</label>
+                        @endforeach
+                        <label>Missing or broken items<input name="findings" maxlength="500" value="{{ old('findings', $checkup->findings) }}"></label>
+                        <label>Supplies to replenish<input name="resupply" maxlength="500" value="{{ old('resupply', $checkup->resupply) }}"></label>
+                        <label class="ops-checkup-toggle"><input type="checkbox" name="repair" value="1" @checked(old('repair'))>Create repair follow-up on completion</label>
+                        <button type="submit" name="mode" value="save">Save progress</button>
+                        <button type="submit" name="mode" value="complete">Complete checkup</button>
+                    </form>
+                @else
+                    @if($checkup->findings)<p>Findings: {{ $checkup->findings }}</p>@endif
+                    @if($checkup->resupply)<p>Resupply: {{ $checkup->resupply }}</p>@endif
+                @endif
+                <nav class="ops-nav">
+                    <a class="ops-link" href="{{ route('admin.room-operations') }}#checkout-supply-returns">Return unopened supplies</a>
+                    @if(\App\Support\AdminPermissions::allows(auth()->user(), 'inventory'))
+                        <a class="ops-link" href="{{ route('admin.inventory') }}">Record stock movement</a>
+                    @endif
+                </nav>
+            </section>
+        @endif
         <section class="panel ops-panel"><h2>Room inspection</h2><p>Count every item physically present, including broken items. Missing quantities are calculated from the assigned count.</p><div class="ops-list">
             @forelse($rows as $row)
                 <article class="ops-row"><h3>{{ $row->name }}</h3>
@@ -92,6 +122,17 @@
             @empty<p>No items assigned yet. An admin can assign them from Inventory.</p>@endforelse
         </div></section>
     @elseif($section === 'operations')
+        <section class="panel ops-panel"><h2>Checkout room checkups</h2>
+            <div class="ops-list">
+                @forelse($checkups as $pendingCheckup)
+                    <article class="ops-row"><strong>{{ $pendingCheckup->room->name }}</strong>
+                        <p>{{ $pendingCheckup->due_at->lte(\App\Support\PropertyTime::now()) ? 'Overdue since' : 'Due' }} {{ $pendingCheckup->due_at->format('M j, g:i A') }}</p>
+                        <a class="ops-link" href="{{ route('admin.room-operations.checkups.show', $pendingCheckup) }}">Open room checkup</a>
+                    </article>
+                @empty<p>No checkout checkups waiting.</p>@endforelse
+            </div>
+            @include('admin.partials.inventory-pagination', ['pages' => $checkups])
+        </section>
         <section class="panel ops-panel ops-new-work"><h2>New work order</h2>
             <form class="ops-form" method="POST" action="{{ route('admin.room-operations.store') }}">@csrf
                 <fieldset class="ops-room-picker"><legend>Select a room</legend>
@@ -155,7 +196,7 @@
                 <button type="submit" @disabled($rooms->isEmpty())>Add work order</button>
             </form>
         </section>
-        <section class="panel ops-panel"><h2>Checkout supply returns</h2><p>Only return unopened supplies that have been brought back to the stockroom.</p>
+        <section class="panel ops-panel" id="checkout-supply-returns"><h2>Checkout supply returns</h2><p>Only return unopened supplies that have been brought back to the stockroom.</p>
             <div class="ops-list">
                 @forelse($returnableSupplies as $supply)
                     <article class="ops-row">

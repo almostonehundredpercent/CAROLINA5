@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Room;
+use App\Models\CheckoutRoomCheckup;
 use App\Models\RoomBlock;
 use App\Support\PropertyTime;
 use Carbon\Carbon;
@@ -118,12 +119,46 @@ class InventoryOperationsController extends Controller
             'user_id' => $request->user()->id, 'stock_delta' => $delta, 'reason' => $reason, 'created_at' => now()]);
     }
 
-    public function checklist(Room $room)
+    public function checklist(Room $room, ?CheckoutRoomCheckup $checkup = null)
     {
         $rows = DB::table('room_inventory')->join('inventory_items', 'inventory_items.id', '=', 'room_inventory.inventory_item_id')
             ->where('room_id', $room->id)->where('quantity', '>', 0)->orderBy('name')->get(['room_inventory.*', 'inventory_items.name', 'inventory_items.category']);
 
-        return view('admin.inventory-operations', ['section' => 'checklist', 'room' => $room, 'rows' => $rows]);
+        return view('admin.inventory-operations', ['section' => 'checklist', 'room' => $room, 'rows' => $rows, 'checkup' => $checkup]);
+    }
+
+    public function checkoutCheckup(CheckoutRoomCheckup $checkup)
+    {
+        return $this->checklist($checkup->room, $checkup);
+    }
+
+    public function saveCheckoutCheckup(Request $request, CheckoutRoomCheckup $checkup)
+    {
+        $data = $request->validate(['findings' => 'nullable|string|max:500', 'resupply' => 'nullable|string|max:500',
+            'cleaned' => 'nullable|boolean', 'items_checked' => 'nullable|boolean', 'supplies_checked' => 'nullable|boolean',
+            'mode' => 'required|in:save,complete', 'repair' => 'nullable|boolean']);
+        $status = array_fill_keys(['cleaned', 'items_checked', 'supplies_checked'], false);
+        foreach ($status as $key => $value) {
+            $status[$key] = $request->boolean($key);
+        }
+        $complete = $data['mode'] === 'complete';
+        if ($complete && in_array(false, $status, true)) {
+            throw ValidationException::withMessages(['mode' => 'Confirm cleaning, room items, and supplies before completing the checkup.']);
+        }
+        if ($complete && $request->boolean('repair') && blank($data['findings'] ?? null)) {
+            throw ValidationException::withMessages(['findings' => 'Describe the issue before adding a repair follow-up.']);
+        }
+        DB::transaction(function () use ($request, $checkup, $data, $status, $complete) {
+            $locked = CheckoutRoomCheckup::whereKey($checkup->id)->lockForUpdate()->firstOrFail();
+            abort_if($locked->completed_at, 422, 'This checkup is already complete.');
+            $locked->update($status + ['findings' => $data['findings'] ?? null, 'resupply' => $data['resupply'] ?? null]
+                + ($complete ? ['completed_at' => now(), 'completed_by' => $request->user()->id] : []));
+            if ($complete && $request->boolean('repair')) {
+                DB::table('room_work_orders')->insert(['room_id' => $locked->room_id, 'kind' => 'repair', 'notes' => $data['findings'],
+                    'status' => 'pending', 'updated_by' => $request->user()->id, 'created_at' => now(), 'updated_at' => now()]);
+            }
+        });
+        return back()->with('success', $complete ? 'Room checkup completed.' : 'Room checkup saved.');
     }
 
     public function inspect(Request $request, Room $room, int $item)
@@ -140,6 +175,8 @@ class InventoryOperationsController extends Controller
     public function operations(AdminController $admin)
     {
         return view('admin.inventory-operations', ['section' => 'operations',
+            'checkups' => CheckoutRoomCheckup::with('room')->whereNull('completed_at')->orderBy('due_at')
+                ->paginate(10, ['*'], 'checkups_page')->withQueryString(),
             'returnableSupplies' => DB::table('booking_supplies')->join('bookings', 'bookings.id', '=', 'booking_supplies.booking_id')
                 ->join('inventory_items', 'inventory_items.id', '=', 'booking_supplies.inventory_item_id')
                 ->join('rooms', 'rooms.id', '=', 'bookings.room_id')
