@@ -20,6 +20,7 @@ test('bookings date picker selects past dates and clears without submitting', as
     await page.addStyleTag({ content: await load('public/css/admin.css') });
     await page.addStyleTag({ content: await load('public/css/admin-report-calendar.css') });
     await page.addScriptTag({ type: 'module', content: await load('public/js/admin-report-calendar.mjs') });
+    await page.waitForFunction(() => typeof window.mountReportDateCalendars === 'function');
     await page.evaluate(() => window.mountReportDateCalendars(document.querySelector('[data-booking-date-calendar]')));
     const trigger = page.locator('[data-date-trigger="arrival"]');
     assert.equal(await trigger.getByText('Arrival or departure date', {exact: true}).isVisible(), false);
@@ -85,6 +86,7 @@ test('report date calendar stays usable when selecting and changing a range', as
     await page.addStyleTag({ content: adminStylesheet });
     await page.addStyleTag({ content: stylesheet });
     await page.addScriptTag({ type: 'module', content: script });
+    await page.waitForFunction(() => typeof window.mountReportDateCalendars === 'function');
     await page.evaluate(() => window.mountReportDateCalendars(document.querySelector('[data-report-date-calendars]')));
 
     await page.locator('[data-date-trigger="from"]').click();
@@ -138,6 +140,7 @@ test('report date calendar stays usable when selecting and changing a range', as
     assert.ok(narrowCalendarBox.scrollWidth <= narrowCalendarBox.clientWidth, `the calendar contents should not create horizontal scrolling on a narrow phone: ${JSON.stringify(narrowCalendarBox)}`);
 
     await page.setViewportSize({ width: 1280, height: 900 });
+    await page.waitForFunction(() => document.querySelector('[data-date-calendar="to"]').style.width === '320px');
     const desktopCalendarBox = await page.locator('[data-date-calendar="to"]').evaluate(element => {
         const { left, right, width } = element.getBoundingClientRect();
         return { left, right, width, viewport: innerWidth };

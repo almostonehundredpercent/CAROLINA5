@@ -33,6 +33,9 @@ html.dark-mode .ops-page .ops-work-type:has(input:checked) { background: #452a17
 .ops-duration-unit { min-width: 0; border: 0; padding: 0; margin: 0; }
 .ops-page .ops-duration-select { font-weight: 700; border-color: #c5905a; cursor: pointer; }
 .ops-duration-field { display: grid; gap: 5px; min-width: 0; }
+.ops-page .ops-start-field [hidden] { display: none; }
+.ops-page .ops-start-field [data-ops-calendar]:not([hidden]) { gap: 8px; }
+.ops-page .ops-start-field .report-date-trigger { justify-content: flex-start; font-size: .88rem; }
 .ops-hour-picker { position: relative; }
 .ops-hour-picker summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 8px; background: #fffaf4; color: #2b211b; }
 .ops-hour-picker summary::after { content: ''; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }

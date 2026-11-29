@@ -37,17 +37,25 @@
         if (!picker.contains(event.target)) picker.open = false;
     });
     const caption = form.querySelector('[data-start-caption]');
+    const calendar = form.querySelector('[data-ops-calendar]');
+    const calendarDate = calendar.querySelector('[name="arrival"]');
+    const calendarTrigger = calendar.querySelector('[data-date-trigger]');
+    const time = calendar.querySelector('[data-ops-time]');
+    const timeLabel = calendar.querySelector('[data-ops-time-label]');
+    const today = calendar.dataset.minDate;
+    const tomorrow = new Date(Date.parse(today + 'T00:00Z') + 86400000).toISOString().slice(0, 10);
+    caption.parentElement.hidden = true;
+    start.type = 'hidden';
+    calendar.hidden = false;
     const output = form.querySelector('[data-block-end]');
     const date = new Intl.DateTimeFormat('en-PH', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
     function render() {
         const days = unit.value === 'days';
-        const type = days ? 'date' : 'datetime-local';
-        if (start.type !== type) {
-            const selected = start.value;
-            start.type = type;
-            start.value = days ? selected.slice(0, 10) : (selected ? selected + 'T00:00' : '');
-        }
-        caption.textContent = days ? 'Start date (midnight, Manila)' : 'Start date and time (Manila)';
+        calendar.dataset.minDate = days ? tomorrow : today;
+        timeLabel.hidden = time.disabled = days;
+        time.required = !days;
+        start.value = calendarDate.value && (days || time.value)
+            ? calendarDate.value + (days ? '' : 'T' + time.value) : '';
         hourDuration.hidden = true;
         hourDuration.disabled = days;
         dayDuration.hidden = dayDuration.disabled = !days;
@@ -63,5 +71,11 @@
     }
     form.addEventListener('input', render);
     form.addEventListener('change', render);
+    form.addEventListener('submit', event => {
+        if (calendarDate.value && calendarDate.value >= calendar.dataset.minDate && start.value) return;
+        event.preventDefault();
+        output.textContent = unit.value === 'days' ? 'Choose a future start date.' : 'Choose a start date and time.';
+        calendarTrigger.focus();
+    });
     render();
 })();

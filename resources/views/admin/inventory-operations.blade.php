@@ -6,6 +6,9 @@
     <title>{{ $title }} - Carolina Admin</title>
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/admin-inventory.css') }}?v={{ filemtime(public_path('css/admin-inventory.css')) }}">
+    @if($section === 'operations')
+        <link rel="stylesheet" href="{{ asset('css/admin-report-calendar.css') }}?v={{ filemtime(public_path('css/admin-report-calendar.css')) }}">
+    @endif
 </head>
 <body><div class="admin-shell">@include('admin.partials.sidebar')
 <main class="admin-main ops-page">
@@ -113,7 +116,15 @@
                             </select>
                             <input id="ops-day-duration" type="number" name="duration" data-day-duration min="1" max="30" step="1" value="{{ old('duration_unit') === 'days' ? old('duration', 1) : 1 }}" @disabled(old('duration_unit') !== 'days') @if(old('duration_unit') !== 'days') hidden @endif required>
                         </div>
-                        <label><span data-start-caption>Start date and time (Manila)</span><input type="{{ old('duration_unit') === 'days' ? 'date' : 'datetime-local' }}" name="starts_at" value="{{ old('starts_at') }}" required></label>
+                        <div class="ops-start-field">
+                            <label><span data-start-caption>Start date and time (Manila)</span><input type="{{ old('duration_unit') === 'days' ? 'date' : 'datetime-local' }}" name="starts_at" value="{{ old('starts_at') }}" required></label>
+                            <div class="report-date-field" data-booking-date-calendar data-ops-calendar data-calendar-label="Choose work start date" data-min-date="{{ \App\Support\PropertyTime::today() }}" hidden>
+                                <input type="hidden" name="arrival" value="{{ substr((string) old('starts_at'), 0, 10) }}" disabled>
+                                <button type="button" class="report-date-trigger" data-date-trigger="arrival" aria-haspopup="dialog" aria-expanded="false" aria-controls="ops-start-calendar" hidden>Start date: <span data-date-value>Choose date</span></button>
+                                <div id="ops-start-calendar" class="report-date-calendar" data-date-calendar="arrival" role="dialog" aria-label="Choose work start date" hidden></div>
+                                <label data-ops-time-label>Start time (Manila)<input type="time" data-ops-time value="{{ substr((string) old('starts_at'), 11, 5) }}"></label>
+                            </div>
+                        </div>
                     </div>
                     <output data-block-end aria-live="polite"></output>
                 </fieldset>
@@ -138,6 +149,11 @@
     @endif
 </main></div>
 @if($section === 'operations')
-<script src="{{ asset('js/room-operation-duration.js') }}?v={{ filemtime(public_path('js/room-operation-duration.js')) }}" defer></script>
+<script type="module">
+    import { mountReportDateCalendars } from "{{ asset('js/admin-report-calendar.mjs') }}?v={{ filemtime(public_path('js/admin-report-calendar.mjs')) }}";
+    const calendar = document.querySelector('[data-ops-calendar]');
+    mountReportDateCalendars(calendar);
+    await import("{{ asset('js/room-operation-duration.js') }}?v={{ filemtime(public_path('js/room-operation-duration.js')) }}");
+</script>
 @endif
 </body></html>

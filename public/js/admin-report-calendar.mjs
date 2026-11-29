@@ -100,7 +100,7 @@ export function mountReportDateCalendars(root) {
 
     const updateTriggers = () => {
         for (const key of Object.keys(fields)) {
-            fields[key].trigger.querySelector('[data-date-value]').textContent = single && !fields[key].input.value ? 'Any date' : formattedDate(fields[key].input.value);
+            fields[key].trigger.querySelector('[data-date-value]').textContent = single && !fields[key].input.value ? (root.dataset.calendarLabel ? 'Choose date' : 'Any date') : formattedDate(fields[key].input.value);
         }
     };
 
@@ -143,6 +143,7 @@ export function mountReportDateCalendars(root) {
     };
 
     const boundsFor = (key) => {
+        if (single && root.dataset.minDate) return { min: root.dataset.minDate, max: '' };
         if (key === 'to' && fields.from.input.value) {
             return { min: fields.from.input.value, max: shiftMonths(fields.from.input.value, 3) };
         }
@@ -154,7 +155,7 @@ export function mountReportDateCalendars(root) {
 
     const render = (key) => {
         const field = fields[key];
-        const cursor = cursors[key] || toUTCDate(field.input.value || todayISO());
+        const cursor = cursors[key] || toUTCDate(field.input.value || root.dataset.minDate || todayISO());
         const year = cursor.getUTCFullYear();
         const monthIndex = cursor.getUTCMonth();
         const monthLabel = monthFormatter.format(cursor);
@@ -176,14 +177,14 @@ export function mountReportDateCalendars(root) {
             clear.textContent = 'Clear';
             field.calendar.querySelector('.report-calendar-foot span').replaceWith(clear);
         }
-        field.calendar.setAttribute('aria-label', single ? 'Choose arrival or departure date' : `Choose ${key === 'from' ? 'start' : 'end'} date`);
+        field.calendar.setAttribute('aria-label', single ? (root.dataset.calendarLabel || 'Choose arrival or departure date') : `Choose ${key === 'from' ? 'start' : 'end'} date`);
     };
 
     const open = (key) => {
         close();
         anchor = key;
         openField = key;
-        cursors[key] = toUTCDate(fields[key].input.value || (key === 'to' && fields.from.input.value ? shiftMonths(fields.from.input.value, 3) : todayISO()));
+        cursors[key] = toUTCDate(fields[key].input.value || (key === 'to' && fields.from.input.value ? shiftMonths(fields.from.input.value, 3) : (root.dataset.minDate || todayISO())));
         render(key);
         fields[key].calendar.hidden = false;
         fields[key].trigger.setAttribute('aria-expanded', 'true');
@@ -200,6 +201,7 @@ export function mountReportDateCalendars(root) {
         if (single) {
             updateTriggers();
             close(true);
+            fields[key].input.dispatchEvent(new Event('change', { bubbles: true }));
             return;
         }
         if (key === 'from') {
