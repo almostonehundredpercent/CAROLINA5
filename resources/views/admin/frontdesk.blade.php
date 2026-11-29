@@ -321,21 +321,22 @@
             <section class="panel" id="shift-arrivals" tabindex="-1">
                 <div class="panel-heading"><div><p class="admin-kicker">ARRIVALS</p><h2>{{ $arrivals->count() }} awaiting check-in</h2></div></div>
                 <p class="today-panel-note">A guest appears under In house after staff records their actual arrival.</p>
-                <div class="today-list">
+                <div class="shift-table-scroll">
+                <table class="shift-details-table"><thead><tr><th scope="col">Guest &amp; status</th><th scope="col">Room &amp; payment</th><th scope="col">Stay schedule</th><th scope="col">Actions</th></tr></thead><tbody>
                     @forelse($arrivals as $booking)
-                        <article class="today-item">
+                        <tr><td>
                             <b>{{ $booking->reference }} · {{ $booking->guest_name ?? $booking->user?->name ?? 'Guest' }}</b>
                             @if($booking->check_in_at && $booking->check_in_at->lte($propertyNow))
                                 <span class="today-arrival-status is-overdue">Check-in time passed · confirm arrival</span>
                             @else
                                 <span class="today-arrival-status">Expected today</span>
                             @endif
-                            <small>{{ $booking->room?->name }} · Payment: {{ ucfirst((string) ($booking->payment_status ?: 'Not recorded')) }}</small>
+                            </td><td>{{ $booking->room?->name }}<small>Payment: {{ ucfirst((string) ($booking->payment_status ?: 'Not recorded')) }}</small></td><td>
                             <dl class="today-schedule">
                                 <div><dt>Check-in</dt><dd><time datetime="{{ $booking->check_in_at?->toIso8601String() }}">{{ $booking->check_in_at?->format('M j, Y') ?? $booking->check_in?->format('M j, Y') }}</time></dd><dd>{{ $booking->check_in_at?->format('g:i A') ?? 'Time not recorded' }}</dd></div>
                                 <div><dt>Check-out</dt><dd><time datetime="{{ $booking->check_out_at?->toIso8601String() }}">{{ $booking->check_out_at?->format('M j, Y') ?? $booking->check_out?->format('M j, Y') }}</time></dd><dd>{{ $booking->check_out_at?->format('g:i A') ?? 'Time not recorded' }}</dd></div>
                             </dl>
-                            <div class="today-actions">
+                            </td><td><div class="today-actions">
                                 <a class="status-select" href="{{ route('admin.bookings.show', ['booking' => $booking, 'from' => 'today']) }}">View booking</a>
                                 @if($booking->cancellation_request_status !== 'requested' && $booking->check_in_at?->lte($propertyNow))
                                     <form method="POST" action="{{ route('admin.bookings.check-in', $booking) }}" data-admin-confirm data-confirm-title="Check in this guest?" data-confirm-message="Check in {{ $booking->guest_name ?? $booking->user?->name ?? 'this guest' }} now? This marks the reservation as checked in." data-confirm-action="Check in guest">
@@ -343,10 +344,11 @@
                                     </form>
                                 @endif
                             </div>
-                        </article>
+                        </td></tr>
                     @empty
-                        <p class="empty-copy">No arrivals need check-in today.</p>
+                        <tr><td colspan="4" class="empty-copy">No arrivals need check-in today.</td></tr>
                     @endforelse
+                </tbody></table>
                 </div>
             </section>
 
