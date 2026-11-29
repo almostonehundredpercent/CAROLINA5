@@ -13,6 +13,15 @@ class ActivityLog extends Model
         return ['before_values' => 'array', 'after_values' => 'array'];
     }
 
+    public function getDescriptionAttribute(?string $description): ?string
+    {
+        if ($this->event === 'staff_login' && $description === 'Staff sign-in completed with password while authenticator is temporarily paused.') {
+            return 'Staff signed in with a password.';
+        }
+
+        return $description;
+    }
+
     public function booking()
     {
         return $this->belongsTo(Booking::class);

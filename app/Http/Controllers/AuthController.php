@@ -80,7 +80,7 @@ class AuthController extends Controller
                 ActivityLog::create([
                     'user_id' => $user->id,
                     'event' => 'staff_login',
-                    'description' => 'Staff sign-in completed with password while authenticator is temporarily paused.',
+                    'description' => 'Staff signed in with a password.',
                 ]);
 
                 return redirect()->intended(route(AdminPermissions::landingRoute($user)));

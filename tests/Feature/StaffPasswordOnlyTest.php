@@ -16,8 +16,9 @@ test('staff with an enrolled authenticator can sign in with only a password whil
     $this->post(route('login.submit'), [
         'email' => $staff->email,
         'password' => 'correct-password',
-    ])->assertRedirect(route('admin.frontdesk'));
+    ])->assertRedirect(route('admin.dashboard'));
 
+    $this->assertDatabaseHas('activity_logs', ['user_id' => $staff->id, 'event' => 'staff_login', 'description' => 'Staff signed in with a password.']);
     $this->get(route('admin.frontdesk'))->assertOk();
     expect($staff->fresh()->mfa_secret)->toBe('JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP');
 });
@@ -67,9 +68,9 @@ test('bookmarked authenticator pages redirect staff back to work while mfa is pa
     ]);
 
     $this->actingAs($staff)->get(route('admin.mfa.challenge'))
-        ->assertRedirect(route('admin.frontdesk'));
+        ->assertRedirect(route('admin.dashboard'));
     $this->post(route('admin.mfa.verify'), ['code' => '000000'])
-        ->assertRedirect(route('admin.frontdesk'));
+        ->assertRedirect(route('admin.dashboard'));
     expect($staff->fresh()->mfa_secret)->toBe('JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP');
 });
 
