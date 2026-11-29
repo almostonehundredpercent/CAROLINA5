@@ -34,13 +34,13 @@ html.dark-mode .ops-page .ops-work-type:has(input:checked) { background: #452a17
 .ops-page .ops-duration-select { font-weight: 700; border-color: #c5905a; cursor: pointer; }
 .ops-duration-field { display: grid; gap: 5px; min-width: 0; }
 .ops-new-work .ops-work-notes { grid-column: 1 / -1; }
-.ops-new-work > .ops-form { gap: 10px; }
-.ops-new-work [data-block-schedule] { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1.5fr); align-items: start; margin-top: 0; gap: 8px 12px; }
+.ops-new-work > .ops-form { gap: 8px; }
+.ops-new-work [data-block-schedule] { grid-template-columns: minmax(165px, .8fr) minmax(140px, .85fr) minmax(0, 2.5fr); align-items: end; margin-top: 0; gap: 8px; }
 .ops-new-work [data-block-schedule] label,
 .ops-new-work [data-block-schedule] legend { font-size: .94rem; }
 .ops-new-work [data-block-schedule] :is(input:not([type="radio"]):not([type="hidden"]), summary, .report-date-trigger) { min-height: 46px; font-size: .94rem; }
 .ops-new-work [data-ops-calendar] { font-size: .94rem; }
-@media (max-width: 760px) {
+@media (max-width: 1050px) {
     .ops-new-work [data-block-schedule] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ops-new-work .ops-start-field { grid-column: 1 / -1; }
 }
@@ -48,7 +48,7 @@ html.dark-mode .ops-page .ops-work-type:has(input:checked) { background: #452a17
     .ops-new-work [data-block-schedule] { grid-template-columns: minmax(0, 1fr); }
 }
 .ops-page .ops-start-field [hidden] { display: none; }
-.ops-page .ops-start-field [data-ops-calendar]:not([hidden]) { gap: 8px; }
+.ops-page .ops-start-field [data-ops-calendar]:not([hidden]) { grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); align-items: end; gap: 8px; }
 .ops-page .ops-start-field .report-date-trigger { justify-content: flex-start; font-size: .88rem; }
 .ops-hour-picker { position: relative; }
 .ops-hour-picker summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 8px; background: #fffaf4; color: #2b211b; }
@@ -60,6 +60,7 @@ html.dark-mode .ops-page .ops-work-type:has(input:checked) { background: #452a17
 html.dark-mode .ops-hour-picker :is(summary, .ops-hour-options) { background: #2b2019; color: #fff8f1; }
 .ops-page :is([data-hour-duration], [data-day-duration])[hidden] { display: none; }
 .ops-page [data-block-end] { display: block; margin-top: 6px; }
+.ops-new-work [data-block-end]:empty { display: none; }
 html.dark-mode .ops-room-tile { background: #2b2019; color: #fff8f1; }
 .ops-room-top { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 4px; }
 .ops-room-top strong { font-size: 1.4rem; line-height: 1; }
