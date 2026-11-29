@@ -49,11 +49,8 @@
     timeChoices.className = 'ops-hour-options';
     const timeFormat = new Intl.DateTimeFormat('en-PH', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC' });
     const formatTime = value => timeFormat.format(Date.parse('2000-01-01T' + value + 'Z'));
-    time.type = 'text';
-    time.placeholder = 'HH:MM';
-    time.pattern = '(?:[01][0-9]|2[0-3]):[0-5][0-9]';
-    time.maxLength = 5;
-    time.setAttribute('aria-label', 'Exact start time in 24-hour format, HH:MM');
+    time.type = 'hidden';
+    timeLabel.hidden = true;
     const slots = Array.from({ length: 48 }, (_, i) => {
         const value = String(Math.floor(i / 2)).padStart(2, '0') + (i % 2 ? ':30' : ':00');
         const button = document.createElement('button');
@@ -90,11 +87,10 @@
     function render() {
         const days = unit.value === 'days';
         calendar.dataset.minDate = days ? tomorrow : today;
-        timeLabel.hidden = time.disabled = days;
-        time.required = !days;
+        time.disabled = days;
         timePicker.hidden = days;
         if (days) timePicker.open = false;
-        const validTime = time.value && time.validity.valid;
+        const validTime = /^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(time.value);
         timeTrigger.textContent = validTime ? 'Start time: ' + formatTime(time.value) : 'Choose start time';
         slots.forEach(([button, value]) => button.setAttribute('aria-pressed', String(time.value === value)));
         start.value = calendarDate.value && (days || validTime)
@@ -118,7 +114,7 @@
         if (calendarDate.value && calendarDate.value >= calendar.dataset.minDate && start.value) return;
         event.preventDefault();
         output.textContent = unit.value === 'days' ? 'Choose a future start date.' : 'Choose a start date and time.';
-        calendarTrigger.focus();
+        (calendarDate.value && !start.value && unit.value === 'hours' ? timeTrigger : calendarTrigger).focus();
     });
     render();
 })();
