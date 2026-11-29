@@ -331,7 +331,7 @@
                             @else
                                 <span class="today-arrival-status">Expected today</span>
                             @endif
-                            </td><td>{{ $booking->room?->name }}<small>Payment: {{ ucfirst((string) ($booking->payment_status ?: 'Not recorded')) }}</small></td><td>
+                            </td><td>{{ $booking->room?->name }}<span class="shift-payment-status {{ $booking->payment_status === 'paid' ? 'is-paid' : 'is-pending' }}">Payment: {{ ucfirst((string) ($booking->payment_status ?: 'Not recorded')) }}</span></td><td>
                             <dl class="today-schedule">
                                 <div><dt>Check-in</dt><dd><time datetime="{{ $booking->check_in_at?->toIso8601String() }}">{{ $booking->check_in_at?->format('M j, Y') ?? $booking->check_in?->format('M j, Y') }}</time></dd><dd>{{ $booking->check_in_at?->format('g:i A') ?? 'Time not recorded' }}</dd></div>
                                 <div><dt>Check-out</dt><dd><time datetime="{{ $booking->check_out_at?->toIso8601String() }}">{{ $booking->check_out_at?->format('M j, Y') ?? $booking->check_out?->format('M j, Y') }}</time></dd><dd>{{ $booking->check_out_at?->format('g:i A') ?? 'Time not recorded' }}</dd></div>
