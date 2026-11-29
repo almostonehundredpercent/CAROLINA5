@@ -100,8 +100,14 @@
                             </fieldset>
                         @endforeach
                         </div>
-                        <label>Missing or broken items<input name="findings" maxlength="500" value="{{ old('findings', $checkup->findings) }}"></label>
-                        <label>Supplies to replenish<input name="resupply" maxlength="500" value="{{ old('resupply', $checkup->resupply) }}"></label>
+                        @foreach(['findings' => 'Missing or broken items', 'resupply' => 'Supplies to replenish'] as $field => $caption)
+                            <fieldset class="ops-issue-checklist"><legend>{{ $caption }}</legend>
+                                @php($choices = $field === 'findings' ? \App\Models\CheckoutRoomCheckup::CHECKS['Equipment and fixtures'] : \App\Models\CheckoutRoomCheckup::CHECKS['Supplies'])
+                                @foreach($choices as $label)
+                                    <label class="ops-inspection-choice"><input type="checkbox" name="{{ $field }}[]" value="{{ $label }}" @checked(in_array($label, (array) old($field, array_filter(explode(', ', $checkup->$field ?? ''))), true))><span>{{ $label }}</span></label>
+                                @endforeach
+                            </fieldset>
+                        @endforeach
                         <button type="submit" name="mode" value="complete">Complete checkup</button>
                     </form>
                 @else

@@ -265,3 +265,6 @@ html.dark-mode .ops-checkup-form .ops-checkup-toggle:has(input:checked){backgrou
 html.dark-mode .ops-inspection-choice:has(input:checked){background:#233d2d;border-color:#578369;color:#c6edd1}
 html.dark-mode .ops-inspection-choice[data-result="attention"]:has(input:checked){background:#482c23;border-color:#a56d56;color:#ffd2bd}
 html.dark-mode .ops-inspection-choice[data-result="na"]:has(input:checked){background:#38312b;border-color:#8d7b6b;color:#eee0d1}
+.ops-issue-checklist{grid-column:span 3;min-width:0;margin:0;padding:12px;border:1px solid var(--line);border-radius:9px;display:flex;flex-wrap:wrap;align-content:start;gap:7px}
+.ops-issue-checklist legend{font-weight:750;padding:0 5px}
+@media(max-width:700px){.ops-issue-checklist{grid-column:1}}

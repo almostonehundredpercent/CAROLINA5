@@ -134,7 +134,8 @@ class InventoryOperationsController extends Controller
 
     public function saveCheckoutCheckup(Request $request, CheckoutRoomCheckup $checkup)
     {
-        $data = $request->validate(['findings' => 'nullable|string|max:500', 'resupply' => 'nullable|string|max:500',
+        $data = $request->validate(['findings' => 'nullable|array|max:6', 'findings.*' => 'string|in:AC / fan,TV and remote,Lights and outlets,Door locks,Furniture,Plumbing',
+            'resupply' => 'nullable|array|max:4', 'resupply.*' => 'string|in:Towels,Hygiene kits,Bottled water,Tissue',
             'cleaned' => 'nullable|boolean', 'items_checked' => 'nullable|boolean', 'supplies_checked' => 'nullable|boolean',
             'details' => 'required|array', 'details.*.status' => 'nullable|in:checked,attention',
             'details.*.notes' => 'nullable|string|max:500', 'mode' => 'required|in:save,complete']);
@@ -143,6 +144,8 @@ class InventoryOperationsController extends Controller
             $status[$key] = $request->boolean($key);
         }
         $complete = $data['mode'] === 'complete';
+        $data['findings'] = implode(', ', array_unique($data['findings'] ?? []));
+        $data['resupply'] = implode(', ', array_unique($data['resupply'] ?? []));
         foreach (array_values(CheckoutRoomCheckup::CHECKS) as $index => $items) {
             $groupOk = true;
             foreach ($items as $key => $label) {
