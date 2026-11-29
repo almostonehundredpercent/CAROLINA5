@@ -79,7 +79,7 @@
                                 <input type="radio" name="room_id" value="{{ $option->id }}" @checked((string) old('room_id') === (string) $option->id) required>
                                 <span class="ops-room-tile">
                                     <span class="ops-room-top"><strong>{{ preg_match('/\d+/', $option->name, $number) ? $number[0] : $loop->iteration }}</strong><small>{{ $status === 'reserved' ? 'Booked soon' : ucfirst($status) }}</small></span>
-                                    <span>{{ $option->name }}</span>
+                                    <span class="ops-room-bottom"><span>{{ $option->name }}</span><span class="ops-room-selected" aria-hidden="true">✓ Selected</span></span>
                                 </span>
                             </label>
                         @empty
