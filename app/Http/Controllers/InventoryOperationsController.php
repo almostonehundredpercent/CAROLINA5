@@ -211,6 +211,9 @@ class InventoryOperationsController extends Controller
 
     public function operations(AdminController $admin)
     {
+        DB::table('room_work_orders')->whereIn('status', ['pending', 'in_progress'])
+            ->whereNotNull('ends_at')->where('ends_at', '<=', PropertyTime::now())
+            ->update(['status' => 'complete', 'updated_at' => now()]);
         return view('admin.inventory-operations', ['section' => 'operations',
             'checkups' => CheckoutRoomCheckup::with('room')->whereNull('completed_at')->orderBy('due_at')
                 ->paginate(3, ['*'], 'checkups_page')->withQueryString(),

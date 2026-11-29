@@ -13,6 +13,10 @@
         let active = false;
         for (const timer of timers) {
             const remaining = Number(timer.dataset.end) - elapsed;
+            if (remaining <= 0 && !document.querySelector('form :is(input, textarea):focus')) {
+                window.location.reload();
+                return;
+            }
             let label = 'Work window ended';
             if (remaining > 0) {
                 active = true;
