@@ -5,7 +5,7 @@
 .ops-page .ops-list { display: grid; gap: 10px; }
 .stockroom-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .stockroom-group + .stockroom-group { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
-.stockroom-group > h3 { margin: 0 0 8px; font-size: 1rem; }
+.stockroom-group > h3 { margin: 0 0 10px; font-size: 1.25rem; line-height: 1.25; text-align: center; }
 .stockroom-categories { display: grid; gap: 14px; }
 .stockroom-group { min-width: 0; container-type: inline-size; }
 @container (min-width: 455px) {
