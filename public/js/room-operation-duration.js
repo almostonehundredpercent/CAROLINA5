@@ -106,7 +106,7 @@
         const duration = days ? dayDuration : hourDuration;
         const end = Date.parse(start.value + (days ? 'T00:00Z' : 'Z')) + Number(duration.value) * (days ? 86400000 : 3600000);
         output.textContent = start.value && duration.value && duration.validity.valid && Number.isFinite(end)
-            ? 'Block ends ' + date.format(end) + ' (Manila time).' : '';
+            ? 'Block ends ' + date.format(end) + '.' : '';
     }
     form.addEventListener('input', render);
     form.addEventListener('change', render);
