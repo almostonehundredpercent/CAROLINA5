@@ -132,9 +132,9 @@
         form.elements.notes.required = false;
         form.querySelector('[data-kind-notes-label]').textContent = repair ? 'Repair notes (optional)' : 'Maintenance notes (optional)';
         form.querySelector('[data-repair-fields]').hidden = !repair;
-        for (const name of ['problem', 'priority']) {
-            form.elements[name].disabled = !repair;
-            form.elements[name].required = repair;
+        for (const input of form.querySelectorAll('[name="problem"], [name="priority"]')) {
+            input.disabled = !repair;
+            input.required = repair;
         }
         form.querySelector('[data-kind-help]').textContent = cleaning ? 'Cleaning is scheduled for today and lasts two hours.' : '';
         form.querySelector('[data-kind-submit]').textContent = cleaning ? 'Schedule cleaning' : repair ? 'Schedule repair' : 'Schedule maintenance';
