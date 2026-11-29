@@ -143,7 +143,18 @@
         if (days) picker.open = false;
         durationLabel.htmlFor = days ? dayDuration.id : '';
         trigger.textContent = 'Duration: ' + hourDuration.selectedOptions[0].textContent;
-        choices.forEach(([button, option]) => button.setAttribute('aria-pressed', String(option.selected)));
+        choices.forEach(([button, option]) => {
+            const hasStart = !days && config.room && calendarDate.value && validTime;
+            const conflicts = Boolean(hasStart && blocked(calendarDate.value, time.value, {
+                ...config, duration: Number(option.value) * 3600000,
+            }));
+            button.disabled = conflicts;
+            button.setAttribute('aria-pressed', String(option.selected));
+            button.setAttribute('aria-label', option.textContent + (conflicts ? ' — unavailable for this start time' : ''));
+        });
+        const dayConflict = days && config.room && calendarDate.value && config.duration
+            && calendarDate.value >= calendar.dataset.minDate && blocked(calendarDate.value, '00:00', config);
+        dayDuration.setCustomValidity(dayConflict ? 'This duration overlaps a booking or room block. Choose fewer days or another start date.' : '');
         const duration = days ? dayDuration : hourDuration;
         const end = Date.parse(start.value + (days ? 'T00:00Z' : 'Z')) + Number(duration.value) * (days ? 86400000 : 3600000);
         output.textContent = config.room && calendarDate.value && calendar.isDateUnavailable(calendarDate.value) ? 'No available start time for this date and duration.'
