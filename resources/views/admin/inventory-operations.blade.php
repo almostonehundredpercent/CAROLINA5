@@ -125,7 +125,7 @@
         </div></section>
     @elseif($section === 'operations')
         <div class="ops-checkup-work-grid">
-        <section class="panel ops-panel ops-checkup-card"><h2>Checkout room checkups</h2>
+        <section class="panel ops-panel ops-checkup-card"><h2>Checkout room checkups <span class="ops-checkup-total">{{ $checkups->total() }} total</span></h2>
             <div class="ops-work-table-scroll" role="region" aria-label="Checkout room checkups" tabindex="0">
                 <table class="ops-work-table ops-checkup-table"><thead><tr><th scope="col">Room</th><th scope="col">Due time</th><th scope="col">Action</th></tr></thead><tbody>
                 @forelse($checkups as $pendingCheckup)
@@ -136,7 +136,19 @@
                 @empty<tr><td colspan="3">No checkout checkups waiting.</td></tr>@endforelse
                 </tbody></table>
             </div>
-            @include('admin.partials.inventory-pagination', ['pages' => $checkups])
+            <nav class="ops-nav" aria-label="Checkout checkup pages" style="margin-top:12px">
+                @if($checkups->previousPageUrl())
+                    <a class="ops-link" href="{{ $checkups->previousPageUrl() }}" rel="prev">Previous</a>
+                @else
+                    <button type="button" disabled>Previous</button>
+                @endif
+                <span>Page {{ $checkups->currentPage() }} of {{ $checkups->lastPage() }}</span>
+                @if($checkups->nextPageUrl())
+                    <a class="ops-link" href="{{ $checkups->nextPageUrl() }}" rel="next">Next</a>
+                @else
+                    <button type="button" disabled>Next</button>
+                @endif
+            </nav>
         </section>
         <section class="panel ops-panel ops-work-queue-summary" aria-labelledby="work-queue-summary-title">
             <h2 id="work-queue-summary-title">Work queue</h2>

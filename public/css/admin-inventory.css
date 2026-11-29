@@ -234,3 +234,6 @@ html.dark-mode .ops-page .ops-work-action[value="complete"]:hover{background:#ff
 .ops-page .ops-checkup-table :is(th,td){padding:14px 16px}
 .ops-page .ops-checkup-table tbody td{font-size:1rem}
 .ops-page .ops-checkup-card > .ops-nav{justify-content:center;gap:12px}
+.ops-checkup-card h2{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.ops-checkup-total{display:inline-block;padding:5px 9px;border:1px solid var(--line);border-radius:7px;font-size:.85rem;font-weight:700}
+.ops-page .ops-checkup-card .ops-nav button:disabled{opacity:.45;cursor:not-allowed;background:transparent;color:inherit;border-color:var(--line)}
