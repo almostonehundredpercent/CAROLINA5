@@ -26,12 +26,16 @@
                 <button type="submit">Add item</button>
             </form>
         </section>
-        <section class="panel ops-panel"><h2>Stockroom</h2><div class="ops-list">
+        <section class="panel ops-panel"><h2>Stockroom</h2><div class="stockroom-grid">
             @forelse($items as $item)
-                <article class="ops-row">
+                <article class="ops-row stockroom-card">
+                    <header><span>{{ ucfirst($item->category) }}</span>@if($item->stock <= $item->minimum)<strong class="stockroom-low">Low stock</strong>@endif</header>
                     <h3>{{ $item->name }}</h3>
-                    <p>{{ ucfirst($item->category) }} · <strong>{{ $item->stock }} in stock</strong> · {{ $assigned[$item->id] ?? 0 }} assigned · Low-stock threshold {{ $item->minimum }}
-                    @if($item->stock <= $item->minimum) · <strong>Low stock</strong>@endif</p>
+                    <dl class="stockroom-counts">
+                        <div><dt>In stock</dt><dd>{{ $item->stock }}</dd></div>
+                        <div><dt>Assigned</dt><dd>{{ $assigned[$item->id] ?? 0 }}</dd></div>
+                        <div><dt>Threshold</dt><dd>{{ $item->minimum }}</dd></div>
+                    </dl>
                     <details><summary>Record a stock movement</summary>
                         <form class="ops-form" method="POST" action="{{ route('admin.inventory.move', $item->id) }}">@csrf
                             <label>Movement<select name="action"><option value="receive">Receive stock</option><option value="use">Use stock</option><option value="assign">Assign to room</option><option value="return">Return from room</option><option value="register">Register items already in room</option></select></label>
