@@ -33,8 +33,9 @@ html.dark-mode .stockroom-counts div:first-child dd { color: #ffc16b; }
 .stockroom-actions { display: grid; gap: 5px; margin-top: 8px; }
 .stockroom-actions summary:hover { border-color: #c97900; }
 .stockroom-actions .ops-form { padding: 0 2px 5px; }
-.ops-page .stockroom-card { display: grid; gap: 9px; padding: 13px 14px; }
+.ops-page .stockroom-card { display: grid; gap: 5px; padding: 8px 10px; }
 .stockroom-card h3, .stockroom-card .stockroom-counts { margin: 0; }
+.stockroom-card .stockroom-counts div { padding: 3px 6px; }
 .stockroom-card > p { margin: 0; }
 .ops-page .ops-row { border: 1px solid var(--line); border-radius: 10px; padding: 12px; min-width: 0; }
 .ops-page .ops-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr)); gap: 10px; align-items: end; margin-top: 10px; }
