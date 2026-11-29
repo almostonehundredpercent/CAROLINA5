@@ -213,36 +213,42 @@
             </div>
             @include('admin.partials.inventory-pagination', ['pages' => $returnableSupplies])
         </section>
-        <section class="panel ops-panel"><h2>Work queue</h2><div class="ops-list ops-work-queue">
+        <section class="panel ops-panel"><h2 id="work-queue-title">Work queue</h2>
+        <div class="ops-work-table-scroll" role="region" aria-labelledby="work-queue-title" tabindex="0">
+        <table class="ops-work-table" aria-labelledby="work-queue-title">
+            <thead><tr><th scope="col">Room &amp; work</th><th scope="col">Schedule</th><th scope="col">Countdown</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+            <tbody>
             @forelse($jobs as $job)
-                <article class="ops-row ops-work-card"><h3>{{ $job->room_name }} · {{ ucfirst($job->kind) }}</h3><p>{{ $job->notes }}</p>
+                <tr><th scope="row">{{ $job->room_name }} · {{ ucfirst($job->kind) }}<small>{{ $job->notes }}</small></th>
+                    <td>
                     @if($job->starts_at && $job->ends_at)
                         @php($start = \Carbon\Carbon::parse($job->starts_at, 'UTC'))
                         @php($end = \Carbon\Carbon::parse($job->ends_at, 'UTC'))
                         @php($clock = \App\Support\PropertyTime::now()->getTimestamp())
-                        <div class="ops-job-schedule">
-                            <span><strong>Starts</strong> {{ $start->format('M j, Y · g:i A') }}</span>
-                            <span><strong>Ends</strong> {{ $end->format('M j, Y · g:i A') }}</span>
+                            <div><strong>Starts</strong> {{ $start->format('M j, Y · g:i A') }}</div>
+                            <div><strong>Ends</strong> {{ $end->format('M j, Y · g:i A') }}</div>
+                    @else
+                        No work time scheduled.
+                    @endif
+                    </td><td>
+                        @if($job->starts_at && $job->ends_at)
                             @if($job->status !== 'complete')
                                 <strong class="ops-job-timer" role="timer" data-work-window data-start="{{ $start->timestamp - $clock }}" data-end="{{ $end->timestamp - $clock }}">{{ $clock < $start->timestamp ? 'Scheduled' : ($clock < $end->timestamp ? 'Work window active' : 'Work window ended') }}</strong>
                             @else
                                 <strong>Complete</strong>
                             @endif
-                        </div>
-                    @else
-                        <p>No work time scheduled.</p>
-                    @endif
-                    <div class="ops-job-steps">
-                        <strong>Status: {{ ['pending' => 'Pending', 'in_progress' => 'In progress', 'complete' => 'Complete'][$job->status] ?? 'Unknown' }}</strong>
+                        @else — @endif
+                    </td><td><span class="ops-job-status">{{ ['pending' => 'Pending', 'in_progress' => 'In progress', 'complete' => 'Complete'][$job->status] ?? 'Unknown' }}</span></td><td>
                         @if(in_array($job->status, ['pending', 'in_progress'], true))
                             <form method="POST" action="{{ route('admin.room-operations.update', $job->id) }}">@csrf @method('PATCH')
                                 <button type="submit" name="status" value="{{ $job->status === 'pending' ? 'in_progress' : 'complete' }}">{{ $job->status === 'pending' ? 'Start work' : 'Mark complete' }}</button>
                             </form>
-                        @endif
-                    </div>
-                </article>
-            @empty<p>No work orders yet.</p>@endforelse
-        </div>@include('admin.partials.inventory-pagination', ['pages' => $jobs])</section>
+                        @else — @endif
+                    </td>
+                </tr>
+            @empty<tr><td colspan="5">No work orders yet.</td></tr>@endforelse
+            </tbody>
+        </table></div>@include('admin.partials.inventory-pagination', ['pages' => $jobs])</section>
     @else
         <nav class="ops-nav" aria-label="Report sections"><a class="ops-link" href="{{ route('admin.reports') }}">Payments, bookings & guests</a><span aria-current="page">Equipment & operations</span></nav>
         <section class="panel ops-panel"><h2>Operations snapshot</h2><p>{{ $lowStock->total() }} low-stock items · {{ $issues->total() }} room item issues · {{ $openRepairs }} open repairs</p><a class="ops-link" href="{{ route('admin.room-operations') }}">Open work queue</a></section>

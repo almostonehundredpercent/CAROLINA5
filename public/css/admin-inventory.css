@@ -6,14 +6,15 @@
 .ops-page .ops-checkup-toggle { display: flex; align-items: center; gap: 8px; min-height: 44px; }
 .ops-page .ops-checkup-toggle input { width: 17px; min-height: 17px; flex: none; accent-color: #914507; }
 .ops-checkup-form { margin-bottom: 12px; }
-.ops-job-schedule { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 8px; }
-.ops-job-timer { border: 1px solid var(--line); border-radius: 7px; padding: 4px 8px; font-variant-numeric: tabular-nums; }
-.ops-job-steps { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
-.ops-page .ops-work-queue { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(350px, calc(50% - 5px))), 1fr)); align-items: start; }
-.ops-page .ops-work-card { padding: 10px 12px; }
-.ops-work-card h3 { margin: 0 0 5px; }
-.ops-page .ops-work-card p { margin: 0 0 6px; }
-.ops-work-card .ops-job-schedule { margin-bottom: 6px; }
+.ops-work-table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; }
+.ops-work-table { width: 100%; min-width: 700px; border-collapse: collapse; font-size: .85rem; }
+.ops-work-table :is(th, td) { padding: 8px 11px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--line); }
+.ops-work-table tbody tr:last-child > * { border-bottom: 0; }
+.ops-work-table thead th { background: #efe7dc; color: #534238; font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; }
+html.dark-mode .ops-work-table thead th { background: #37271e; color: #f1d7be; }
+.ops-work-table tbody th small { display: block; margin-top: 3px; font-weight: 400; overflow-wrap: anywhere; }
+.ops-work-table :is(.ops-job-timer, .ops-job-status) { display: inline-block; border: 1px solid var(--line); border-radius: 7px; padding: 4px 7px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ops-work-table td:last-child { white-space: nowrap; }
 .ops-hour-picker summary[aria-disabled="true"] { opacity: .65; cursor: not-allowed; }
 .stockroom-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .stockroom-group + .stockroom-group { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
