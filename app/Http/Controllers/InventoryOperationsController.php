@@ -217,10 +217,19 @@ class InventoryOperationsController extends Controller
 
     public function createJob(Request $request)
     {
-        $days = $request->input('duration_unit') === 'days';
+        $cleaning = $request->input('kind') === 'cleaning';
+        $days = ! $cleaning && $request->input('duration_unit') === 'days';
         $format = $days ? 'Y-m-d' : 'Y-m-d\TH:i';
         $data = $request->validate(['room_id' => ['required', \Illuminate\Validation\Rule::exists('rooms', 'id')->where('is_active', true)],
-            'kind' => 'required|in:cleaning,maintenance,repair', 'notes' => 'required|string|max:500']);
+            'kind' => 'required|in:cleaning,maintenance,repair', 'notes' => 'required_if:kind,repair|nullable|string|max:500']);
+        $data['notes'] = $data['notes'] ?? match ($data['kind']) {
+            'cleaning' => 'Room cleaning',
+            'maintenance' => 'Scheduled maintenance',
+            default => '',
+        };
+        if ($cleaning) {
+            $request->merge(['duration_unit' => 'hours', 'duration' => \App\Models\Booking::CLEANING_HOURS]);
+        }
         $schedule = $request->validate([
             'starts_at' => 'required|date_format:'.$format,
             'duration_unit' => 'required|in:hours,days',
@@ -228,10 +237,13 @@ class InventoryOperationsController extends Controller
                 ? 'required|integer|min:1|max:30' : 'required|numeric|min:0.5|max:12|multiple_of:0.5',
         ]);
 
-        DB::transaction(function () use ($request, $data, $schedule, $format, $days) {
+        DB::transaction(function () use ($request, $data, $schedule, $format, $days, $cleaning) {
                 $room = Room::whereKey($data['room_id'])->where('is_active', true)->lockForUpdate()->firstOrFail();
                 $start = Carbon::createFromFormat('!'.$format, $schedule['starts_at'], 'UTC');
                 $end = $start->copy()->addMinutes((int) ($schedule['duration'] * ($schedule['duration_unit'] === 'days' ? 1440 : 60)));
+                if ($cleaning && $start->toDateString() !== PropertyTime::today()) {
+                    throw ValidationException::withMessages(['starts_at' => 'Choose a cleaning start time for today.']);
+                }
                 if ($start->lt(PropertyTime::now()->startOfMinute())) {
                     throw ValidationException::withMessages(['starts_at' => $days ? 'Choose a future date for a full-day block (Manila time).' : 'Choose a start time of now or later (Manila time).']);
                 }

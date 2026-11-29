@@ -135,6 +135,16 @@
         </section>
         <section class="panel ops-panel ops-new-work"><h2>New work order</h2>
             <form class="ops-form" method="POST" action="{{ route('admin.room-operations.store') }}">@csrf
+                <fieldset class="ops-room-picker"><legend>Work type</legend>
+                    <div class="ops-work-types ops-job-type-tabs">
+                        @foreach(['cleaning' => 'Cleaning', 'maintenance' => 'Maintenance', 'repair' => 'Repair'] as $value => $label)
+                            <label class="ops-work-type">
+                                <input type="radio" name="kind" value="{{ $value }}" @checked(old('kind', 'cleaning') === $value) required>
+                                <span>{{ $label }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                </fieldset>
                 <fieldset class="ops-room-picker"><legend>Select a room</legend>
                     <div class="ops-room-grid">
                         @forelse($rooms as $option)
@@ -152,21 +162,12 @@
                         @endforelse
                     </div>
                 </fieldset>
-                <fieldset class="ops-room-picker"><legend>Work type</legend>
-                    <div class="ops-work-types">
-                        @foreach(['cleaning' => 'Cleaning', 'maintenance' => 'Maintenance', 'repair' => 'Repair'] as $value => $label)
-                            <label class="ops-work-type">
-                                <input type="radio" name="kind" value="{{ $value }}" @checked(old('kind', 'cleaning') === $value) required>
-                                <span>{{ $label }}</span>
-                            </label>
-                        @endforeach
-                    </div>
-                </fieldset>
-                <label class="ops-work-notes">Work needed<input name="notes" maxlength="500" value="{{ old('notes') }}" required></label>
+                <p class="ops-work-notes" data-kind-help></p>
+                <label class="ops-work-notes" data-kind-notes><span data-kind-notes-label>Work notes</span><input name="notes" maxlength="500" value="{{ old('notes') }}"></label>
                 <fieldset class="ops-room-picker">
                     <legend>Work duration</legend>
                     <div class="ops-form" data-block-schedule>
-                        <fieldset class="ops-duration-unit"><legend>Duration unit</legend><div class="ops-work-types">
+                        <fieldset class="ops-duration-unit" data-kind-duration-unit><legend>Duration unit</legend><div class="ops-work-types">
                             @foreach(['hours' => 'Hours', 'days' => 'Days'] as $value => $label)
                                 <label class="ops-work-type"><input type="radio" name="duration_unit" value="{{ $value }}" @checked(old('duration_unit', 'hours') === $value) required>{{ $label }}</label>
                             @endforeach
@@ -180,7 +181,7 @@
                                 <label data-ops-time-label>Exact time (Manila, 24-hour)<input type="time" data-ops-time value="{{ substr((string) old('starts_at'), 11, 5) }}"></label>
                             </div>
                         </div>
-                        <div class="ops-duration-field">
+                        <div class="ops-duration-field" data-kind-duration>
                             <label for="ops-hour-duration" data-duration-label>Duration</label>
                             <select id="ops-hour-duration" class="ops-duration-select" name="duration" data-hour-duration @disabled(old('duration_unit') === 'days') @if(old('duration_unit') === 'days') hidden @endif required>
                                 @for($halfHours = 1; $halfHours <= 24; $halfHours++)
@@ -193,7 +194,7 @@
                     </div>
                     <output data-block-end aria-live="polite"></output>
                 </fieldset>
-                <button type="submit" @disabled($rooms->isEmpty())>Add work order</button>
+                <button type="submit" data-kind-submit @disabled($rooms->isEmpty())>Add work order</button>
             </form>
         </section>
         <section class="panel ops-panel" id="checkout-supply-returns"><h2>Checkout supply returns</h2><p>Only return unopened supplies that have been brought back to the stockroom.</p>

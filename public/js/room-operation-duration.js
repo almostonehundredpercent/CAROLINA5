@@ -117,6 +117,23 @@
         return config.days ? blocked(day, '00:00', config) : slots.every(([, clock]) => blocked(day, clock, config));
     };
     function render() {
+        const kind = form.elements.kind.value;
+        const cleaning = kind === 'cleaning';
+        const repair = kind === 'repair';
+        if (cleaning) {
+            unit.value = 'hours';
+            hourDuration.value = '2';
+            calendarDate.value = today;
+        }
+        form.querySelector('[data-kind-duration-unit]').hidden = cleaning;
+        form.querySelector('[data-kind-duration]').hidden = cleaning;
+        form.querySelector('[data-kind-notes]').hidden = cleaning;
+        form.elements.notes.disabled = cleaning;
+        form.elements.notes.required = repair;
+        form.querySelector('[data-kind-notes-label]').textContent = repair ? 'Why is this repair needed?' : 'Maintenance notes (optional)';
+        form.querySelector('[data-kind-help]').textContent = cleaning ? 'Cleaning is scheduled for today and lasts two hours.' : '';
+        form.querySelector('[data-kind-submit]').textContent = cleaning ? 'Schedule cleaning' : repair ? 'Schedule repair' : 'Schedule maintenance';
+        calendarTrigger.hidden = cleaning;
         const days = unit.value === 'days';
         calendar.dataset.minDate = days ? tomorrow : today;
         time.disabled = days;
@@ -143,13 +160,13 @@
         trigger.setAttribute('aria-disabled', String(!validDate || !validTime));
         if (!validDate || !validTime) picker.open = false;
         dayDuration.disabled = !days || !config.room || !calendarDate.value;
-        timeTrigger.textContent = !validDate ? 'Choose a date first' : (validTime ? 'Start time: ' + formatTime(time.value) : 'Choose start time');
+        timeTrigger.textContent = !validDate ? (!config.room ? 'Choose a room first' : cleaning ? 'No start times left today' : 'Choose a date first') : (validTime ? 'Start time: ' + formatTime(time.value) : 'Choose start time');
         slots.forEach(([button, value]) => button.setAttribute('aria-pressed', String(time.value === value)));
         start.value = calendarDate.value && !calendar.isDateUnavailable(calendarDate.value) && (days || validTime)
             ? calendarDate.value + (days ? '' : 'T' + time.value) : '';
         hourDuration.hidden = true;
         hourDuration.disabled = days;
-        dayDuration.hidden = dayDuration.disabled = !days;
+        dayDuration.hidden = !days;
         picker.hidden = days;
         if (days) picker.open = false;
         durationLabel.htmlFor = days ? dayDuration.id : '';

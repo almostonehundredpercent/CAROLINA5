@@ -88,6 +88,10 @@ html.dark-mode .ops-page .ops-work-type:has(input:checked) { background: #452a17
 .ops-duration-field { display: grid; gap: 5px; min-width: 0; }
 .ops-new-work .ops-work-notes { grid-column: 1 / -1; }
 .ops-new-work > .ops-form { gap: 8px; }
+.ops-new-work :is([data-kind-notes], [data-kind-duration-unit], [data-kind-duration])[hidden],
+.ops-new-work [data-kind-help]:empty { display: none; }
+.ops-job-type-tabs .ops-work-type { min-width: min(100%, 120px); justify-content: center; }
+.ops-new-work [data-block-schedule]:has([data-kind-duration][hidden]) { grid-template-columns: minmax(0, 330px); }
 .ops-new-work [data-block-schedule] { grid-template-columns: minmax(165px, .8fr) minmax(0, 2.5fr) minmax(140px, .85fr); align-items: end; margin-top: 0; gap: 8px; }
 .ops-new-work [data-block-schedule] label,
 .ops-new-work [data-block-schedule] legend { font-size: .94rem; }
