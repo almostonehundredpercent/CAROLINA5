@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/frontdesk.css') }}?v={{ filemtime(public_path('css/frontdesk.css')) }}">
     <script src="{{ asset('js/cleaning-countdown.js') }}?v={{ filemtime(public_path('js/cleaning-countdown.js')) }}" defer></script>
+    <script src="{{ asset('js/room-work-countdown.js') }}?v={{ filemtime(public_path('js/room-work-countdown.js')) }}" defer></script>
     <style>
         .today-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
         .today-grid>.panel{height:max-content}
@@ -427,9 +428,7 @@
                             @if($block->notes)<p class="today-maintenance-note">{{ $block->notes }}</p>@endif
                             </td><td>
                             @if($block->checkoutCheckup)<a class="status-select" href="{{ route('admin.room-operations.checkups.show', $block->checkoutCheckup) }}">Room checkup</a>@endif
-                            @if($block->status === 'cleaning' && $block->starts_at->lte($propertyNow) && $block->ends_at->gt($propertyNow))
-                                @include('admin.partials.cleaning-countdown', ['remainingSeconds' => max(0, $block->ends_at->getTimestamp() - $propertyNow->getTimestamp())])
-                            @endif
+                            <strong class="today-work-countdown" role="timer" data-work-window data-start="{{ $block->starts_at->timestamp - $propertyNow->timestamp }}" data-end="{{ $block->ends_at->timestamp - $propertyNow->timestamp }}">{{ $block->starts_at->gt($propertyNow) ? 'Scheduled' : ($block->ends_at->gt($propertyNow) ? 'Work in progress' : 'Work window ended') }}</strong>
                         </td></tr>
                     @empty
                         <tr><td colspan="3" class="empty-copy">No cleaning or maintenance items overlap today.</td></tr>
