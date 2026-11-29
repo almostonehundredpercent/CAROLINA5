@@ -176,9 +176,9 @@
                 <p class="ops-work-notes" data-kind-help></p>
                 <div class="ops-work-notes" data-repair-fields hidden>
                     <label>Problem or damaged facility<textarea name="problem" maxlength="500" rows="3" disabled>{{ old('problem', request('notes')) }}</textarea></label>
-                    <fieldset class="ops-repair-priority"><legend>Repair priority</legend><div class="ops-priority-options">
+                    <fieldset class="ops-repair-priority"><legend>Repair priority <span class="ops-priority-required">(required)</span></legend><div class="ops-priority-options">
                         @foreach(['low' => 'Low', 'normal' => 'Normal', 'high' => 'High', 'urgent' => 'Urgent'] as $value => $label)
-                            <label class="ops-priority-choice" data-priority="{{ $value }}"><input type="radio" name="priority" value="{{ $value }}" @checked(old('priority', 'normal') === $value) disabled><span>{{ $label }}</span></label>
+                            <label class="ops-priority-choice" data-priority="{{ $value }}"><input type="radio" name="priority" value="{{ $value }}" @checked(old('priority') === $value) disabled><span>{{ $label }}</span></label>
                         @endforeach
                     </div></fieldset>
                 </div>
