@@ -41,7 +41,7 @@
                     @endif
                     <details class="stockroom-manage"><summary>Manage stock</summary>
                     <div class="stockroom-actions">
-                    @foreach(['receive' => 'Receive delivery', 'assign' => 'Move to room', 'return' => 'Return from room', 'register' => 'Count items already in room', 'use' => 'Record other stock use'] as $action => $actionLabel)
+                    @foreach(['receive' => 'Restock', 'assign' => 'Move to room', 'return' => 'Return from room', 'register' => 'Count items already in room', 'use' => 'Record other stock use'] as $action => $actionLabel)
                     <details name="stockroom-item-{{ $item->id }}"><summary>{{ $actionLabel }}</summary>
                         <form class="ops-form" method="POST" action="{{ route('admin.inventory.move', $item->id) }}">@csrf
                             <input type="hidden" name="action" value="{{ $action }}">
