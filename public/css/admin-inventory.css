@@ -184,10 +184,10 @@ html.dark-mode .ops-room-selected { background: #ffd191; color: #412208; }
 .ops-room-choice input:focus-visible + .ops-room-tile { outline: 2px solid #c97900; outline-offset: 2px; }
 .ops-work-table .ops-job-status{font-weight:700;padding:6px 10px}
 .ops-work-table .ops-job-status[data-status="pending"]{background:#fff1d7;border-color:#dbb773;color:#7c4b05}
-.ops-work-table .ops-job-status[data-status="in_progress"]{background:#e8f1fc;border-color:#a5bfdf;color:#275786}
+.ops-work-table .ops-job-status[data-status="in_progress"]{background:#fff0ec;border-color:#dfa69d;color:#963729}
 .ops-work-table .ops-job-status[data-status="complete"]{background:#e8f5ec;border-color:#a4cbb0;color:#24643a}
 html.dark-mode .ops-work-table .ops-job-status[data-status="pending"]{background:#42311b;border-color:#886634;color:#ffda98}
-html.dark-mode .ops-work-table .ops-job-status[data-status="in_progress"]{background:#20354a;border-color:#4c7096;color:#c0dfff}
+html.dark-mode .ops-work-table .ops-job-status[data-status="in_progress"]{background:#482923;border-color:#a25b50;color:#ffd0c5}
 html.dark-mode .ops-work-table .ops-job-status[data-status="complete"]{background:#223d2c;border-color:#4c795a;color:#b9ebc7}
 .ops-page [data-repair-fields]:not([hidden]){display:grid;gap:14px}
 .ops-page [data-repair-fields] textarea{box-sizing:border-box;width:100%;min-height:100px;padding:12px;border:1px solid var(--line);border-radius:9px;background:#fffaf4;color:#2b211b;font:inherit;line-height:1.5;resize:vertical}
