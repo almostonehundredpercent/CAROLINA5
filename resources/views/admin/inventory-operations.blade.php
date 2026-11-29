@@ -69,7 +69,7 @@
             @empty<p>No items assigned yet. An admin can assign them from Inventory.</p>@endforelse
         </div></section>
     @elseif($section === 'operations')
-        <section class="panel ops-panel"><h2>New work order</h2><p>Guest bookings are blocked during the selected work window. Manage existing blocks on <a href="{{ route('admin.rooms') }}">Rooms</a>.</p>
+        <section class="panel ops-panel ops-new-work"><h2>New work order</h2><p>Guest bookings are blocked during the selected work window. Manage existing blocks on <a href="{{ route('admin.rooms') }}">Rooms</a>.</p>
             <form class="ops-form" method="POST" action="{{ route('admin.room-operations.store') }}">@csrf
                 <fieldset class="ops-room-picker"><legend>Select a room</legend>
                     <div class="ops-room-grid">
@@ -97,7 +97,7 @@
                         @endforeach
                     </div>
                 </fieldset>
-                <label>Work needed<input name="notes" maxlength="500" value="{{ old('notes') }}" required></label>
+                <label class="ops-work-notes">Work needed<input name="notes" maxlength="500" value="{{ old('notes') }}" required></label>
                 <fieldset class="ops-room-picker">
                     <legend>Work duration</legend>
                     <div class="ops-form" data-block-schedule>

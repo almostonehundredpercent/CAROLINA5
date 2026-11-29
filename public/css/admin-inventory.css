@@ -33,6 +33,20 @@ html.dark-mode .ops-page .ops-work-type:has(input:checked) { background: #452a17
 .ops-duration-unit { min-width: 0; border: 0; padding: 0; margin: 0; }
 .ops-page .ops-duration-select { font-weight: 700; border-color: #c5905a; cursor: pointer; }
 .ops-duration-field { display: grid; gap: 5px; min-width: 0; }
+.ops-new-work .ops-work-notes { grid-column: 1 / -1; }
+.ops-new-work > .ops-form { gap: 10px; }
+.ops-new-work [data-block-schedule] { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1.5fr); align-items: start; margin-top: 0; gap: 8px 12px; }
+.ops-new-work [data-block-schedule] label,
+.ops-new-work [data-block-schedule] legend { font-size: .94rem; }
+.ops-new-work [data-block-schedule] :is(input:not([type="radio"]):not([type="hidden"]), summary, .report-date-trigger) { min-height: 46px; font-size: .94rem; }
+.ops-new-work [data-ops-calendar] { font-size: .94rem; }
+@media (max-width: 760px) {
+    .ops-new-work [data-block-schedule] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ops-new-work .ops-start-field { grid-column: 1 / -1; }
+}
+@media (max-width: 430px) {
+    .ops-new-work [data-block-schedule] { grid-template-columns: minmax(0, 1fr); }
+}
 .ops-page .ops-start-field [hidden] { display: none; }
 .ops-page .ops-start-field [data-ops-calendar]:not([hidden]) { gap: 8px; }
 .ops-page .ops-start-field .report-date-trigger { justify-content: flex-start; font-size: .88rem; }
