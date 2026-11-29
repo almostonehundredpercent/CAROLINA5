@@ -122,7 +122,7 @@
                                 <input type="hidden" name="arrival" value="{{ substr((string) old('starts_at'), 0, 10) }}" disabled>
                                 <button type="button" class="report-date-trigger" data-date-trigger="arrival" aria-haspopup="dialog" aria-expanded="false" aria-controls="ops-start-calendar" hidden>Start date: <span data-date-value>Choose date</span></button>
                                 <div id="ops-start-calendar" class="report-date-calendar" data-date-calendar="arrival" role="dialog" aria-label="Choose work start date" hidden></div>
-                                <label data-ops-time-label>Start time (Manila)<input type="time" data-ops-time value="{{ substr((string) old('starts_at'), 11, 5) }}"></label>
+                                <label data-ops-time-label>Exact time (Manila, 24-hour)<input type="time" data-ops-time value="{{ substr((string) old('starts_at'), 11, 5) }}"></label>
                             </div>
                         </div>
                     </div>

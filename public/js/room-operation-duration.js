@@ -42,6 +42,44 @@
     const calendarTrigger = calendar.querySelector('[data-date-trigger]');
     const time = calendar.querySelector('[data-ops-time]');
     const timeLabel = calendar.querySelector('[data-ops-time-label]');
+    const timePicker = document.createElement('details');
+    timePicker.className = 'ops-hour-picker ops-time-picker';
+    const timeTrigger = document.createElement('summary');
+    const timeChoices = document.createElement('div');
+    timeChoices.className = 'ops-hour-options';
+    const timeFormat = new Intl.DateTimeFormat('en-PH', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC' });
+    const formatTime = value => timeFormat.format(Date.parse('2000-01-01T' + value + 'Z'));
+    time.type = 'text';
+    time.placeholder = 'HH:MM';
+    time.pattern = '(?:[01][0-9]|2[0-3]):[0-5][0-9]';
+    time.maxLength = 5;
+    time.setAttribute('aria-label', 'Exact start time in 24-hour format, HH:MM');
+    const slots = Array.from({ length: 48 }, (_, i) => {
+        const value = String(Math.floor(i / 2)).padStart(2, '0') + (i % 2 ? ':30' : ':00');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = formatTime(value);
+        button.addEventListener('click', () => {
+            time.value = value;
+            timePicker.open = false;
+            render();
+            timeTrigger.focus();
+        });
+        timeChoices.append(button);
+        return [button, value];
+    });
+    timePicker.append(timeTrigger, timeChoices);
+    timeLabel.before(timePicker);
+    timePicker.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && timePicker.open) {
+            event.preventDefault();
+            timePicker.open = false;
+            timeTrigger.focus();
+        }
+    });
+    document.addEventListener('pointerdown', event => {
+        if (!timePicker.contains(event.target)) timePicker.open = false;
+    });
     const today = calendar.dataset.minDate;
     const tomorrow = new Date(Date.parse(today + 'T00:00Z') + 86400000).toISOString().slice(0, 10);
     caption.parentElement.hidden = true;
@@ -54,7 +92,12 @@
         calendar.dataset.minDate = days ? tomorrow : today;
         timeLabel.hidden = time.disabled = days;
         time.required = !days;
-        start.value = calendarDate.value && (days || time.value)
+        timePicker.hidden = days;
+        if (days) timePicker.open = false;
+        const validTime = time.value && time.validity.valid;
+        timeTrigger.textContent = validTime ? 'Start time: ' + formatTime(time.value) : 'Choose start time';
+        slots.forEach(([button, value]) => button.setAttribute('aria-pressed', String(time.value === value)));
+        start.value = calendarDate.value && (days || validTime)
             ? calendarDate.value + (days ? '' : 'T' + time.value) : '';
         hourDuration.hidden = true;
         hourDuration.disabled = days;
