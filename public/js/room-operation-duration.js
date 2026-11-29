@@ -84,16 +84,39 @@
     calendar.hidden = false;
     const output = form.querySelector('[data-block-end]');
     const date = new Intl.DateTimeFormat('en-PH', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
+    const selection = () => {
+        const days = unit.value === 'days';
+        const amount = Number(days ? dayDuration.value : hourDuration.value);
+        const room = form.querySelector('[name="room_id"]:checked');
+        const windows = JSON.parse(room?.dataset.busyWindows || '[]').map(window => window.map(value => Date.parse(value + 'Z')));
+        return { days, room, windows, duration: amount * (days ? 86400000 : 3600000) };
+    };
+    const blocked = (day, clock, config) => {
+        const starts = Date.parse(day + 'T' + clock + 'Z');
+        return !config.room || !config.duration || starts < Math.floor((Date.now() + 28800000) / 60000) * 60000
+            || config.windows.some(([from, to]) => starts < to && starts + config.duration > from);
+    };
+    calendar.isDateUnavailable = day => {
+        const config = selection();
+        return config.days ? blocked(day, '00:00', config) : slots.every(([, clock]) => blocked(day, clock, config));
+    };
     function render() {
         const days = unit.value === 'days';
         calendar.dataset.minDate = days ? tomorrow : today;
         time.disabled = days;
         timePicker.hidden = days;
         if (days) timePicker.open = false;
+        const config = selection();
+        timePicker.classList.toggle('ops-time-unavailable', !calendarDate.value || !config.room);
+        if (!calendarDate.value || !config.room) timePicker.open = false;
+        for (const [button, clock] of slots) {
+            button.disabled = !calendarDate.value || blocked(calendarDate.value, clock, config);
+        }
+        if (!days && time.value && calendarDate.value && blocked(calendarDate.value, time.value, config)) time.value = '';
         const validTime = /^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(time.value);
         timeTrigger.textContent = validTime ? 'Start time: ' + formatTime(time.value) : 'Choose start time';
         slots.forEach(([button, value]) => button.setAttribute('aria-pressed', String(time.value === value)));
-        start.value = calendarDate.value && (days || validTime)
+        start.value = calendarDate.value && !calendar.isDateUnavailable(calendarDate.value) && (days || validTime)
             ? calendarDate.value + (days ? '' : 'T' + time.value) : '';
         hourDuration.hidden = true;
         hourDuration.disabled = days;
@@ -105,7 +128,8 @@
         choices.forEach(([button, option]) => button.setAttribute('aria-pressed', String(option.selected)));
         const duration = days ? dayDuration : hourDuration;
         const end = Date.parse(start.value + (days ? 'T00:00Z' : 'Z')) + Number(duration.value) * (days ? 86400000 : 3600000);
-        output.textContent = start.value && duration.value && duration.validity.valid && Number.isFinite(end)
+        output.textContent = config.room && calendarDate.value && calendar.isDateUnavailable(calendarDate.value) ? 'No available start time for this date and duration.'
+            : start.value && duration.value && duration.validity.valid && Number.isFinite(end)
             ? 'Block ends ' + date.format(end) + '.' : '';
     }
     form.addEventListener('input', render);

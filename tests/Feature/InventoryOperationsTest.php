@@ -73,6 +73,9 @@ test('maintenance and repairs cannot overlap an hourly stay but can start at che
         'check_out' => $end->toDateString(), 'check_in_at' => $start, 'check_out_at' => $end,
         'guests' => 1, 'nights' => 1, 'total_amount' => 450, 'status' => 'confirmed']);
     $this->actingAsStaff($staff);
+    $this->get(route('admin.room-operations'))->assertOk()
+        ->assertSee('data-busy-windows=', false)
+        ->assertSee($end->format('Y-m-d\TH:i:s'));
     $payload = ['room_id' => $room->id, 'kind' => 'maintenance', 'notes' => 'Service room',
         'starts_at' => $end->copy()->subMinutes(30)->format('Y-m-d\TH:i'), 'duration_unit' => 'hours', 'duration' => 1];
     foreach (['maintenance', 'repair'] as $kind) {

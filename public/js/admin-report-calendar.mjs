@@ -163,7 +163,7 @@ export function mountReportDateCalendars(root) {
         const selected = field.input.value;
         const cells = buildMonthCells(year, monthIndex).map((date) => {
             if (!date) return '<span class="report-calendar-blank" aria-hidden="true"></span>';
-            const disabled = (min && utcDay(date) < utcDay(min)) || (max && utcDay(date) > utcDay(max));
+            const disabled = (min && utcDay(date) < utcDay(min)) || (max && utcDay(date) > utcDay(max)) || root.isDateUnavailable?.(date);
             const isSelected = date === selected;
             const today = date === todayISO();
             return `<button type="button" class="report-calendar-day${isSelected ? ' selected' : ''}${today ? ' today' : ''}" data-date-value="${date}" aria-label="${accessibleDateFormatter.format(toUTCDate(date))}" aria-pressed="${isSelected}"${disabled ? ' disabled' : ''}>${Number(date.slice(-2))}</button>`;
@@ -241,7 +241,7 @@ export function mountReportDateCalendars(root) {
                 fields[key].calendar.querySelector(`[data-month-shift="${shift.dataset.monthShift}"]`).focus();
                 return;
             }
-            if (event.target.closest('[data-select-today]')) handleSelect(key, todayISO());
+            if (event.target.closest('[data-select-today]') && !root.isDateUnavailable?.(todayISO())) handleSelect(key, todayISO());
         });
         fields[key].calendar.addEventListener('keydown', (event) => {
             if (event.key === 'Escape') {

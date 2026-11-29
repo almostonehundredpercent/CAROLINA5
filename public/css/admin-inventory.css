@@ -57,6 +57,7 @@ html.dark-mode .ops-page .ops-work-type:has(input:checked) { background: #452a17
 .ops-page .ops-hour-options button { background: transparent; color: inherit; font-size: .82rem; padding-inline: 4px; }
 .ops-page .ops-hour-options button:hover { background: #faead6; color: #2b211b; }
 .ops-page .ops-hour-options button[aria-pressed="true"] { background: #914507; color: #fff8ee; }
+.ops-page .ops-hour-options button:disabled { opacity: .55; cursor: not-allowed; background: transparent; color: inherit; text-decoration: line-through; }
 html.dark-mode .ops-hour-picker :is(summary, .ops-hour-options) { background: #2b2019; color: #fff8f1; }
 .ops-page :is([data-hour-duration], [data-day-duration])[hidden] { display: none; }
 .ops-page [data-block-end] { display: block; margin-top: 6px; }

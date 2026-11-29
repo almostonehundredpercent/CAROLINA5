@@ -76,7 +76,8 @@
                         @forelse($rooms as $option)
                             @php($status = $option->display_status)
                             <label class="ops-room-choice" data-status="{{ $status }}">
-                                <input type="radio" name="room_id" value="{{ $option->id }}" @checked((string) old('room_id') === (string) $option->id) required>
+                                @php($windows = $option->bookings->map(fn ($booking) => [($booking->check_in_at ?? $booking->check_in->copy()->startOfDay())->format('Y-m-d\TH:i:s'), ($booking->check_out_at ?? $booking->check_out->copy()->startOfDay())->format('Y-m-d\TH:i:s')])->concat($option->blocks->map(fn ($block) => [$block->starts_at->format('Y-m-d\TH:i:s'), $block->ends_at->format('Y-m-d\TH:i:s')])))
+                                <input type="radio" name="room_id" value="{{ $option->id }}" data-busy-windows="{{ $windows->values()->toJson() }}" @checked((string) old('room_id') === (string) $option->id) required>
                                 <span class="ops-room-tile">
                                     <span class="ops-room-top"><strong>{{ preg_match('/\d+/', $option->name, $number) ? $number[0] : $loop->iteration }}</strong><small>{{ $status === 'reserved' ? 'Booked soon' : ucfirst($status) }}</small></span>
                                     <span class="ops-room-bottom"><span>{{ $option->name }}</span><span class="ops-room-selected" aria-hidden="true">✓ Selected</span></span>
