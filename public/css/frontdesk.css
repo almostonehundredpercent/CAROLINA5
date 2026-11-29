@@ -375,3 +375,4 @@ html:not(.dark-mode) .frontdesk-page .admin-sidebar .admin-logout .logout-button
 .shift-details-table .today-schedule{gap:16px;min-width:230px}
 .shift-details-table .today-schedule dt{color:var(--muted)}
 .shift-details-table .today-actions{min-width:170px}
+.today-list:has(> .shift-details-table){display:block!important;overflow-x:auto;border:1px solid var(--line);border-radius:10px}
