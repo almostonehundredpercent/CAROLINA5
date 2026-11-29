@@ -216,6 +216,22 @@
         <section class="panel ops-panel"><h2>Work queue</h2><div class="ops-list">
             @forelse($jobs as $job)
                 <article class="ops-row"><h3>{{ $job->room_name }} · {{ ucfirst($job->kind) }}</h3><p>{{ $job->notes }}</p>
+                    @if($job->starts_at && $job->ends_at)
+                        @php($start = \Carbon\Carbon::parse($job->starts_at, 'UTC'))
+                        @php($end = \Carbon\Carbon::parse($job->ends_at, 'UTC'))
+                        @php($clock = \App\Support\PropertyTime::now()->getTimestamp())
+                        <div class="ops-job-schedule">
+                            <span><strong>Starts</strong> {{ $start->format('M j, Y · g:i A') }}</span>
+                            <span><strong>Ends</strong> {{ $end->format('M j, Y · g:i A') }}</span>
+                            @if($job->status !== 'complete')
+                                <strong class="ops-job-timer" role="timer" data-work-window data-start="{{ $start->timestamp - $clock }}" data-end="{{ $end->timestamp - $clock }}">{{ $clock < $start->timestamp ? 'Scheduled' : ($clock < $end->timestamp ? 'Work window active' : 'Work window ended') }}</strong>
+                            @else
+                                <strong>Complete</strong>
+                            @endif
+                        </div>
+                    @else
+                        <p>No work time scheduled.</p>
+                    @endif
                     <form class="ops-form" method="POST" action="{{ route('admin.room-operations.update', $job->id) }}">@csrf @method('PATCH')
                         <label>Status<select name="status">@foreach(['pending' => 'Pending', 'in_progress' => 'In progress', 'complete' => 'Complete'] as $value => $label)<option value="{{ $value }}" @selected($job->status === $value)>{{ $label }}</option>@endforeach</select></label>
                         <button type="submit">Save status</button>
@@ -231,6 +247,7 @@
     @endif
 </main></div>
 @if($section === 'operations')
+<script src="{{ asset('js/room-work-countdown.js') }}?v={{ filemtime(public_path('js/room-work-countdown.js')) }}" defer></script>
 <script type="module">
     import { mountReportDateCalendars } from "{{ asset('js/admin-report-calendar.mjs') }}?v={{ filemtime(public_path('js/admin-report-calendar.mjs')) }}";
     const calendar = document.querySelector('[data-ops-calendar]');

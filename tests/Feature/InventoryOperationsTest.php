@@ -96,6 +96,8 @@ test('housekeeping schedules work and room blocks without gaining inventory acce
     $payload = ['room_id' => $room->id, 'kind' => 'repair', 'notes' => 'Service heater', 'block_room' => 1,
         'starts_at' => $start->format('Y-m-d\TH:i'), 'duration_unit' => 'hours', 'duration' => 1.5];
     $this->post(route('admin.room-operations.store'), $payload)->assertRedirect()->assertSessionHasNoErrors();
+    $this->get(route('admin.room-operations'))->assertOk()->assertSee($start->format('M j, Y · g:i A'))
+        ->assertSee($start->copy()->addMinutes(90)->format('M j, Y · g:i A'))->assertSee('data-work-window', false);
     $this->assertDatabaseHas('room_blocks', ['room_id' => $room->id, 'status' => 'maintenance',
         'ends_at' => $start->copy()->addMinutes(90)->toDateTimeString()]);
     $this->post(route('admin.room-operations.store'), $payload)->assertSessionHasErrors('starts_at');

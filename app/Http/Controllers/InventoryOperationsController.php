@@ -244,7 +244,7 @@ class InventoryOperationsController extends Controller
                 RoomBlock::create(['room_id' => $room->id, 'status' => $data['kind'] === 'cleaning' ? 'cleaning' : 'maintenance',
                     'starts_at' => $start, 'ends_at' => $end, 'notes' => \Illuminate\Support\Str::limit($data['notes'], 255, ''),
                     'created_by' => $request->user()->id]);
-            DB::table('room_work_orders')->insert($data + ['status' => 'pending', 'updated_by' => $request->user()->id,
+            DB::table('room_work_orders')->insert($data + ['starts_at' => $start, 'ends_at' => $end, 'status' => 'pending', 'updated_by' => $request->user()->id,
                 'created_at' => now(), 'updated_at' => now()]);
         });
 
