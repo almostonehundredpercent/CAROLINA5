@@ -46,5 +46,14 @@ test('housekeeping tracks repair jobs without gaining inventory access or blocki
     $this->patch(route('admin.rooms.status', $room), ['operational_status' => 'cleaning',
         'operational_starts_at' => $start->format('Y-m-d H:i:s'), 'operational_until' => $start->copy()->addHour()->format('Y-m-d H:i:s')])->assertRedirect();
     $this->assertDatabaseHas('room_blocks', ['room_id' => $room->id, 'status' => 'cleaning']);
-    $this->get(route('admin.room-operations'))->assertOk()->assertSee('Repair test room · Cleaning');
+    $this->get(route('admin.room-operations'))->assertOk()->assertDontSee('Cleaning & maintenance blocks');
+
+    $start = $start->copy()->addHours(2)->startOfMinute();
+    $payload = ['room_id' => $room->id, 'kind' => 'repair', 'notes' => 'Service heater', 'block_room' => 1,
+        'starts_at' => $start->format('Y-m-d\TH:i'), 'duration_unit' => 'hours', 'duration' => 1.5];
+    $this->post(route('admin.room-operations.store'), $payload)->assertRedirect()->assertSessionHasNoErrors();
+    $this->assertDatabaseHas('room_blocks', ['room_id' => $room->id, 'status' => 'maintenance',
+        'ends_at' => $start->copy()->addMinutes(90)->toDateTimeString()]);
+    $this->post(route('admin.room-operations.store'), $payload)->assertSessionHasErrors('starts_at');
+    $this->assertDatabaseCount('room_work_orders', 2);
 });

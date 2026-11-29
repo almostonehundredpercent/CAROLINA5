@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Room;
+use App\Models\RoomBlock;
+use App\Support\PropertyTime;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -112,19 +115,42 @@ class InventoryOperationsController extends Controller
             'jobs' => DB::table('room_work_orders')->join('rooms', 'rooms.id', '=', 'room_work_orders.room_id')
                 ->select('room_work_orders.*', 'rooms.name AS room_name')
                 ->orderByRaw("CASE WHEN room_work_orders.status = 'complete' THEN 1 ELSE 0 END")
-                ->orderByDesc('room_work_orders.id')->paginate(15)->withQueryString(),
-            'blocks' => DB::table('room_blocks')->join('rooms', 'rooms.id', '=', 'room_blocks.room_id')
-                ->where('ends_at', '>', \App\Support\PropertyTime::now())->orderBy('starts_at')->paginate(15, ['room_blocks.*', 'rooms.name AS room_name'], 'blocks_page')->withQueryString()]);
+                ->orderByDesc('room_work_orders.id')->paginate(15)->withQueryString()]);
     }
 
     public function createJob(Request $request)
     {
+        $block = $request->boolean('block_room');
         $data = $request->validate(['room_id' => ['required', \Illuminate\Validation\Rule::exists('rooms', 'id')->where('is_active', true)],
             'kind' => 'required|in:cleaning,maintenance,repair', 'notes' => 'required|string|max:500']);
-        DB::table('room_work_orders')->insert($data + ['status' => 'pending', 'updated_by' => $request->user()->id,
-            'created_at' => now(), 'updated_at' => now()]);
+        $schedule = $block ? $request->validate([
+            'starts_at' => 'required|date_format:Y-m-d\TH:i',
+            'duration_unit' => 'required|in:hours,days',
+            'duration' => $request->input('duration_unit') === 'days'
+                ? 'required|integer|min:1|max:30' : 'required|numeric|min:0.5|max:720|multiple_of:0.5',
+        ]) : null;
 
-        return back()->with('success', 'Work order created.');
+        DB::transaction(function () use ($request, $data, $schedule) {
+            if ($schedule) {
+                $room = Room::whereKey($data['room_id'])->where('is_active', true)->lockForUpdate()->firstOrFail();
+                $start = Carbon::createFromFormat('!Y-m-d\TH:i', $schedule['starts_at'], 'UTC');
+                $end = $start->copy()->addMinutes((int) ($schedule['duration'] * ($schedule['duration_unit'] === 'days' ? 1440 : 60)));
+                if ($start->lt(PropertyTime::now()->startOfMinute())) {
+                    throw ValidationException::withMessages(['starts_at' => 'Choose a start time of now or later (Manila time).']);
+                }
+                if ($room->bookings()->blocking()->overlapping($start, $end, includeCleaning: false)->exists()
+                    || $room->blocks()->overlapping($start, $end)->exists()) {
+                    throw ValidationException::withMessages(['starts_at' => 'This window overlaps a booking or another room block. Choose a different time.']);
+                }
+                RoomBlock::create(['room_id' => $room->id, 'status' => $data['kind'] === 'cleaning' ? 'cleaning' : 'maintenance',
+                    'starts_at' => $start, 'ends_at' => $end, 'notes' => \Illuminate\Support\Str::limit($data['notes'], 255, ''),
+                    'created_by' => $request->user()->id]);
+            }
+            DB::table('room_work_orders')->insert($data + ['status' => 'pending', 'updated_by' => $request->user()->id,
+                'created_at' => now(), 'updated_at' => now()]);
+        });
+
+        return back()->with('success', $block ? 'Work order created and room block scheduled.' : 'Work order created.');
     }
 
     public function updateJob(Request $request, int $job)

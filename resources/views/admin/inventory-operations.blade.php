@@ -66,7 +66,7 @@
             @empty<p>No items assigned yet. An admin can assign them from Inventory.</p>@endforelse
         </div></section>
     @elseif($section === 'operations')
-        <section class="panel ops-panel"><h2>New work order</h2><p>Work orders track the job. Schedule or clear a room block separately to change booking availability.</p>
+        <section class="panel ops-panel"><h2>New work order</h2><p>Choose a room and optionally block guest bookings for the work window. Manage existing blocks on <a href="{{ route('admin.rooms') }}">Rooms</a>.</p>
             <form class="ops-form" method="POST" action="{{ route('admin.room-operations.store') }}">@csrf
                 <fieldset class="ops-room-picker"><legend>Select a room</legend>
                     <div class="ops-room-grid">
@@ -85,24 +85,19 @@
                     </div>
                 </fieldset>
                 <label>Work type<select name="kind"><option value="cleaning">Cleaning</option><option value="maintenance">Maintenance</option><option value="repair">Repair</option></select></label>
-                <label>Work needed<input name="notes" maxlength="500" required></label><button type="submit" @disabled($rooms->isEmpty())>Add work order</button>
+                <label>Work needed<input name="notes" maxlength="500" value="{{ old('notes') }}" required></label>
+                <fieldset class="ops-room-picker">
+                    <legend>Booking availability</legend>
+                    <label class="ops-block-toggle"><input type="checkbox" name="block_room" value="1" @checked(old('block_room'))> Block room for this duration</label>
+                    <div class="ops-form" data-block-schedule>
+                        <label>Start date and time (Manila)<input type="datetime-local" name="starts_at" value="{{ old('starts_at', \App\Support\PropertyTime::now()->ceilMinute()->format('Y-m-d\TH:i')) }}"></label>
+                        <label>Duration unit<select name="duration_unit"><option value="hours" @selected(old('duration_unit') !== 'days')>Hours</option><option value="days" @selected(old('duration_unit') === 'days')>Days</option></select></label>
+                        <label>Duration<input type="number" name="duration" min="0.5" max="720" step="0.5" value="{{ old('duration', 1) }}"></label>
+                    </div>
+                    <output data-block-end aria-live="polite"></output>
+                </fieldset>
+                <button type="submit" @disabled($rooms->isEmpty())>Add work order</button>
             </form>
-        </section>
-        <section class="panel ops-panel"><h2>Cleaning & maintenance blocks</h2><p>These are the same availability blocks shown on Rooms.</p>
-            <div class="ops-list">@forelse($blocks as $block)<article class="ops-row"><strong>{{ $block->room_name }} · {{ ucfirst($block->status) }}</strong><p>{{ $block->starts_at }} – {{ $block->ends_at }}</p></article>@empty<p>No active or scheduled room blocks.</p>@endforelse</div>
-            @include('admin.partials.inventory-pagination', ['pages' => $blocks])
-            <details><summary>Schedule a block or mark a room ready</summary>
-                @foreach($rooms as $option)
-                    <details class="ops-row"><summary>{{ $option->name }}</summary>
-                        <form class="ops-form" method="POST" action="{{ route('admin.rooms.status', $option) }}">@csrf @method('PATCH')
-                            <label>Room status<select name="operational_status"><option value="cleaning">Cleaning</option><option value="maintenance">Maintenance / repair</option><option value="available">Ready — clear active block</option></select></label>
-                            <label>Starts at<input type="datetime-local" name="operational_starts_at"></label>
-                            <label>Ends at<input type="datetime-local" name="operational_until"></label>
-                            <label>Notes<input name="notes" maxlength="255"></label><button type="submit">Save room status</button>
-                        </form>
-                    </details>
-                @endforeach
-            </details>
         </section>
         <section class="panel ops-panel"><h2>Work queue</h2><div class="ops-list">
             @forelse($jobs as $job)
@@ -120,4 +115,8 @@
         <section class="panel ops-panel"><h2>Low stock</h2><div class="ops-list">@forelse($lowStock as $item)<article class="ops-row"><strong>{{ $item->name }}</strong><p>{{ $item->stock }} in stock · threshold {{ $item->minimum }}</p></article>@empty<p>No items at or below their threshold.</p>@endforelse</div>@include('admin.partials.inventory-pagination', ['pages' => $lowStock])</section>
         <section class="panel ops-panel"><h2>Missing or broken room items</h2><div class="ops-list">@forelse($issues as $issue)<article class="ops-row"><strong>{{ $issue->room_name }} · {{ $issue->name }}</strong><p>{{ max(0, $issue->quantity - $issue->observed) }} missing · {{ $issue->broken }} broken</p><a href="{{ route('admin.rooms.checklist', $issue->room_id) }}">Open room checklist</a></article>@empty<p>No missing or broken items have been reported.</p>@endforelse</div>@include('admin.partials.inventory-pagination', ['pages' => $issues])</section>
     @endif
-</main></div></body></html>
+</main></div>
+@if($section === 'operations')
+<script src="{{ asset('js/room-operation-duration.js') }}?v={{ filemtime(public_path('js/room-operation-duration.js')) }}" defer></script>
+@endif
+</body></html>
