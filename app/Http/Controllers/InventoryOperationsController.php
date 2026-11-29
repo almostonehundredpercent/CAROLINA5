@@ -136,7 +136,7 @@ class InventoryOperationsController extends Controller
     {
         $data = $request->validate(['findings' => 'nullable|string|max:500', 'resupply' => 'nullable|string|max:500',
             'cleaned' => 'nullable|boolean', 'items_checked' => 'nullable|boolean', 'supplies_checked' => 'nullable|boolean',
-            'details' => 'required|array', 'details.*.status' => 'nullable|in:checked,attention,na',
+            'details' => 'required|array', 'details.*.status' => 'nullable|in:checked,attention',
             'details.*.notes' => 'nullable|string|max:500', 'mode' => 'required|in:save,complete']);
         $status = array_fill_keys(['cleaned', 'items_checked', 'supplies_checked'], false);
         foreach ($status as $key => $value) {
@@ -147,7 +147,7 @@ class InventoryOperationsController extends Controller
             $groupOk = true;
             foreach ($items as $key => $label) {
                 $choice = $data['details'][$key]['status'] ?? null;
-                if (!in_array($choice, ['checked', 'na'], true)) $groupOk = false;
+                if ($choice !== 'checked') $groupOk = false;
             }
             $status[array_keys($status)[$index]] = $groupOk;
         }
