@@ -256,8 +256,8 @@ html.dark-mode .ops-checkup-form .ops-checkup-toggle:has(input:checked){backgrou
 .ops-detailed-checks legend{padding:0 6px;font-size:1rem;font-weight:750}
 .ops-detailed-check{display:grid;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
 .ops-detailed-check:last-child{border-bottom:0}
-.ops-inspection-choices{display:grid;gap:7px}
-.ops-page .ops-inspection-choice{display:flex;align-items:center;gap:9px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;box-sizing:border-box;cursor:pointer}
+.ops-inspection-choices{display:flex;flex-wrap:wrap;gap:6px}
+.ops-page .ops-inspection-choice{display:flex;align-items:center;gap:6px;min-height:36px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;box-sizing:border-box;cursor:pointer;font-size:.76rem;white-space:nowrap}
 .ops-page .ops-inspection-choice input{width:18px;height:18px;min-height:18px;margin:0;padding:0;flex:none;accent-color:#287043}
 .ops-inspection-choice:has(input:checked){background:#e9f4ec;border-color:#6f9e7b;color:#245d35}
 .ops-inspection-choice[data-result="attention"]:has(input:checked){background:#fff0e8;border-color:#cb8a73;color:#8a3a20}

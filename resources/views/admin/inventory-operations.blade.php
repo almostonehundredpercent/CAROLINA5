@@ -91,7 +91,7 @@
                                 <div class="ops-detailed-check"><strong>{{ $label }}</strong>
                                     <div class="ops-inspection-choices" role="group" aria-label="{{ $label }} status">
                                         @foreach(['checked' => 'Checked', 'attention' => 'Needs attention', 'na' => 'Not applicable'] as $value => $caption)
-                                            <label class="ops-inspection-choice" data-result="{{ $value }}"><input type="radio" name="details[{{ $key }}][status]" value="{{ $value }}" @checked(old("details.$key.status", $checkup->details[$key]['status'] ?? '') === $value)><span>{{ $caption }}</span></label>
+                                            <label class="ops-inspection-choice" data-result="{{ $value }}"><input type="checkbox" name="details[{{ $key }}][status]" value="{{ $value }}" @checked(old("details.$key.status", $checkup->details[$key]['status'] ?? '') === $value)><span>{{ $caption }}</span></label>
                                         @endforeach
                                     </div>
                                     <input name="details[{{ $key }}][notes]" aria-label="{{ $label }} notes" placeholder="Issue notes (optional)" maxlength="500" value="{{ old("details.$key.notes", $checkup->details[$key]['notes'] ?? '') }}">
@@ -306,6 +306,17 @@
         <section class="panel ops-panel"><h2>Missing or broken room items</h2><div class="ops-list">@forelse($issues as $issue)<article class="ops-row"><strong>{{ $issue->room_name }} · {{ $issue->name }}</strong><p>{{ max(0, $issue->quantity - $issue->observed) }} missing · {{ $issue->broken }} broken</p><a href="{{ route('admin.rooms.checklist', $issue->room_id) }}">Open room checklist</a></article>@empty<p>No missing or broken items have been reported.</p>@endforelse</div>@include('admin.partials.inventory-pagination', ['pages' => $issues])</section>
     @endif
 </main></div>
+@if($section === 'checklist')
+<script>
+document.addEventListener('change', (event) => {
+    const input = event.target;
+    if (!input.matches('.ops-inspection-choice input') || !input.checked) return;
+    input.closest('.ops-inspection-choices').querySelectorAll('input').forEach(other => {
+        if (other !== input) other.checked = false;
+    });
+});
+</script>
+@endif
 @if($section === 'operations')
 <script src="{{ asset('js/room-work-countdown.js') }}?v={{ filemtime(public_path('js/room-work-countdown.js')) }}" defer></script>
 <script type="module">
