@@ -1,0 +1,149 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Room;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class InventoryOperationsController extends Controller
+{
+    public function inventory()
+    {
+        $items = DB::table('inventory_items')->orderBy('category')->orderBy('name')->paginate(15);
+        $assigned = DB::table('room_inventory')->selectRaw('inventory_item_id, SUM(quantity) AS total')
+            ->whereIn('inventory_item_id', collect($items->items())->pluck('id'))->groupBy('inventory_item_id')->pluck('total', 'inventory_item_id');
+
+        return view('admin.inventory-operations', ['section' => 'inventory', 'items' => $items, 'assigned' => $assigned,
+            'rooms' => Room::where('is_active', true)->orderBy('name')->get(),
+            'movements' => DB::table('inventory_movements')->join('inventory_items', 'inventory_items.id', '=', 'inventory_movements.inventory_item_id')
+                ->leftJoin('rooms', 'rooms.id', '=', 'inventory_movements.room_id')->orderByDesc('inventory_movements.id')
+                ->limit(15)->get(['inventory_movements.*', 'inventory_items.name', 'rooms.name AS room_name'])]);
+    }
+
+    public function createItem(Request $request)
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:120|unique:inventory_items,name',
+            'category' => 'required|in:amenities,equipment,furniture,cleaning',
+            'stock' => 'required|integer|min:0|max:1000000',
+            'minimum' => 'required|integer|min:0|max:1000000',
+        ]);
+        DB::transaction(function () use ($request, $data) {
+            $id = DB::table('inventory_items')->insertGetId($data + ['created_at' => now(), 'updated_at' => now()]);
+            $this->movement($request, $id, null, $data['stock'], 'Opening count');
+        });
+
+        return back()->with('success', 'Inventory item added.');
+    }
+
+    public function move(Request $request, int $item)
+    {
+        $data = $request->validate([
+            'action' => 'required|in:receive,use,assign,return,register',
+            'room_id' => 'required_if:action,assign,return,register|nullable|exists:rooms,id',
+            'amount' => 'required|integer|min:1|max:1000000',
+            'reason' => 'required|string|max:240',
+        ]);
+        $amount = (int) $data['amount'];
+        $transfer = in_array($data['action'], ['assign', 'return', 'register'], true);
+        $roomId = $transfer ? (int) $data['room_id'] : null;
+        $stockDelta = match ($data['action']) { 'assign', 'use' => -$amount, 'register' => 0, default => $amount };
+        DB::transaction(function () use ($request, $data, $item, $roomId, $stockDelta, $amount) {
+            $stock = DB::table('inventory_items')->where('id', $item)->lockForUpdate()->first();
+            abort_unless($stock, 404);
+            if ($stock->stock + $stockDelta < 0 || $stock->stock + $stockDelta > 1000000) {
+                throw ValidationException::withMessages(['amount' => 'The resulting stockroom count is outside the allowed range.']);
+            }
+            if ($roomId !== null) {
+                $key = ['room_id' => $roomId, 'inventory_item_id' => $item];
+                $assignment = DB::table('room_inventory')->where($key)->lockForUpdate()->first();
+                if ($data['action'] === 'register' && ($assignment->quantity ?? 0) > 0) {
+                    throw ValidationException::withMessages(['action' => 'This room already has an assignment for this item. Use a transfer to change its quantity.']);
+                }
+                $quantity = ($assignment->quantity ?? 0) + ($data['action'] === 'register' ? $amount : -$stockDelta);
+                if ($quantity < 0 || $quantity > 1000000) {
+                    throw ValidationException::withMessages(['amount' => 'The resulting room count is outside the allowed range.']);
+                }
+                DB::table('room_inventory')->updateOrInsert($key, [
+                    'quantity' => $quantity, 'observed' => null, 'broken' => null, 'notes' => null,
+                    'inspected_at' => null, 'inspected_by' => null,
+                ]);
+            }
+            DB::table('inventory_items')->where('id', $item)->update(['stock' => $stock->stock + $stockDelta, 'updated_at' => now()]);
+            $this->movement($request, $item, $roomId, $stockDelta, $data['action'] === 'register'
+                ? 'Opening room count ('.$amount.'): '.$data['reason']
+                : ucfirst($data['action']).': '.$data['reason']);
+        });
+
+        return back()->with('success', 'Stock updated.');
+    }
+
+    private function movement(Request $request, int $item, ?int $room, int $delta, string $reason): void
+    {
+        DB::table('inventory_movements')->insert(['inventory_item_id' => $item, 'room_id' => $room,
+            'user_id' => $request->user()->id, 'stock_delta' => $delta, 'reason' => $reason, 'created_at' => now()]);
+    }
+
+    public function checklist(Room $room)
+    {
+        $rows = DB::table('room_inventory')->join('inventory_items', 'inventory_items.id', '=', 'room_inventory.inventory_item_id')
+            ->where('room_id', $room->id)->where('quantity', '>', 0)->orderBy('name')->get(['room_inventory.*', 'inventory_items.name', 'inventory_items.category']);
+
+        return view('admin.inventory-operations', ['section' => 'checklist', 'room' => $room, 'rows' => $rows]);
+    }
+
+    public function inspect(Request $request, Room $room, int $item)
+    {
+        $data = $request->validate(['observed' => 'required|integer|min:0|max:1000000',
+            'broken' => 'required|integer|min:0|lte:observed', 'notes' => 'nullable|string|max:500']);
+        $updated = DB::table('room_inventory')->where('room_id', $room->id)->where('inventory_item_id', $item)
+            ->where('quantity', '>', 0)->update($data + ['inspected_by' => $request->user()->id, 'inspected_at' => now()]);
+        abort_unless($updated, 404);
+
+        return back()->with('success', 'Inspection saved.');
+    }
+
+    public function operations()
+    {
+        return view('admin.inventory-operations', ['section' => 'operations',
+            'rooms' => Room::where('is_active', true)->orderBy('name')->get(),
+            'jobs' => DB::table('room_work_orders')->join('rooms', 'rooms.id', '=', 'room_work_orders.room_id')
+                ->select('room_work_orders.*', 'rooms.name AS room_name')
+                ->orderByRaw("CASE WHEN room_work_orders.status = 'complete' THEN 1 ELSE 0 END")
+                ->orderByDesc('room_work_orders.id')->paginate(15)->withQueryString(),
+            'blocks' => DB::table('room_blocks')->join('rooms', 'rooms.id', '=', 'room_blocks.room_id')
+                ->where('ends_at', '>', \App\Support\PropertyTime::now())->orderBy('starts_at')->paginate(15, ['room_blocks.*', 'rooms.name AS room_name'], 'blocks_page')->withQueryString()]);
+    }
+
+    public function createJob(Request $request)
+    {
+        $data = $request->validate(['room_id' => 'required|exists:rooms,id',
+            'kind' => 'required|in:cleaning,maintenance,repair', 'notes' => 'required|string|max:500']);
+        DB::table('room_work_orders')->insert($data + ['status' => 'pending', 'updated_by' => $request->user()->id,
+            'created_at' => now(), 'updated_at' => now()]);
+
+        return back()->with('success', 'Work order created.');
+    }
+
+    public function updateJob(Request $request, int $job)
+    {
+        $data = $request->validate(['status' => 'required|in:pending,in_progress,complete']);
+        abort_unless(DB::table('room_work_orders')->where('id', $job)->exists(), 404);
+        DB::table('room_work_orders')->where('id', $job)->update($data + ['updated_by' => $request->user()->id, 'updated_at' => now()]);
+
+        return back()->with('success', 'Work order updated.');
+    }
+
+    public function equipment()
+    {
+        return view('admin.inventory-operations', ['section' => 'equipment',
+            'lowStock' => DB::table('inventory_items')->whereColumn('stock', '<=', 'minimum')->orderBy('stock')->paginate(15, ['*'], 'stock_page')->withQueryString(),
+            'issues' => DB::table('room_inventory')->join('inventory_items', 'inventory_items.id', '=', 'room_inventory.inventory_item_id')
+                ->join('rooms', 'rooms.id', '=', 'room_inventory.room_id')->where('rooms.is_active', true)
+                ->where(fn ($query) => $query->where('broken', '>', 0)->orWhereColumn('observed', '<', 'quantity'))
+                ->orderByDesc('inspected_at')->paginate(15, ['room_inventory.*', 'inventory_items.name', 'rooms.name AS room_name'], 'issues_page')->withQueryString(),
+            'openRepairs' => DB::table('room_work_orders')->where('kind', 'repair')->where('status', '!=', 'complete')->count()]);
+    }
+}

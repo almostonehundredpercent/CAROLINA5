@@ -24,6 +24,7 @@ final class AdminPermissions
         // edit the room catalogue or staff accounts.
         'room_operations' => ['organization_admin', 'front_desk', 'housekeeping'],
         'reports' => ['organization_admin'],
+        'inventory' => ['organization_admin'],
         'promos' => ['organization_admin'],
         'decision_support' => ['organization_admin'],
         'activity' => ['organization_admin'],
@@ -69,6 +70,8 @@ final class AdminPermissions
             ['label' => 'Bookings', 'route' => 'admin.bookings', 'icon' => '▤', 'ability' => 'bookings', 'group' => 'primary'],
             ['label' => 'Guest reviews', 'route' => 'admin.reviews', 'icon' => '★', 'ability' => 'reviews', 'group' => 'primary'],
             ['label' => 'Rooms', 'route' => 'admin.rooms', 'icon' => '⌂', 'ability' => 'rooms', 'group' => 'primary'],
+            ['label' => 'Room operations', 'route' => 'admin.room-operations', 'icon' => '✓', 'ability' => 'room_operations', 'group' => 'more'],
+            ['label' => 'Inventory', 'route' => 'admin.inventory', 'icon' => '▤', 'ability' => 'inventory', 'group' => 'more'],
             ['label' => 'Guests', 'route' => 'admin.guests', 'icon' => '♙', 'ability' => 'guests', 'group' => 'primary'],
             ['label' => 'Reports', 'route' => 'admin.reports', 'icon' => '⌁', 'ability' => 'reports', 'group' => 'more'],
             ['label' => 'CAROL · Decision support', 'route' => 'admin.decision-support', 'icon' => '◈', 'ability' => 'decision_support', 'group' => 'more'],

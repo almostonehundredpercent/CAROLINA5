@@ -27,6 +27,7 @@
             <div>
                 <h2 class="room-card-title" id="room-detail-title-{{ $slot }}">{{ $room->name }}</h2>
                 <p class="room-card-meta">{{ $room->room_type }} · Sleeps {{ $room->guests }}</p>
+                <p class="room-card-meta">Amenities counted: {{ $room->counted_amenities ?? 'Not counted' }} · <a href="{{ route('admin.rooms.checklist', $room) }}">Room checklist</a></p>
                 <span class="room-card-rate">₱{{ number_format(\App\Support\StayPricing::startingPrice($room)) }} <small>Starting price · {{ \App\Support\StayPricing::startingPackageLabel($room) }}</small></span>
             </div>
             <span class="room-status {{ $roomVisualStatus }}">{{ ucfirst($roomVisualStatus) }}</span>

@@ -25,6 +25,12 @@
             @case('admin.staff')
                 <rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="10" r="1.5"/><path d="M6 15a2.5 2.5 0 0 1 5 0m3-5h4m-4 4h4"/>
                 @break
+            @case('admin.inventory')
+                <rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9m-9 4h4"/>
+                @break
+            @case('admin.room-operations')
+                <rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2m-7 9 3 3 5-6"/>
+                @break
             @case('admin.reports')
                 <path d="M4 4v16h16M8 16v-4m5 4V8m5 8V5"/>
                 @break

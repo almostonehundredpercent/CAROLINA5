@@ -1,0 +1,50 @@
+<?php
+
+use App\Models\Room;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+
+test('stock moves atomically and inspection issues appear in reports', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+    $room = Room::create(['name' => 'Inventory test room', 'slug' => 'inventory-test-room', 'room_type' => 'Fan room',
+        'description' => 'Test', 'beds' => 1, 'guests' => 2, 'price_per_night' => 450, 'rate_label' => 'per stay', 'is_active' => true]);
+    $this->actingAsStaff($admin)->get(route('admin.inventory'))->assertOk();
+    $this->post(route('admin.inventory.store'), ['name' => 'Towels', 'category' => 'amenities', 'stock' => 5, 'minimum' => 2])->assertRedirect();
+    $item = DB::table('inventory_items')->where('name', 'Towels')->value('id');
+    $move = ['action' => 'assign', 'room_id' => $room->id, 'amount' => 3, 'reason' => 'Restock room'];
+    $this->post(route('admin.inventory.move', $item), $move)->assertRedirect();
+    $this->post(route('admin.inventory.move', $item), $move)->assertSessionHasErrors('amount');
+    $this->assertDatabaseHas('inventory_items', ['id' => $item, 'stock' => 2]);
+    $this->assertDatabaseHas('room_inventory', ['room_id' => $room->id, 'quantity' => 3, 'observed' => null]);
+    $this->get(route('admin.rooms.checklist', $room))->assertOk()->assertSee('Not counted');
+    $this->patch(route('admin.rooms.inspect', [$room, $item]), ['observed' => 2, 'broken' => 3])->assertSessionHasErrors('broken');
+    $this->patch(route('admin.rooms.inspect', [$room, $item]), ['observed' => 2, 'broken' => 1, 'notes' => 'One stained'])->assertRedirect();
+    $this->get(route('admin.reports.equipment'))->assertOk()->assertSee('1 missing')->assertSee('1 broken');
+    $this->post(route('admin.inventory.move', $item), array_replace($move, ['action' => 'return', 'amount' => 1]))->assertRedirect();
+    $this->assertDatabaseHas('inventory_items', ['id' => $item, 'stock' => 3]);
+    $this->assertDatabaseHas('room_inventory', ['room_id' => $room->id, 'quantity' => 2, 'observed' => null]);
+    $this->post(route('admin.inventory.store'), ['name' => 'Spare chairs', 'category' => 'furniture', 'stock' => 1, 'minimum' => 0])->assertRedirect();
+    $chairs = DB::table('inventory_items')->where('name', 'Spare chairs')->value('id');
+    $this->post(route('admin.inventory.move', $chairs), array_replace($move, ['action' => 'register', 'amount' => 2]))->assertRedirect();
+    $this->assertDatabaseHas('inventory_items', ['id' => $chairs, 'stock' => 1]);
+    $this->assertDatabaseHas('room_inventory', ['inventory_item_id' => $chairs, 'quantity' => 2]);
+});
+
+test('housekeeping tracks repair jobs without gaining inventory access or blocking the room', function () {
+    $staff = User::factory()->create(['staff_role' => 'housekeeping']);
+    $room = Room::create(['name' => 'Repair test room', 'slug' => 'repair-test-room', 'room_type' => 'Fan room',
+        'description' => 'Test', 'beds' => 1, 'guests' => 2, 'price_per_night' => 450, 'rate_label' => 'per stay', 'is_active' => true]);
+    $this->actingAsStaff($staff)->get(route('admin.inventory'))->assertForbidden();
+    $this->get(route('admin.room-operations'))->assertOk();
+    $this->post(route('admin.room-operations.store'), ['room_id' => $room->id, 'kind' => 'repair', 'notes' => 'Replace lamp'])->assertRedirect();
+    $job = DB::table('room_work_orders')->where('room_id', $room->id)->value('id');
+    $this->patch(route('admin.room-operations.update', $job), ['status' => 'in_progress'])->assertRedirect();
+    $this->patch(route('admin.room-operations.update', $job), ['status' => 'complete'])->assertRedirect();
+    $this->assertDatabaseHas('room_work_orders', ['id' => $job, 'status' => 'complete']);
+    $this->assertDatabaseMissing('room_blocks', ['room_id' => $room->id]);
+    $start = \App\Support\PropertyTime::now()->addDay();
+    $this->patch(route('admin.rooms.status', $room), ['operational_status' => 'cleaning',
+        'operational_starts_at' => $start->format('Y-m-d H:i:s'), 'operational_until' => $start->copy()->addHour()->format('Y-m-d H:i:s')])->assertRedirect();
+    $this->assertDatabaseHas('room_blocks', ['room_id' => $room->id, 'status' => 'cleaning']);
+    $this->get(route('admin.room-operations'))->assertOk()->assertSee('Repair test room · Cleaning');
+});

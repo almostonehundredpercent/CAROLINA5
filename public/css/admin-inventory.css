@@ -1,0 +1,17 @@
+.ops-page { display: grid; gap: 16px; min-width: 0; }
+.ops-page .ops-panel { min-width: 0; padding: clamp(14px, 2vw, 24px); }
+.ops-page h2 { margin: 0 0 8px; }
+.ops-page p { margin: 0 0 10px; overflow-wrap: anywhere; }
+.ops-page .ops-list { display: grid; gap: 10px; }
+.ops-page .ops-row { border: 1px solid var(--line); border-radius: 10px; padding: 12px; min-width: 0; }
+.ops-page .ops-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr)); gap: 10px; align-items: end; margin-top: 10px; }
+.ops-page label { display: grid; gap: 5px; font-weight: 650; min-width: 0; }
+.ops-page :is(input, select, button, .ops-link) { box-sizing: border-box; min-height: 44px; border-radius: 8px; font: inherit; padding: 8px 11px; }
+.ops-page :is(input, select) { width: 100%; border: 1px solid var(--line); background: #fffaf4; color: #2b211b; }
+html.dark-mode .ops-page :is(input, select) { background: #211914; color: #fff8f1; color-scheme: dark; }
+.ops-page :is(button, .ops-link) { display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent; background: #914507; color: #fff8ee; font-weight: 700; text-decoration: none; cursor: pointer; }
+.ops-page :is(button, .ops-link):hover { background: #773705; }
+.ops-page :is(a, button, input, summary, select):focus-visible { outline: 2px solid #c97900; outline-offset: 2px; }
+.ops-page summary { cursor: pointer; padding-block: 9px; font-weight: 700; }
+.ops-page .ops-nav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ops-page .ops-nav [aria-current] { font-weight: 750; text-decoration: underline; text-underline-offset: 4px; }

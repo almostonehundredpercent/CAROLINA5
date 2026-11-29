@@ -141,6 +141,21 @@ Route::middleware(['auth', 'admin', 'staff.mfa'])->prefix('admin')->name('admin.
     Route::get('/dashboard', [AdminController::class, 'index'])->middleware('admin.permission:dashboard')->name('dashboard');
     Route::get('/today', [AdminController::class, 'frontdesk'])->middleware('admin.permission:frontdesk')->name('frontdesk');
     Route::get('/rooms', [AdminController::class, 'rooms'])->middleware('admin.permission:rooms')->name('rooms');
+    Route::controller(\App\Http\Controllers\InventoryOperationsController::class)->group(function () {
+        Route::middleware('admin.permission:inventory')->group(function () {
+            Route::get('/inventory', 'inventory')->name('inventory');
+            Route::post('/inventory', 'createItem')->name('inventory.store');
+            Route::post('/inventory/{item}/movements', 'move')->whereNumber('item')->name('inventory.move');
+        });
+        Route::get('/rooms/{room}/checklist', 'checklist')->middleware('admin.permission:rooms')->name('rooms.checklist');
+        Route::middleware('admin.permission:room_operations')->group(function () {
+            Route::patch('/rooms/{room}/checklist/{item}', 'inspect')->whereNumber('item')->name('rooms.inspect');
+            Route::get('/room-operations', 'operations')->name('room-operations');
+            Route::post('/room-operations', 'createJob')->name('room-operations.store');
+            Route::patch('/room-operations/{job}', 'updateJob')->whereNumber('job')->name('room-operations.update');
+        });
+        Route::get('/reports/equipment', 'equipment')->middleware('admin.permission:reports')->name('reports.equipment');
+    });
     Route::get('/rooms/create', [AdminController::class, 'createRoom'])->middleware('admin.permission:staff')->name('rooms.create');
     Route::post('/rooms', [AdminController::class, 'storeRoom'])->middleware('admin.permission:staff')->name('rooms.store');
     Route::get('/rooms/{room}/edit', [AdminController::class, 'editRoom'])->middleware('admin.permission:staff')->name('rooms.edit');
