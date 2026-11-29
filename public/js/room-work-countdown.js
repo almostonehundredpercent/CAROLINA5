@@ -2,6 +2,12 @@
     const timers = [...document.querySelectorAll('[data-work-window]')];
     if (!timers.length) return;
     const loadedAt = Date.now();
+    function format(seconds) {
+        const days = Math.floor(seconds / 86400);
+        const parts = [Math.floor(seconds % 86400 / 3600), Math.floor(seconds % 3600 / 60), seconds % 60];
+        const clock = parts.map(value => String(value).padStart(2, '0')).join(':');
+        return days ? days + 'd ' + clock : clock;
+    }
     function tick() {
         const elapsed = Math.floor((Date.now() - loadedAt) / 1000);
         let active = false;
@@ -11,10 +17,9 @@
             if (remaining > 0) {
                 active = true;
                 if (elapsed < Number(timer.dataset.start)) {
-                    label = 'Scheduled';
+                    label = 'Starts in ' + format(Number(timer.dataset.start) - elapsed);
                 } else {
-                    const parts = [Math.floor(remaining / 3600), Math.floor(remaining % 3600 / 60), remaining % 60];
-                    label = parts.map(value => String(value).padStart(2, '0')).join(':') + ' remaining';
+                    label = 'Ends in ' + format(remaining);
                 }
             }
             if (timer.textContent !== label) timer.textContent = label;
