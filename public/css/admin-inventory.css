@@ -1,7 +1,7 @@
 .ops-page { display: grid; gap: 16px; min-width: 0; }
 .ops-page .ops-panel { min-width: 0; padding: clamp(14px, 2vw, 24px); }
 .ops-page h2 { margin: 0 0 8px; }
-.ops-checkup-work-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 16px; }
+.ops-checkup-work-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr); align-items: start; gap: 16px; }
 .ops-checkup-work-grid > .ops-panel { margin: 0; }
 .ops-page .ops-checkup-card h2 { margin-bottom: 12px; }
 .ops-page .ops-work-queue-summary { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; align-self: start; justify-content: space-between; gap: 8px 16px; }
@@ -271,7 +271,11 @@ html.dark-mode .ops-inspection-choice[data-result="na"]:has(input:checked){backg
 .ops-page .ops-resupply-quantity{display:grid;gap:5px;flex:1 1 130px;font-size:.76rem}
 .ops-page .ops-resupply-quantity input{min-height:36px;padding:6px 8px}
 .ops-top-work-queue{align-self:start}
-.ops-top-work-queue .ops-work-table{min-width:640px}
+.ops-top-work-queue .ops-work-table{min-width:760px;table-layout:auto}
+.ops-top-work-queue .ops-work-table tbody th{min-width:130px}
+.ops-top-work-queue .ops-work-table td:nth-child(2){min-width:180px}
+.ops-page .ops-checkup-card{align-self:start}
+@media(min-width:641px) and (max-width:1100px){.ops-checkup-work-grid{grid-template-columns:minmax(0,1fr)}}
 .ops-supply-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:1 1 100%;min-width:0}
 .ops-supply-entry .ops-inspection-choice{flex:1;min-width:0}
 .ops-page .ops-supply-entry .ops-resupply-quantity{flex:0 0 125px}
