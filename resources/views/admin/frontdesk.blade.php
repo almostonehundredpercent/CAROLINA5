@@ -124,6 +124,7 @@
                 @endif
             </div>
             @if($canSeeDecisionSupport)
+                <div class="frontdesk-recent-grid">
                 <section class="frontdesk-feature frontdesk-activity">
                     <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">◷</span><div><p class="admin-kicker">LATEST UPDATES</p><h2>Recent activity</h2></div></div>
                     @forelse($recentActivity as $activity)
@@ -132,6 +133,12 @@
                         <p class="frontdesk-empty">No recent activity recorded.</p>
                     @endforelse
                 </section>
+                <section class="frontdesk-feature frontdesk-payments" data-today-payments="{{ route('admin.frontdesk.payments-total') }}">
+                    <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">₱</span><div><p class="admin-kicker">CONFIRMED PAYMENTS</p><h2>Payments collected today</h2></div></div>
+                    <strong class="frontdesk-payment-total" data-today-payments-total>{{ $todayPaymentsLabel }}</strong>
+                    <p class="frontdesk-empty">Gross payments confirmed today, before refunds.</p>
+                </section>
+                </div>
             @endif
         </section>
 
@@ -428,6 +435,9 @@
     @endforeach
 </nav>
 @include('admin.partials.confirmation-dialog')
+@if($canSeeDecisionSupport)
+<script src="{{ asset('js/frontdesk-today-payments.js') }}?v={{ filemtime(public_path('js/frontdesk-today-payments.js')) }}" defer></script>
+@endif
 <script src="{{ asset('js/frontdesk-shift-tabs.js') }}?v={{ filemtime(public_path('js/frontdesk-shift-tabs.js')) }}" defer></script>
 <script>
     (() => {

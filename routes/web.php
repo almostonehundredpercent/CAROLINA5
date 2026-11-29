@@ -140,6 +140,7 @@ Route::middleware(['auth', 'admin', 'staff.mfa'])->prefix('admin')->name('admin.
     Route::patch('/stay-notices/{notice}/resolve', [StayController::class, 'resolve'])->middleware('admin.permission:frontdesk')->name('stay-notices.resolve');
     Route::get('/dashboard', [AdminController::class, 'index'])->middleware('admin.permission:dashboard')->name('dashboard');
     Route::get('/today', [AdminController::class, 'frontdesk'])->middleware('admin.permission:frontdesk')->name('frontdesk');
+    Route::get('/today/payments-total', [AdminController::class, 'todayPayments'])->middleware('admin.permission:reports')->name('frontdesk.payments-total');
     Route::get('/rooms', [AdminController::class, 'rooms'])->middleware('admin.permission:rooms')->name('rooms');
     Route::controller(\App\Http\Controllers\InventoryOperationsController::class)->group(function () {
         Route::middleware('admin.permission:inventory')->group(function () {

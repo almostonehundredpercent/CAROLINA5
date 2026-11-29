@@ -790,6 +790,22 @@ class AdminController extends Controller
         return view('admin.walk_in', compact('rooms', 'walkInPricingData'));
     }
 
+    public function todayPayments()
+    {
+        return response()->json(['total' => $this->todayPaymentsLabel()])->header('Cache-Control', 'no-store');
+    }
+
+    private function todayPaymentsLabel(): string
+    {
+        $start = now('Asia/Manila')->startOfDay();
+        $total = Payment::where('status', 'paid')
+            ->where('paid_at', '>=', $start->copy()->utc())
+            ->where('paid_at', '<', $start->copy()->addDay()->utc())
+            ->sum('amount');
+
+        return '₱'.number_format((float) $total, 2);
+    }
+
     public function frontdesk(OperationalDecisionSupport $decisionSupport)
     {
         $today = PropertyTime::today();
@@ -825,6 +841,7 @@ class AdminController extends Controller
             'pendingBookingRequests' => $pendingBookingRequests,
             'pastPendingBookings' => $pastPendingBookings,
             'recentActivity' => $canSeeDecisionSupport ? ActivityLog::latest()->take(3)->get() : collect(),
+            'todayPaymentsLabel' => $canSeeDecisionSupport ? $this->todayPaymentsLabel() : null,
             'carolSignals' => $canSeeDecisionSupport
                 ? $decisionSupport->dashboardSignals($rooms, session('carol.dismissed_signatures', []))
                 : collect(),

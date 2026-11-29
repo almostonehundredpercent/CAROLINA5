@@ -10,6 +10,26 @@ use App\Support\PropertyTime;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 
+test('today payments counts only paid entries within the Manila day and requires reports access', function () {
+    $booking = adminDayBooking(adminDayRoom('today-paid-room'), User::factory()->create());
+    $start = now('Asia/Manila')->startOfDay()->utc();
+    foreach ([
+        ['paid', 120, $start->copy()->subSecond()],
+        ['paid', 350, $start->copy()],
+        ['pending', 600, $start->copy()],
+        ['refunded', 150, $start->copy()],
+        ['paid', 200, $start->copy()->addDay()],
+    ] as [$status, $amount, $paidAt]) {
+        \App\Models\Payment::create(['booking_id' => $booking->id, 'amount' => $amount,
+            'method' => 'cash', 'status' => $status, 'paid_at' => $paidAt]);
+    }
+    $route = route('admin.frontdesk.payments-total');
+    $this->actingAsStaff(User::factory()->create(['staff_role' => 'front_desk']))->getJson($route)->assertForbidden();
+    $this->actingAsStaff(User::factory()->create(['is_admin' => true]))->getJson($route)
+        ->assertOk()->assertJsonPath('total', '₱350.00');
+    $this->get(route('admin.frontdesk'))->assertOk()->assertSee('Payments collected today')->assertSee('₱350.00');
+});
+
 function adminDayRoom(string $slug, int $capacity = 2): Room
 {
     return Room::create([
