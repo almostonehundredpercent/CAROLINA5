@@ -9,6 +9,11 @@
 .ops-job-schedule { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 8px; }
 .ops-job-timer { border: 1px solid var(--line); border-radius: 7px; padding: 4px 8px; font-variant-numeric: tabular-nums; }
 .ops-job-steps { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.ops-page .ops-work-queue { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(350px, calc(50% - 5px))), 1fr)); align-items: start; }
+.ops-page .ops-work-card { padding: 10px 12px; }
+.ops-work-card h3 { margin: 0 0 5px; }
+.ops-page .ops-work-card p { margin: 0 0 6px; }
+.ops-work-card .ops-job-schedule { margin-bottom: 6px; }
 .ops-hour-picker summary[aria-disabled="true"] { opacity: .65; cursor: not-allowed; }
 .stockroom-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .stockroom-group + .stockroom-group { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }

@@ -213,9 +213,9 @@
             </div>
             @include('admin.partials.inventory-pagination', ['pages' => $returnableSupplies])
         </section>
-        <section class="panel ops-panel"><h2>Work queue</h2><div class="ops-list">
+        <section class="panel ops-panel"><h2>Work queue</h2><div class="ops-list ops-work-queue">
             @forelse($jobs as $job)
-                <article class="ops-row"><h3>{{ $job->room_name }} · {{ ucfirst($job->kind) }}</h3><p>{{ $job->notes }}</p>
+                <article class="ops-row ops-work-card"><h3>{{ $job->room_name }} · {{ ucfirst($job->kind) }}</h3><p>{{ $job->notes }}</p>
                     @if($job->starts_at && $job->ends_at)
                         @php($start = \Carbon\Carbon::parse($job->starts_at, 'UTC'))
                         @php($end = \Carbon\Carbon::parse($job->ends_at, 'UTC'))
