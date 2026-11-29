@@ -7,10 +7,14 @@
 .stockroom-group + .stockroom-group { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
 .stockroom-group > h3 { margin: 0 0 8px; font-size: 1rem; }
 .stockroom-categories { display: grid; gap: 14px; }
-.stockroom-group { min-width: 0; }
+.stockroom-group { min-width: 0; container-type: inline-size; }
+@container (min-width: 455px) {
+    .stockroom-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
 @media (min-width: 800px) {
-    .stockroom-categories { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+    .stockroom-categories { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; column-gap: 24px; }
     .stockroom-group + .stockroom-group { margin-top: 0; padding-top: 0; border-top: 0; }
+    .stockroom-group:nth-child(even) { border-inline-start: 1px solid var(--line); padding-inline-start: 12px; }
 }
 .ops-page .stockroom-card { background: #fffaf4; color: #2b211b; padding: 14px; border-radius: 12px; }
 html.dark-mode .ops-page .stockroom-card { background: #291e17; color: #fff8ef; }
