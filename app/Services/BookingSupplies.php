@@ -47,10 +47,14 @@ class BookingSupplies
             }
             foreach ($allocations->whereNull('deducted')->orderBy('inventory_item_id')->get() as $allocation) {
                 $item = DB::table('inventory_items')->where('id', $allocation->inventory_item_id)->lockForUpdate()->first();
-                $deducted = min($item->stock, $allocation->quantity);
+                $roomKey = ['room_id' => $booking->room_id, 'inventory_item_id' => $item->id];
+                $roomStock = DB::table('room_inventory')->where($roomKey)->lockForUpdate()->first();
+                $reused = min((int) ($roomStock->quantity ?? 0), $allocation->quantity);
+                if ($reused) DB::table('room_inventory')->where($roomKey)->decrement('quantity', $reused);
+                $deducted = min($item->stock, $allocation->quantity - $reused);
                 DB::table('inventory_items')->where('id', $item->id)->update(['stock' => $item->stock - $deducted, 'updated_at' => now()]);
                 DB::table('booking_supplies')->where('booking_id', $booking->id)->where('inventory_item_id', $item->id)
-                    ->update(['deducted' => $deducted]);
+                    ->update(['deducted' => $deducted + $reused]);
                 DB::table('inventory_movements')->insert([
                     'inventory_item_id' => $item->id, 'room_id' => $booking->room_id,
                     'user_id' => auth()->id(), 'stock_delta' => -$deducted, 'created_at' => now(),
