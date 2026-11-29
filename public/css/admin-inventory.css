@@ -229,3 +229,7 @@ html.dark-mode .ops-page .ops-work-action[value="complete"]:hover{background:#ff
 .ops-checkup-table td{line-height:1.5}
 .ops-checkup-table time{font-weight:650}
 .ops-page .ops-checkup-table .ops-link{font-size:.82rem;min-height:40px;padding:7px 10px}
+.ops-page .ops-checkup-table tbody th{font-size:1.125rem;font-weight:750;line-height:1.4}
+.ops-page .ops-checkup-table thead th{font-size:.82rem}
+.ops-page .ops-checkup-table :is(th,td){padding:14px 16px}
+.ops-page .ops-checkup-table tbody td{font-size:1rem}
