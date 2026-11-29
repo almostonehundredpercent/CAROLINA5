@@ -235,3 +235,17 @@ html.dark-mode .ops-page .ops-work-action[value="complete"]:hover{background:#ff
 .ops-page .ops-checkup-table tbody td{font-size:1rem}
 .ops-page .ops-checkup-card > .ops-nav{justify-content:center;gap:12px}
 .ops-page .ops-checkup-card .ops-nav button:disabled{opacity:.45;cursor:not-allowed;background:transparent;color:inherit;border-color:var(--line)}
+.ops-page[data-section="checklist"]{align-content:start;grid-auto-rows:max-content}
+.ops-page[data-section="checklist"] .admin-topbar{margin-bottom:0}
+.ops-page[data-section="checklist"] > .ops-nav{margin:0}
+.ops-page[data-section="checklist"] .ops-panel{height:auto;min-height:0}
+.ops-page .ops-checkup-form{grid-template-columns:repeat(6,minmax(0,1fr));align-items:start;gap:14px;margin:18px 0}
+.ops-checkup-form .ops-checkup-toggle{grid-column:span 2;padding:12px;border:1px solid var(--line);border-radius:9px;box-sizing:border-box;background:#fff8ee}
+.ops-checkup-form .ops-checkup-toggle:has(input:checked){background:#e9f4ec;border-color:#6f9e7b;color:#245d35}
+.ops-checkup-form > label:not(.ops-checkup-toggle){grid-column:span 3}
+.ops-page .ops-checkup-form > button{grid-column:span 3}
+.ops-page .ops-checkup-form > button[value="save"]{background:transparent;color:var(--ink);border-color:var(--line)}
+.ops-page .ops-checkup-form > button[value="complete"]{background:#287043;color:#fff}
+html.dark-mode .ops-checkup-form .ops-checkup-toggle{background:#2b2019}
+html.dark-mode .ops-checkup-form .ops-checkup-toggle:has(input:checked){background:#233d2d;color:#c6edd1;border-color:#578369}
+@media(max-width:700px){.ops-page .ops-checkup-form{grid-template-columns:1fr}.ops-checkup-form > label,.ops-page .ops-checkup-form > button{grid-column:1!important}}

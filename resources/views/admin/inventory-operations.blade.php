@@ -11,7 +11,7 @@
     @endif
 </head>
 <body><div class="admin-shell">@include('admin.partials.sidebar')
-<main class="admin-main ops-page">
+<main class="admin-main ops-page" data-section="{{ $section }}">
     <header class="admin-topbar"><div><p class="admin-kicker">{{ $section === 'equipment' ? 'REPORTS' : 'PROPERTY OPERATIONS' }}</p><h1>{{ $title }}</h1></div></header>
     @include('admin.partials.flash')
     @if($errors->any())<section class="panel ops-panel" role="alert"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></section>@endif
