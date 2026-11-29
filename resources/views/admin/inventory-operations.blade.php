@@ -250,7 +250,7 @@
                                 <strong>Complete</strong>
                             @endif
                         @else — @endif
-                    </td><td><span class="ops-job-status">{{ ['pending' => 'Pending', 'in_progress' => 'In progress', 'complete' => 'Complete'][$job->status] ?? 'Unknown' }}</span></td><td>
+                    </td><td><span class="ops-job-status" data-status="{{ $job->status }}">{{ ['pending' => 'Pending', 'in_progress' => 'In progress', 'complete' => 'Complete'][$job->status] ?? 'Unknown' }}</span></td><td>
                         @if(in_array($job->status, ['pending', 'in_progress'], true))
                             <form method="POST" action="{{ route('admin.room-operations.update', $job->id) }}">@csrf @method('PATCH')
                                 <button type="submit" name="status" value="{{ $job->status === 'pending' ? 'in_progress' : 'complete' }}">{{ $job->status === 'pending' ? 'Start work' : 'Mark complete' }}</button>
