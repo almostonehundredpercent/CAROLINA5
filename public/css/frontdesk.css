@@ -417,3 +417,10 @@ html.dark-mode .frontdesk-page .today-actions .balance-due-link{background:#4931
 .frontdesk-page #shift-operations .today-maintenance-label{margin:0;padding:7px 10px;font-size:.8rem}
 .frontdesk-page #shift-operations .today-maintenance-label.is-active-work{background:#fff0ec;border-color:#dfa69d;color:#963729}
 html.dark-mode .frontdesk-page #shift-operations .today-maintenance-label.is-active-work{background:#482923;border-color:#a25b50;color:#ffd0c5}
+.frontdesk-page .frontdesk-feature-grid{align-items:start}
+.frontdesk-page .frontdesk-feature-grid > :is(.frontdesk-attention,.frontdesk-status){height:auto;min-height:0;align-self:start;padding:16px 18px}
+.frontdesk-page .frontdesk-priority-row{min-height:40px;box-sizing:border-box}
+.frontdesk-page a.frontdesk-priority-row{text-decoration:none;border-radius:5px;padding-inline:7px}
+.frontdesk-page a.frontdesk-priority-row:hover{background:color-mix(in srgb,var(--frontdesk-ink) 7%,transparent)}
+.frontdesk-page .frontdesk-feature-grid .frontdesk-status-list{margin-bottom:10px}
+.frontdesk-page .frontdesk-status > .frontdesk-text-link{display:inline-flex;align-items:center;min-height:38px;padding:6px 10px;border:1px solid var(--frontdesk-border);border-radius:8px;box-sizing:border-box}
