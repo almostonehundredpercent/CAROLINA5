@@ -125,7 +125,7 @@
         </div></section>
     @elseif($section === 'operations')
         <div class="ops-checkup-work-grid">
-        <section class="panel ops-panel ops-checkup-card"><h2>Checkout room checkups <span class="ops-checkup-total">{{ $checkups->total() }} total</span></h2>
+        <section class="panel ops-panel ops-checkup-card"><h2>Checkout room checkups <span class="ops-checkup-total" aria-label="{{ $checkups->total() }} room checkups"><strong>{{ $checkups->total() }}</strong><small>Room checkups</small></span></h2>
             <div class="ops-work-table-scroll" role="region" aria-label="Checkout room checkups" tabindex="0">
                 <table class="ops-work-table ops-checkup-table"><thead><tr><th scope="col">Room</th><th scope="col">Due time</th><th scope="col">Action</th></tr></thead><tbody>
                 @forelse($checkups as $pendingCheckup)
