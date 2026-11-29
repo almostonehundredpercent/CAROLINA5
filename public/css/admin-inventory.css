@@ -6,6 +6,12 @@
 .stockroom-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .stockroom-group + .stockroom-group { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
 .stockroom-group > h3 { margin: 0 0 8px; font-size: 1rem; }
+.stockroom-categories { display: grid; gap: 14px; }
+.stockroom-group { min-width: 0; container-type: inline-size; }
+@media (min-width: 800px) {
+    .stockroom-categories { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+    .stockroom-group + .stockroom-group { margin-top: 0; padding-top: 0; border-top: 0; }
+}
 .ops-page .stockroom-card { background: #fffaf4; color: #2b211b; padding: 14px; border-radius: 12px; }
 html.dark-mode .ops-page .stockroom-card { background: #291e17; color: #fff8ef; }
 .stockroom-card header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px; font-size: .76rem; font-weight: 700; }
@@ -31,7 +37,7 @@ html.dark-mode .stockroom-counts div:first-child dd { color: #ffc16b; }
 .stockroom-card h3, .stockroom-card .stockroom-counts { margin: 0; }
 .stockroom-card .stockroom-counts div { padding-block: 3px; }
 .stockroom-card > p { margin: 0; }
-@media (min-width: 950px) {
+@container (min-width: 590px) {
     .ops-page .stockroom-card { grid-template-columns: minmax(0, 1.2fr) minmax(215px, 1fr) minmax(145px, .55fr); align-items: center; gap: 12px; }
     .stockroom-card > header { justify-content: flex-start; }
     .stockroom-card > p { grid-column: 1 / 3; grid-row: 2; }

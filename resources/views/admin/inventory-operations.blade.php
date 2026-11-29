@@ -27,6 +27,7 @@
             </form>
         </section>
         <section class="panel ops-panel"><h2>Stockroom</h2>
+            <div class="stockroom-categories">
             @forelse(collect($items->items())->groupBy('category') as $category => $group)
             <section class="stockroom-group" aria-labelledby="stockroom-category-{{ $category }}">
             <h3 id="stockroom-category-{{ $category }}">{{ match ($category) { 'cleaning' => 'Cleaning supplies', 'furniture' => 'Extra furniture', default => ucfirst($category) } }}</h3>
@@ -63,6 +64,7 @@
             </div>
             </section>
             @empty<p>No stock items added yet.</p>@endforelse
+            </div>
             @include('admin.partials.inventory-pagination', ['pages' => $items])
         </section>
         <section class="panel ops-panel"><h2>Recent stock movements</h2><div class="ops-list">
