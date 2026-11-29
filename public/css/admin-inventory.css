@@ -280,3 +280,7 @@ html.dark-mode .ops-inspection-choice[data-result="na"]:has(input:checked){backg
 .ops-supply-entry .ops-inspection-choice{flex:1;min-width:0}
 .ops-page .ops-supply-entry .ops-resupply-quantity{flex:0 0 125px}
 @media(max-width:400px){.ops-supply-entry{gap:6px}.ops-page .ops-supply-entry .ops-resupply-quantity{flex-basis:100px}}
+.ops-page .ops-issue-checklist .ops-inspection-choice{min-height:44px;font-size:.9rem;padding:9px 11px;gap:9px}
+.ops-page .ops-issue-checklist .ops-inspection-choice input{width:20px;height:20px;min-height:20px}
+.ops-page .ops-issue-checklist .ops-resupply-quantity{font-size:.82rem}
+.ops-page .ops-issue-checklist .ops-resupply-quantity select{min-height:44px;font-size:.95rem}

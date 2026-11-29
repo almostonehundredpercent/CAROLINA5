@@ -107,7 +107,11 @@
                                     <div class="ops-supply-entry">
                                     <label class="ops-inspection-choice"><input type="checkbox" name="{{ $field }}[]" value="{{ $label }}" @checked(in_array($label, (array) old($field, array_filter(explode(', ', $checkup->$field ?? ''))), true))><span>{{ $label }}</span></label>
                                     @if($field === 'resupply')
-                                        <label class="ops-resupply-quantity">Quantity (max {{ $room->guests }})<input type="number" name="resupply_quantities[{{ $label }}]" min="0" max="{{ $room->guests }}" step="1" value="{{ old('resupply_quantities.'.$label, $checkup->details['_resupply_quantities'][$label] ?? 0) }}" aria-label="{{ $label }} quantity to replenish"></label>
+                                        <label class="ops-resupply-quantity">Quantity (max {{ $room->guests }})<select name="resupply_quantities[{{ $label }}]" aria-label="{{ $label }} quantity to replenish">
+                                            @for($quantity = 0; $quantity <= $room->guests; $quantity++)
+                                                <option value="{{ $quantity }}" @selected((int) old('resupply_quantities.'.$label, $checkup->details['_resupply_quantities'][$label] ?? 0) === $quantity)>{{ $quantity }}</option>
+                                            @endfor
+                                        </select></label>
                                     @endif
                                     </div>
                                 @endforeach
