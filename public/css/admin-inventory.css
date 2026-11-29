@@ -11,7 +11,7 @@
 .ops-page .ops-work-queue-summary .ops-link { margin-top: auto; }
 .ops-page .ops-work-queue-summary .ops-link:focus-visible { outline-offset: 3px; }
 html.dark-mode .ops-page .ops-work-queue-value { color: #f4b24c; }
-@media (max-width: 760px) {
+@media (max-width: 640px) {
     .ops-checkup-work-grid { grid-template-columns: minmax(0, 1fr); }
 }
 .ops-page p { margin: 0 0 10px; overflow-wrap: anywhere; }

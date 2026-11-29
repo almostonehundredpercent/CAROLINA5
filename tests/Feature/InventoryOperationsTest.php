@@ -60,6 +60,13 @@ test('room operations shows side-by-side checkup and work queue cards with the u
         ->assertSee('View work queue');
 });
 
+test('room operations keeps its two summary cards side by side at tablet widths', function () {
+    $styles = file_get_contents(public_path('css/admin-inventory.css'));
+
+    expect($styles)->toContain('@media (max-width: 640px)')
+        ->not->toContain('@media (max-width: 760px)');
+});
+
 test('stock moves atomically and inspection issues appear in reports', function () {
     $admin = User::factory()->create(['is_admin' => true]);
     $room = Room::create(['name' => 'Inventory test room', 'slug' => 'inventory-test-room', 'room_type' => 'Fan room',
