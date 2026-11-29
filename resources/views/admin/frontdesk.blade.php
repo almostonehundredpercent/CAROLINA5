@@ -93,7 +93,11 @@
             <div class="frontdesk-feature-grid">
                 <section class="frontdesk-feature frontdesk-attention">
                     <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">!</span><div><p class="admin-kicker">SHIFT PRIORITIES</p><h2>Needs attention</h2></div></div>
-                    <p><strong>{{ $pendingRequests }}</strong> booking{{ $pendingRequests === 1 ? '' : 's' }} not yet confirmed</p>
+                    <div class="frontdesk-priority-list">
+                        <div class="frontdesk-priority-row"><span>Bookings waiting for confirmation</span><strong>{{ $pendingRequests }}</strong></div>
+                        <a class="frontdesk-priority-row" href="#shift-arrivals"><span>Arrivals awaiting check-in</span><strong>{{ $arrivals->count() }}</strong></a>
+                        <a class="frontdesk-priority-row" href="#shift-departures"><span>Departures due today</span><strong>{{ $departures->count() }}</strong></a>
+                    </div>
                     @if($pastPendingBookings->isNotEmpty())<p><strong>{{ $pastPendingBookings->count() }}</strong> past booking{{ $pastPendingBookings->count() === 1 ? '' : 's' }} still marked pending</p>@endif
                     @if($cancellationRequests->isNotEmpty())<p><strong>{{ $cancellationRequests->count() }}</strong> cancellation request{{ $cancellationRequests->count() === 1 ? '' : 's' }} from the previous approval workflow</p>@endif
                     @if($earlyCheckoutRequests->isNotEmpty())<p><strong>{{ $earlyCheckoutRequests->count() }}</strong> early check-out request{{ $earlyCheckoutRequests->count() === 1 ? '' : 's' }} waiting for confirmation</p>@endif
@@ -301,7 +305,7 @@
                 </section>
             @endif
 
-            <section class="panel">
+            <section class="panel" id="shift-arrivals" tabindex="-1">
                 <div class="panel-heading"><div><p class="admin-kicker">ARRIVALS</p><h2>{{ $arrivals->count() }} awaiting check-in</h2></div></div>
                 <p class="today-panel-note">A guest appears under In house after staff records their actual arrival.</p>
                 <div class="today-list">
@@ -361,7 +365,7 @@
                 </div>
             </section>
 
-            <section class="panel">
+            <section class="panel" id="shift-departures" tabindex="-1">
                 <div class="panel-heading"><div><p class="admin-kicker">DEPARTURES</p><h2>{{ $departures->count() }} due today</h2></div></div>
                 <div class="today-list">
                     @forelse($departures as $booking)

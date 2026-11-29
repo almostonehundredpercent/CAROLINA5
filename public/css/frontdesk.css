@@ -154,7 +154,7 @@ html:not(.dark-mode) .frontdesk-page .admin-sidebar .admin-logout .logout-button
 .frontdesk-metric-icon { position: absolute; top: 18px; right: 18px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: #f8e9d9; color: #9f5006; font-size: 1.15rem; font-weight: 800; }
 
 .frontdesk-feature-grid,
-.frontdesk-secondary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.frontdesk-secondary-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; }
 .frontdesk-feature { padding: 22px 24px; }
 .frontdesk-feature-title { display: flex; align-items: center; gap: 13px; margin-bottom: 20px; }
 .frontdesk-feature-title .admin-kicker { margin-bottom: 4px; color: #a1500a; }
@@ -163,6 +163,25 @@ html:not(.dark-mode) .frontdesk-page .admin-sidebar .admin-logout .logout-button
 .frontdesk-attention { background: #fff8ef; border-color: #e8c9a6; }
 .frontdesk-attention > p { margin: 0 0 17px; color: var(--frontdesk-ink); font-size: 1rem; }
 .frontdesk-attention > p strong { font-size: 1.28rem; }
+.frontdesk-priority-list { margin: -4px 0 14px; }
+.frontdesk-priority-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    padding: 7px 2px;
+    border-bottom: 1px solid var(--frontdesk-border);
+    color: var(--frontdesk-ink);
+    font-size: .91rem;
+    font-weight: 650;
+}
+a.frontdesk-priority-row { text-decoration: none; }
+a.frontdesk-priority-row:hover span { text-decoration: underline; text-underline-offset: 3px; }
+a.frontdesk-priority-row:focus-visible { outline: 2px solid #c97900; outline-offset: 2px; }
+.frontdesk-priority-row strong { font-size: 1rem; font-variant-numeric: tabular-nums; color: #914507; }
+html.dark-mode .frontdesk-priority-row strong { color: #ffc16b; }
+.frontdesk-page :is(#shift-arrivals, #shift-departures) { scroll-margin-top: 85px; }
 .frontdesk-status-list { display: grid; gap: 0; margin-top: -4px; }
 .frontdesk-status-list > div { display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 37px; border-bottom: 1px solid var(--frontdesk-border); color: var(--frontdesk-ink); font-size: .91rem; }
 .frontdesk-status-list > div:last-child { border-bottom: 0; }
