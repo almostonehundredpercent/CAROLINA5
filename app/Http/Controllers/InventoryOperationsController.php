@@ -144,11 +144,42 @@ class InventoryOperationsController extends Controller
     public function operations(AdminController $admin)
     {
         return view('admin.inventory-operations', ['section' => 'operations',
+            'returnableSupplies' => DB::table('booking_supplies')->join('bookings', 'bookings.id', '=', 'booking_supplies.booking_id')
+                ->join('inventory_items', 'inventory_items.id', '=', 'booking_supplies.inventory_item_id')
+                ->join('rooms', 'rooms.id', '=', 'bookings.room_id')
+                ->whereNotNull('bookings.checked_out_at')->whereColumn('deducted', '>', 'returned')
+                ->orderByDesc('bookings.checked_out_at')->orderByDesc('bookings.id')->orderBy('inventory_items.id')
+                ->paginate(10, ['booking_supplies.*', 'bookings.reference', 'inventory_items.name', 'rooms.name AS room_name'], 'returns_page')->withQueryString(),
             'rooms' => $admin->roomsWithDisplayStatus()->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE),
             'jobs' => DB::table('room_work_orders')->join('rooms', 'rooms.id', '=', 'room_work_orders.room_id')
                 ->select('room_work_orders.*', 'rooms.name AS room_name')
                 ->orderByRaw("CASE WHEN room_work_orders.status = 'complete' THEN 1 ELSE 0 END")
                 ->orderByDesc('room_work_orders.id')->paginate(15)->withQueryString()]);
+    }
+
+    public function returnBookingSupply(Request $request, \App\Models\Booking $booking, int $item)
+    {
+        $data = $request->validate(['amount' => 'required|integer|min:1|max:1000000']);
+        DB::transaction(function () use ($request, $booking, $item, $data) {
+            $stay = \App\Models\Booking::whereKey($booking->id)->lockForUpdate()->firstOrFail();
+            abort_unless($stay->checked_out_at, 422, 'Return supplies after checkout.');
+            $key = ['booking_id' => $stay->id, 'inventory_item_id' => $item];
+            $supply = DB::table('booking_supplies')->where($key)->lockForUpdate()->first();
+            abort_unless($supply && $supply->deducted !== null, 404);
+            if ($data['amount'] > $supply->deducted - $supply->returned) {
+                throw ValidationException::withMessages(['amount' => 'You can only return supplies that were deducted and not already returned.']);
+            }
+            $stock = DB::table('inventory_items')->where('id', $item)->lockForUpdate()->first();
+            abort_unless($stock, 404);
+            if ($stock->stock + $data['amount'] > 1000000) {
+                throw ValidationException::withMessages(['amount' => 'The resulting stockroom count is outside the allowed range.']);
+            }
+            DB::table('inventory_items')->where('id', $item)->update(['stock' => $stock->stock + $data['amount'], 'updated_at' => now()]);
+            DB::table('booking_supplies')->where($key)->increment('returned', $data['amount']);
+            $this->movement($request, $item, $stay->room_id, $data['amount'], 'Unopened supplies returned after checkout · '.$stay->reference);
+        });
+
+        return back()->with('success', 'Unopened supplies returned to stock.');
     }
 
     public function createJob(Request $request)

@@ -154,6 +154,23 @@
                 <button type="submit" @disabled($rooms->isEmpty())>Add work order</button>
             </form>
         </section>
+        <section class="panel ops-panel"><h2>Checkout supply returns</h2><p>Only return unopened supplies that have been brought back to the stockroom.</p>
+            <div class="ops-list">
+                @forelse($returnableSupplies as $supply)
+                    <article class="ops-row">
+                        <strong>{{ $supply->name }} · {{ $supply->room_name }}</strong>
+                        <p>{{ $supply->reference }} · {{ $supply->deducted - $supply->returned }} eligible to return</p>
+                        <details><summary>Return unopened supplies</summary>
+                            <form class="ops-form" method="POST" action="{{ route('admin.room-operations.supplies.return', [$supply->booking_id, $supply->inventory_item_id]) }}">@csrf
+                                <label>Quantity returned<input type="number" name="amount" min="1" max="{{ $supply->deducted - $supply->returned }}" required></label>
+                                <button type="submit">Confirm return</button>
+                            </form>
+                        </details>
+                    </article>
+                @empty<p>No checked-out stays with supplies eligible to return.</p>@endforelse
+            </div>
+            @include('admin.partials.inventory-pagination', ['pages' => $returnableSupplies])
+        </section>
         <section class="panel ops-panel"><h2>Work queue</h2><div class="ops-list">
             @forelse($jobs as $job)
                 <article class="ops-row"><h3>{{ $job->room_name }} · {{ ucfirst($job->kind) }}</h3><p>{{ $job->notes }}</p>

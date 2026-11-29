@@ -32,6 +32,15 @@ test('confirmed bookings reserve supplies, cancellations release them and check-
     $this->assertDatabaseHas('booking_supplies', ['booking_id' => $next->id, 'quantity' => 2, 'deducted' => 2]);
     $this->assertDatabaseHas('inventory_items', ['id' => $item, 'stock' => 3]);
     $this->assertDatabaseCount('inventory_movements', 1);
+    $return = route('admin.room-operations.supplies.return', [$next, $item]);
+    $this->post($return, ['amount' => 1])->assertUnprocessable();
+    $next->update(['checked_out_at' => now()]);
+    $this->get(route('admin.room-operations'))->assertOk()->assertSee('2 eligible to return');
+    $this->post($return, ['amount' => 1])->assertSessionHasNoErrors();
+    $this->post($return, ['amount' => 2])->assertSessionHasErrors('amount');
+    $this->assertDatabaseHas('inventory_items', ['id' => $item, 'stock' => 4]);
+    $this->assertDatabaseHas('booking_supplies', ['booking_id' => $next->id, 'returned' => 1]);
+    $this->assertDatabaseCount('inventory_movements', 2);
 });
 
 test('stock moves atomically and inspection issues appear in reports', function () {
