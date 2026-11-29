@@ -39,8 +39,10 @@
                     @if($reserved[$item->id] ?? 0)
                         <p>{{ $reserved[$item->id] }} reserved for bookings · {{ max(0, $item->stock - $reserved[$item->id]) }} unreserved @if($reserved[$item->id] > $item->stock) · <strong>{{ $reserved[$item->id] - $item->stock }} short</strong>@endif</p>
                     @endif
+                    <details class="stockroom-manage"><summary>Manage stock</summary>
+                    <div class="stockroom-actions">
                     @foreach(['receive' => 'Receive delivery', 'assign' => 'Move to room', 'return' => 'Return from room', 'register' => 'Count items already in room', 'use' => 'Record other stock use'] as $action => $actionLabel)
-                    <details><summary>{{ $actionLabel }}</summary>
+                    <details name="stockroom-item-{{ $item->id }}"><summary>{{ $actionLabel }}</summary>
                         <form class="ops-form" method="POST" action="{{ route('admin.inventory.move', $item->id) }}">@csrf
                             <input type="hidden" name="action" value="{{ $action }}">
                             @if(in_array($action, ['assign', 'return', 'register'], true))
@@ -52,6 +54,7 @@
                         </form>
                     </details>
                     @endforeach
+                    </div></details>
                 </article>
             @empty<p>No stock items added yet.</p>@endforelse
         </div>@include('admin.partials.inventory-pagination', ['pages' => $items])</section>
