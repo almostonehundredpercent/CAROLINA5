@@ -32,6 +32,15 @@ html.dark-mode .ops-page .ops-work-type:has(input:checked) { background: #452a17
 .ops-room-tile { display: grid; gap: 10px; min-height: 101px; padding: 11px 13px; border: 1px solid var(--line); border-top: 4px solid var(--room-accent); border-radius: 11px; background: #fffaf4; color: #2b211b; }
 .ops-duration-unit { min-width: 0; border: 0; padding: 0; margin: 0; }
 .ops-page .ops-duration-select { font-weight: 700; border-color: #c5905a; cursor: pointer; }
+.ops-duration-field { display: grid; gap: 5px; min-width: 0; }
+.ops-hour-picker { position: relative; }
+.ops-hour-picker summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 8px; background: #fffaf4; color: #2b211b; }
+.ops-hour-picker summary::after { content: ''; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.ops-hour-options { position: absolute; z-index: 5; inset: calc(100% + 5px) 0 auto; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px; max-height: 215px; overflow: auto; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: #fffaf4; color: #2b211b; box-shadow: 0 8px 22px #22140726; }
+.ops-page .ops-hour-options button { background: transparent; color: inherit; font-size: .82rem; padding-inline: 4px; }
+.ops-page .ops-hour-options button:hover { background: #faead6; color: #2b211b; }
+.ops-page .ops-hour-options button[aria-pressed="true"] { background: #914507; color: #fff8ee; }
+html.dark-mode .ops-hour-picker :is(summary, .ops-hour-options) { background: #2b2019; color: #fff8f1; }
 .ops-page :is([data-hour-duration], [data-day-duration])[hidden] { display: none; }
 .ops-page [data-block-end] { display: block; margin-top: 6px; }
 html.dark-mode .ops-room-tile { background: #2b2019; color: #fff8f1; }
