@@ -38,6 +38,9 @@
                 @if($stay)
                     <b>{{ $stay->guest_name ?? $stay->user?->name ?? 'Guest booking' }}</b>
                     <span>{{ $stay->check_in_at?->format('M j, g A') }} – {{ $stay->check_out_at?->format('M j, g A') }}</span>
+                    @if($stay->check_in_at && $stay->check_out_at)
+                        <strong class="room-task-countdown" role="timer" data-guest-stay-timer data-check-in="{{ $stay->check_in_at->toIso8601String() }}" data-check-out="{{ $stay->check_out_at->toIso8601String() }}" data-server-now="{{ $propertyNow->toIso8601String() }}">Loading stay countdown…</strong>
+                    @endif
                 @else
                     <b>No guest stay scheduled</b>
                 @endif

@@ -6628,3 +6628,5 @@ html.dark-mode .admin-main .carol-action-result {
 .room-detail-card .room-task-countdown{font-size:1.1rem;font-variant-numeric:tabular-nums;color:#85400a;margin-top:5px}
 html.dark-mode .room-detail-card .room-task-countdown{color:#ffcd8b}
 html.dark-mode .room-detail-card .room-archive-button{background:#45251e;color:#ffd0c5;border-color:#966052}
+.room-detail-card .room-task-countdown.is-overdue{color:#a73528}
+html.dark-mode .room-detail-card .room-task-countdown.is-overdue{color:#ffb3a6}
