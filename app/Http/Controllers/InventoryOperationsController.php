@@ -136,7 +136,7 @@ class InventoryOperationsController extends Controller
     {
         $data = $request->validate(['findings' => 'nullable|string|max:500', 'resupply' => 'nullable|string|max:500',
             'cleaned' => 'nullable|boolean', 'items_checked' => 'nullable|boolean', 'supplies_checked' => 'nullable|boolean',
-            'mode' => 'required|in:save,complete', 'repair' => 'nullable|boolean']);
+            'mode' => 'required|in:save,complete']);
         $status = array_fill_keys(['cleaned', 'items_checked', 'supplies_checked'], false);
         foreach ($status as $key => $value) {
             $status[$key] = $request->boolean($key);
@@ -145,18 +145,11 @@ class InventoryOperationsController extends Controller
         if ($complete && in_array(false, $status, true)) {
             throw ValidationException::withMessages(['mode' => 'Confirm cleaning, room items, and supplies before completing the checkup.']);
         }
-        if ($complete && $request->boolean('repair') && blank($data['findings'] ?? null)) {
-            throw ValidationException::withMessages(['findings' => 'Describe the issue before adding a repair follow-up.']);
-        }
         DB::transaction(function () use ($request, $checkup, $data, $status, $complete) {
             $locked = CheckoutRoomCheckup::whereKey($checkup->id)->lockForUpdate()->firstOrFail();
             abort_if($locked->completed_at, 422, 'This checkup is already complete.');
             $locked->update($status + ['findings' => $data['findings'] ?? null, 'resupply' => $data['resupply'] ?? null]
                 + ($complete ? ['completed_at' => now(), 'completed_by' => $request->user()->id] : []));
-            if ($complete && $request->boolean('repair')) {
-                DB::table('room_work_orders')->insert(['room_id' => $locked->room_id, 'kind' => 'repair', 'notes' => $data['findings'],
-                    'status' => 'pending', 'updated_by' => $request->user()->id, 'created_at' => now(), 'updated_at' => now()]);
-            }
         });
         return back()->with('success', $complete ? 'Room checkup completed.' : 'Room checkup saved.');
     }

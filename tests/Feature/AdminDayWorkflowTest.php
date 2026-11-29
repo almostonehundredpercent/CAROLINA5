@@ -347,9 +347,13 @@ test('checkout starts one two-hour cleaning timer and cannot be repeated', funct
         $this->patch($save, ['mode' => 'save', 'cleaned' => 1, 'resupply' => 'Water'])->assertSessionHasNoErrors();
         expect($checkup->fresh()->resupply)->toBe('Water');
         $this->patch($save, ['mode' => 'complete', 'cleaned' => 1, 'items_checked' => 1, 'supplies_checked' => 1,
-            'repair' => 1, 'findings' => 'Lamp not working', 'resupply' => 'Water'])->assertSessionHasNoErrors();
+            'findings' => 'Lamp not working', 'resupply' => 'Water'])->assertSessionHasNoErrors();
         $this->assertDatabaseHas('checkout_room_checkups', ['id' => $checkup->id, 'completed_by' => $admin->id]);
-        $this->assertDatabaseHas('room_work_orders', ['room_id' => $room->id, 'kind' => 'repair', 'status' => 'pending']);
+        $this->assertDatabaseMissing('room_work_orders', ['room_id' => $room->id, 'kind' => 'repair']);
+        $repairUrl = route('admin.room-operations', ['kind' => 'repair', 'room_id' => $room->id, 'notes' => 'Lamp not working']).'#new-work-order';
+        $this->get($url)->assertOk()->assertSee('Schedule repair')->assertSee($repairUrl);
+        $this->get(route('admin.room-operations', ['kind' => 'repair', 'room_id' => $room->id, 'notes' => 'Lamp not working']))
+            ->assertOk()->assertSee('value="Lamp not working"', false);
         expect($block->fresh()->completed_at)->toBeNull();
 
         $this->actingAsStaff($admin)

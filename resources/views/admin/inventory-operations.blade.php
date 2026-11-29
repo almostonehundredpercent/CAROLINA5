@@ -89,13 +89,15 @@
                         @endforeach
                         <label>Missing or broken items<input name="findings" maxlength="500" value="{{ old('findings', $checkup->findings) }}"></label>
                         <label>Supplies to replenish<input name="resupply" maxlength="500" value="{{ old('resupply', $checkup->resupply) }}"></label>
-                        <label class="ops-checkup-toggle"><input type="checkbox" name="repair" value="1" @checked(old('repair'))>Create repair follow-up on completion</label>
                         <button type="submit" name="mode" value="save">Save progress</button>
                         <button type="submit" name="mode" value="complete">Complete checkup</button>
                     </form>
                 @else
                     @if($checkup->findings)<p>Findings: {{ $checkup->findings }}</p>@endif
                     @if($checkup->resupply)<p>Resupply: {{ $checkup->resupply }}</p>@endif
+                @endif
+                @if($checkup->findings && \App\Support\AdminPermissions::allows(auth()->user(), 'room_operations'))
+                    <a class="ops-link" href="{{ route('admin.room-operations', ['kind' => 'repair', 'room_id' => $room->id, 'notes' => $checkup->findings]) }}#new-work-order">Schedule repair from findings</a>
                 @endif
                 <nav class="ops-nav">
                     <a class="ops-link" href="{{ route('admin.room-operations') }}#checkout-supply-returns">Return unopened supplies</a>
@@ -133,13 +135,13 @@
             </div>
             @include('admin.partials.inventory-pagination', ['pages' => $checkups])
         </section>
-        <section class="panel ops-panel ops-new-work"><h2>New work order</h2>
+        <section class="panel ops-panel ops-new-work" id="new-work-order"><h2>New work order</h2>
             <form class="ops-form" method="POST" action="{{ route('admin.room-operations.store') }}">@csrf
                 <fieldset class="ops-room-picker"><legend>Work type</legend>
                     <div class="ops-work-types ops-job-type-tabs">
                         @foreach(['cleaning' => 'Cleaning', 'maintenance' => 'Maintenance', 'repair' => 'Repair'] as $value => $label)
                             <label class="ops-work-type">
-                                <input type="radio" name="kind" value="{{ $value }}" @checked(old('kind', 'cleaning') === $value) required>
+                                <input type="radio" name="kind" value="{{ $value }}" @checked(old('kind', request('kind', 'cleaning')) === $value) required>
                                 <span>{{ $label }}</span>
                             </label>
                         @endforeach
@@ -151,7 +153,7 @@
                             @php($status = $option->display_status)
                             <label class="ops-room-choice" data-status="{{ $status }}">
                                 @php($windows = $option->bookings->map(fn ($booking) => [($booking->check_in_at ?? $booking->check_in->copy()->startOfDay())->format('Y-m-d\TH:i:s'), ($booking->check_out_at ?? $booking->check_out->copy()->startOfDay())->format('Y-m-d\TH:i:s')])->concat($option->blocks->map(fn ($block) => [$block->starts_at->format('Y-m-d\TH:i:s'), $block->ends_at->format('Y-m-d\TH:i:s')])))
-                                <input type="radio" name="room_id" value="{{ $option->id }}" data-busy-windows="{{ $windows->values()->toJson() }}" @checked((string) old('room_id') === (string) $option->id) required>
+                                <input type="radio" name="room_id" value="{{ $option->id }}" data-busy-windows="{{ $windows->values()->toJson() }}" @checked((string) old('room_id', request('room_id')) === (string) $option->id) required>
                                 <span class="ops-room-tile">
                                     <span class="ops-room-top"><strong>{{ preg_match('/\d+/', $option->name, $number) ? $number[0] : $loop->iteration }}</strong><small>{{ $status === 'reserved' ? 'Booked soon' : ucfirst($status) }}</small></span>
                                     <span class="ops-room-bottom"><span>{{ $option->name }}</span><span class="ops-room-selected" aria-hidden="true">✓ Selected</span></span>
@@ -163,7 +165,7 @@
                     </div>
                 </fieldset>
                 <p class="ops-work-notes" data-kind-help></p>
-                <label class="ops-work-notes" data-kind-notes><span data-kind-notes-label>Work notes</span><input name="notes" maxlength="500" value="{{ old('notes') }}"></label>
+                <label class="ops-work-notes" data-kind-notes><span data-kind-notes-label>Work notes</span><input name="notes" maxlength="500" value="{{ old('notes', request('notes')) }}"></label>
                 <fieldset class="ops-room-picker">
                     <legend>Work duration</legend>
                     <div class="ops-form" data-block-schedule>
