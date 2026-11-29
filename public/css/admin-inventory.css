@@ -8,6 +8,8 @@
 .ops-checkup-form { margin-bottom: 12px; }
 .ops-job-schedule { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 8px; }
 .ops-job-timer { border: 1px solid var(--line); border-radius: 7px; padding: 4px 8px; font-variant-numeric: tabular-nums; }
+.ops-job-steps { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.ops-hour-picker summary[aria-disabled="true"] { opacity: .65; cursor: not-allowed; }
 .stockroom-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .stockroom-group + .stockroom-group { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
 .stockroom-group > h3 { margin: 0 0 10px; font-size: 1.25rem; line-height: 1.25; text-align: center; }

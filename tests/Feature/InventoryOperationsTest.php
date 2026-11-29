@@ -81,6 +81,8 @@ test('housekeeping schedules work and room blocks without gaining inventory acce
     $this->post(route('admin.room-operations.store'), ['room_id' => $room->id, 'kind' => 'repair', 'notes' => 'Replace lamp',
         'starts_at' => $jobDate->toDateString(), 'duration_unit' => 'days', 'duration' => 2])->assertRedirect()->assertSessionHasNoErrors();
     $job = DB::table('room_work_orders')->where('room_id', $room->id)->value('id');
+    $this->patch(route('admin.room-operations.update', $job), ['status' => 'complete'])->assertSessionHasErrors('status');
+    $this->assertDatabaseHas('room_work_orders', ['id' => $job, 'status' => 'pending']);
     $this->patch(route('admin.room-operations.update', $job), ['status' => 'in_progress'])->assertRedirect();
     $this->patch(route('admin.room-operations.update', $job), ['status' => 'complete'])->assertRedirect();
     $this->assertDatabaseHas('room_work_orders', ['id' => $job, 'status' => 'complete']);

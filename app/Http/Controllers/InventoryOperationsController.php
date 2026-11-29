@@ -253,9 +253,17 @@ class InventoryOperationsController extends Controller
 
     public function updateJob(Request $request, int $job)
     {
-        $data = $request->validate(['status' => 'required|in:pending,in_progress,complete']);
-        abort_unless(DB::table('room_work_orders')->where('id', $job)->exists(), 404);
-        DB::table('room_work_orders')->where('id', $job)->update($data + ['updated_by' => $request->user()->id, 'updated_at' => now()]);
+        $data = $request->validate(['status' => 'required|in:in_progress,complete']);
+        DB::transaction(function () use ($job, $request, $data) {
+            $query = DB::table('room_work_orders')->where('id', $job);
+            $order = (clone $query)->lockForUpdate()->first();
+            abort_unless($order, 404);
+            $next = ['pending' => 'in_progress', 'in_progress' => 'complete'][$order->status] ?? null;
+            if ($data['status'] !== $next) {
+                throw ValidationException::withMessages(['status' => 'Start the work order before completing it.']);
+            }
+            $query->update($data + ['updated_by' => $request->user()->id, 'updated_at' => now()]);
+        });
 
         return back()->with('success', 'Work order updated.');
     }

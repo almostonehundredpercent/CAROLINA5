@@ -84,6 +84,11 @@
     start.type = 'hidden';
     calendar.hidden = false;
     const output = form.querySelector('[data-block-end]');
+    for (const summary of [trigger, timeTrigger]) {
+        summary.addEventListener('click', event => {
+            if (summary.getAttribute('aria-disabled') === 'true') event.preventDefault();
+        });
+    }
     const date = new Intl.DateTimeFormat('en-PH', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
     const selection = () => {
         const days = unit.value === 'days';
@@ -132,7 +137,13 @@
         }
         if (!days && time.value && calendarDate.value && blocked(calendarDate.value, time.value, config)) time.value = '';
         const validTime = /^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(time.value);
-        timeTrigger.textContent = validTime ? 'Start time: ' + formatTime(time.value) : 'Choose start time';
+        const validDate = Boolean(config.room && calendarDate.value && !calendar.isDateUnavailable(calendarDate.value));
+        timeTrigger.setAttribute('aria-disabled', String(!validDate));
+        if (!validDate) timePicker.open = false;
+        trigger.setAttribute('aria-disabled', String(!validDate || !validTime));
+        if (!validDate || !validTime) picker.open = false;
+        dayDuration.disabled = !days || !config.room || !calendarDate.value;
+        timeTrigger.textContent = !validDate ? 'Choose a date first' : (validTime ? 'Start time: ' + formatTime(time.value) : 'Choose start time');
         slots.forEach(([button, value]) => button.setAttribute('aria-pressed', String(time.value === value)));
         start.value = calendarDate.value && !calendar.isDateUnavailable(calendarDate.value) && (days || validTime)
             ? calendarDate.value + (days ? '' : 'T' + time.value) : '';
@@ -142,7 +153,7 @@
         picker.hidden = days;
         if (days) picker.open = false;
         durationLabel.htmlFor = days ? dayDuration.id : '';
-        trigger.textContent = 'Duration: ' + hourDuration.selectedOptions[0].textContent;
+        trigger.textContent = validDate && validTime ? 'Duration: ' + hourDuration.selectedOptions[0].textContent : 'Choose a start time first';
         choices.forEach(([button, option]) => {
             const hasStart = !days && config.room && calendarDate.value && validTime;
             const conflicts = Boolean(hasStart && blocked(calendarDate.value, time.value, {

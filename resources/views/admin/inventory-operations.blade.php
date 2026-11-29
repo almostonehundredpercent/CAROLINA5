@@ -232,10 +232,14 @@
                     @else
                         <p>No work time scheduled.</p>
                     @endif
-                    <form class="ops-form" method="POST" action="{{ route('admin.room-operations.update', $job->id) }}">@csrf @method('PATCH')
-                        <label>Status<select name="status">@foreach(['pending' => 'Pending', 'in_progress' => 'In progress', 'complete' => 'Complete'] as $value => $label)<option value="{{ $value }}" @selected($job->status === $value)>{{ $label }}</option>@endforeach</select></label>
-                        <button type="submit">Save status</button>
-                    </form>
+                    <div class="ops-job-steps">
+                        <strong>Status: {{ ['pending' => 'Pending', 'in_progress' => 'In progress', 'complete' => 'Complete'][$job->status] ?? 'Unknown' }}</strong>
+                        @if(in_array($job->status, ['pending', 'in_progress'], true))
+                            <form method="POST" action="{{ route('admin.room-operations.update', $job->id) }}">@csrf @method('PATCH')
+                                <button type="submit" name="status" value="{{ $job->status === 'pending' ? 'in_progress' : 'complete' }}">{{ $job->status === 'pending' ? 'Start work' : 'Mark complete' }}</button>
+                            </form>
+                        @endif
+                    </div>
                 </article>
             @empty<p>No work orders yet.</p>@endforelse
         </div>@include('admin.partials.inventory-pagination', ['pages' => $jobs])</section>
