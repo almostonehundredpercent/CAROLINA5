@@ -84,9 +84,23 @@
                 @if(!$checkup->completed_at)
                     <p>Record item counts below. Note anything that needs repair or replenishment, and confirm only work that was done.</p>
                     <form class="ops-form ops-checkup-form" method="POST" action="{{ route('admin.room-operations.checkups.update', $checkup) }}">@csrf @method('PATCH')
-                        @foreach(['cleaned' => 'Room cleaned', 'items_checked' => 'Equipment and room items checked', 'supplies_checked' => 'Supplies checked'] as $key => $label)
-                            <label class="ops-checkup-toggle"><input type="checkbox" name="{{ $key }}" value="1" @checked(old($key, $checkup->$key))>{{ $label }}</label>
+                        <div class="ops-detailed-checks">
+                        @foreach(\App\Models\CheckoutRoomCheckup::CHECKS as $group => $checks)
+                            <fieldset><legend>{{ $group }}</legend>
+                            @foreach($checks as $key => $label)
+                                <div class="ops-detailed-check"><strong>{{ $label }}</strong>
+                                    <select name="details[{{ $key }}][status]" aria-label="{{ $label }} status">
+                                        <option value="">Not checked</option>
+                                        @foreach(['checked' => 'Checked', 'attention' => 'Needs attention', 'na' => 'Not applicable'] as $value => $caption)
+                                            <option value="{{ $value }}" @selected(old("details.$key.status", $checkup->details[$key]['status'] ?? '') === $value)>{{ $caption }}</option>
+                                        @endforeach
+                                    </select>
+                                    <input name="details[{{ $key }}][notes]" aria-label="{{ $label }} notes" placeholder="Issue notes (optional)" maxlength="500" value="{{ old("details.$key.notes", $checkup->details[$key]['notes'] ?? '') }}">
+                                </div>
+                            @endforeach
+                            </fieldset>
                         @endforeach
+                        </div>
                         <label>Missing or broken items<input name="findings" maxlength="500" value="{{ old('findings', $checkup->findings) }}"></label>
                         <label>Supplies to replenish<input name="resupply" maxlength="500" value="{{ old('resupply', $checkup->resupply) }}"></label>
                         <button type="submit" name="mode" value="save">Save progress</button>
