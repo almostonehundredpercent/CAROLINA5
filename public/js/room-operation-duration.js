@@ -79,6 +79,7 @@
     });
     const today = calendar.dataset.minDate;
     const tomorrow = new Date(Date.parse(today + 'T00:00Z') + 86400000).toISOString().slice(0, 10);
+    calendar.querySelector('[data-date-calendar]').classList.add('ops-availability-calendar');
     caption.parentElement.hidden = true;
     start.type = 'hidden';
     calendar.hidden = false;
@@ -91,10 +92,20 @@
         const windows = JSON.parse(room?.dataset.busyWindows || '[]').map(window => window.map(value => Date.parse(value + 'Z')));
         return { days, room, windows, duration: amount * (days ? 86400000 : 3600000) };
     };
-    const blocked = (day, clock, config) => {
+    const slotStatus = (day, clock, config) => {
         const starts = Date.parse(day + 'T' + clock + 'Z');
-        return !config.room || !config.duration || starts < Math.floor((Date.now() + 28800000) / 60000) * 60000
-            || config.windows.some(([from, to]) => starts < to && starts + config.duration > from);
+        if (!config.room || !config.duration || !Number.isFinite(starts)) return 'neutral';
+        if (starts < Math.floor((Date.now() + 28800000) / 60000) * 60000) return 'past';
+        return config.windows.some(([from, to]) => starts < to && starts + config.duration > from) ? 'blocked' : 'available';
+    };
+    const blocked = (day, clock, config) => slotStatus(day, clock, config) !== 'available';
+    calendar.dateAvailability = day => {
+        const config = selection();
+        if (config.days) return slotStatus(day, '00:00', config);
+        const statuses = slots.map(([, clock]) => slotStatus(day, clock, config));
+        if (statuses.includes('available')) return statuses.includes('blocked') ? 'limited' : 'available';
+        if (statuses.includes('blocked')) return 'blocked';
+        return statuses.includes('past') ? 'past' : 'neutral';
     };
     calendar.isDateUnavailable = day => {
         const config = selection();
@@ -110,7 +121,10 @@
         timePicker.classList.toggle('ops-time-unavailable', !calendarDate.value || !config.room);
         if (!calendarDate.value || !config.room) timePicker.open = false;
         for (const [button, clock] of slots) {
-            button.disabled = !calendarDate.value || blocked(calendarDate.value, clock, config);
+            const status = calendarDate.value ? slotStatus(calendarDate.value, clock, config) : 'neutral';
+            button.dataset.availability = status;
+            button.disabled = status !== 'available';
+            button.setAttribute('aria-label', button.textContent + (status === 'blocked' ? ' — conflicts with booking or block' : status === 'past' ? ' — past time' : ''));
         }
         if (!days && time.value && calendarDate.value && blocked(calendarDate.value, time.value, config)) time.value = '';
         const validTime = /^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(time.value);

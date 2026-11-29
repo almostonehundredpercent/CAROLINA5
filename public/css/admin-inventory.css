@@ -58,6 +58,25 @@ html.dark-mode .ops-page .ops-work-type:has(input:checked) { background: #452a17
 .ops-page .ops-hour-options button:hover { background: #faead6; color: #2b211b; }
 .ops-page .ops-hour-options button[aria-pressed="true"] { background: #914507; color: #fff8ee; }
 .ops-page .ops-hour-options button:disabled { opacity: .55; cursor: not-allowed; background: transparent; color: inherit; text-decoration: line-through; }
+.ops-availability-calendar, .ops-time-picker { --ops-free: #23784c; --ops-limited: #a05b08; --ops-busy: #b4362f; }
+html.dark-mode :is(.ops-availability-calendar, .ops-time-picker) { --ops-free: #77cf9a; --ops-limited: #ffc472; --ops-busy: #ff968d; }
+:is(.ops-availability-calendar, .ops-time-picker) [data-availability="available"] { --ops-marker: var(--ops-free); }
+:is(.ops-availability-calendar, .ops-time-picker) [data-availability="limited"] { --ops-marker: var(--ops-limited); }
+:is(.ops-availability-calendar, .ops-time-picker) [data-availability="blocked"] { --ops-marker: var(--ops-busy); }
+.ops-availability-calendar .report-calendar-day[data-availability] { position: relative; }
+.ops-availability-calendar .report-calendar-day[data-availability="blocked"]:disabled { opacity: 1; }
+.ops-availability-calendar .report-calendar-day[data-availability]::after { content: ''; position: absolute; inset: auto auto 2px 50%; transform: translateX(-50%); }
+.ops-availability-calendar [data-availability]::after,
+.ops-time-picker button[data-availability]::before { width: 5px; height: 5px; border-radius: 50%; background: var(--ops-marker, transparent); }
+.ops-availability-calendar .report-calendar-day.selected::after,
+.ops-time-picker button[aria-pressed="true"]::before { background: currentColor; }
+.ops-availability-legend { display: flex; flex-wrap: wrap; gap: 5px 11px; margin-top: 9px; font-size: .72rem; }
+.ops-availability-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.ops-availability-legend span::after { content: ''; order: -1; }
+.ops-page .ops-time-picker .ops-hour-options { gap: 6px; }
+.ops-page .ops-time-picker button { display: inline-flex; gap: 6px; justify-content: center; align-items: center; border: 1px solid var(--line); border-radius: 7px; }
+.ops-time-picker button[data-availability]::before { content: ''; flex: none; }
+.ops-page .ops-time-picker button[data-availability="blocked"] { opacity: 1; border-color: color-mix(in srgb, var(--ops-busy) 45%, transparent); background: color-mix(in srgb, var(--ops-busy) 10%, transparent); }
 html.dark-mode .ops-hour-picker :is(summary, .ops-hour-options) { background: #2b2019; color: #fff8f1; }
 .ops-page :is([data-hour-duration], [data-day-duration])[hidden] { display: none; }
 .ops-page [data-block-end] { display: block; margin-top: 6px; }

@@ -164,12 +164,17 @@ export function mountReportDateCalendars(root) {
         const cells = buildMonthCells(year, monthIndex).map((date) => {
             if (!date) return '<span class="report-calendar-blank" aria-hidden="true"></span>';
             const disabled = (min && utcDay(date) < utcDay(min)) || (max && utcDay(date) > utcDay(max)) || root.isDateUnavailable?.(date);
+            const status = root.dateAvailability?.(date);
+            const statusLabel = { available: 'available', limited: 'some start times available', blocked: 'no start times available', past: 'past date', neutral: 'select a room first' }[status];
             const isSelected = date === selected;
             const today = date === todayISO();
-            return `<button type="button" class="report-calendar-day${isSelected ? ' selected' : ''}${today ? ' today' : ''}" data-date-value="${date}" aria-label="${accessibleDateFormatter.format(toUTCDate(date))}" aria-pressed="${isSelected}"${disabled ? ' disabled' : ''}>${Number(date.slice(-2))}</button>`;
+            return `<button type="button" class="report-calendar-day${isSelected ? ' selected' : ''}${today ? ' today' : ''}" data-date-value="${date}"${statusLabel ? ` data-availability="${status}"` : ''} aria-label="${accessibleDateFormatter.format(toUTCDate(date))}${statusLabel ? ', ' + statusLabel : ''}" aria-pressed="${isSelected}"${disabled ? ' disabled' : ''}>${Number(date.slice(-2))}</button>`;
         }).join('');
 
         field.calendar.innerHTML = `<div class="report-calendar-head"><button type="button" data-month-shift="-1" aria-label="Previous month"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12.5 4.5-5 5.5 5 5.5"/></svg></button><strong aria-live="polite">${monthLabel}</strong><button type="button" data-month-shift="1" aria-label="Next month"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4.5 5 5.5-5 5.5"/></svg></button><button type="button" data-calendar-close aria-label="Close calendar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button></div><div class="report-calendar-week" aria-hidden="true">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => `<span>${day}</span>`).join('')}</div><div class="report-calendar-days">${cells}</div><div class="report-calendar-foot"><button type="button" data-select-today${((min && utcDay(todayISO()) < utcDay(min)) || (max && utcDay(todayISO()) > utcDay(max))) ? ' disabled' : ''}>Today</button><span>${min && max ? 'Up to 3 months' : 'Choose a date'}</span></div>`;
+        if (root.dateAvailability) {
+            field.calendar.insertAdjacentHTML('beforeend', '<div class="ops-availability-legend"><span data-availability="available">Available</span><span data-availability="limited">Limited</span><span data-availability="blocked">Unavailable</span></div>');
+        }
         if (single) {
             const clear = document.createElement('button');
             clear.type = 'button';
