@@ -104,7 +104,7 @@
                         @endforeach
                         </div>
                         @foreach(['findings' => 'Missing or broken items', 'resupply' => 'Supplies to replenish'] as $field => $caption)
-                            <fieldset class="ops-issue-checklist"><legend>{{ $caption }}</legend>
+                            <fieldset class="ops-issue-checklist" data-issue-type="{{ $field }}"><legend>{{ $caption }}</legend>
                                 @php($choices = $field === 'findings' ? \App\Models\CheckoutRoomCheckup::CHECKS['Equipment and fixtures'] : \App\Models\CheckoutRoomCheckup::CHECKS['Supplies'])
                                 @foreach($choices as $label)
                                     <div class="ops-supply-entry">
