@@ -43,6 +43,19 @@ test('confirmed bookings reserve supplies, cancellations release them and check-
     $this->assertDatabaseCount('inventory_movements', 2);
 });
 
+test('room operations shows the number of unfinished work orders beside checkout checkups', function () {
+    $staff = User::factory()->create(['staff_role' => 'housekeeping']);
+    $room = Room::create(['name' => 'Work count room', 'slug' => 'work-count-room-test', 'room_type' => 'Fan room',
+        'description' => 'Test', 'beds' => 1, 'guests' => 2, 'price_per_night' => 450, 'rate_label' => 'per stay', 'is_active' => true]);
+    foreach (['pending', 'in_progress', 'complete'] as $status) {
+        DB::table('room_work_orders')->insert(['room_id' => $room->id, 'kind' => 'repair', 'status' => $status,
+            'notes' => 'Test '.$status, 'updated_by' => $staff->id, 'created_at' => now(), 'updated_at' => now()]);
+    }
+
+    $this->actingAsStaff($staff)->get(route('admin.room-operations'))->assertOk()->assertSee('Work queue')
+        ->assertSee('<strong>2</strong><span>to do</span>', false);
+});
+
 test('stock moves atomically and inspection issues appear in reports', function () {
     $admin = User::factory()->create(['is_admin' => true]);
     $room = Room::create(['name' => 'Inventory test room', 'slug' => 'inventory-test-room', 'room_type' => 'Fan room',

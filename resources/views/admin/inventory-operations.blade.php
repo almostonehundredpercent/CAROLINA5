@@ -124,7 +124,11 @@
             @empty<p>No items assigned yet. An admin can assign them from Inventory.</p>@endforelse
         </div></section>
     @elseif($section === 'operations')
-        <section class="panel ops-panel"><h2>Checkout room checkups</h2>
+        <section class="panel ops-panel"><header class="ops-checkup-heading"><h2>Checkout room checkups</h2>
+            <a class="ops-work-queue-count" href="#work-queue-title" aria-label="{{ $openWorkOrderCount }} unfinished work orders. Go to work queue">
+                <span>Work queue</span><strong>{{ $openWorkOrderCount }}</strong><span>to do</span>
+            </a>
+        </header>
             <div class="ops-list">
                 @forelse($checkups as $pendingCheckup)
                     <article class="ops-row"><strong>{{ $pendingCheckup->room->name }}</strong>

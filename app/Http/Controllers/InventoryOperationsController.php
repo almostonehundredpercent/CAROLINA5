@@ -177,6 +177,7 @@ class InventoryOperationsController extends Controller
                 ->orderByDesc('bookings.checked_out_at')->orderByDesc('bookings.id')->orderBy('inventory_items.id')
                 ->paginate(10, ['booking_supplies.*', 'bookings.reference', 'inventory_items.name', 'rooms.name AS room_name'], 'returns_page')->withQueryString(),
             'rooms' => $admin->roomsWithDisplayStatus()->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE),
+            'openWorkOrderCount' => DB::table('room_work_orders')->whereIn('status', ['pending', 'in_progress'])->count(),
             'jobs' => DB::table('room_work_orders')->join('rooms', 'rooms.id', '=', 'room_work_orders.room_id')
                 ->select('room_work_orders.*', 'rooms.name AS room_name')
                 ->orderByRaw("CASE WHEN room_work_orders.status = 'complete' THEN 1 ELSE 0 END")
