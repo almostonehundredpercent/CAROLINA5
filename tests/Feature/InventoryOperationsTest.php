@@ -59,6 +59,8 @@ test('stock moves atomically and inspection issues appear in reports', function 
     $this->patch(route('admin.rooms.inspect', [$room, $item]), ['observed' => 2, 'broken' => 3])->assertSessionHasErrors('broken');
     $this->patch(route('admin.rooms.inspect', [$room, $item]), ['observed' => 2, 'broken' => 1, 'notes' => 'One stained'])->assertRedirect();
     $this->get(route('admin.reports.equipment'))->assertOk()->assertSee('1 missing')->assertSee('1 broken');
+    $this->get(route('rooms.show', $room->slug))->assertOk()
+        ->assertSee('Towels · 1')->assertDontSee('One stained');
     $this->post(route('admin.inventory.move', $item), array_replace($move, ['action' => 'return', 'amount' => 1]))->assertRedirect();
     $this->assertDatabaseHas('inventory_items', ['id' => $item, 'stock' => 3]);
     $this->assertDatabaseHas('room_inventory', ['room_id' => $room->id, 'quantity' => 2, 'observed' => null]);

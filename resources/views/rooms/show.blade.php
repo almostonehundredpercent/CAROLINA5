@@ -18,7 +18,18 @@
         <h2>₱{{ number_format(\App\Support\StayPricing::startingPrice($room)) }} <small>Starting price · {{ \App\Support\StayPricing::startingPackageLabel($room) }}</small></h2>
         <div class="room-promo"><b>Free breakfast is package-specific.</b><small>It is included only with the 22-hour package at ₱850 for up to 2 guests. Other packages do not include breakfast.</small></div>
         @foreach($room->promoCodes as $promo)<div class="room-promo"><b>{{ $promo->name }}</b><small>{{ $promo->description }}</small><code>Use {{ $promo->code }}</code></div>@endforeach
-        <div class="amenities">@foreach($room->amenities ?? [] as $amenity)@continue(strcasecmp(trim($amenity), 'Free breakfast') === 0)<span><svg class="detail-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.3 2.3 4.8-5"/></svg>{{ $amenity }}</span>@endforeach</div>
+        <section class="room-inclusions" aria-label="Room amenities and equipment">
+            <h3>Amenities &amp; equipment</h3>
+            <div class="amenities">@foreach($room->amenities ?? [] as $amenity)@continue(strcasecmp(trim($amenity), 'Free breakfast') === 0)<span><svg class="detail-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.3 2.3 4.8-5"/></svg>{{ $amenity }}</span>@endforeach</div>
+            @if($inRoomItems->isNotEmpty())
+                <h4>In this room</h4>
+                <div class="amenities">@foreach($inRoomItems as $item)<span>{{ $item->name }} · {{ $item->observed - $item->broken }}</span>@endforeach</div>
+            @endif
+            @if($includedSupplies->isNotEmpty())
+                <h4>Included per guest</h4>
+                <div class="amenities">@foreach($includedSupplies as $item)<span>{{ $item->name }} · {{ $item->per_guest }}</span>@endforeach</div>
+            @endif
+        </section>
         @if($room->availability_reason)
             <div class="room-unavailable"><b>{{ isset($bookingSearch['check_in']) ? 'Unavailable for this stay' : 'Unavailable right now' }}</b><span>{{ $room->availability_reason === 'Booked' ? 'This room is booked for the selected time.' : ($room->availability_reason === 'Maintenance' ? 'This room is under maintenance for the selected time.' : 'This room is unavailable for '.$room->availability_reason.'.') }}</span>@if($nextAvailableAt)<span class="room-next-opening"><strong>Next available for a {{ $stayHours === 24 ? '1-night' : $stayHours.'-hour' }} stay</strong>{{ $nextAvailableAt->format('M j, Y') }} at {{ $nextAvailableAt->format('g:i A') }}</span>@else<span>Next available time has not been scheduled.</span>@endif<span>Choose another date or time to check availability.</span></div>
             @if($nextBookingUrl)

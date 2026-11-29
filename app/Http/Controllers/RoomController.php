@@ -99,7 +99,17 @@ class RoomController extends Controller
             $nextBookingUrl = route('bookings.create', $nextBookingParams);
         }
 
-        return response()->view('rooms.show', compact('room', 'bookingSearch', 'stayHours', 'nextAvailableAt', 'nextBookingUrl', 'nextBookingMode'))
+        $inRoomItems = \Illuminate\Support\Facades\DB::table('room_inventory')
+            ->join('inventory_items', 'inventory_items.id', '=', 'room_inventory.inventory_item_id')
+            ->where('room_inventory.room_id', $room->id)->where('quantity', '>', 0)
+            ->whereIn('category', ['amenities', 'equipment', 'furniture'])
+            ->whereColumn('observed', '>', 'broken')->orderBy('name')
+            ->get(['name', 'observed', 'broken']);
+        $includedSupplies = \Illuminate\Support\Facades\DB::table('room_supply_rules')
+            ->join('inventory_items', 'inventory_items.id', '=', 'room_supply_rules.inventory_item_id')
+            ->where('room_supply_rules.room_id', $room->id)->orderBy('name')->get(['name', 'per_guest']);
+
+        return response()->view('rooms.show', compact('room', 'bookingSearch', 'stayHours', 'nextAvailableAt', 'nextBookingUrl', 'nextBookingMode', 'inRoomItems', 'includedSupplies'))
             ->header('Cache-Control', 'private, no-store');
     }
 }
