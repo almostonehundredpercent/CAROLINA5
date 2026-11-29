@@ -8,8 +8,7 @@
 html.dark-mode .ops-page .stockroom-card { background: #291e17; color: #fff8ef; }
 .stockroom-card header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px; font-size: .76rem; font-weight: 700; }
 .stockroom-card h3 { margin: 6px 0 10px; font-size: 1.05rem; overflow-wrap: anywhere; }
-.stockroom-low { display: inline-flex; align-items: center; gap: 5px; min-height: 24px; padding: 3px 8px; border: 1px solid #e4b2a7; border-radius: 7px; background: #fff0eb; color: #852b22; font-size: .78rem; line-height: 1.15; }
-.stockroom-low::before { content: ''; width: 5px; height: 5px; flex: none; border-radius: 50%; background: currentColor; }
+.stockroom-low { display: inline-flex; align-items: center; min-height: 30px; padding: 4px 10px; border: 1px solid #e4b2a7; border-radius: 7px; background: #fff0eb; color: #852b22; font-size: .875rem; line-height: 1.2; }
 html.dark-mode .stockroom-low { border-color: #a85c50; background: #48251f; color: #ffcec4; }
 .stockroom-counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 8px; }
 .stockroom-counts div { display: flex; flex-direction: column-reverse; min-width: 0; padding: 7px 6px; border: 1px solid var(--line); border-radius: 7px; }
