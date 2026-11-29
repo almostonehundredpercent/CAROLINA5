@@ -7,7 +7,7 @@
 .stockroom-group + .stockroom-group { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
 .stockroom-group > h3 { margin: 0 0 8px; font-size: 1rem; }
 .stockroom-categories { display: grid; gap: 14px; }
-.stockroom-group { min-width: 0; container-type: inline-size; }
+.stockroom-group { min-width: 0; }
 @media (min-width: 800px) {
     .stockroom-categories { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
     .stockroom-group + .stockroom-group { margin-top: 0; padding-top: 0; border-top: 0; }
@@ -33,17 +33,9 @@ html.dark-mode .stockroom-counts div:first-child dd { color: #ffc16b; }
 .stockroom-actions { display: grid; gap: 5px; margin-top: 8px; }
 .stockroom-actions summary:hover { border-color: #c97900; }
 .stockroom-actions .ops-form { padding: 0 2px 5px; }
-.ops-page .stockroom-card { display: grid; gap: 7px; padding: 9px 12px; }
+.ops-page .stockroom-card { display: grid; gap: 9px; padding: 13px 14px; }
 .stockroom-card h3, .stockroom-card .stockroom-counts { margin: 0; }
-.stockroom-card .stockroom-counts div { padding-block: 3px; }
 .stockroom-card > p { margin: 0; }
-@container (min-width: 590px) {
-    .ops-page .stockroom-card { grid-template-columns: minmax(0, 1.2fr) minmax(215px, 1fr) minmax(145px, .55fr); align-items: center; gap: 12px; }
-    .stockroom-card > header { justify-content: flex-start; }
-    .stockroom-card > p { grid-column: 1 / 3; grid-row: 2; }
-    .stockroom-card > .stockroom-manage { grid-column: 3; grid-row: 1; }
-    .stockroom-card > .stockroom-manage[open] { grid-column: 1 / -1; grid-row: auto; }
-}
 .ops-page .ops-row { border: 1px solid var(--line); border-radius: 10px; padding: 12px; min-width: 0; }
 .ops-page .ops-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr)); gap: 10px; align-items: end; margin-top: 10px; }
 .ops-page label { display: grid; gap: 5px; font-weight: 650; min-width: 0; }
