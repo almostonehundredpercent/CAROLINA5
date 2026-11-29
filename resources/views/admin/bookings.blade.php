@@ -422,12 +422,6 @@
                                             @if($booking->status === 'confirmed' && $booking->checked_in_at && ! $booking->checked_out_at && \App\Support\AdminPermissions::allows(auth()->user(), 'frontdesk'))
                                                 <a class="status-select confirmed" href="{{ route('admin.bookings.show', $booking) }}">Extend stay hours</a>
                                             @endif
-                                            @if($hasPaidPayMongoPayment && ! $expiredCashHold && $booking->payment_status !== 'paid')
-                                                <div class="booking-payment-proof" role="status">
-                                                    <span class="booking-payment-proof-icon" aria-hidden="true">✓</span>
-                                                    <span>Verified through PayMongo</span>
-                                                </div>
-                                            @endif
                                                 <div class="booking-action-buttons">
                                                     @if($booking->cancellation_request_status === 'requested' && $booking->status !== 'cancelled')
                                                         <form method="POST" action="{{ route('admin.bookings.cancellation-request.resolve', $booking) }}" data-admin-confirm data-confirm-title="Confirm cancellation?" data-confirm-message="Confirm this guest’s request? This cancels the booking and releases the room dates." data-confirm-action="Confirm cancellation" data-confirm-style="cancellation">
