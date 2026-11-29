@@ -126,8 +126,9 @@ export function mountReportDateCalendars(root) {
         if (calendar.parentElement !== document.body) document.body.append(calendar);
         calendar.classList.add('report-date-calendar-viewport');
         const triggerRect = field.trigger.getBoundingClientRect();
-        const width = Math.max(0, Math.min(isMobile ? viewportWidth - 24 : 320, viewportWidth - 24));
-        const preferredLeft = isMobile ? 12 : openField === 'to' ? triggerRect.right - width : triggerRect.left;
+        const matchTrigger = root.hasAttribute('data-ops-calendar');
+        const width = Math.max(0, Math.min(matchTrigger ? triggerRect.width : isMobile ? viewportWidth - 24 : 320, viewportWidth - 24));
+        const preferredLeft = isMobile && !matchTrigger ? 12 : openField === 'to' ? triggerRect.right - width : triggerRect.left;
         const left = Math.max(12, Math.min(preferredLeft, viewportWidth - width - 12));
         calendar.style.position = 'fixed';
         calendar.style.left = `${left}px`;

@@ -118,6 +118,10 @@
         timePicker.hidden = days;
         if (days) timePicker.open = false;
         const config = selection();
+        calendarTrigger.disabled = !config.room;
+        const dateValue = calendarTrigger.querySelector('[data-date-value]');
+        if (!config.room) dateValue.textContent = 'Select a room first';
+        else if (!calendarDate.value) dateValue.textContent = 'Choose date';
         timePicker.classList.toggle('ops-time-unavailable', !calendarDate.value || !config.room);
         if (!calendarDate.value || !config.room) timePicker.open = false;
         for (const [button, clock] of slots) {

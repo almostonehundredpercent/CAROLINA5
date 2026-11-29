@@ -64,8 +64,9 @@ html.dark-mode :is(.ops-availability-calendar, .ops-time-picker) { --ops-free: #
 :is(.ops-availability-calendar, .ops-time-picker) [data-availability="limited"] { --ops-marker: var(--ops-limited); }
 :is(.ops-availability-calendar, .ops-time-picker) [data-availability="blocked"] { --ops-marker: var(--ops-busy); }
 .ops-availability-calendar .report-calendar-day[data-availability] { position: relative; }
+.ops-availability-calendar .report-calendar-day[data-availability="past"] { --ops-marker: #8b7b6c; }
 .ops-availability-calendar .report-calendar-day[data-availability="blocked"]:disabled { opacity: 1; }
-.ops-availability-calendar .report-calendar-day[data-availability]::after { content: ''; position: absolute; inset: auto auto 2px 50%; transform: translateX(-50%); }
+.ops-availability-calendar .report-calendar-day[data-availability]::after { content: ''; position: absolute; inset: auto auto 3px 50%; width: 7px; height: 7px; transform: translateX(-50%); }
 .ops-availability-calendar [data-availability]::after,
 .ops-time-picker button[data-availability]::before { width: 5px; height: 5px; border-radius: 50%; background: var(--ops-marker, transparent); }
 .ops-availability-calendar .report-calendar-day.selected::after,
