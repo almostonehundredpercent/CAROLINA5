@@ -34,20 +34,16 @@
             min-height: 32px;
             padding: 6px 11px;
             border: 1px solid;
-            border-radius: 999px;
+            border-radius: 8px;
             font-size: 14px;
             font-weight: 700;
             line-height: 1.25;
         }
-        .booking-status-stack .mini-status.confirmed {
+        .booking-status-stack .mini-status.confirmed,
+        .booking-status-stack .booking-payment-status.paid {
             border-color: #c6dbc8;
             background: #e6f1e7;
             color: #285c36;
-        }
-        .booking-status-stack .booking-payment-status.paid {
-            border-color: #ead4b2;
-            background: #fff0da;
-            color: #81531a;
         }
         .booking-status-stack .mini-status.pending {
             border-color: #ead4ae;
@@ -59,20 +55,17 @@
             background: #fff0e8;
             color: #8a3b1c;
         }
-        .booking-status-stack .mini-status.cancelled {
+        .booking-status-stack .mini-status.cancelled,
+        .booking-status-stack .booking-payment-status.pending {
             border-color: #e7c5bf;
             background: #f6e6e2;
             color: #8e3f36;
         }
-        html.dark-mode .booking-status-stack .mini-status.confirmed {
+        html.dark-mode .booking-status-stack .mini-status.confirmed,
+        html.dark-mode .booking-status-stack .booking-payment-status.paid {
             border-color: #476b4e;
             background: #26392a;
             color: #cfe5d1;
-        }
-        html.dark-mode .booking-status-stack .booking-payment-status.paid {
-            border-color: #76562f;
-            background: #3a2a1a;
-            color: #f3d6aa;
         }
         html.dark-mode .booking-status-stack .mini-status.pending {
             border-color: #765b31;
@@ -84,7 +77,8 @@
             background: #432b22;
             color: #ffdcc6;
         }
-        html.dark-mode .booking-status-stack .mini-status.cancelled {
+        html.dark-mode .booking-status-stack .mini-status.cancelled,
+        html.dark-mode .booking-status-stack .booking-payment-status.pending {
             border-color: #79413b;
             background: #422523;
             color: #f3c7c0;
