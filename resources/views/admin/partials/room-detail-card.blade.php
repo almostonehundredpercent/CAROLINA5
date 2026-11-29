@@ -50,9 +50,7 @@
                     @if($block->checkoutCheckup && \App\Support\AdminPermissions::allows(auth()->user(), 'room_operations'))
                         <a class="room-action-link" href="{{ route('admin.room-operations.checkups.show', $block->checkoutCheckup) }}">Room checkup</a>
                     @endif
-                    @if($block->status === 'cleaning' && $block->starts_at->lte($propertyNow) && $block->ends_at->gt($propertyNow))
-                        @include('admin.partials.cleaning-countdown', ['remainingSeconds' => max(0, $block->ends_at->getTimestamp() - $propertyNow->getTimestamp())])
-                    @endif
+                    <strong class="room-task-countdown" role="timer" data-work-window data-start="{{ $block->starts_at->timestamp - $propertyNow->timestamp }}" data-end="{{ $block->ends_at->timestamp - $propertyNow->timestamp }}">Loading countdown…</strong>
                 @else
                     <b>No cleaning or maintenance planned</b>
                 @endif

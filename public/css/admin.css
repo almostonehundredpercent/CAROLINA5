@@ -6620,3 +6620,11 @@ html.dark-mode .admin-main .carol-action-result {
 .admin-main .detail-card .detail-payment-form :is(input,select,textarea){box-sizing:border-box}
 @media(max-width:900px){.admin-main .detail-grid{columns:1}}
 @media(max-width:500px){.admin-main .detail-card .detail-payment-form{grid-template-columns:1fr}}
+.room-detail-card .room-card-meta a,.room-detail-card .room-action-link,.room-detail-card .room-archive-button{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 12px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;font-weight:700;text-decoration:none}
+.room-detail-card .room-archive-button{color:#a53428;border-color:#ce9c92;background:#fff0ec}
+.room-detail-card .room-card-meta a{margin:6px 0 6px 8px}
+.room-detail-card .room-card-schedule{gap:12px}
+.room-detail-card .schedule-item{padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.room-detail-card .room-task-countdown{font-size:1.1rem;font-variant-numeric:tabular-nums;color:#85400a;margin-top:5px}
+html.dark-mode .room-detail-card .room-task-countdown{color:#ffcd8b}
+html.dark-mode .room-detail-card .room-archive-button{background:#45251e;color:#ffd0c5;border-color:#966052}
