@@ -249,7 +249,14 @@
             </dialog>
         @endif
 
-        <div class="frontdesk-details-heading"><div><p class="admin-kicker">FRONT DESK</p><h2>Shift details</h2><p>Arrivals, active stays, departures, and room operations.</p></div></div>
+        <div class="frontdesk-details-heading"><div><p class="admin-kicker">FRONT DESK</p><h2>Shift details</h2></div>
+            <nav class="shift-jump" aria-label="Shift details">
+                <a href="#shift-arrivals">Arrivals <b>{{ $arrivals->count() }}</b></a>
+                <a href="#shift-in-house">In house <b>{{ $activeStays->count() }}</b></a>
+                <a href="#shift-departures">Departures <b>{{ $departures->count() }}</b></a>
+                <a href="#shift-operations">Room operations <b>{{ $roomOperationBlocks->count() }}</b></a>
+            </nav>
+        </div>
 
         <section class="today-grid">
             @if($cancellationRequests->isNotEmpty())
@@ -336,7 +343,7 @@
                 </div>
             </section>
 
-            <section class="panel">
+            <section class="panel" id="shift-in-house" tabindex="-1">
                 <div class="panel-heading"><div><p class="admin-kicker">IN HOUSE</p><h2>{{ $activeStays->count() }} active stay{{ $activeStays->count() === 1 ? '' : 's' }}</h2></div></div>
                 <div class="today-list">
                     @forelse($activeStays as $booking)
@@ -391,8 +398,9 @@
                 </div>
             </section>
 
-            <section class="panel">
+            <section class="panel" id="shift-operations" tabindex="-1">
                 <div class="panel-heading"><div><p class="admin-kicker">ROOM OPERATIONS</p><h2>{{ $roomOperationBlocks->count() }} item{{ $roomOperationBlocks->count() === 1 ? '' : 's' }} today</h2></div></div>
+                <a class="frontdesk-text-link shift-operations-link" href="{{ route('admin.room-operations') }}">Open work queue <span aria-hidden="true">→</span></a>
                 <div class="today-list">
                     @forelse($roomOperationBlocks as $block)
                         <article class="today-item today-maintenance-item">
