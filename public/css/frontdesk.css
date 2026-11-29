@@ -424,3 +424,4 @@ html.dark-mode .frontdesk-page #shift-operations .today-maintenance-label.is-act
 .frontdesk-page a.frontdesk-priority-row:hover{background:color-mix(in srgb,var(--frontdesk-ink) 7%,transparent)}
 .frontdesk-page .frontdesk-feature-grid .frontdesk-status-list{margin-bottom:10px}
 .frontdesk-page .frontdesk-status > .frontdesk-text-link{display:inline-flex;align-items:center;min-height:38px;padding:6px 10px;border:1px solid var(--frontdesk-border);border-radius:8px;box-sizing:border-box}
+.frontdesk-page .today-work-countdown{display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;line-height:1.4;background:var(--frontdesk-surface)}

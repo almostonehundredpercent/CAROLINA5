@@ -323,3 +323,4 @@ html.dark-mode .ops-quantity-options label:hover span,html.dark-mode .ops-quanti
 .ops-validation-alert{padding:14px 18px;border:1px solid #d99e92;border-radius:10px;background:#fff0ec;color:#8a3022}
 .ops-validation-alert ul{margin:8px 0 0;padding-left:20px}
 html.dark-mode .ops-validation-alert{background:#40251f;border-color:#985849;color:#ffd2c5}
+.ops-work-table .ops-job-timer{min-height:40px;box-sizing:border-box;padding:8px 12px;border-radius:8px;line-height:1.4}
