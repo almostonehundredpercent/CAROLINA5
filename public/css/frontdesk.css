@@ -408,3 +408,7 @@ html.dark-mode .frontdesk-page .today-actions .balance-due-link{background:#4931
 .frontdesk-page .balance-due-dialog .balance-receive-payment select{box-sizing:border-box;width:100%;min-width:0}
 .frontdesk-page .balance-due-dialog .balance-receive-button{width:100%;white-space:normal;line-height:1.45}
 .frontdesk-page .balance-due-dialog form[method="dialog"]{display:flex;justify-content:flex-end;margin:0}
+.frontdesk-page #shift-in-house .today-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch;min-width:210px}
+.frontdesk-page #shift-in-house .today-actions > form{display:flex;margin:0;min-width:0}
+.frontdesk-page #shift-in-house .today-actions > :is(a,button),.frontdesk-page #shift-in-house .today-actions > form > button{width:100%;min-height:38px;box-sizing:border-box;justify-content:center;text-align:center;margin:0;white-space:normal}
+.frontdesk-page #shift-in-house .today-actions > dialog{grid-column:1/-1}
