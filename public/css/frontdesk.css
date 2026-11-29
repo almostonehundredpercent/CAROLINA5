@@ -378,3 +378,5 @@ html:not(.dark-mode) .frontdesk-page .admin-sidebar .admin-logout .logout-button
 .today-list:has(> .shift-details-table){display:block!important;overflow-x:auto;border:1px solid var(--line);border-radius:10px}
 .frontdesk-page .today-arrival-status.is-overdue{display:inline-flex;align-items:center;max-width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid #e5b5a9;border-radius:7px;background:#fff0e9;color:#953a25;font-size:.78rem;font-weight:750;letter-spacing:0;line-height:1.4;text-transform:none;white-space:normal}
 html.dark-mode .frontdesk-page .today-arrival-status.is-overdue{border-color:#865141;background:#482c23;color:#ffceba}
+.frontdesk-page .today-maintenance-label{display:inline-flex;align-items:center;max-width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid #e3be86;border-radius:7px;background:#fff3df;color:#885006;font-size:.78rem;font-weight:750;letter-spacing:0;line-height:1.4;text-transform:none;white-space:normal}
+html.dark-mode .frontdesk-page .today-maintenance-label{border-color:#805d30;background:#42301b;color:#ffda9c}
