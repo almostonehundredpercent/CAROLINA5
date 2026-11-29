@@ -60,3 +60,28 @@ test('housekeeping schedules work and room blocks without gaining inventory acce
     $this->post(route('admin.room-operations.store'), $payload)->assertSessionHasErrors('starts_at');
     $this->assertDatabaseCount('room_work_orders', 2);
 });
+
+test('maintenance and repairs cannot overlap an hourly stay but can start at checkout', function () {
+    $staff = User::factory()->create(['staff_role' => 'housekeeping']);
+    $guest = User::factory()->create();
+    $room = Room::create(['name' => 'Hourly room', 'slug' => 'hourly-room-test', 'room_type' => 'Fan room',
+        'description' => 'Test', 'beds' => 1, 'guests' => 2, 'price_per_night' => 450, 'rate_label' => 'per stay', 'is_active' => true]);
+    $start = \App\Support\PropertyTime::now()->subHour()->startOfMinute();
+    $end = $start->copy()->addHours(3);
+    \App\Models\Booking::create(['user_id' => $guest->id, 'room_id' => $room->id, 'guest_name' => $guest->name,
+        'guest_email' => $guest->email, 'guest_phone' => '09171234567', 'check_in' => $start->toDateString(),
+        'check_out' => $end->toDateString(), 'check_in_at' => $start, 'check_out_at' => $end,
+        'guests' => 1, 'nights' => 1, 'total_amount' => 450, 'status' => 'confirmed']);
+    $this->actingAsStaff($staff);
+    $payload = ['room_id' => $room->id, 'kind' => 'maintenance', 'notes' => 'Service room',
+        'starts_at' => $end->copy()->subMinutes(30)->format('Y-m-d\TH:i'), 'duration_unit' => 'hours', 'duration' => 1];
+    foreach (['maintenance', 'repair'] as $kind) {
+        $this->post(route('admin.room-operations.store'), array_replace($payload, ['kind' => $kind]))
+            ->assertSessionHasErrors('starts_at');
+    }
+    $this->assertDatabaseCount('room_work_orders', 0);
+    $this->assertDatabaseMissing('room_blocks', ['room_id' => $room->id]);
+    $this->post(route('admin.room-operations.store'), array_replace($payload, ['starts_at' => $end->format('Y-m-d\TH:i')]))
+        ->assertSessionHasNoErrors();
+    $this->assertDatabaseHas('room_blocks', ['room_id' => $room->id, 'starts_at' => $end->toDateTimeString()]);
+});

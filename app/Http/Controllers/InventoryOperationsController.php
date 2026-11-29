@@ -138,9 +138,11 @@ class InventoryOperationsController extends Controller
                 if ($start->lt(PropertyTime::now()->startOfMinute())) {
                     throw ValidationException::withMessages(['starts_at' => $days ? 'Choose a future date for a full-day block (Manila time).' : 'Choose a start time of now or later (Manila time).']);
                 }
-                if ($room->bookings()->blocking()->overlapping($start, $end, includeCleaning: false)->exists()
-                    || $room->blocks()->overlapping($start, $end)->exists()) {
-                    throw ValidationException::withMessages(['starts_at' => 'This window overlaps a booking or another room block. Choose a different time.']);
+                if ($room->bookings()->blocking()->overlapping($start, $end, includeCleaning: false)->exists()) {
+                    throw ValidationException::withMessages(['starts_at' => 'This work window overlaps a booking. Choose a time after checkout or another free window.']);
+                }
+                if ($room->blocks()->overlapping($start, $end)->exists()) {
+                    throw ValidationException::withMessages(['starts_at' => 'This work window overlaps another room block. Choose a different time.']);
                 }
                 RoomBlock::create(['room_id' => $room->id, 'status' => $data['kind'] === 'cleaning' ? 'cleaning' : 'maintenance',
                     'starts_at' => $start, 'ends_at' => $end, 'notes' => \Illuminate\Support\Str::limit($data['notes'], 255, ''),
