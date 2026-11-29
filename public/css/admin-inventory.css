@@ -276,7 +276,7 @@ html.dark-mode .ops-inspection-choice[data-result="na"]:has(input:checked){backg
 .ops-top-work-queue .ops-work-table td:nth-child(2){min-width:180px}
 .ops-page .ops-checkup-card{align-self:start}
 @media(min-width:641px) and (max-width:1100px){.ops-checkup-work-grid{grid-template-columns:minmax(0,1fr)}}
-.ops-supply-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:1 1 100%;min-width:0}
+.ops-supply-entry{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex:1 1 100%;min-width:0}
 .ops-supply-entry .ops-inspection-choice{flex:1;min-width:0}
 .ops-page .ops-supply-entry .ops-resupply-quantity{flex:0 0 125px}
 @media(max-width:400px){.ops-supply-entry{gap:6px}.ops-page .ops-supply-entry .ops-resupply-quantity{flex-basis:100px}}
