@@ -6256,8 +6256,26 @@ html.dark-mode .admin-main {
     box-sizing: border-box;
 }
 .dashboard-summary-panel {
-    padding: 16px 20px !important;
+    padding: 20px !important;
+    border: 0;
+    border-radius: 16px;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
 }
+.dashboard-summary-panel .panel-heading { justify-content: flex-start; align-items: center; gap: 10px; margin-bottom: 16px !important; }
+.dashboard-summary-panel .panel-heading h2 { font: 700 16px 'DM Sans', sans-serif; margin: 0; }
+.summary-heading-icon { display: grid; place-items: center; width: 34px; height: 34px; flex-shrink: 0; border-radius: 10px; background: #fff0db; color: #ad6911; }
+.summary-heading-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.summary-heading-icon--rooms { background: #e9eee6; color: #3f634b; }
+.summary-heading-icon--review { background: #f5e8df; color: #875733; }
+.summary-subtitle { margin: 4px 0 0; font-size: 11px; color: var(--muted); }
+.dashboard-summary-panel .status-row { padding: 9px 0; margin: 0 !important; border-bottom: 1px solid var(--line); }
+.dashboard-summary-panel .status-row span { font-size: 13px !important; font-weight: 500 !important; }
+.dashboard-summary-panel .status-row b { display: grid; place-items: center; min-width: 31px; height: 28px; padding: 0 7px; border-radius: 7px; background: var(--paper); font-size: 14px !important; font-variant-numeric: tabular-nums; }
+.summary-explanation { margin-top: auto; padding-top: 14px; color: var(--muted); font-size: 11px; }
+.summary-explanation summary { cursor: pointer; width: fit-content; }
+.summary-explanation p { line-height: 1.5; margin: 8px 0 0; }
 .dashboard-summary-panel .panel-heading {
     margin-bottom: 8px !important;
 }

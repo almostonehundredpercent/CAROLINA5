@@ -272,25 +272,25 @@
         </dialog>
         <section class="dashboard-summary-grid" aria-label="Today's operations">
             <article class="panel dashboard-summary-panel">
-                <div class="panel-heading"><div><p class="admin-kicker">SHIFT ALERTS</p><h2>Needs attention</h2></div></div>
+                <div class="panel-heading"><span class="summary-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 8v5m0 3h.01M10.3 4.8 3 17.5A1.7 1.7 0 0 0 4.5 20h15a1.7 1.7 0 0 0 1.5-2.5L13.7 4.8a2 2 0 0 0-3.4 0Z"/></svg></span><div><h2>Needs attention</h2><p class="summary-subtitle">Front desk priorities</p></div></div>
                 <div class="status-row"><span>Arrivals ready to check in</span><b>{{ $alerts['arrivals'] }}</b></div>
                 <div class="status-row"><span>Guests due for check-out</span><b>{{ $alerts['departures'] }}</b></div>
                 <div class="status-row"><span>Active requests waiting for review</span><b>{{ $alerts['pending'] }}</b></div>
                 <div class="status-row"><span>Rooms with cleaning or maintenance scheduled</span><b>{{ $alerts['roomBlocks'] }}</b></div>
             </article>
             <article class="panel status-panel dashboard-summary-panel">
-                <div class="panel-heading"><div><p class="admin-kicker">LIVE INVENTORY</p><h2>Rooms today</h2></div></div>
+                <div class="panel-heading"><span class="summary-heading-icon summary-heading-icon--rooms" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-8h6v8"/></svg></span><div><h2>Rooms today</h2><p class="summary-subtitle">Current property activity</p></div></div>
                 <div class="status-row"><span>Booked or held right now</span><b>{{ $roomsByStatus['occupied'] }}</b></div>
                 <div class="status-row"><span>Cleaning / maintenance</span><b>{{ $roomsByStatus['maintenance'] }}</b></div>
                 <div class="status-row"><span>Guests checked in</span><b>{{ $checkedInCount }}</b></div>
                 <div class="status-row"><span>Guests checked out today</span><b>{{ $checkedOutCount }}</b></div>
-                <p class="dashboard-summary-note">Future reservations are not counted as in-house until their stay begins. Check-ins are recorded by staff.</p>
+                <details class="summary-explanation"><summary>How room counts work</summary><p>Future reservations are not counted as in-house until their stay begins. Check-ins are recorded by staff.</p></details>
             </article>
             <article class="panel status-panel dashboard-summary-panel">
-                <div class="panel-heading"><div><p class="admin-kicker">PAYMENT & CANCELLATION</p><h2>Requires review</h2></div></div>
+                <div class="panel-heading"><span class="summary-heading-icon summary-heading-icon--review" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2V3Zm4 5h6m-6 4h6m-6 4h3"/></svg></span><div><h2>Requires review</h2><p class="summary-subtitle">Payments and cancellations</p></div></div>
                 <div class="status-row"><span>Payment records pending</span><b>{{ $paymentPending }}</b></div>
                 <div class="status-row"><span>Cancelled reservations</span><b>{{ $cancelledCount }}</b></div>
-                <p class="empty-copy">PayMongo payments are reflected after verification; cash payments are entered by staff. See Reports for paid, refunded, net, and outstanding totals.</p>
+                <details class="summary-explanation"><summary>About payment records</summary><p>PayMongo payments are reflected after verification; cash payments are entered by staff. See Reports for paid, refunded, net, and outstanding totals.</p></details>
             </article>
         </section>
         <section class="dashboard-grid" id="reports">
