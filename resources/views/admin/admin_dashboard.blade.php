@@ -186,12 +186,14 @@
         .decision-support-grid .panel-heading::before{content:'';width:6px;height:24px;border-radius:3px;background:#f2a531;flex-shrink:0}
         .decision-support-grid h2{font:700 16px 'DM Sans',sans-serif;margin:0}
         .decision-support-grid .dss-brand-expansion{font-size:11px;margin-top:5px}
-        .decision-support-grid .carol-reminder-status{padding:0 0 14px!important;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;border-bottom:1px solid var(--line)!important;font-size:12px;gap:12px}
-        .decision-support-grid .carol-recommendation-card{padding:14px 0 0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+        .decision-support-grid .carol-reminder-status{padding:10px 12px!important;margin:0 0 14px!important;background:var(--paper)!important;border:1px solid var(--line)!important;border-radius:9px!important;box-shadow:none!important;font-size:12px;gap:10px}
+        .decision-support-grid .carol-recommendation-card{padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
         .decision-support-grid .carol-recommendation-heading{display:none}
-        .decision-support-grid .carol-recommendation-card h3{font-size:14px;line-height:1.4}
-        .decision-support-grid .carol-recommendation-card p{font-size:12px;line-height:1.5;margin:8px 0}
-        .decision-support-grid .carol-action-button{min-height:34px;padding:8px 12px;font-size:11px;border-radius:7px}
+        .decision-support-grid .carol-recommendation-card h3{font-size:15px;line-height:1.4;margin:0 0 6px}
+        .decision-support-grid .carol-recommendation-card p{font-size:13px;line-height:1.45;margin:0 0 7px}
+        .decision-support-grid .carol-recommendation-card > small{display:block;margin-top:6px}
+        .decision-support-grid .carol-recommendation-actions{border-top:1px solid var(--line);padding-top:10px;margin-top:10px;gap:8px}
+        .decision-support-grid .carol-action-button{min-height:38px;padding:8px 12px;font-size:12px;border-radius:8px}
         .decision-support-grid .empty-copy{margin:0;padding:15px;background:var(--paper);border-radius:9px;font-size:12px;line-height:1.5}
         .decision-support-grid .turnover-item{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:10px 0}
         .decision-support-grid .turnover-item p{font-size:12px}
