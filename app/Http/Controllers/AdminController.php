@@ -1659,13 +1659,22 @@ class AdminController extends Controller
             }
             $periodStart = $from;
             $periodEnd = $to;
+            $chartAxisLabels = $labels;
             $bookings = Booking::with(['user', 'room', 'payments'])->whereBetween('created_at', [$periodStart, $periodEnd])->get();
             $grouped = $bookings->groupBy(fn (Booking $booking) => $customWeeklyBuckets
                 ? $customBucketKeyForDate($booking->created_at)
                 : $booking->created_at->toDateString());
         } else {
             [$dates, $keys, $labels] = $this->reportPeriods($period);
+            $chartAxisLabels = $labels;
             if ($period === 'today') {
+                $hourStarts = collect(range(0, Carbon::now('Asia/Manila')->hour))->map(
+                    fn (int $hour) => $dates->first()->copy()->setTimezone('Asia/Manila')->startOfDay()->addHours($hour)
+                );
+                $keys = $hourStarts->map(fn (Carbon $date) => $date->format('Y-m-d H'));
+                $labels = $hourStarts->map(fn (Carbon $date) => $date->format('g A'));
+                $lastHourIndex = $hourStarts->count() - 1;
+                $chartAxisLabels = $hourStarts->map(fn (Carbon $date, int $index) => $index % 4 === 0 || $index === $lastHourIndex ? $date->format('g A') : '');
                 $propertyToday = $dates->first()->copy();
                 $periodStart = $propertyToday->copy()->startOfDay()->setTimezone('UTC');
                 $periodEnd = $propertyToday->copy()->endOfDay()->setTimezone('UTC');
@@ -1674,14 +1683,18 @@ class AdminController extends Controller
                 $periodEnd = now()->endOfDay();
             }
             $bookings = Booking::with(['user', 'room', 'payments'])->whereBetween('created_at', [$periodStart, $periodEnd])->get();
-            $grouped = $bookings->groupBy(fn (Booking $booking) => $this->reportKey($booking->created_at, $period));
+            $grouped = $bookings->groupBy(fn (Booking $booking) => $period === 'today'
+                ? $booking->created_at->copy()->setTimezone('Asia/Manila')->format('Y-m-d H')
+                : $this->reportKey($booking->created_at, $period));
         }
         $paymentStart = $periodStart;
         $paymentEnd = $periodEnd;
         $paymentGroups = Payment::with(['booking.user', 'booking.room'])->whereIn('status', ['paid', 'refunded'])->whereBetween('paid_at', [$paymentStart, $paymentEnd])->get()
             ->groupBy(fn (Payment $payment) => $period === 'custom'
                 ? ($customWeeklyBuckets ? $customBucketKeyForDate($payment->paid_at) : $payment->paid_at->toDateString())
-                : $this->reportKey($payment->paid_at, $period));
+                : ($period === 'today'
+                    ? $payment->paid_at->copy()->setTimezone('Asia/Manila')->format('Y-m-d H')
+                    : $this->reportKey($payment->paid_at, $period)));
         $values = $keys->map(function (string $key) use ($grouped, $paymentGroups, $metric) {
             $items = $grouped->get($key, collect());
 
@@ -1861,6 +1874,7 @@ class AdminController extends Controller
             'chartTitle' => $titles[$metric][1],
             'total' => $values->sum(),
             'chartLabels' => $labels,
+            'chartAxisLabels' => $chartAxisLabels,
             'chartValues' => $values,
             'chartGrouping' => $period === 'custom' ? ($customWeeklyBuckets ? 'weekly' : 'daily') : $period,
             'bookings' => $bookings,

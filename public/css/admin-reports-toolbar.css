@@ -157,6 +157,19 @@ body.admin-dark .admin-main .report-period button.active { background: var(--ora
     stroke: #c86a00 !important;
 }
 .admin-main .report-line .booking-dot { fill: #fffaf4 !important; }
+.admin-main .report-line .chart-labels-hourly {
+    display: grid;
+    grid-template-columns: repeat(var(--chart-hour-count), minmax(0, 1fr));
+    justify-content: initial;
+    gap: 0;
+    overflow: visible;
+}
+.admin-main .report-line .chart-labels-hourly small {
+    min-width: 0;
+    font-size: 9px;
+}
+.admin-main .report-line .chart-labels-hourly small:first-child { text-align: left; }
+.admin-main .report-line .chart-labels-hourly small:last-child:not(:first-child) { text-align: right; }
 .admin-main .report-bars span {
     background: linear-gradient(180deg, #f9bd5b, #c86a00) !important;
 }
