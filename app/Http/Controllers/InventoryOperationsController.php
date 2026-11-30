@@ -342,7 +342,11 @@ class InventoryOperationsController extends Controller
 
     public function equipment()
     {
+        $ledger = \App\Support\FinancialSummary::forPayments(\App\Models\Payment::whereIn('status', ['paid', 'refunded'])->get());
+        $expenses = (float) DB::table('inventory_movements')->where('purchase_source', 'Business Funds')->sum('total_cost');
         return view('admin.inventory-operations', ['section' => 'equipment',
+            'collections' => $ledger['paid'], 'refunds' => $ledger['refunds'], 'stockExpenses' => $expenses,
+            'remainingFunds' => $ledger['net_collected'] - $expenses,
             'lowStock' => DB::table('inventory_items')->whereColumn('stock', '<=', 'minimum')->orderBy('stock')->paginate(15, ['*'], 'stock_page')->withQueryString(),
             'issues' => DB::table('room_inventory')->join('inventory_items', 'inventory_items.id', '=', 'room_inventory.inventory_item_id')
                 ->join('rooms', 'rooms.id', '=', 'room_inventory.room_id')->where('rooms.is_active', true)

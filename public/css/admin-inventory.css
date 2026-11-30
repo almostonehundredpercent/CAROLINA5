@@ -394,3 +394,15 @@ html.dark-mode .ops-inspection-choice[data-result="missing"]:has(input:checked),
 .ops-page[data-section="equipment"] .admin-topbar p{margin:revert}
 .ops-page[data-section="equipment"] .admin-topbar .admin-kicker{margin:0 0 8px}
 .ops-page[data-section="equipment"] .admin-topbar .admin-subtitle{margin:8px 0 0}
+.equipment-finance-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.equipment-finance-metric{display:grid;gap:10px;padding:18px;border-radius:9px}
+.equipment-finance-metric span{font-size:.85rem}
+.equipment-finance-metric strong{font-size:1.7rem;font-weight:800;font-variant-numeric:tabular-nums}
+.equipment-finance-metric.is-collected{background:#e7f4ea;color:#24663b}
+.equipment-finance-metric.is-expense{background:#fbece8;color:#a1392c}
+.equipment-finance-metric.is-balance{grid-column:1/-1;background:#e8f1fc;color:#245f9c}
+.ops-page .equipment-finance-note{margin:12px 0 0;font-size:.78rem;color:var(--muted)}
+html.dark-mode .equipment-finance-metric.is-collected{background:#1e3325;color:#87daa1}
+html.dark-mode .equipment-finance-metric.is-expense{background:#3b2421;color:#ffa394}
+html.dark-mode .equipment-finance-metric.is-balance{background:#202e40;color:#99caff}
+@media(max-width:500px){.equipment-finance-grid{grid-template-columns:1fr}}
