@@ -1872,13 +1872,18 @@ class AdminController extends Controller
     {
         try {
             $ledger = FinancialSummary::forPayments(Payment::whereIn('status', ['paid', 'refunded'])->get());
+            $stockExpenses = DB::table('inventory_movements')->where('purchase_source', 'Business Funds')
+                ->where('stock_delta', '<', 0)->sum('total_cost');
+            // Restock movements add stock; their cost reduces available business funds.
+            $stockExpenses += DB::table('inventory_movements')->where('purchase_source', 'Business Funds')
+                ->where('stock_delta', '>', 0)->sum('total_cost');
 
             return [
-                $ledger['net_collected'],
+                $ledger['net_collected'] - $stockExpenses,
                 Booking::where('status', '!=', 'cancelled')
                     ->whereDoesntHave('payments', fn ($query) => $query->where('status', 'paid'))
                     ->count(),
-                'Verified payment ledger, net of refunds',
+                'Net of refunds and Business Funds stock purchases',
             ];
         } catch (QueryException $exception) {
             Log::warning('Payment ledger unavailable for dashboard; using legacy payment fields.', [

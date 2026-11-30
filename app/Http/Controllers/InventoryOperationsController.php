@@ -76,6 +76,9 @@ class InventoryOperationsController extends Controller
             'receipt_number' => 'nullable|string|max:100',
         ]);
         $amount = (int) $data['amount'];
+        if ($data['action'] === 'receive' && ($data['purchase_source'] ?? null) === 'Business Funds' && !isset($data['unit_price'])) {
+            throw ValidationException::withMessages(['unit_price' => 'Enter the unit price to record the Business Funds purchase cost.']);
+        }
         $transfer = in_array($data['action'], ['assign', 'return', 'register'], true);
         $roomId = $transfer ? (int) $data['room_id'] : null;
         $stockDelta = match ($data['action']) { 'assign', 'use' => -$amount, 'register' => 0, default => $amount };
