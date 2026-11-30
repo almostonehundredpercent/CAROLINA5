@@ -59,7 +59,7 @@
         .frontdesk-page .today-layout .frontdesk-metric{background:var(--frontdesk-soft)!important;min-height:0;padding:49px 16px 12px!important}
         .frontdesk-page .today-layout .frontdesk-metric-icon{top:12px;left:16px;width:28px;height:28px}
         .frontdesk-page .today-layout .frontdesk-metric strong{margin:4px 0}
-        .frontdesk-page .today-layout .frontdesk-recent-grid{display:block}
+        .frontdesk-page .today-layout .frontdesk-recent-grid{display:grid}
         .frontdesk-page .today-layout .frontdesk-recent-grid .frontdesk-payments{max-width:none;min-height:0;padding:16px!important;grid-template-rows:auto auto auto minmax(100px,1fr) auto}
         .frontdesk-page .today-layout .frontdesk-payments .frontdesk-feature-title{margin-bottom:2px}
         .frontdesk-page .today-layout .frontdesk-payments .today-payment-sparkline{height:104px;margin-top:0}
@@ -119,18 +119,10 @@
                 <button class="frontdesk-metric" type="button" data-frontdesk-metric-panel="ready-rooms" aria-haspopup="dialog" aria-controls="frontdesk-metric-dialog"><span class="frontdesk-metric-icon" aria-hidden="true">✓</span><span class="frontdesk-metric-label">Rooms ready</span><strong>{{ $roomStatusCounts['available'] }}</strong><small>Available right now</small></button>
             </div>
             @if($canSeeDecisionSupport)
-                <div class="frontdesk-recent-grid">
-                <a class="frontdesk-feature frontdesk-payments frontdesk-payment-trigger" id="payments-collected-today" href="#payments-collected-today" data-today-payments="{{ route('admin.frontdesk.payments-total') }}" data-frontdesk-payments-open aria-haspopup="dialog" aria-controls="frontdesk-payments-dialog">
-                    <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">₱</span><div><p class="admin-kicker">CONFIRMED PAYMENTS</p><h2>Payments collected today</h2></div></div>
-                    <strong class="frontdesk-payment-total" data-today-payments-total>{{ $todayPaymentsLabel }}</strong>
-                    <span class="today-payment-balance-label">Total collected</span>
-                    <svg class="today-payment-sparkline" data-today-payment-chart viewBox="0 0 160 70" preserveAspectRatio="none" role="img" aria-label="Payments collected each hour today"></svg>
-                    <small class="today-payment-comparison" data-today-payment-comparison>Loading comparison…</small>
-                    <small class="today-payment-legend"><span>Today</span><span>Yesterday (same time)</span></small>
-                    <p class="frontdesk-empty">Gross payments confirmed today, before refunds.</p>
-                    <small class="frontdesk-payment-cue">View payment breakdown <span aria-hidden="true">→</span></small>
-                </a>
-                </div>
+                <section class="frontdesk-feature frontdesk-carol">
+                    <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">✦</span><div><p class="admin-kicker">CAROL · DECISION SUPPORT</p><h2>Recommendation</h2></div></div>
+                    @include('admin.partials.carol-recommendation-deck', ['signals' => $carolSignals ?? collect(), 'paymentReminderEnabled' => $carolPaymentReminderEnabled])
+                </section>
             @endif
             </div>
             <div class="today-layout-column">
@@ -169,10 +161,18 @@
                             <p class="frontdesk-empty">No recent activity recorded.</p>
                         @endforelse
                     </section>
-                    <section class="frontdesk-feature frontdesk-carol">
-                        <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">✦</span><div><p class="admin-kicker">CAROL · DECISION SUPPORT</p><h2>Recommendation</h2></div></div>
-                        @include('admin.partials.carol-recommendation-deck', ['signals' => $carolSignals ?? collect(), 'paymentReminderEnabled' => $carolPaymentReminderEnabled])
-                    </section>
+                    <div class="frontdesk-recent-grid">
+                        <a class="frontdesk-feature frontdesk-payments frontdesk-payment-trigger" id="payments-collected-today" href="#payments-collected-today" data-today-payments="{{ route('admin.frontdesk.payments-total') }}" data-frontdesk-payments-open aria-haspopup="dialog" aria-controls="frontdesk-payments-dialog">
+                            <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">₱</span><div><p class="admin-kicker">CONFIRMED PAYMENTS</p><h2>Payments collected today</h2></div></div>
+                            <strong class="frontdesk-payment-total" data-today-payments-total>{{ $todayPaymentsLabel }}</strong>
+                            <span class="today-payment-balance-label">Total collected</span>
+                            <svg class="today-payment-sparkline" data-today-payment-chart viewBox="0 0 160 70" preserveAspectRatio="none" role="img" aria-label="Payments collected each hour today"></svg>
+                            <small class="today-payment-comparison" data-today-payment-comparison>Loading comparison…</small>
+                            <small class="today-payment-legend"><span>Today</span><span>Yesterday (same time)</span></small>
+                            <p class="frontdesk-empty">Gross payments confirmed today, before refunds.</p>
+                            <small class="frontdesk-payment-cue">View payment breakdown <span aria-hidden="true">→</span></small>
+                        </a>
+                    </div>
                 @endif
             </div>
             @if($canSeeDecisionSupport)
