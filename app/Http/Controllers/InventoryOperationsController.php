@@ -252,8 +252,6 @@ class InventoryOperationsController extends Controller
             ->whereNotNull('ends_at')->where('ends_at', '<=', PropertyTime::now())
             ->update(['status' => 'complete', 'updated_at' => now()]);
         return view('admin.inventory-operations', ['section' => 'operations',
-            'checkups' => CheckoutRoomCheckup::with('room')->whereNull('completed_at')->orderBy('due_at')
-                ->paginate(3, ['*'], 'checkups_page')->withQueryString(),
             'returnableSupplies' => DB::table('booking_supplies')->join('bookings', 'bookings.id', '=', 'booking_supplies.booking_id')
                 ->join('inventory_items', 'inventory_items.id', '=', 'booking_supplies.inventory_item_id')
                 ->join('rooms', 'rooms.id', '=', 'bookings.room_id')

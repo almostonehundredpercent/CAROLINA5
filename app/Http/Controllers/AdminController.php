@@ -1021,12 +1021,16 @@ class AdminController extends Controller
     {
         $this->refreshInventory();
         $rooms = $this->roomsWithDisplayStatus();
+        $pendingRoomCheckups = AdminPermissions::allows(request()->user(), 'room_operations')
+            ? \App\Models\CheckoutRoomCheckup::whereIn('room_id', $rooms->modelKeys())->whereNull('completed_at')->orderBy('due_at')->get()->groupBy('room_id')
+            : collect();
         $amenityCounts = DB::table('room_inventory')->join('inventory_items', 'inventory_items.id', '=', 'room_inventory.inventory_item_id')
             ->where('category', 'amenities')->where('quantity', '>', 0)->groupBy('room_id')
             ->selectRaw('room_id, SUM(observed) AS observed, COUNT(*) AS assigned, COUNT(observed) AS counted')->get()->keyBy('room_id');
         foreach ($rooms as $room) {
             $count = $amenityCounts->get($room->id);
             $room->counted_amenities = $count && $count->assigned === $count->counted ? $count->observed : null;
+            $room->pending_room_checkups = $pendingRoomCheckups->get($room->id, collect());
         }
 
         if (! AdminPermissions::allows(request()->user(), 'bookings')) {

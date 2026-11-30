@@ -107,32 +107,7 @@
             @empty<p>No items assigned yet. An admin can assign them from Inventory.</p>@endforelse
         </div></section>
     @elseif($section === 'operations')
-        <div class="ops-checkup-work-grid">
-        <section class="panel ops-panel ops-checkup-card"><h2>Checkout room checkups ({{ $checkups->total() }})</h2>
-            <div class="ops-work-table-scroll" role="region" aria-label="Checkout room checkups" tabindex="0">
-                <table class="ops-work-table ops-checkup-table"><thead><tr><th scope="col">Room</th><th scope="col">Due time</th><th scope="col">Action</th></tr></thead><tbody>
-                @forelse($checkups as $pendingCheckup)
-                    <tr><th scope="row">{{ $pendingCheckup->room->name }}</th>
-                        <td>{{ $pendingCheckup->due_at->lte(\App\Support\PropertyTime::now()) ? 'Overdue since' : 'Due' }}<br><time datetime="{{ $pendingCheckup->due_at->toIso8601String() }}">{{ $pendingCheckup->due_at->format('M j, g:i A') }}</time></td>
-                        <td><a class="ops-link" href="{{ route('admin.room-operations.checkups.show', $pendingCheckup) }}">Open room checkup</a></td>
-                    </tr>
-                @empty<tr><td colspan="3">No checkout checkups waiting.</td></tr>@endforelse
-                </tbody></table>
-            </div>
-            <nav class="ops-nav" aria-label="Checkout checkup pages" style="margin-top:12px">
-                @if($checkups->previousPageUrl())
-                    <a class="ops-link" href="{{ $checkups->previousPageUrl() }}" rel="prev">Previous</a>
-                @else
-                    <button type="button" disabled>Previous</button>
-                @endif
-                <span>Page {{ $checkups->currentPage() }} of {{ $checkups->lastPage() }}</span>
-                @if($checkups->nextPageUrl())
-                    <a class="ops-link" href="{{ $checkups->nextPageUrl() }}" rel="next">Next</a>
-                @else
-                    <button type="button" disabled>Next</button>
-                @endif
-            </nav>
-        </section>
+        <div>
         <section class="panel ops-panel ops-top-work-queue"><h2 id="work-queue-title">Work queue ({{ $openWorkOrderCount }} open)</h2>
         <div class="ops-work-table-scroll" role="region" aria-labelledby="work-queue-title" tabindex="0">
         <table class="ops-work-table" aria-labelledby="work-queue-title">

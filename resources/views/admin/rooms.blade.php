@@ -178,6 +178,7 @@
                                 <h2>Room checklist</h2>
                                 <p>Amenities counted: {{ $room->counted_amenities ?? 'Not counted' }}</p>
                                 <a class="room-action-link" href="{{ route('admin.rooms.checklist', $room) }}">Open inspection checklist</a>
+                                @include('admin.partials.room-checkout-checkups')
                                 @if(auth()->user()->isAdmin())
                                     @include('admin.partials.room-inclusions-checklist')
                                 @endif

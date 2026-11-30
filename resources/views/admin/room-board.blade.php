@@ -36,6 +36,7 @@
                     </div>
                     <h2>{{ $room->name }}</h2>
                     <p>Amenities counted: {{ $room->counted_amenities ?? 'Not counted' }} · <a href="{{ route('admin.rooms.checklist', $room) }}">Room checklist</a></p>
+                    @include('admin.partials.room-checkout-checkups')
                     <p class="housekeeping-room-type">{{ $room->room_type }}</p>
 
                     <div class="housekeeping-state">
