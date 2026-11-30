@@ -1860,6 +1860,24 @@ class AdminController extends Controller
             'averageDurationHours' => $durationHours->isNotEmpty() ? round((float) $durationHours->avg(), 1) : null,
         ] : null;
         $carolReportInsight = $decisionSupport->reportInsight($metric, $financialMetrics, $bookingReportMetrics, $guestReportMetrics);
+        $bookingReportChanges = [];
+        if ($metric === 'bookings') {
+            $days = (int) $periodStart->copy()->startOfDay()->diffInDays($periodEnd->copy()->startOfDay()) + 1;
+            $previous = Booking::query()->where('created_at', '>=', $periodStart->copy()->subDays($days))
+                ->where('created_at', '<', $periodStart);
+            $previousCounts = [
+                'total' => (clone $previous)->count(),
+                'cancelled' => (clone $previous)->where('status', 'cancelled')->count(),
+                'roomsBooked' => (clone $previous)->where('status', '!=', 'cancelled')->pluck('room_id')->unique()->count(),
+                'completed' => Booking::query()->where('checked_out_at', '>=', $checkoutPeriodStart->copy()->subDays($days))
+                    ->where('checked_out_at', '<', $checkoutPeriodStart)->count(),
+            ];
+            foreach ($previousCounts as $key => $count) {
+                $change = $count ? round(100 * ($bookingReportMetrics[$key] - $count) / $count, 1) : null;
+                $bookingReportChanges[$key] = $change === null ? 'No prior-period baseline'
+                    : ($change > 0 ? '+' : '').number_format($change, 1).'% vs previous '.$days.($days === 1 ? ' day' : ' days');
+            }
+        }
         $reportPaymentEntries = $paymentGroups->flatten()->sortByDesc('paid_at')->values();
         $roomBookingDetails = $metric === 'bookings'
             ? $bookings->where('status', '!=', 'cancelled')->groupBy('room_id')->map(function ($roomBookings) {
@@ -1915,6 +1933,7 @@ class AdminController extends Controller
             'bookings' => $bookings,
             'latestBookings' => $bookings->sortByDesc('created_at')->take(5)->values(),
             'bookingReportMetrics' => $bookingReportMetrics,
+            'bookingReportChanges' => $bookingReportChanges,
             'guestReportMetrics' => $guestReportMetrics,
             'completedBookings' => $completedBookings,
             'roomBookingDetails' => $roomBookingDetails,

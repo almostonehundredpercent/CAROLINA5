@@ -122,6 +122,13 @@
 .admin-main .report-breakdown-card strong,
 .admin-main .report-breakdown-card em { color: var(--ink) !important; }
 .admin-main .report-breakdown-card strong { margin: 0; }
+.admin-main .report-breakdown-card > .report-period-change {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px 8px;
+    color: var(--ink);
+    font-size: .75rem;
+}
 .admin-main .report-breakdown-card em { font-style: normal; }
 .admin-main .report-breakdown-card > span {
     margin-top: 2px;
