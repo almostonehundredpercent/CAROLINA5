@@ -260,7 +260,7 @@ class InventoryOperationsController extends Controller
                 ->paginate(10, ['booking_supplies.*', 'bookings.reference', 'inventory_items.name', 'rooms.name AS room_name'], 'returns_page')->withQueryString(),
             'rooms' => $admin->roomsWithDisplayStatus()->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE),
             'openWorkOrderCount' => DB::table('room_work_orders')->whereIn('status', ['pending', 'in_progress'])->count(),
-            'jobsByStatus' => collect(['all' => 'All', 'pending' => 'Pending', 'in_progress' => 'In progress', 'complete' => 'Complete', 'archived' => 'Archived'])
+            'jobsByStatus' => collect(['pending' => 'Pending', 'in_progress' => 'In progress', 'complete' => 'Complete', 'archived' => 'Archived', 'all' => 'All'])
                 ->map(fn ($label, $status) => ['label' => $label, 'jobs' => DB::table('room_work_orders')
                     ->join('rooms', 'rooms.id', '=', 'room_work_orders.room_id')
                     ->when($status !== 'all', fn ($query) => $query
