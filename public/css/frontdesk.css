@@ -175,6 +175,16 @@ button.frontdesk-metric:focus-visible { outline: 2px solid #c97900; outline-offs
 .frontdesk-page .frontdesk-rooms-dialog .dashboard-detail-table-wrap { max-height: min(62dvh, 640px); }
 .frontdesk-page .frontdesk-rooms-dialog .dashboard-detail-table { min-width: 700px; }
 .frontdesk-page .frontdesk-rooms-dialog .dashboard-detail-table td small { display: block; margin-top: 4px; }
+.frontdesk-page .frontdesk-rooms-dialog .dashboard-detail-status.is-available { background: #e5f4e9; color: #24663a; }
+.frontdesk-page .frontdesk-rooms-dialog .dashboard-detail-status.is-occupied { background: #fde8e5; color: #a33329; }
+.frontdesk-page .frontdesk-rooms-dialog .dashboard-detail-status.is-maintenance,
+.frontdesk-page .frontdesk-rooms-dialog .dashboard-detail-status.is-cleaning { background: #fff0d9; color: #9a5600; }
+.frontdesk-page .frontdesk-rooms-dialog .dashboard-detail-status.is-reserved { background: #e8eff8; color: #385f8d; }
+html.dark-mode .frontdesk-page .frontdesk-rooms-dialog .dashboard-detail-status.is-available { background: #23402d; color: #c3efd0; }
+html.dark-mode .frontdesk-page .frontdesk-rooms-dialog .dashboard-detail-status.is-occupied { background: #482923; color: #ffd0c5; }
+html.dark-mode .frontdesk-page .frontdesk-rooms-dialog .dashboard-detail-status.is-maintenance,
+html.dark-mode .frontdesk-page .frontdesk-rooms-dialog .dashboard-detail-status.is-cleaning { background: #49311c; color: #ffda9e; }
+html.dark-mode .frontdesk-page .frontdesk-rooms-dialog .dashboard-detail-status.is-reserved { background: #283c52; color: #c6ddfa; }
 
 .frontdesk-summary { container-type: inline-size; }
 .frontdesk-feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; }

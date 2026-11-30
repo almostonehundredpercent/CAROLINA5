@@ -473,7 +473,7 @@
                                     @php($roomStatusLabel = match($roomDetail->display_status) { 'occupied' => 'Occupied or held', 'reserved' => 'Reserved later', 'cleaning' => 'Cleaning', 'maintenance' => 'Maintenance', default => 'Available' })
                                     <tr>
                                         <td><strong>{{ $roomDetail->name }}</strong><small>{{ $roomDetail->room_type ?: 'Room' }}</small></td>
-                                        <td><span class="dashboard-detail-status">{{ $roomStatusLabel }}</span></td>
+                                        <td><span class="dashboard-detail-status is-{{ $roomDetail->display_status }}">{{ $roomStatusLabel }}</span></td>
                                         @if($roomDetail->display_booking)
                                             <td><strong>{{ $roomDetail->display_booking->guest_name ?? $roomDetail->display_booking->user?->name ?? 'Guest' }}</strong><small>{{ $roomDetail->display_status === 'reserved' ? 'Upcoming stay' : 'Current stay' }}</small></td>
                                             <td>{{ $roomDetail->display_booking->check_in_at?->format('M j, g:i A') ?? $roomDetail->display_booking->check_in?->format('M j, Y') }}<small>to {{ $roomDetail->display_booking->check_out_at?->format('M j, g:i A') ?? $roomDetail->display_booking->check_out?->format('M j, Y') }}</small></td>
