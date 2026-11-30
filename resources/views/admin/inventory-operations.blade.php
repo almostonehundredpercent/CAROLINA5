@@ -338,7 +338,7 @@
                 <div class="report-table-wrap"><table class="report-table"><thead><tr><th>Operation</th><th>Completed</th><th>Pending</th></tr></thead><tbody>
                     @foreach($operationKinds as $kind => $label)
                         @php($summary = $operationsSummary->get($kind))
-                        <tr data-equipment-operation-row><th scope="row"><button type="button" class="equipment-operation-trigger" data-equipment-detail-open="operation-{{ $kind }}" data-equipment-detail-title="{{ $label }} work orders" aria-haspopup="dialog" aria-controls="equipment-operations-details"><span>{{ $label }}</span><small>View details →</small></button></th><td>{{ (int) ($summary->completed ?? 0) }}</td><td>{{ (int) ($summary->pending ?? 0) }}</td></tr>
+                        <tr data-equipment-operation-row><th scope="row"><button type="button" class="equipment-operation-trigger" data-equipment-detail-open="operation-{{ $kind }}" data-equipment-detail-title="{{ $label }} work orders" aria-haspopup="dialog" aria-controls="equipment-operations-details"><span>{{ $label }}</span><small>View details →</small></button></th><td><span class="equipment-summary-count">{{ (int) ($summary->completed ?? 0) }}</span></td><td><span class="equipment-summary-count">{{ (int) ($summary->pending ?? 0) }}</span></td></tr>
                     @endforeach
                 </tbody></table></div>
                 <p class="equipment-report-note">Pending includes work orders still in progress.</p>
