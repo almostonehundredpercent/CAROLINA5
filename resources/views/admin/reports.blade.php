@@ -28,6 +28,28 @@
         </button>
     @endforeach
 </section>
+<section class="report-bottom-grid report-payment-details" aria-label="Complete payment report">
+    <article class="panel">
+        <div class="panel-heading"><div><p class="admin-kicker">PAYMENT ACTIVITY · SELECTED PERIOD</p><h2>Recorded payment entries</h2></div></div>
+        <p class="report-breakdown-explainer">Paid and refunded entries included in the totals above.</p>
+        @include('admin.partials.report-payment-ledger-table', ['statuses' => ['all'], 'showNetImpact' => true, 'tableLabel' => 'Paid and refunded payment entries in selected period', 'emptyMessage' => 'No paid or refunded entries were recorded in this period.'])
+    </article>
+    <article class="panel">
+        <div class="panel-heading"><div><p class="admin-kicker">OPEN BALANCES · SELECTED PERIOD</p><h2>Outstanding balances by booking</h2></div></div>
+        <p class="report-breakdown-explainer">Current outstanding amounts for bookings created in the selected period.</p>
+        @if($outstandingBookingDetails->isNotEmpty())
+        <div class="dashboard-detail-table-wrap" role="region" aria-label="Outstanding balances by booking" tabindex="0">
+            <table class="dashboard-detail-table"><thead><tr><th>Created</th><th>Reference</th><th>Guest</th><th>Room</th><th>Booking total</th><th>Paid</th><th>Refunded</th><th>Net paid</th><th>Outstanding</th></tr></thead><tbody>
+                @foreach($outstandingBookingDetails as $balanceDetail)
+                <tr><td>{{ $balanceDetail['booking']->created_at->format('M j, Y') }}</td><td>{{ $balanceDetail['booking']->reference ?? '—' }}</td><td>{{ $balanceDetail['booking']->guest_name ?? $balanceDetail['booking']->user?->name ?? 'Guest' }}</td><td>{{ $balanceDetail['booking']->room?->name ?? '—' }}</td><td>₱{{ number_format($balanceDetail['financial']['booking_value'], 2) }}</td><td>₱{{ number_format($balanceDetail['financial']['paid'], 2) }}</td><td>₱{{ number_format($balanceDetail['financial']['refunds'], 2) }}</td><td>₱{{ number_format($balanceDetail['financial']['net_collected'], 2) }}</td><td>₱{{ number_format($balanceDetail['financial']['outstanding'], 2) }}</td></tr>
+                @endforeach
+            </tbody></table>
+        </div>
+        @else
+        <p class="dashboard-detail-empty">There are no outstanding booking balances in this period.</p>
+        @endif
+    </article>
+</section>
 <dialog class="dashboard-detail-dialog report-breakdown-dialog" id="report-payment-breakdown" aria-labelledby="report-payment-breakdown-title" data-report-breakdown-dialog>
     <div class="dashboard-detail-shell">
         <header class="dashboard-detail-header"><div><p class="admin-kicker">SELECTED REPORT PERIOD</p><h2 id="report-payment-breakdown-title">Payment breakdown</h2><p>Source entries for the selected payment report period.</p></div><button class="dashboard-detail-close" type="button" data-report-breakdown-close aria-label="Close report breakdown">×</button></header>
