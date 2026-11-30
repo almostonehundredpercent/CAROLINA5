@@ -483,6 +483,7 @@ html.dark-mode .frontdesk-page #shift-operations .today-maintenance-label.is-act
 .today-attention-activity>.frontdesk-feature-title{padding-top:0;border-top:0;margin-bottom:12px}
 .frontdesk-page .today-left-stack>.frontdesk-attention{grid-column:1!important;grid-row:2!important;align-self:stretch!important;order:1!important}
 .frontdesk-page .today-left-stack>.today-attention-activity{grid-column:3;grid-row:2;order:3!important}
+@media(min-width:701px) and (max-width:1000px){.frontdesk-page .frontdesk-summary .today-left-stack>.today-attention-activity{grid-column:1 / -1;grid-row:4}}
 .frontdesk-page .today-left-stack>.frontdesk-feature{padding:20px!important;width:100%;max-width:none;box-sizing:border-box;align-self:stretch!important}
 @media(max-width:1000px){.today-left-stack{grid-row:2;grid-column:1}}
 @media(max-width:700px){.today-left-stack{grid-row:auto;gap:16px}.frontdesk-page .today-left-stack>.frontdesk-feature{padding:18px!important}}
