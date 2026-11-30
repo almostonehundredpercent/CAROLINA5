@@ -79,6 +79,9 @@
         .room-selection-layout .room-detail-card { width:100%; max-width:none; margin:0; }
         .room-selection-checklist { min-width:0; }
         .room-selection-checklist h2 { margin:0 0 8px; }
+        .room-selection-checklist a.room-inspection-link { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:8px 13px; border-radius:9px; background:#8e4308; color:#fff; font-size:13px; font-weight:700; text-decoration:none; }
+        .room-selection-checklist a.room-inspection-link:hover { background:#713405; color:#fff; }
+        .room-selection-checklist a.room-inspection-link:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
         .room-selection-layout .room-card-schedule { align-items:start; margin-top:14px; }
         .room-selection-layout .schedule-item { min-height:0; padding:12px; }
         .room-selection-checklist .room-listing-checklist { margin:12px 0 0; padding:12px 0 0; border:0; border-top:1px solid var(--line); border-radius:0; }
@@ -182,7 +185,7 @@
                             <section class="panel room-selection-checklist">
                                 <h2>Room checklist</h2>
                                 <p>Amenities counted: {{ $room->counted_amenities ?? 'Not counted' }}</p>
-                                <a class="room-action-link" href="{{ route('admin.rooms.checklist', $room) }}">Open inspection checklist</a>
+                                <a class="room-inspection-link" href="{{ route('admin.rooms.checklist', $room) }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="m8 13 3 3 5-6"/></svg>Open inspection checklist <span aria-hidden="true">→</span></a>
                                 @include('admin.partials.room-checkout-checkups')
                                 @if(auth()->user()->isAdmin())
                                     @include('admin.partials.room-inclusions-checklist')
