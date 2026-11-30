@@ -11,6 +11,14 @@ class Room extends Model
 {
     use HasFactory;
 
+    public function listingInclusions(): array
+    {
+        $items = collect($this->amenities ?? [])->map(fn ($item) => trim($item))
+            ->filter(fn ($item) => $item !== '' && strcasecmp($item, 'Free breakfast') !== 0);
+
+        return $items->unique(fn ($item) => mb_strtolower($item))->values()->all();
+    }
+
     protected $fillable = ['name', 'slug', 'description', 'image_url', 'room_type', 'beds', 'guests', 'price_per_night', 'rate_label', 'rental_hours', 'default_check_in_time', 'amenities', 'is_active', 'operational_status', 'operational_until'];
 
     protected function casts(): array

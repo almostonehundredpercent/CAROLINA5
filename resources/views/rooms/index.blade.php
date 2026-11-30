@@ -62,7 +62,7 @@
                                         </div>
                                         </section>
                                     @else
-                                        @if($room->amenities)<div class="room-info-amenities">@foreach($room->amenities as $amenity)<span>{{ $amenity }}</span>@endforeach</div>@endif
+                                        @if($items = $room->listingInclusions())<div class="room-info-amenities">@foreach($items as $amenity)<span>{{ $amenity }}</span>@endforeach</div>@endif
                                     @endif
                                     <div class="room-card-social">
                                         @if($room->promoCodes->isNotEmpty())<small class="room-promo-badge">{{ $room->promoCodes->first()->name }} · {{ $room->promoCodes->first()->code }}</small>@endif

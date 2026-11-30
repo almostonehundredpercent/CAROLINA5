@@ -13,7 +13,7 @@
         <span class="eyebrow">{{ $room->room_type }}</span>
         <h1>{{ $room->name }}</h1>
         <p class="lead">{{ $room->description }}</p>
-        <div class="facts"><span><svg class="detail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17v-6h18v6M5 11V7h6a3 3 0 0 1 3 3v1M3 17v3M21 17v3"/></svg>{{ $room->beds }} bed{{ $room->beds > 1 ? 's' : '' }}</span><span><svg class="detail-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0M16 5.5a3 3 0 0 1 0 5M18.5 20a5 5 0 0 0-3-4.6"/></svg>Up to {{ $room->booking_guest_limit }} guests</span><span><svg class="detail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5a13 13 0 0 1 18 0M6.5 13a8 8 0 0 1 11 0M10 16.5a3 3 0 0 1 4 0M12 20h.01"/></svg>Free Wi-Fi</span></div>
+        <div class="facts"><span><svg class="detail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17v-6h18v6M5 11V7h6a3 3 0 0 1 3 3v1M3 17v3M21 17v3"/></svg>{{ $room->beds }} bed{{ $room->beds > 1 ? 's' : '' }}</span><span><svg class="detail-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0M16 5.5a3 3 0 0 1 0 5M18.5 20a5 5 0 0 0-3-4.6"/></svg>Up to {{ $room->booking_guest_limit }} guests</span></div>
         <div class="room-rating">@if($room->approved_reviews_count)<span class="review-stars">★ {{ number_format($room->approved_reviews_avg_rating, 1) }}</span><small>from {{ $room->approved_reviews_count }} verified {{ Str::plural('stay', $room->approved_reviews_count) }}</small>@else<small>No verified reviews yet</small>@endif</div>
         <h2>₱{{ number_format(\App\Support\StayPricing::startingPrice($room)) }} <small>Starting price · {{ \App\Support\StayPricing::startingPackageLabel($room) }}</small></h2>
         <div class="room-promo"><b>Free breakfast is package-specific.</b><small>It is included only with the 22-hour package at ₱850 for up to 2 guests. Other packages do not include breakfast.</small></div>
@@ -26,7 +26,7 @@
                 @endphp
             @endif
             <h3>Amenities &amp; equipment</h3>
-            <div class="amenities">@foreach($room->amenities ?? [] as $amenity)@continue(strcasecmp(trim($amenity), 'Free breakfast') === 0)<span><svg class="detail-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.3 2.3 4.8-5"/></svg>{{ $amenity }}</span>@endforeach</div>
+            <div class="amenities">@foreach($room->listingInclusions() as $amenity)<span><svg class="detail-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.3 2.3 4.8-5"/></svg>{{ $amenity }}</span>@endforeach</div>
             @if($inRoomItems->isNotEmpty())
                 <h4>In this room</h4>
                 <div class="amenities">@foreach($inRoomItems as $item)<span>{{ $item->name }} · {{ $item->observed - $item->broken }}</span>@endforeach</div>
