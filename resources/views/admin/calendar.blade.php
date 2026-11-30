@@ -60,7 +60,9 @@
                     <div class="booking-calendar-agenda">
                         <div class="booking-calendar-agenda-head"><span>ROOM</span><span>GUEST / STATUS</span><span>STAY SCHEDULE</span></div>
                         @forelse($selectedBookings as $booking)
-                            @php($bookingStatus = $booking->status === 'cancelled' ? 'canceled' : $booking->status)
+                            @php
+                                $bookingStatus = $booking->status === 'cancelled' ? 'canceled' : $booking->status;
+                            @endphp
                             <article class="booking-calendar-agenda-row">
                                 <strong>{{ $booking->room?->name ?? 'Room unavailable' }}</strong>
                                 <div><b>{{ $booking->guest_name ?? $booking->user?->name ?? 'Guest' }}</b><span class="calendar-status calendar-status-{{ $bookingStatus }}">{{ ucfirst($bookingStatus) }}</span></div>
@@ -88,7 +90,9 @@
                             <a class="booking-calendar-day {{ $calendarView === 'month' && $day->format('Y-m') !== $month->format('Y-m') ? 'is-outside-month' : '' }} {{ $dayKey === $today ? 'is-today' : '' }} {{ $dayKey === $selectedDate->toDateString() ? 'is-selected' : '' }} {{ $calendarView === 'week' ? 'is-week-view' : '' }}" href="{{ route('admin.calendar', ['month' => $day->format('Y-m'), 'date' => $dayKey, 'view' => $calendarView, 'room_id' => $selectedRoomId]) }}" aria-label="{{ $dateLabel.$dayLabel }}{{ $dayKey === $selectedDate->toDateString() ? ', selected date' : '' }}{{ $dayKey === $today ? ', today' : '' }}">
                                 <span class="booking-calendar-day-number">{{ $day->day }}</span>
                                 @foreach(array_slice($dayBookings, 0, $visibleEvents) as $booking)
-                                    @php($bookingStatus = $booking->status === 'cancelled' ? 'canceled' : $booking->status)
+                                    @php
+                                        $bookingStatus = $booking->status === 'cancelled' ? 'canceled' : $booking->status;
+                                    @endphp
                                     <span class="booking-calendar-event calendar-status-{{ $bookingStatus }}" title="{{ $booking->room?->name ?? 'Room unavailable' }} · {{ $booking->guest_name ?? $booking->user?->name ?? 'Guest' }} · {{ ucfirst($bookingStatus) }}">{{ $booking->room?->name ?? 'Room' }}</span>
                                 @endforeach
                                 @if(count($dayBookings) > $visibleEvents)
@@ -115,7 +119,9 @@
                         <div class="booking-calendar-panel-heading"><h2 id="booking-calendar-day-title">Bookings on {{ $selectedDate->format('M j, Y') }}</h2><span>{{ $selectedBookings->count() }}</span></div>
                         <div class="booking-calendar-selected-list">
                             @forelse($selectedBookings as $booking)
-                                @php($bookingStatus = $booking->status === 'cancelled' ? 'canceled' : $booking->status)
+                                @php
+                                    $bookingStatus = $booking->status === 'cancelled' ? 'canceled' : $booking->status;
+                                @endphp
                                 <article class="booking-calendar-selected-booking">
                                     <div class="booking-calendar-selected-top"><strong>{{ $booking->room?->name ?? 'Room unavailable' }}</strong><span class="calendar-status calendar-status-{{ $bookingStatus }}">{{ ucfirst($bookingStatus) }}</span></div>
                                     <b>{{ $booking->guest_name ?? $booking->user?->name ?? 'Guest' }}</b>
