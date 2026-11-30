@@ -107,15 +107,10 @@
         }
         .booking-note { color: var(--muted); font-size: 12px; margin: 5px 0; }
         .bookings-page .booking-stat-grid article { position: relative; min-height: 126px; overflow: hidden; }
-        .bookings-page .booking-stat-grid article.occupied { --room-stat-accent: #c94b3c; }
-        .bookings-page .booking-stat-grid article.reserved { --room-stat-accent: #4778ad; }
-        .bookings-page .booking-stat-grid article.available { --room-stat-accent: #3f8f5b; }
-        .bookings-page .booking-stat-grid article.maintenance { --room-stat-accent: #d97706; }
         .bookings-page .booking-stat-grid article:has(.room-stat-trigger) {
             display: grid;
             padding: 0 !important;
-            border-left: 3px solid var(--room-stat-accent) !important;
-            transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+            transition: box-shadow .16s ease, transform .16s ease;
         }
         .bookings-page .booking-stat-grid .room-stat-trigger {
             display: flex;
@@ -149,16 +144,9 @@
             font-size: .8125rem;
             font-weight: 700;
         }
-        .bookings-page .booking-stat-grid .room-stat-trigger > small::before {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: var(--room-stat-accent);
-            content: "";
-        }
         .bookings-page .booking-stat-grid .room-stat-trigger > strong {
             margin: 5px 0 0;
-            color: var(--room-stat-accent) !important;
+            color: inherit !important;
             font-size: 1.875rem;
             line-height: 1.1;
         }
@@ -178,7 +166,6 @@
         }
         .room-stat-trigger > em svg { width: 13px; height: 13px; flex: none; transition: transform .16s ease; }
         .bookings-page .booking-stat-grid article:has(.room-stat-trigger:is(:hover, :focus-visible)) {
-            border-color: color-mix(in srgb, var(--room-stat-accent) 52%, #e5ddd4) !important;
             box-shadow: 0 8px 22px rgba(63, 38, 20, .09) !important;
             transform: translateY(-1px);
         }
