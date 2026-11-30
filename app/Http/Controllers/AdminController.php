@@ -1738,25 +1738,24 @@ class AdminController extends Controller
         $previousGuestKeys = $metric === 'guests'
             ? Booking::with('user')->where('created_at', '<', $periodStart)->get()->map(fn (Booking $booking) => $this->guestKey($booking))->unique()->flip()
             : collect();
-        $durationBookingDetails = $metric === 'guests'
-            ? $bookings->map(function (Booking $booking): ?array {
-                if ($booking->check_in_at && $booking->check_out_at) {
-                    return [
-                        'booking' => $booking,
-                        'hours' => max(0, ($booking->check_out_at->getTimestamp() - $booking->check_in_at->getTimestamp()) / 3600),
-                        'basis' => 'Recorded check-in and check-out',
-                    ];
-                }
+        $durationForBooking = static function (Booking $booking): ?array {
+            if ($booking->check_in_at && $booking->check_out_at) {
+                return [
+                    'booking' => $booking,
+                    'hours' => max(0, ($booking->check_out_at->getTimestamp() - $booking->check_in_at->getTimestamp()) / 3600),
+                    'basis' => 'Recorded check-in and check-out',
+                ];
+            }
 
-                if ($booking->booking_type === 'hourly' && (int) $booking->hours > 0) {
-                    return ['booking' => $booking, 'hours' => (float) $booking->hours, 'basis' => 'Saved hourly duration'];
-                }
+            if ($booking->booking_type === 'hourly' && (int) $booking->hours > 0) {
+                return ['booking' => $booking, 'hours' => (float) $booking->hours, 'basis' => 'Saved hourly duration'];
+            }
 
-                return (int) $booking->nights > 0
-                    ? ['booking' => $booking, 'hours' => (float) $booking->nights * 24, 'basis' => 'Booked nights']
-                    : null;
-            })->filter()->values()
-            : collect();
+            return (int) $booking->nights > 0
+                ? ['booking' => $booking, 'hours' => (float) $booking->nights * 24, 'basis' => 'Booked nights']
+                : null;
+        };
+        $durationBookingDetails = $metric === 'guests' ? $bookings->map($durationForBooking)->filter()->values() : collect();
         $durationHours = $durationBookingDetails->pluck('hours');
 
         $financialMetrics = array_merge(
@@ -1860,12 +1859,12 @@ class AdminController extends Controller
             'averageDurationHours' => $durationHours->isNotEmpty() ? round((float) $durationHours->avg(), 1) : null,
         ] : null;
         $carolReportInsight = $decisionSupport->reportInsight($metric, $financialMetrics, $bookingReportMetrics, $guestReportMetrics);
-        $bookingReportChanges = [];
+        $days = $period === 'today' ? 1
+            : (int) $periodStart->copy()->startOfDay()->diffInDays($periodEnd->copy()->startOfDay()) + 1;
+        $previousStart = $periodStart->copy()->subDays($days);
+        $previous = Booking::query()->where('created_at', '>=', $previousStart)->where('created_at', '<', $periodStart);
         if ($metric === 'bookings') {
-            $days = $period === 'today' ? 1
-                : (int) $periodStart->copy()->startOfDay()->diffInDays($periodEnd->copy()->startOfDay()) + 1;
-            $previous = Booking::query()->where('created_at', '>=', $periodStart->copy()->subDays($days))
-                ->where('created_at', '<', $periodStart);
+            $currentCounts = $bookingReportMetrics;
             $previousCounts = [
                 'total' => (clone $previous)->count(),
                 'cancelled' => (clone $previous)->where('status', 'cancelled')->count(),
@@ -1873,11 +1872,39 @@ class AdminController extends Controller
                 'completed' => Booking::query()->where('checked_out_at', '>=', $checkoutPeriodStart->copy()->subDays($days))
                     ->where('checked_out_at', '<', $checkoutPeriodStart)->count(),
             ];
-            foreach ($previousCounts as $key => $count) {
-                $change = $count ? round(100 * ($bookingReportMetrics[$key] - $count) / $count, 1) : null;
-                $bookingReportChanges[$key] = $change === null ? 'No prior-period baseline'
-                    : ($change > 0 ? '+' : '').number_format($change, 1).'% vs previous '.$days.($days === 1 ? ' day' : ' days');
-            }
+        } elseif ($metric === 'guests') {
+            $currentCounts = $guestReportMetrics;
+            $priorBookings = $previous->with('user')->get();
+            $priorKeys = $priorBookings->map(fn (Booking $booking) => $this->guestKey($booking))->unique();
+            $earlierKeys = Booking::with('user')->where('created_at', '<', $previousStart)->get()
+                ->map(fn (Booking $booking) => $this->guestKey($booking))->unique()->flip();
+            $returning = $priorKeys->filter(fn (string $key) => $earlierKeys->has($key))->count();
+            $priorHours = $priorBookings->map($durationForBooking)->filter()->pluck('hours');
+            $previousCounts = [
+                'total' => $priorKeys->count(),
+                'new' => $priorKeys->count() - $returning,
+                'returning' => $returning,
+                'averageDurationHours' => $priorHours->isEmpty() ? null : round((float) $priorHours->avg(), 1),
+            ];
+        } else {
+            $ledger = $financialMetrics['period_ledger'];
+            $priorLedger = FinancialSummary::forPayments(Payment::query()->whereIn('status', ['paid', 'refunded'])
+                ->where('paid_at', '>=', $previousStart)->where('paid_at', '<', $periodStart)->get(['status', 'amount']));
+            $currentCounts = ['paid' => $ledger['paid'], 'refunded' => $ledger['refunds'], 'net' => $ledger['net_collected']];
+            $previousCounts = ['paid' => $priorLedger['paid'], 'refunded' => $priorLedger['refunds'], 'net' => $priorLedger['net_collected']];
+        }
+
+        $reportChanges = [];
+        foreach ($previousCounts as $key => $baseline) {
+            $current = $currentCounts[$key];
+            $change = $current !== null && $baseline !== null && abs($baseline) > 0.0001
+                ? round(100 * ($current - $baseline) / abs($baseline), 1) : null;
+            $reportChanges[$key] = [
+                'direction' => $change > 0 ? 'up' : ($change < 0 ? 'down' : 'neutral'),
+                'label' => $current === null ? 'No current-period data' : ($change === null ? 'No prior-period baseline'
+                    : ($change > 0 ? '↑ +' : ($change < 0 ? '↓ ' : '')) . number_format($change, 1)
+                        . '% vs previous ' . $days . ($days === 1 ? ' day' : ' days')),
+            ];
         }
         $reportPaymentEntries = $paymentGroups->flatten()->sortByDesc('paid_at')->values();
         $roomBookingDetails = $metric === 'bookings'
@@ -1934,7 +1961,7 @@ class AdminController extends Controller
             'bookings' => $bookings,
             'latestBookings' => $bookings->sortByDesc('created_at')->take(5)->values(),
             'bookingReportMetrics' => $bookingReportMetrics,
-            'bookingReportChanges' => $bookingReportChanges,
+            'reportChanges' => $reportChanges,
             'guestReportMetrics' => $guestReportMetrics,
             'completedBookings' => $completedBookings,
             'roomBookingDetails' => $roomBookingDetails,

@@ -123,12 +123,13 @@
 .admin-main .report-breakdown-card em { color: var(--ink) !important; }
 .admin-main .report-breakdown-card strong { margin: 0; }
 .admin-main .report-breakdown-card > .report-period-change {
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    padding: 3px 8px;
-    color: var(--ink);
+    color: var(--muted);
     font-size: .75rem;
 }
+html .admin-main .report-breakdown-card > .report-period-change[data-direction="up"] { color: #176641; }
+html .admin-main .report-breakdown-card > .report-period-change[data-direction="down"] { color: #a83027; }
+html.dark-mode .admin-main .report-breakdown-card > .report-period-change[data-direction="up"] { color: #85dfa9; }
+html.dark-mode .admin-main .report-breakdown-card > .report-period-change[data-direction="down"] { color: #ff9c93; }
 .admin-main .report-breakdown-card em { font-style: normal; }
 .admin-main .report-breakdown-card > span {
     margin-top: 2px;
