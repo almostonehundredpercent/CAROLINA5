@@ -1801,6 +1801,13 @@ class AdminController extends Controller
             'averageDurationHours' => $durationHours->isNotEmpty() ? round((float) $durationHours->avg(), 1) : null,
         ] : null;
         $carolReportInsight = $decisionSupport->reportInsight($metric, $financialMetrics, $bookingReportMetrics, $guestReportMetrics);
+        $reportPaymentEntries = $paymentGroups->flatten()->sortByDesc('paid_at')->values();
+        $outstandingBookingDetails = $metric === 'payments'
+            ? $bookings->map(fn (Booking $booking) => [
+                'booking' => $booking,
+                'financial' => FinancialSummary::forBooking($booking),
+            ])->filter(fn (array $details) => $details['financial']['outstanding'] > 0.001)->values()
+            : collect();
 
         return view('admin.reports', [
             'metric' => $metric,
@@ -1816,6 +1823,8 @@ class AdminController extends Controller
             'bookingReportMetrics' => $bookingReportMetrics,
             'guestReportMetrics' => $guestReportMetrics,
             'financialMetrics' => $financialMetrics,
+            'reportPaymentEntries' => $reportPaymentEntries,
+            'outstandingBookingDetails' => $outstandingBookingDetails,
             'carolReportInsight' => $carolReportInsight,
         ]);
     }

@@ -87,6 +87,55 @@
 .admin-main .report-export:hover { filter: brightness(1.06); transform: translateY(-1px); }
 .admin-main .report-export span { font-size: 16px; line-height: 1; }
 .admin-main .report-toolbar :focus-visible { outline: 3px solid rgba(220, 133, 0, .38); outline-offset: 2px; }
+
+/* Payment summary cards open an in-page ledger breakdown. Keep their resting
+   appearance aligned with the neutral report cards while making the action clear. */
+.admin-main .report-booking-metrics > .report-breakdown-card {
+    display: flex;
+    min-width: 0;
+    min-height: 142px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 7px;
+    padding: 18px;
+    border: 1px solid var(--line) !important;
+    border-radius: 18px;
+    background: var(--admin-card) !important;
+    color: var(--ink) !important;
+    box-shadow: 0 8px 22px rgba(44, 31, 20, .045);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+.admin-main .report-booking-metrics > .report-breakdown-card:hover {
+    border-color: var(--orange) !important;
+    box-shadow: 0 10px 24px rgba(44, 31, 20, .09);
+    transform: translateY(-1px);
+}
+.admin-main .report-booking-metrics > .report-breakdown-card:focus-visible {
+    outline: 3px solid rgba(220, 133, 0, .38);
+    outline-offset: 3px;
+}
+.admin-main .report-breakdown-card small,
+.admin-main .report-breakdown-card strong,
+.admin-main .report-breakdown-card em { color: var(--ink) !important; }
+.admin-main .report-breakdown-card strong { margin: 0; }
+.admin-main .report-breakdown-card em { font-style: normal; }
+.admin-main .report-breakdown-card > span {
+    margin-top: 2px;
+    color: var(--orange-dark);
+    font-size: 12px;
+    font-weight: 800;
+}
+html.dark-mode .admin-main .report-booking-metrics > .report-breakdown-card {
+    background: var(--admin-card) !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, .18);
+}
+html.dark-mode .admin-main .report-breakdown-card > span { color: #ffb14a; }
+.report-breakdown-explainer { margin: 0 0 12px; color: var(--muted); font-size: 12px; }
+
 body.admin-dark .admin-main .report-type-tabs { background: rgba(255, 255, 255, .06) !important; }
 body.admin-dark .admin-main .report-type-tabs > a:hover,
 body.admin-dark .admin-main .report-period button:hover { background: rgba(255, 255, 255, .08) !important; }
@@ -165,8 +214,12 @@ html.dark-mode .admin-main .report-line .booking-dot {
     .admin-main .report-period button { min-width: 0; padding: 0 5px; font-size: 10px; }
     .admin-main .report-export { width: 100%; }
 }
+@media (max-width: 700px) {
+    .admin-main .report-booking-metrics > .report-breakdown-card { min-height: 118px; padding: 15px; }
+}
 @media (prefers-reduced-motion: reduce) {
     .admin-main .report-type-tabs > a,
     .admin-main .report-period button,
-    .admin-main .report-export { transition: none; }
+    .admin-main .report-export,
+    .admin-main .report-booking-metrics > .report-breakdown-card { transition: none; }
 }
