@@ -370,3 +370,14 @@ html.dark-mode .ops-page .inventory-stock-label.is-low{background:#492820;border
 .ops-page .inventory-form-actions .inventory-clear:hover{background:#fff0df;color:#793c08}
 html.dark-mode .ops-page .inventory-form-actions .inventory-clear:hover{background:#46301e;color:#ffda9e}
 .ops-page .inventory-movement-note summary{padding:5px 0}
+.inventory-purchase{grid-column:1/-1;display:grid;gap:9px}
+.inventory-price-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.inventory-purchase h3{margin:4px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:1rem;color:#793c08}
+.inventory-purchase output{display:flex;align-items:center;min-height:44px;padding:8px 11px;border:1px solid var(--line);border-radius:8px;box-sizing:border-box;background:#eeece9;color:#30231b}
+.inventory-receipt{width:calc(50% - 5px)}
+.ops-page .inventory-movement-form{gap:9px}
+.ops-page .inventory-movement-form label{font-size:.82rem;gap:5px}
+.ops-page .inventory-movement-form :is(input,select){min-height:38px;padding:7px 10px}
+.ops-page .inventory-action-help{font-size:.8rem;padding:10px 12px}
+html.dark-mode .inventory-purchase h3{color:#ffda9e}
+html.dark-mode .inventory-purchase output{background:#382d25;color:#fff0df}

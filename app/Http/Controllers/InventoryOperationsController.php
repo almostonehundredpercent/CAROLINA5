@@ -70,6 +70,10 @@ class InventoryOperationsController extends Controller
             'amount' => 'required|integer|min:1|max:1000000',
             'reason' => 'nullable|string|max:240',
             'movement_date' => 'nullable|date_format:Y-m-d|before_or_equal:today',
+            'unit_price' => 'nullable|numeric|min:0|max:999999.99',
+            'purchase_source' => 'nullable|in:Business Funds,Personal Funds,Donation,Other',
+            'supplier' => 'nullable|string|max:160',
+            'receipt_number' => 'nullable|string|max:100',
         ]);
         $amount = (int) $data['amount'];
         $transfer = in_array($data['action'], ['assign', 'return', 'register'], true);
@@ -120,7 +124,13 @@ class InventoryOperationsController extends Controller
     {
         DB::table('inventory_movements')->insert(['inventory_item_id' => $item, 'room_id' => $room,
             'user_id' => $request->user()->id, 'stock_delta' => $delta, 'reason' => $reason,
-            'movement_date' => $request->input('movement_date', PropertyTime::today()), 'created_at' => now()]);
+            'movement_date' => $request->input('movement_date', PropertyTime::today()),
+            'unit_price' => $request->input('action') === 'receive' ? $request->input('unit_price') : null,
+            'total_cost' => $request->input('action') === 'receive' && $request->filled('unit_price') ? round((float) $request->input('unit_price') * abs($delta), 2) : null,
+            'purchase_source' => $request->input('action') === 'receive' ? $request->input('purchase_source') : null,
+            'supplier' => $request->input('action') === 'receive' ? $request->input('supplier') : null,
+            'receipt_number' => $request->input('action') === 'receive' ? $request->input('receipt_number') : null,
+            'created_at' => now()]);
     }
 
     public function checklist(Room $room, ?CheckoutRoomCheckup $checkup = null)
