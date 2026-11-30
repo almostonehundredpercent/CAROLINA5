@@ -130,12 +130,25 @@ html.dark-mode .booking-calendar-page .booking-calendar-counts .summary-canceled
     .booking-calendar-day { min-height: 72px; gap: 3px; padding: 4px 3px; }
     .booking-calendar-day-number { width: 21px; height: 21px; flex-basis: 21px; font-size: .7rem; }
     .booking-calendar-event { padding: 2px 3px; font-size: .54rem; }
-    .booking-calendar-day.is-week-view .booking-calendar-event:nth-of-type(n+4) { display: none; }
     .booking-calendar-more { padding-inline: 2px; font-size: .53rem; }
     .booking-calendar-sidebar { grid-template-columns: minmax(0, 1fr); }
     .booking-calendar-sidebar > .booking-calendar-summary { grid-column: auto; }
     .booking-calendar-counts > div { padding: 8px 6px; }
     .booking-calendar-counts span { font-size: .6rem; }
+}
+
+.booking-calendar-main:has(.is-week-view) {
+    align-self: start;
+    height: auto;
+}
+.booking-calendar-page .booking-calendar-day.is-week-view {
+    min-height: 160px;
+}
+.booking-calendar-day.is-week-view .booking-calendar-day-number {
+    margin-bottom: 6px;
+}
+@media (max-width: 700px) {
+    .booking-calendar-page .booking-calendar-day.is-week-view { min-height: 130px; }
 }
 
 @media (min-width: 1051px) and (min-height: 640px) {
