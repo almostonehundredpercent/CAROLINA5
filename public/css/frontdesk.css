@@ -468,6 +468,16 @@ html.dark-mode .frontdesk-page #shift-operations .today-maintenance-label.is-act
 .frontdesk-page .today-work-countdown{display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;line-height:1.4;background:var(--frontdesk-surface)}
 
 /* Shared dashboard visual language; all Today actions and states stay intact. */
+.frontdesk-page .frontdesk-recent-grid{grid-template-columns:minmax(0,1fr) minmax(280px,340px);gap:20px}
+.frontdesk-page .frontdesk-recent-grid .frontdesk-payments{aspect-ratio:1 / 1;width:100%;box-sizing:border-box;display:flex;flex-direction:column;padding:22px!important;overflow:hidden;text-decoration:none}
+.frontdesk-page .frontdesk-payments .frontdesk-feature-title{margin-bottom:12px}
+.frontdesk-page .frontdesk-payments .frontdesk-feature-title h2{font-size:15px}
+.frontdesk-page .frontdesk-payments .frontdesk-payment-total{font-size:36px;letter-spacing:-.025em;margin:0 0 4px;line-height:1.2}
+.frontdesk-page .frontdesk-payments .today-payment-comparison{font-size:11px;margin:4px 0 8px}
+.frontdesk-page .frontdesk-payments .today-payment-sparkline{position:static;order:4;width:100%;height:auto;min-height:45px;max-height:78px;margin:8px 0;flex:1}
+.frontdesk-page .frontdesk-payments .frontdesk-empty{order:5;font-size:11px;margin:0 0 8px;line-height:1.4}
+.frontdesk-page .frontdesk-payments .frontdesk-payment-cue{order:6;margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--frontdesk-border)}
+@media(max-width:700px){.frontdesk-page .frontdesk-recent-grid{grid-template-columns:1fr}.frontdesk-page .frontdesk-recent-grid .frontdesk-payments{max-width:340px;justify-self:center}}
 .frontdesk-page .frontdesk-payments{position:relative;padding-right:190px!important}
 .today-payment-sparkline{position:absolute;right:24px;top:72px;width:145px;height:70px}
 .today-payment-comparison{display:block;font-size:11px;font-weight:700;margin:7px 0 10px;color:var(--frontdesk-muted)}
