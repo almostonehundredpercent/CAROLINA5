@@ -201,19 +201,12 @@
         .demand-room-row b{display:flex;gap:6px;align-items:baseline;font-size:16px;font-variant-numeric:tabular-nums}
         .demand-room-row b small{font-size:10px;font-weight:400;color:var(--muted)}
     </style>
-    <link rel="stylesheet" href="{{ asset('css/carolina-overview-preview.css') }}">
-    <script src="{{ asset('js/carolina-overview-preview.js') }}" defer></script>
 </head>
-<body class="carolina-overview">
+<body>
 <div class="admin-shell">
     @include('admin.partials.sidebar')
     <main class="admin-main">
-        <header class="admin-topbar overview-header">
-            <a class="overview-brand" href="{{ route('home') }}"><img src="{{ asset('images/carolina-logo.jpg') }}" alt=""> Carolina</a>
-            <nav class="overview-tabs" aria-label="Overview shortcuts"><a href="#overview-welcome" aria-current="page">Overview</a><a href="#rooms">Metrics</a><a href="#reports">Charts</a><a href="#bookings">Bookings</a></nav>
-            <div class="admin-user"><span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span><div><b>{{ auth()->user()->name }}</b><small>{{ auth()->user()->email }}</small></div></div>
-        </header>
-        <section id="overview-welcome" class="overview-welcome"><h1>Welcome, {{ auth()->user()->name }}</h1><p>Track bookings, payments, and room availability at a glance.</p></section>
+        <header class="admin-topbar"><div><p class="admin-kicker">OVERVIEW</p><h1>Dashboard</h1></div><div class="admin-user"><span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span><div><b>{{ auth()->user()->name }}</b><small>Organization Admin</small></div></div></header>
         @if(session('success'))<div class="admin-flash">{{ session('success') }}</div>@endif
         <section class="metric-grid" id="rooms">
             <button class="metric-card metric-card--payments metric-card--interactive" type="button" data-dashboard-dialog-open="dashboard-payments-dialog" aria-haspopup="dialog" aria-controls="dashboard-payments-dialog"><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6.5A3.5 3.5 0 0 1 6.5 3h10A2.5 2.5 0 0 1 19 5.5V7h1a2 2 0 0 1 2 2v8.5a3.5 3.5 0 0 1-3.5 3.5h-12A3.5 3.5 0 0 1 3 17.5v-11Zm16 3.5h-4a2 2 0 1 0 0 4h4v-4Zm-4 1.25a.75.75 0 1 1 0 1.5.75.75 0 0 1 0-1.5Z"/></svg></span><small>Net payments recorded</small><strong>₱{{ number_format($revenue) }}</strong><em>{{ $paymentSourceLabel }}</em><span class="metric-card-detail-cue">View payment details</span></button>
@@ -324,14 +317,6 @@
             @include('admin.partials.overview-area-chart')
             @include('admin.partials.reservation-donut')
         </section>
-        @if(isset($metricTrends[1]['values'], $metricTrends[2]['values']))
-            <section class="panel overview-booking-load" aria-labelledby="overview-load-title">
-                <h2 id="overview-load-title">Booking volume this month</h2>
-                <p>Daily bookings by creation date: currently confirmed vs. other statuses.</p>
-                <div class="overview-load-plot"><canvas id="overview-load-chart" role="img" aria-label="Daily confirmed and other bookings" data-counts="{{ json_encode([$metricTrends[1]['values'], $metricTrends[2]['values']]) }}"></canvas></div>
-                <p id="overview-load-note" role="status" hidden></p>
-            </section>
-        @endif
         <section class="decision-support-grid" aria-label="CAROL operational decision support">
             <article class="panel">
                 <div class="panel-heading">
