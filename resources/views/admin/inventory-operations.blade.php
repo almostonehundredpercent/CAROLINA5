@@ -109,8 +109,16 @@
     @elseif($section === 'operations')
         <div>
         <section class="panel ops-panel ops-top-work-queue"><h2 id="work-queue-title">Work queue ({{ $openWorkOrderCount }} open)</h2>
+        <fieldset class="ops-room-picker" id="work-status-picker" hidden>
+            <legend>Status</legend>
+            <div class="ops-work-types ops-job-type-tabs">
+                @foreach($jobsByStatus as $status => $group)
+                    <label class="ops-work-type"><input type="radio" name="work_queue_status" value="{{ $status }}" aria-controls="work-table-{{ $status }}"> <span>{{ $group['label'] }} ({{ $group['jobs']->total() }})</span></label>
+                @endforeach
+            </div>
+        </fieldset>
         @foreach($jobsByStatus as $status => $group)
-        <section style="margin-top:16px">
+        <section id="work-table-{{ $status }}" data-work-status="{{ $status }}" style="margin-top:16px">
         <h3 id="work-status-{{ $status }}">{{ $group['label'] }} ({{ $group['jobs']->total() }})</h3>
         <div class="ops-work-table-scroll" role="region" aria-labelledby="work-status-{{ $status }}" tabindex="0">
         <table class="ops-work-table" aria-labelledby="work-status-{{ $status }}">
@@ -149,9 +157,25 @@
                 </tr>
             @empty<tr><td colspan="{{ $status === 'complete' ? 2 : 4 }}">No work orders in this group.</td></tr>@endforelse
             </tbody>
-        </table></div>@include('admin.partials.inventory-pagination', ['pages' => $group['jobs']])
+        </table></div>@include('admin.partials.inventory-pagination', ['pages' => $group['jobs']->fragment('work-table-'.$status)])
         </section>
         @endforeach
+        <script>
+            (() => {
+                const picker = document.getElementById('work-status-picker');
+                const choices = [...picker.querySelectorAll('input')];
+                const tables = [...document.querySelectorAll('[data-work-status]')];
+                const hashChoice = choices.find(choice => location.hash === '#work-table-' + choice.value);
+                const defaultStatus = @json($jobsByStatus['in_progress']['jobs']->total() && !$jobsByStatus['pending']['jobs']->total() ? 'in_progress' : 'pending');
+                const show = choice => {
+                    choice.checked = true;
+                    tables.forEach(table => { table.hidden = table.dataset.workStatus !== choice.value; });
+                };
+                choices.forEach(choice => choice.addEventListener('change', () => show(choice)));
+                show(hashChoice ?? choices.find(choice => choice.value === defaultStatus));
+                picker.hidden = false;
+            })();
+        </script>
         </section>
         </div>
         <section class="panel ops-panel ops-new-work" id="new-work-order"><h2>New work order</h2>
