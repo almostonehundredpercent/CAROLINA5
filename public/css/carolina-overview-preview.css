@@ -1,0 +1,50 @@
+.carolina-overview {
+    --ov-bg:#f3f3f3; --ov-surface:#fff; --ov-inner:#f5f5f5;
+    --ov-text:#151515; --ov-muted:#626873; --ov-line:#e6e6e6;
+    --ov-action:#1a1a1a; --ov-action-text:#fff; --ov-radius:24px; --ov-gap:18px;
+    --ink:var(--ov-text); --muted:var(--ov-muted); --white:var(--ov-surface); --paper:var(--ov-inner); --line:var(--ov-line);
+    background:var(--ov-bg); color:var(--ov-text); font-family:'DM Sans',system-ui,sans-serif;
+}
+html.dark-mode .carolina-overview {
+    --ov-bg:#171717; --ov-surface:#242424; --ov-inner:#303030;
+    --ov-text:#f5f5f5; --ov-muted:#bbbfc7; --ov-line:#404040;
+    --ov-action:#f5f5f5; --ov-action-text:#1a1a1a;
+}
+html body.carolina-overview .admin-shell {background:var(--ov-bg);grid-template-columns:76px minmax(0,1fr);gap:12px;padding:12px}
+.carolina-overview .admin-main {min-width:0;padding:clamp(14px,2vw,26px);border:1px solid var(--ov-line);border-radius:var(--ov-radius);background:var(--ov-inner)}
+html body.carolina-overview .admin-sidebar {width:auto;min-width:0;padding:8px;background:var(--ov-surface);border:1px solid var(--ov-line);border-radius:28px;box-shadow:none}
+.carolina-overview .admin-sidebar .admin-brand {display:none}
+.carolina-overview .admin-sidebar .admin-nav::before {display:none}
+.carolina-overview .admin-sidebar .admin-nav a {display:grid;place-items:center;position:relative;min-height:44px;padding:0;border-radius:999px;font-size:0;overflow:hidden;color:var(--ov-text)}
+.carolina-overview .admin-sidebar .admin-nav .admin-nav-icon {width:23px;height:23px;color:inherit}
+html body.carolina-overview .admin-sidebar .admin-nav a.active {background:var(--ov-action);color:var(--ov-action-text);border-color:transparent}
+.carolina-overview .admin-sidebar .admin-theme-toggle,.carolina-overview .admin-sidebar .logout-button {padding:6px;min-width:0;justify-content:center}
+.carolina-overview .admin-sidebar [data-admin-theme-label] {display:none}
+.carolina-overview .admin-sidebar .logout-button {font-size:0}
+.carolina-overview .admin-sidebar .logout-button i {font-size:17px}
+.overview-header {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.overview-brand,.overview-tabs,.carolina-overview .overview-header .admin-user {display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--ov-surface);border:1px solid var(--ov-line);color:var(--ov-text);text-decoration:none}
+.overview-brand {font-weight:700}.overview-brand img{width:30px;height:30px;border-radius:50%}
+.overview-tabs {padding:4px;flex-wrap:wrap}.overview-tabs a{padding:8px 12px;color:var(--ov-muted);border-radius:999px;font-size:13px;text-decoration:none}
+.overview-tabs a[aria-current]{background:var(--ov-action);color:var(--ov-action-text)}
+.overview-welcome{margin:24px 0 20px}.overview-welcome h1{font-size:clamp(26px,4vw,40px);line-height:1.1;letter-spacing:-.035em;margin:0;color:var(--ov-text)}
+.overview-welcome p{margin:7px 0;color:var(--ov-muted)}
+.carolina-overview .metric-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ov-gap)}
+html body.carolina-overview .metric-grid .metric-card.metric-card--interactive,
+html body.carolina-overview .admin-main .panel {background:var(--ov-surface);color:var(--ov-text);border:1px solid var(--ov-line);border-radius:var(--ov-radius);box-shadow:none}
+html body.carolina-overview .metric-grid .metric-card.metric-card--payments {background:linear-gradient(145deg,#e65324,#b8320f);color:#fff;border-color:transparent}
+.carolina-overview .metric-grid .metric-card--payments :is(small,em,.metric-card-detail-cue) {color:#fff!important}
+.carolina-overview .metric-grid .metric-card:not(.metric-card--payments) :is(small,em){color:var(--ov-muted)!important}
+.carolina-overview .metric-card-detail-cue:last-of-type {display:table;padding:4px 8px;border-radius:999px;background:var(--ov-inner)}
+.carolina-overview .metric-card--payments .metric-card-detail-cue:last-of-type {background:#79260e}
+.carolina-overview .dashboard-summary-grid,.carolina-overview .dashboard-grid,.carolina-overview .decision-support-grid {gap:var(--ov-gap)}
+.carolina-overview .status-select,.carolina-overview .text-link,.carolina-overview .pill {border-radius:999px}
+.carolina-overview .admin-table-wrap {border-radius:16px;border:1px solid var(--ov-line)}
+.carolina-overview .bookings-panel thead th {background:var(--ov-inner);color:var(--ov-muted)}
+.carolina-overview .bookings-panel tbody tr:hover td {background:var(--ov-inner)}
+.overview-table-controls {display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 14px}
+.overview-table-controls :is(input,select){border:1px solid var(--ov-line);background:var(--ov-inner);color:var(--ov-text);border-radius:999px;padding:8px 12px;font:inherit;max-width:100%}
+.overview-booking-load{margin-bottom:var(--ov-gap)}.overview-booking-load h2{margin:0;font-size:16px}.overview-booking-load p{color:var(--ov-muted);font-size:13px}.overview-load-plot{position:relative;height:200px}
+.carolina-overview :is(a,button,input,select):focus-visible{outline:2px solid #ef642f;outline-offset:3px}
+@media(max-width:900px){html body.carolina-overview .admin-shell{display:block}.carolina-overview .admin-sidebar:not([hidden]){position:static;display:flex;align-items:center;flex-wrap:wrap;margin-bottom:12px}.carolina-overview .admin-sidebar .admin-nav{display:flex;flex-wrap:wrap}.carolina-overview .admin-sidebar .admin-nav a{width:42px}}
+@media(max-width:600px){.carolina-overview .metric-grid{grid-template-columns:minmax(0,1fr)}.overview-tabs{order:1;width:100%}.overview-tabs a{padding:7px 9px}.carolina-overview .overview-header .admin-user small{overflow-wrap:anywhere}}
