@@ -211,6 +211,10 @@
 .equipment-detail-dialog { width: min(1000px, calc(100% - 32px)); }
 .equipment-detail-dialog .dashboard-detail-body > [hidden] { display: none; }
 .equipment-detail-dialog .dashboard-detail-table td small { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+.equipment-detail-dialog .dashboard-detail-status.is-in-progress { background: #fff2d8; color: #885300; }
+.equipment-detail-dialog .dashboard-detail-status.is-complete { background: #e5f4e8; color: #237a42; }
+html.dark-mode .equipment-detail-dialog .dashboard-detail-status.is-in-progress { background: #49371e; color: #ffd086; }
+html.dark-mode .equipment-detail-dialog .dashboard-detail-status.is-complete { background: #203b2a; color: #98dfac; }
 .equipment-expense-period-total { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 2px; border-bottom: 1px solid var(--line); }
 .equipment-expense-period-total span, .equipment-expense-note { color: var(--muted); font-size: 12px; }
 .equipment-expense-period-total strong { color: var(--ink); font-size: 22px; font-variant-numeric: tabular-nums; }
