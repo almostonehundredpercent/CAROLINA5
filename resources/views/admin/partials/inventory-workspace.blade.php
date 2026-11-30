@@ -41,7 +41,10 @@ document.querySelectorAll('[data-inventory-tab]').forEach(tab=>tab.addEventListe
 document.querySelectorAll('[data-inventory-tab]').forEach(other=>other.setAttribute('aria-pressed',String(other===tab)));
 document.querySelectorAll('[data-item]').forEach(row=>row.hidden=row.dataset.category!==tab.dataset.inventoryTab);
 }));
-document.querySelectorAll('[data-item]').forEach(row=>row.addEventListener('click',()=>{item.value=row.dataset.item;item.dispatchEvent(new Event('change'));item.focus();}));
+document.querySelectorAll('[data-item]').forEach(row=>row.addEventListener('click',()=>{
+document.querySelectorAll('[data-item]').forEach(other=>other.setAttribute('aria-pressed',String(other===row)));
+item.value=row.dataset.item;item.dispatchEvent(new Event('change'));
+}));
 form.elements.action.addEventListener('change',()=>{
 const action=form.elements.action.value,room=form.querySelector('[data-movement-room]'),needs=['assign','return','register'].includes(action);
 room.hidden=!needs;room.querySelector('select').disabled=!needs;room.querySelector('select').required=needs;

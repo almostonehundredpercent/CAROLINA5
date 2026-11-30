@@ -347,3 +347,8 @@ html.dark-mode .inventory-stock-label.is-low{background:#49351d;color:#ffda9e}
 html.dark-mode .ops-page .inventory-tabs button[aria-pressed="true"]{background:#49311e;color:#ffda9e}
 @media(max-width:1100px){.ops-page .inventory-add{grid-template-columns:repeat(3,minmax(0,1fr))}.inventory-workspace{grid-template-columns:1fr}}
 @media(max-width:550px){.ops-page .inventory-add{grid-template-columns:1fr 1fr}.inventory-movement-form{grid-template-columns:1fr 1fr}.inventory-action-help{grid-column:1/-1}.inventory-movement-form>button{grid-column:1/-1}.ops-page .inventory-item-row{grid-template-columns:minmax(90px,1fr) 50px 50px;gap:8px}.inventory-stock-label{grid-column:1/-1}.inventory-item-row>span:last-child{display:none}}
+.ops-page .inventory-item-row:hover{background:#fff1df;color:#30231b;border-color:#d39851}
+.ops-page .inventory-item-row:focus-visible{background:#fff1df;color:#30231b;outline:2px solid #b76812;outline-offset:2px}
+.ops-page .inventory-item-row[aria-pressed="true"]{background:#ffebd0;color:#30231b;border-color:#bd7628}
+html.dark-mode .ops-page .inventory-item-row:hover,html.dark-mode .ops-page .inventory-item-row:focus-visible{background:#46301e;color:#fff3e3;border-color:#bc8950}
+html.dark-mode .ops-page .inventory-item-row[aria-pressed="true"]{background:#51351e;color:#fff3e3;border-color:#dda05b}
