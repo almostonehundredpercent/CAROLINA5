@@ -11,7 +11,14 @@
 .booking-calendar-views a:hover { color: var(--orange-dark); }
 .booking-calendar-views a.active { background: var(--orange); color: #fff; }
 .booking-calendar-views a:focus-visible, .booking-calendar-period-nav a:focus-visible, .booking-calendar-day:focus-visible, .booking-calendar-today:focus-visible { outline: 3px solid color-mix(in srgb, var(--orange) 45%, transparent); outline-offset: 2px; }
-.booking-calendar-periodbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
+.booking-calendar-periodbar { display: grid; grid-template-columns: minmax(70px, 1fr) auto minmax(70px, 1fr); align-items: center; gap: 8px; margin: 0 0 12px; }
+.booking-calendar-periodbar > .booking-calendar-period-nav { grid-column: 2; justify-self: center; text-align: center; }
+.booking-calendar-periodbar > .booking-calendar-today { grid-column: 3; justify-self: end; }
+@media (max-width: 480px) {
+    .booking-calendar-periodbar { grid-template-columns: 1fr; }
+    .booking-calendar-periodbar > .booking-calendar-period-nav,
+    .booking-calendar-periodbar > .booking-calendar-today { grid-column: 1; }
+}
 .booking-calendar-period-nav { display: flex; align-items: center; gap: 12px; }
 .booking-calendar-period-nav h2 { margin: 0; color: var(--ink); font: 700 1.15rem "DM Sans", sans-serif; }
 .booking-calendar-period-nav a { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid var(--line); border-radius: 9px; background: var(--admin-card); color: var(--ink); text-decoration: none; font-size: 1.5rem; line-height: 1; }
