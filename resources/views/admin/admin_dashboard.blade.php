@@ -196,11 +196,21 @@
         </section>
         <script>
         document.querySelectorAll('.metric-grid .metric-card').forEach((card, index) => {
-            const values = {{ Illuminate\Support\Js::from(collect($chartValues)->values()->all()) }};
+            const trends = {{ Illuminate\Support\Js::from($metricTrends ?? []) }};
+            const trend = trends[index];
+            const comparison = document.createElement('span');
+            comparison.className = 'metric-card-detail-cue';
+            comparison.textContent = trend?.comparison ?? 'Comparison unavailable';
+            comparison.style.color = comparison.textContent.startsWith('↓') ? '#c64435' : '#348354';
+            card.append(comparison);
+            if (!trend?.values) return;
+            const values = trend.values;
             const maximum = Math.max(1, ...values);
-            const points = values.map((value, i) => `${4 + i * 70 / Math.max(1, values.length - 1)},${48 - value / maximum * 40}`).join(' ');
+            const minimum = Math.min(0, ...values);
+            const span = Math.max(1, maximum - minimum);
+            const points = values.map((value, i) => `${4 + i * 70 / Math.max(1, values.length - 1)},${48 - (value - minimum) / span * 40}`).join(' ');
             const gradient = `metric-chart-fill-${index}`;
-            card.insertAdjacentHTML('beforeend', `<svg class="metric-sparkline" viewBox="0 0 78 56" role="img" aria-label="Booking activity over the last seven days"><title>Booking activity over the last seven days</title><defs><linearGradient id="${gradient}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".32"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><polygon points="4,56 ${points} 74,56" fill="url(#${gradient})"/><polyline points="${points}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`);
+            card.insertAdjacentHTML('beforeend', `<svg class="metric-sparkline" viewBox="0 0 78 56" role="img" aria-label="${trend.label}"><title>${trend.label}: ${values.join(', ')}</title><defs><linearGradient id="${gradient}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".32"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><polygon points="4,56 ${points} 74,56" fill="url(#${gradient})"/><polyline points="${points}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`);
         });
         </script>
         <dialog class="dashboard-detail-dialog" id="dashboard-payments-dialog" aria-labelledby="dashboard-payments-title">

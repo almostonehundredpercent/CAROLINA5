@@ -71,6 +71,13 @@ class AdminController extends Controller
             Log::warning('Admin booking activity chart query failed.', ['exception' => $exception]);
         }
 
+        $metricTrends = [];
+        try {
+            $metricTrends = \App\Support\DashboardTrends::build();
+        } catch (\Throwable $exception) {
+            Log::warning('Dashboard metric trends unavailable.', ['exception' => $exception]);
+        }
+        view()->share('metricTrends', $metricTrends);
         try {
             try {
                 $this->refreshInventory();
