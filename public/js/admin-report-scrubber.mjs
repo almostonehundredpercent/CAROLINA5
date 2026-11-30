@@ -14,6 +14,7 @@ if (region && selection && points.length) {
     let index = 0;
     let dragging = null;
     let frame = 0;
+    let lastFrameTime = null;
     let displayedX = points[0].cx.baseVal.value;
     let targetX = displayedX;
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -24,9 +25,12 @@ if (region && selection && points.length) {
         marker.setAttribute('cy', y);
     }
 
-    function animate() {
+    function animate(now) {
+        const elapsed = lastFrameTime === null ? 16 : Math.min(now - lastFrameTime, 40);
+        lastFrameTime = now;
         const delta = targetX - displayedX;
-        const x = Math.abs(delta) < .3 ? targetX : displayedX + delta * .35;
+        const ease = 1 - Math.exp(-elapsed / 110);
+        const x = Math.abs(delta) < .25 ? targetX : displayedX + delta * ease;
         const right = points.findIndex(point => point.cx.baseVal.value >= x);
         const b = points[Math.max(0, right)];
         const a = points[Math.max(0, right - 1)];
@@ -45,6 +49,7 @@ if (region && selection && points.length) {
         draw(x, x === targetX ? points[index].cy.baseVal.value :
             a.cy.baseVal.value + (b.cy.baseVal.value - a.cy.baseVal.value) * blend);
         frame = x === targetX ? 0 : requestAnimationFrame(animate);
+        if (!frame) lastFrameTime = null;
     }
 
     function select(next, glide = false) {
@@ -56,6 +61,7 @@ if (region && selection && points.length) {
         } else {
             cancelAnimationFrame(frame);
             frame = 0;
+            lastFrameTime = null;
             draw(targetX, point.cy.baseVal.value);
         }
         const label = point.querySelector('title').textContent;
