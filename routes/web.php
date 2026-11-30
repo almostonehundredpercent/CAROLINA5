@@ -169,6 +169,7 @@ Route::middleware(['auth', 'admin', 'staff.mfa'])->prefix('admin')->name('admin.
     Route::post('/rooms/{room}/price-change-requests/{change}/apply', [AdminController::class, 'applyApprovedRoomPriceChange'])->middleware('admin.permission:staff')->name('rooms.price-changes.apply');
     Route::delete('/rooms/{room}', [AdminController::class, 'archiveRoom'])->middleware('admin.permission:staff')->name('rooms.archive');
     Route::patch('/rooms/{room}/status', [AdminController::class, 'updateRoomStatus'])->middleware('admin.permission:room_operations')->name('rooms.status');
+    Route::get('/calendar', [AdminController::class, 'calendar'])->middleware('admin.permission:bookings')->name('calendar');
     Route::get('/bookings', [AdminController::class, 'bookings'])->middleware('admin.permission:bookings')->name('bookings');
     Route::get('/bookings-export.csv', [AdminController::class, 'exportBookings'])->middleware('admin.permission:exports')->name('bookings.export');
     Route::get('/bookings/{booking}', [AdminController::class, 'showBooking'])->middleware('admin.permission:bookings')->name('bookings.show');

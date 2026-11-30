@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Booking Calendar - Carolina Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/admin-booking-calendar.css') }}?v={{ filemtime(public_path('css/admin-booking-calendar.css')) }}">
+</head>
+<body class="booking-calendar-page">
+<div class="admin-shell">
+    @include('admin.partials.sidebar')
+
+    <main class="admin-main">
+        <header class="admin-topbar booking-calendar-topbar">
+            <div>
+                <p class="admin-kicker">BOOKINGS</p>
+                <h1>Booking Calendar</h1>
+                <p class="admin-subtitle">Overview of room bookings and availability.</p>
+            </div>
+        </header>
+
+        <section class="booking-calendar-toolbar panel" aria-label="Calendar controls">
+            <nav class="booking-calendar-views" aria-label="Calendar view">
+                @foreach(['month' => 'Month', 'week' => 'Week', 'day' => 'Day'] as $viewKey => $viewLabel)
+                    <a class="{{ $calendarView === $viewKey ? 'active' : '' }}" href="{{ route('admin.calendar', ['month' => $month->format('Y-m'), 'date' => $selectedDate->toDateString(), 'view' => $viewKey, 'room_id' => $selectedRoomId]) }}" @if($calendarView === $viewKey) aria-current="page" @endif>{{ $viewLabel }}</a>
+                @endforeach
+            </nav>
+
+            <form method="GET" action="{{ route('admin.calendar') }}" class="booking-calendar-room-filter">
+                <input type="hidden" name="month" value="{{ $month->format('Y-m') }}">
+                <input type="hidden" name="date" value="{{ $selectedDate->toDateString() }}">
+                <input type="hidden" name="view" value="{{ $calendarView }}">
+                <label for="booking-calendar-room">Room</label>
+                <select id="booking-calendar-room" name="room_id">
+                    <option value="">All Rooms</option>
+                    @foreach($rooms as $room)
+                        <option value="{{ $room->id }}" @selected($selectedRoomId === $room->id)>{{ $room->name }}</option>
+                    @endforeach
+                </select>
+                <button type="submit" class="booking-calendar-filter-button">Apply</button>
+            </form>
+        </section>
+
+        <div class="booking-calendar-periodbar">
+            <div class="booking-calendar-period-nav" aria-label="Calendar date navigation">
+                <a href="{{ route('admin.calendar', ['month' => $previousMonth->format('Y-m'), 'date' => $previousDate->toDateString(), 'view' => $calendarView, 'room_id' => $selectedRoomId]) }}" aria-label="Previous {{ $calendarView === 'month' ? 'month' : ($calendarView === 'week' ? 'week' : 'day') }}">‹</a>
+                <h2>{{ $periodLabel }}</h2>
+                <a href="{{ route('admin.calendar', ['month' => $nextMonth->format('Y-m'), 'date' => $nextDate->toDateString(), 'view' => $calendarView, 'room_id' => $selectedRoomId]) }}" aria-label="Next {{ $calendarView === 'month' ? 'month' : ($calendarView === 'week' ? 'week' : 'day') }}">›</a>
+            </div>
+            <a class="booking-calendar-today" href="{{ route('admin.calendar', ['month' => substr($today, 0, 7), 'date' => $today, 'view' => $calendarView, 'room_id' => $selectedRoomId]) }}">Today</a>
+        </div>
+
+        <div class="booking-calendar-layout">
+            <section class="booking-calendar-main panel" aria-label="{{ ucfirst($calendarView) }} booking calendar">
+                @if($calendarView === 'day')
+                    <div class="booking-calendar-agenda">
+                        <div class="booking-calendar-agenda-head"><span>ROOM</span><span>GUEST / STATUS</span><span>STAY SCHEDULE</span></div>
+                        @forelse($selectedBookings as $booking)
+                            @php($bookingStatus = $booking->status === 'cancelled' ? 'canceled' : $booking->status)
+                            <article class="booking-calendar-agenda-row">
+                                <strong>{{ $booking->room?->name ?? 'Room unavailable' }}</strong>
+                                <div><b>{{ $booking->guest_name ?? $booking->user?->name ?? 'Guest' }}</b><span class="calendar-status calendar-status-{{ $bookingStatus }}">{{ ucfirst($bookingStatus) }}</span></div>
+                                <span>{{ $booking->check_in->format('M j') }}{{ $booking->check_in_at ? ' · '.$booking->check_in_at->format('g:i A') : '' }} – {{ $booking->check_out->format('M j, Y') }}{{ $booking->check_out_at ? ' · '.$booking->check_out_at->format('g:i A') : '' }}</span>
+                            </article>
+                        @empty
+                            <p class="booking-calendar-empty">No bookings scheduled for this day.</p>
+                        @endforelse
+                    </div>
+                @else
+                    <div class="booking-calendar-weekdays" aria-label="Days of the week">
+                        @foreach(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as $weekday)
+                            <span>{{ $weekday }}</span>
+                        @endforeach
+                    </div>
+                    <div class="booking-calendar-grid" aria-label="{{ $periodLabel }}">
+                        @foreach($calendarDays as $day)
+                            @php
+                                $dayKey = $day->toDateString();
+                                $dayBookings = $eventsByDate[$dayKey] ?? [];
+                                $visibleEvents = $calendarView === 'month' ? 2 : 5;
+                                $dateLabel = $day->format('l, F j, Y');
+                                $dayLabel = $dayBookings ? ', '.count($dayBookings).' booking'.(count($dayBookings) === 1 ? '' : 's') : ', no bookings';
+                            @endphp
+                            <a class="booking-calendar-day {{ $calendarView === 'month' && $day->format('Y-m') !== $month->format('Y-m') ? 'is-outside-month' : '' }} {{ $dayKey === $today ? 'is-today' : '' }} {{ $dayKey === $selectedDate->toDateString() ? 'is-selected' : '' }} {{ $calendarView === 'week' ? 'is-week-view' : '' }}" href="{{ route('admin.calendar', ['month' => $day->format('Y-m'), 'date' => $dayKey, 'view' => $calendarView, 'room_id' => $selectedRoomId]) }}" aria-label="{{ $dateLabel.$dayLabel }}{{ $dayKey === $selectedDate->toDateString() ? ', selected date' : '' }}{{ $dayKey === $today ? ', today' : '' }}">
+                                <span class="booking-calendar-day-number">{{ $day->day }}</span>
+                                @foreach(array_slice($dayBookings, 0, $visibleEvents) as $booking)
+                                    @php($bookingStatus = $booking->status === 'cancelled' ? 'canceled' : $booking->status)
+                                    <span class="booking-calendar-event calendar-status-{{ $bookingStatus }}" title="{{ $booking->room?->name ?? 'Room unavailable' }} · {{ $booking->guest_name ?? $booking->user?->name ?? 'Guest' }} · {{ ucfirst($bookingStatus) }}">{{ $booking->room?->name ?? 'Room' }}</span>
+                                @endforeach
+                                @if(count($dayBookings) > $visibleEvents)
+                                    <span class="booking-calendar-more">+{{ count($dayBookings) - $visibleEvents }} more</span>
+                                @endif
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
+            </section>
+
+            <aside class="booking-calendar-sidebar">
+                <section class="booking-calendar-summary panel" aria-labelledby="booking-calendar-summary-title">
+                    <div class="booking-calendar-panel-heading"><h2 id="booking-calendar-summary-title">Booking Summary</h2><span>{{ $periodLabel }}</span></div>
+                    <div class="booking-calendar-counts">
+                        <div class="summary-confirmed"><span>Confirmed</span><strong>{{ $bookingSummary['confirmed'] }}</strong></div>
+                        <div class="summary-pending"><span>Pending</span><strong>{{ $bookingSummary['pending'] }}</strong></div>
+                        <div class="summary-canceled"><span>Canceled</span><strong>{{ $bookingSummary['cancelled'] }}</strong></div>
+                    </div>
+                </section>
+
+                @if($calendarView !== 'day')
+                    <section class="booking-calendar-day-panel panel" aria-labelledby="booking-calendar-day-title">
+                        <div class="booking-calendar-panel-heading"><h2 id="booking-calendar-day-title">Bookings on {{ $selectedDate->format('M j, Y') }}</h2><span>{{ $selectedBookings->count() }}</span></div>
+                        <div class="booking-calendar-selected-list">
+                            @forelse($selectedBookings as $booking)
+                                @php($bookingStatus = $booking->status === 'cancelled' ? 'canceled' : $booking->status)
+                                <article class="booking-calendar-selected-booking">
+                                    <div class="booking-calendar-selected-top"><strong>{{ $booking->room?->name ?? 'Room unavailable' }}</strong><span class="calendar-status calendar-status-{{ $bookingStatus }}">{{ ucfirst($bookingStatus) }}</span></div>
+                                    <b>{{ $booking->guest_name ?? $booking->user?->name ?? 'Guest' }}</b>
+                                    <small>{{ $booking->check_in->format('M j') }}{{ $booking->check_in_at ? ' · '.$booking->check_in_at->format('g:i A') : '' }} – {{ $booking->check_out->format('M j, Y') }}{{ $booking->check_out_at ? ' · '.$booking->check_out_at->format('g:i A') : '' }}</small>
+                                </article>
+                            @empty
+                                <p class="booking-calendar-empty">No bookings on this date.</p>
+                            @endforelse
+                        </div>
+                    </section>
+                @endif
+
+                <section class="booking-calendar-legend panel" aria-labelledby="booking-calendar-legend-title">
+                    <div class="booking-calendar-panel-heading"><h2 id="booking-calendar-legend-title">Legend</h2></div>
+                    <ul>
+                        <li><span class="calendar-legend-dot legend-confirmed" aria-hidden="true"></span><span><b>Confirmed</b><small>Booking approved</small></span></li>
+                        <li><span class="calendar-legend-dot legend-pending" aria-hidden="true"></span><span><b>Pending</b><small>Reservation awaiting approval</small></span></li>
+                        <li><span class="calendar-legend-dot legend-canceled" aria-hidden="true"></span><span><b>Canceled</b><small>Reservation canceled</small></span></li>
+                    </ul>
+                </section>
+            </aside>
+        </div>
+    </main>
+</div>
+</body>
+</html>

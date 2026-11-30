@@ -1181,6 +1181,130 @@ class AdminController extends Controller
         return back()->with('success', 'Room archived. Historical reservations were kept.');
     }
 
+    public function calendar(Request $request)
+    {
+        $filters = $request->validate([
+            'month' => ['nullable', 'date_format:Y-m'],
+            'date' => ['nullable', 'date_format:Y-m-d'],
+            'view' => ['nullable', Rule::in(['month', 'week', 'day'])],
+            'room_id' => ['nullable', 'integer', 'exists:rooms,id'],
+        ]);
+
+        $selectedDate = Carbon::parse($filters['date'] ?? PropertyTime::today())->startOfDay();
+        $month = Carbon::createFromFormat('!Y-m', $filters['month'] ?? $selectedDate->format('Y-m'))->startOfMonth();
+        if ($selectedDate->format('Y-m') !== $month->format('Y-m')) {
+            $selectedDate = $month->copy();
+        }
+
+        $calendarView = $filters['view'] ?? 'month';
+        $selectedRoomId = isset($filters['room_id']) ? (int) $filters['room_id'] : null;
+        $monthStart = $month->copy()->startOfMonth();
+        $monthEnd = $month->copy()->endOfMonth();
+
+        if ($calendarView === 'week') {
+            $rangeStart = $selectedDate->copy()->startOfWeek(Carbon::SUNDAY);
+            $rangeEnd = $selectedDate->copy()->endOfWeek(Carbon::SATURDAY);
+            $summaryStart = $rangeStart->copy();
+            $summaryEnd = $rangeEnd->copy();
+        } elseif ($calendarView === 'day') {
+            $rangeStart = $selectedDate->copy();
+            $rangeEnd = $selectedDate->copy();
+            $summaryStart = $selectedDate->copy();
+            $summaryEnd = $selectedDate->copy();
+        } else {
+            $rangeStart = $monthStart->copy()->startOfWeek(Carbon::SUNDAY);
+            $rangeEnd = $monthEnd->copy()->endOfWeek(Carbon::SATURDAY);
+            $summaryStart = $monthStart->copy();
+            $summaryEnd = $monthEnd->copy();
+        }
+
+        $rooms = Room::query()->orderBy('name')->get(['id', 'name']);
+        $bookings = Booking::query()
+            ->with(['room:id,name', 'user:id,name'])
+            ->where(function ($query) use ($rangeStart, $rangeEnd) {
+                $query->where(function ($active) use ($rangeStart, $rangeEnd) {
+                    $active->whereIn('status', ['pending', 'confirmed'])
+                        ->where(function ($overlap) use ($rangeStart, $rangeEnd) {
+                            $overlap->whereBetween('check_in', [$rangeStart->toDateString(), $rangeEnd->toDateString()])
+                                ->orWhere(function ($spanning) use ($rangeStart) {
+                                    $spanning->where('check_in', '<', $rangeStart->toDateString())
+                                        ->where('check_out', '>', $rangeStart->toDateString());
+                                });
+                        });
+                })->orWhere(function ($cancelled) use ($rangeStart, $rangeEnd) {
+                    $cancelled->where('status', 'cancelled')
+                        ->whereBetween('check_in', [$rangeStart->toDateString(), $rangeEnd->toDateString()]);
+                });
+            })
+            ->when($selectedRoomId, fn ($query) => $query->where('room_id', $selectedRoomId))
+            ->orderBy('check_in')
+            ->orderBy('check_in_at')
+            ->get();
+
+        $eventsByDate = [];
+        foreach ($bookings as $booking) {
+            $checkIn = $booking->check_in->copy()->startOfDay();
+            $checkOut = $booking->check_out->copy()->startOfDay();
+            $lastBookedDay = $booking->status === 'cancelled' || $checkOut->equalTo($checkIn)
+                ? $checkIn->copy()
+                : $checkOut->copy()->subDay();
+            $eventStart = $checkIn->lt($rangeStart) ? $rangeStart->copy() : $checkIn->copy();
+            $eventEnd = $lastBookedDay->gt($rangeEnd) ? $rangeEnd->copy() : $lastBookedDay->copy();
+
+            for ($eventDay = $eventStart->copy(); $eventDay->lte($eventEnd); $eventDay->addDay()) {
+                $dateKey = $eventDay->toDateString();
+                $eventsByDate[$dateKey] ??= [];
+                $eventsByDate[$dateKey][] = $booking;
+            }
+        }
+
+        $calendarDays = [];
+        for ($day = $rangeStart->copy(); $day->lte($rangeEnd); $day->addDay()) {
+            $calendarDays[] = $day->copy();
+        }
+
+        $periodBookings = $calendarView === 'day'
+            ? collect($eventsByDate[$selectedDate->toDateString()] ?? [])
+            : $bookings->filter(fn (Booking $booking) =>
+                $booking->check_in->gte($summaryStart) && $booking->check_in->lte($summaryEnd)
+            );
+        $bookingSummary = [
+            'confirmed' => $periodBookings->where('status', 'confirmed')->count(),
+            'pending' => $periodBookings->where('status', 'pending')->count(),
+            'cancelled' => $periodBookings->where('status', 'cancelled')->count(),
+        ];
+        $selectedBookings = collect($eventsByDate[$selectedDate->toDateString()] ?? [])
+            ->sortBy(fn (Booking $booking) => $booking->room?->name ?? '')
+            ->values();
+
+        if ($calendarView === 'week') {
+            $previousDate = $selectedDate->copy()->subWeek();
+            $nextDate = $selectedDate->copy()->addWeek();
+        } elseif ($calendarView === 'day') {
+            $previousDate = $selectedDate->copy()->subDay();
+            $nextDate = $selectedDate->copy()->addDay();
+        } else {
+            $previousMonth = $month->copy()->subMonthNoOverflow();
+            $nextMonth = $month->copy()->addMonthNoOverflow();
+            $previousDate = $previousMonth->copy()->day(min($selectedDate->day, $previousMonth->daysInMonth));
+            $nextDate = $nextMonth->copy()->day(min($selectedDate->day, $nextMonth->daysInMonth));
+        }
+        $previousMonth = $previousDate->copy()->startOfMonth();
+        $nextMonth = $nextDate->copy()->startOfMonth();
+        $periodLabel = match ($calendarView) {
+            'week' => $rangeStart->format('M j').' – '.$rangeEnd->format('M j, Y'),
+            'day' => $selectedDate->format('l, F j, Y'),
+            default => $month->format('F Y'),
+        };
+        $today = PropertyTime::today();
+
+        return view('admin.calendar', compact(
+            'bookingSummary', 'calendarDays', 'calendarView', 'eventsByDate',
+            'month', 'nextDate', 'nextMonth', 'periodLabel', 'previousDate', 'previousMonth',
+            'rooms', 'selectedDate', 'selectedBookings', 'selectedRoomId', 'today'
+        ));
+    }
+
     public function bookings(Request $request)
     {
         $this->refreshInventory();
