@@ -13,11 +13,51 @@ if (region && selection && points.length) {
     chart.append(marker);
     let index = 0;
     let dragging = null;
+    let frame = 0;
+    let displayedX = points[0].cx.baseVal.value;
+    let targetX = displayedX;
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-    function select(next) {
+    function draw(x, y) {
+        displayedX = x;
+        marker.setAttribute('cx', x);
+        marker.setAttribute('cy', y);
+    }
+
+    function animate() {
+        const delta = targetX - displayedX;
+        const x = Math.abs(delta) < .3 ? targetX : displayedX + delta * .35;
+        const right = points.findIndex(point => point.cx.baseVal.value >= x);
+        const b = points[Math.max(0, right)];
+        const a = points[Math.max(0, right - 1)];
+        const span = b.cx.baseVal.value - a.cx.baseVal.value;
+        const fraction = span ? (x - a.cx.baseVal.value) / span : 0;
+        let low = 0;
+        let high = 1;
+        // The chart's cubic has both control points at the segment midpoint in x.
+        for (let i = 0; i < 12; i++) {
+            const t = (low + high) / 2;
+            if (1.5 * t - 1.5 * t * t + t * t * t < fraction) low = t;
+            else high = t;
+        }
+        const t = (low + high) / 2;
+        const blend = t * t * (3 - 2 * t);
+        draw(x, x === targetX ? points[index].cy.baseVal.value :
+            a.cy.baseVal.value + (b.cy.baseVal.value - a.cy.baseVal.value) * blend);
+        frame = x === targetX ? 0 : requestAnimationFrame(animate);
+    }
+
+    function select(next, glide = false) {
         index = Math.max(0, Math.min(points.length - 1, next));
         const point = points[index];
-        for (const attr of ['cx', 'cy']) marker.setAttribute(attr, point.getAttribute(attr));
+        targetX = point.cx.baseVal.value;
+        if (glide && !reducedMotion.matches) {
+            if (!frame && displayedX !== targetX) frame = requestAnimationFrame(animate);
+        } else {
+            cancelAnimationFrame(frame);
+            frame = 0;
+            draw(targetX, point.cy.baseVal.value);
+        }
         const label = point.querySelector('title').textContent;
         if (selection.textContent !== label) selection.textContent = label;
     }
@@ -28,7 +68,7 @@ if (region && selection && points.length) {
         const x = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse()).x;
         const nearest = points.reduce((best, point, i) =>
             Math.abs(point.cx.baseVal.value - x) < Math.abs(points[best].cx.baseVal.value - x) ? i : best, 0);
-        select(nearest);
+        select(nearest, true);
     }
 
     marker.addEventListener('pointerdown', event => {
