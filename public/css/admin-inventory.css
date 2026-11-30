@@ -384,3 +384,6 @@ html.dark-mode .inventory-purchase output{background:#382d25;color:#fff0df}
 .ops-inspection-choice[data-result="missing"]:has(input:checked),.ops-inspection-choice[data-result="broken"]:has(input:checked){background:#fff0eb;border-color:#ca8c7c;color:#963729}
 html.dark-mode .ops-inspection-choice[data-result="missing"]:has(input:checked),html.dark-mode .ops-inspection-choice[data-result="broken"]:has(input:checked){background:#482923;border-color:#a25b50;color:#ffd0c5}
 .ops-detailed-check .ops-inspection-choices{flex-wrap:wrap}
+.ops-detailed-check:has(.ops-inspection-choice[data-result="missing"]){grid-template-columns:minmax(0,1fr)}
+.ops-detailed-check:has(.ops-inspection-choice[data-result="missing"]) .ops-inspection-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.ops-page .ops-detailed-check:has(.ops-inspection-choice[data-result="missing"]) .ops-inspection-choice{width:100%;min-width:0;white-space:normal}
