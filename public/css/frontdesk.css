@@ -469,7 +469,7 @@ html.dark-mode .frontdesk-page #shift-operations .today-maintenance-label.is-act
 
 /* Shared dashboard visual language; all Today actions and states stay intact. */
 .frontdesk-page .frontdesk-summary .frontdesk-attention{display:flex;flex-direction:column}
-.today-attention-activity{margin-top:auto;padding-top:22px}
+.today-attention-activity{margin-top:20px;padding-top:0}
 .today-attention-activity>.frontdesk-feature-title{padding-top:16px;border-top:1px solid var(--frontdesk-border);margin-bottom:6px}
 .today-attention-activity .frontdesk-activity-row strong{font-size:12px;line-height:1.5;overflow-wrap:anywhere}
 .today-attention-activity .frontdesk-activity-row:last-child{border-bottom:0}
