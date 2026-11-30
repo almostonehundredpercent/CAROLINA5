@@ -1906,6 +1906,11 @@ class AdminController extends Controller
             'chartLabels' => $labels,
             'chartAxisLabels' => $chartAxisLabels,
             'chartValues' => $values,
+            'paymentChartSeries' => $metric === 'payments' ? [
+                'paid' => $keys->map(fn ($key) => $paymentGroups->get($key, collect())->where('status', 'paid')->sum('amount')),
+                'refunded' => $keys->map(fn ($key) => $paymentGroups->get($key, collect())->where('status', 'refunded')->sum('amount')),
+                'net' => $values,
+            ] : [],
             'chartGrouping' => $period === 'custom' ? ($customWeeklyBuckets ? 'weekly' : 'daily') : $period,
             'bookings' => $bookings,
             'latestBookings' => $bookings->sortByDesc('created_at')->take(5)->values(),

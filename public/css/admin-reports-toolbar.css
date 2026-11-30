@@ -419,3 +419,48 @@ html.dark-mode .admin-main .report-line .booking-dot {
     .admin-main .report-export,
     .admin-main .report-booking-metrics > .report-breakdown-card { transition: none; }
 }
+
+/* Reports summary: cool surfaces and steel-blue area plots. */
+.admin-main :is(.report-booking-metrics, .report-area-card) {
+    --report-surface: #f5f7fa;
+    --report-edge: #dce3eb;
+    --report-text: #172233;
+    --report-subtle: #4e6075;
+    --report-blue: #3c6289;
+    --report-shadow: 0 2px 4px #253c5c20, inset 0 1px #ffffffb0;
+}
+html.dark-mode .admin-main :is(.report-booking-metrics, .report-area-card) {
+    --report-surface: #202b38;
+    --report-edge: #3b4a5a;
+    --report-text: #eef4fb;
+    --report-subtle: #b6c5d7;
+    --report-blue: #96bde8;
+    --report-shadow: 0 2px 5px #0004;
+}
+.admin-main .report-booking-metrics > .report-breakdown-card,
+.admin-main .report-main-card.report-area-card {
+    background: var(--report-surface) !important;
+    border: 1px solid var(--report-edge) !important;
+    border-radius: 14px;
+    box-shadow: var(--report-shadow);
+    color: var(--report-text);
+}
+.admin-main .report-booking-metrics > .report-breakdown-card { justify-content: flex-start; gap: 5px; padding: 14px; }
+.admin-main .report-booking-metrics > .report-breakdown-card:hover { border-color: var(--report-blue) !important; }
+.admin-main .report-booking-metrics > .report-breakdown-card:focus-visible { outline-color: var(--report-blue); }
+.admin-main .report-booking-metrics > .report-breakdown-card :is(small, strong) { color: var(--report-text) !important; }
+.admin-main .report-breakdown-card strong { font-size: clamp(1.2rem, 2.1vw, 2rem); line-height: 1.1; overflow-wrap: anywhere; }
+.admin-main .report-booking-metrics > .report-breakdown-card em { color: var(--report-subtle) !important; margin-top: auto; }
+.admin-main .report-mini-plot { display: block; width: 100%; height: 45px; margin-top: auto; color: var(--report-blue); }
+.admin-main .report-main-card.report-area-card { padding: clamp(12px, 1.5vw, 22px); min-width: 0; }
+.report-area-card header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.report-area-card header h2 { margin: 0; font-size: 1rem; }
+.report-area-card header span { border: 1px solid var(--report-edge); border-radius: 8px; padding: 5px 9px; color: var(--report-subtle); font-size: .75rem; }
+.report-area-scroll { overflow-x: auto; }
+.report-area-scroll:focus-visible { outline: 2px solid var(--report-blue); outline-offset: 2px; }
+.report-main-plot { display: block; width: 100%; min-width: 560px; height: auto; color: var(--report-blue); }
+.report-plot-grid { stroke: var(--report-edge); }
+.report-plot-line { fill: none; stroke: currentColor; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.report-plot-point { fill: currentColor; stroke: var(--report-surface); stroke-width: 1.5; }
+.report-plot-label { fill: var(--report-subtle); font-size: 11px; }
+.report-plot-value { fill: var(--report-text); font-size: 11px; font-weight: 700; paint-order: stroke; stroke: var(--report-surface); stroke-width: 4; stroke-linejoin: round; }
