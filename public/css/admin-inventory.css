@@ -450,3 +450,8 @@ html.dark-mode .ops-page button.inventory-restock-item:hover,html.dark-mode .ops
 .inventory-restock-breakdown dt small{display:block;margin-top:3px;font-size:.75rem}
 .inventory-restock-breakdown .inventory-restock-total{margin-top:4px;padding:14px 0;font-size:1.05rem}
 .inventory-restock-meta{margin-top:14px}
+[data-completed-work-scroll] {
+    max-height: var(--completed-work-height, none);
+    box-sizing: content-box;
+    overflow: auto;
+}

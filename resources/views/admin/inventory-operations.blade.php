@@ -120,7 +120,7 @@
         @foreach($jobsByStatus as $status => $group)
         <section id="work-table-{{ $status }}" data-work-status="{{ $status }}" style="margin-top:16px">
         <h3 id="work-status-{{ $status }}">{{ $group['label'] }} ({{ $group['jobs']->total() }})</h3>
-        <div class="ops-work-table-scroll" role="region" aria-labelledby="work-status-{{ $status }}" tabindex="0">
+        <div class="ops-work-table-scroll" @if($status === 'complete' && $group['jobs']->count() > 5) data-completed-work-scroll @endif role="region" aria-labelledby="work-status-{{ $status }}" tabindex="0">
         <table class="ops-work-table" aria-labelledby="work-status-{{ $status }}">
             <thead><tr><th scope="col">Room &amp; work</th><th scope="col">Schedule</th>@if(in_array($status, ['pending', 'in_progress'], true))<th scope="col">Countdown</th>@endif @if($status !== 'archived')<th scope="col">Action</th>@endif</tr></thead>
             <tbody>
@@ -470,4 +470,5 @@ document.addEventListener('change', (event) => {
 })();
 </script>
 @endif
+<script src="{{ asset('js/completed-work-scroll.js') }}?v={{ filemtime(public_path('js/completed-work-scroll.js')) }}" defer></script>
 </body></html>
