@@ -59,8 +59,9 @@
         .frontdesk-page .today-layout .frontdesk-metric{background:var(--frontdesk-soft)!important;min-height:0;padding:49px 16px 12px!important}
         .frontdesk-page .today-layout .frontdesk-metric-icon{top:12px;left:16px;width:28px;height:28px}
         .frontdesk-page .today-layout .frontdesk-metric strong{margin:4px 0}
-        .frontdesk-page .today-layout .frontdesk-recent-grid{display:grid}
-        .frontdesk-page .today-layout .frontdesk-recent-grid .frontdesk-payments{max-width:none;min-height:0;padding:16px!important;grid-template-rows:auto auto auto minmax(100px,1fr) auto}
+        .frontdesk-page .today-layout .frontdesk-recent-grid{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch}
+        .frontdesk-page .today-layout .frontdesk-recent-grid .frontdesk-payments{grid-area:1 / 1;aspect-ratio:auto;justify-self:stretch;align-self:stretch;max-width:none;min-width:0;min-height:0;padding:16px!important;grid-template-columns:minmax(max-content,1.1fr) minmax(0,1fr) 52px;grid-template-rows:auto auto auto minmax(100px,1fr) auto}
+        .frontdesk-page .today-layout .frontdesk-payments .frontdesk-payment-total{white-space:nowrap;font-size:clamp(1.25rem,2.25vw,2rem)}
         .frontdesk-page .today-layout .frontdesk-payments .frontdesk-feature-title{margin-bottom:2px}
         .frontdesk-page .today-layout .frontdesk-payments .today-payment-sparkline{height:104px;margin-top:0}
         .frontdesk-page .today-layout-column > :is(.frontdesk-attention,.frontdesk-status,.today-attention-activity,.frontdesk-carol){padding:14px 16px!important}
@@ -71,7 +72,7 @@
         .frontdesk-page .today-layout .frontdesk-attention>.frontdesk-primary-link{align-self:flex-start;min-height:40px}
         @media(min-width:1350px){
             .frontdesk-page .today-layout-column:nth-child(2){grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr}
-            .frontdesk-page .today-layout-column:nth-child(2)>.frontdesk-feature{align-self:stretch}
+            .frontdesk-page .today-layout-column:nth-child(2)>:is(.frontdesk-feature,.frontdesk-recent-grid){align-self:stretch}
         }
         @media(max-width:1050px){.frontdesk-page .frontdesk-summary.today-layout{grid-template-columns:minmax(0,1fr)}}
     </style>
