@@ -36,10 +36,50 @@
 <label data-movement-room hidden>Room<select name="room_id" disabled><option value="">Select room</option>@foreach($rooms as $room)<option value="{{ $room->id }}">{{ $room->name }}</option>@endforeach</select></label>
 <div class="inventory-form-actions"><button type="reset" class="inventory-clear">Clear</button><button type="submit">Save</button></div></form></section></div>
 <section class="panel ops-panel"><h2>Recent Stock Movements</h2><nav class="inventory-movement-tabs" aria-label="Movement tables">@foreach($movementGroups as $value => $caption)<a href="{{ route('admin.inventory', ['movement_type' => $value]) }}#stock-movements" @if($movementType === $value) aria-current="page" @endif>{{ $caption }}</a>@endforeach</nav><h3 class="inventory-movement-heading" id="stock-movements">{{ $movementGroups[$movementType] }}</h3><div class="ops-work-table-scroll"><table class="ops-work-table"><thead><tr><th>Date &amp; Time</th><th>Item</th><th>Action</th><th>Quantity</th><th>Room</th><th>Handled By</th></tr></thead><tbody>
-@forelse($movements as $movement)<tr><td>{{ $movement->movement_date ?? \Carbon\Carbon::parse($movement->created_at, 'UTC')->setTimezone('Asia/Manila')->format('Y-m-d') }}<br>{{ \Carbon\Carbon::parse($movement->created_at, 'UTC')->setTimezone('Asia/Manila')->format('g:i A') }}</td><td>{{ $movement->name }}</td><td>{{ $movement->reason }}</td><td>{{ $movement->stock_delta > 0 ? '+' : '' }}{{ $movement->stock_delta }}</td><td>{{ $movement->room_name ?? '—' }}</td><td>{{ $movement->handler ?? 'System' }}</td></tr>@empty<tr><td colspan="6">No stock movements yet.</td></tr>@endforelse
+@forelse($movements as $movement)
+<tr>
+    <td>{{ $movement->movement_date ?? \Carbon\Carbon::parse($movement->created_at, 'UTC')->setTimezone('Asia/Manila')->format('Y-m-d') }}<br>{{ \Carbon\Carbon::parse($movement->created_at, 'UTC')->setTimezone('Asia/Manila')->format('g:i A') }}</td>
+    <td>{{ $movement->name }}
+        @if(str_starts_with((string) $movement->reason, 'Delivery received'))
+            <button class="inventory-view-details" type="button" data-restock-details="restock-details-{{ $movement->id }}" aria-haspopup="dialog" aria-controls="restock-details-{{ $movement->id }}">View details</button>
+        @endif
+    </td>
+    <td>{{ $movement->reason }}</td>
+    <td>{{ $movement->stock_delta > 0 ? '+' : '' }}{{ $movement->stock_delta }}</td>
+    <td>{{ $movement->room_name ?? '—' }}</td>
+    <td>{{ $movement->handler ?? 'System' }}</td>
+</tr>
+@empty<tr><td colspan="6">No stock movements yet.</td></tr>@endforelse
 </tbody></table></div></section>
+@foreach($movements as $movement)
+    @if(str_starts_with((string) $movement->reason, 'Delivery received'))
+        <dialog class="inventory-restock-dialog" id="restock-details-{{ $movement->id }}" aria-labelledby="restock-title-{{ $movement->id }}">
+            <div class="inventory-restock-dialog-head">
+                <div><small>Restock details</small><h2 id="restock-title-{{ $movement->id }}">{{ $movement->name }}</h2></div>
+                <form method="dialog"><button type="submit" aria-label="Close restock details">×</button></form>
+            </div>
+            <div class="inventory-restock-dialog-body">
+                <dl class="inventory-restock-breakdown">
+                    <div><dt>Quantity received</dt><dd>{{ number_format($movement->stock_delta) }}</dd></div>
+                    <div><dt>Unit price</dt><dd>{{ $movement->unit_price !== null ? '₱'.number_format((float) $movement->unit_price, 2) : 'Not recorded' }}</dd></div>
+                    <div class="inventory-restock-total"><dt>Total cost @if($movement->unit_price !== null)<small>{{ number_format($movement->stock_delta) }} × ₱{{ number_format((float) $movement->unit_price, 2) }}</small>@endif</dt><dd>{{ $movement->total_cost !== null ? '₱'.number_format((float) $movement->total_cost, 2) : 'Not recorded' }}</dd></div>
+                </dl>
+                <dl class="inventory-restock-meta">
+                    <div><dt>Purchase source</dt><dd>{{ $movement->purchase_source ?: 'Not recorded' }}</dd></div>
+                    <div><dt>Supplier / store</dt><dd>{{ $movement->supplier ?: 'Not recorded' }}</dd></div>
+                    <div><dt>Receipt number</dt><dd>{{ $movement->receipt_number ?: 'Not recorded' }}</dd></div>
+                    <div><dt>Purchase date</dt><dd>{{ $movement->movement_date ?? \Carbon\Carbon::parse($movement->created_at, 'UTC')->setTimezone('Asia/Manila')->format('Y-m-d') }}</dd></div>
+                    <div><dt>Recorded by</dt><dd>{{ $movement->handler ?? 'System' }}</dd></div>
+                </dl>
+            </div>
+        </dialog>
+    @endif
+@endforeach
 <script>
 (() => {
+document.querySelectorAll('[data-restock-details]').forEach(button=>button.addEventListener('click',()=>{
+    document.getElementById(button.dataset.restockDetails)?.showModal();
+}));
 const form=document.querySelector('[data-movement-form]'), item=form.querySelector('[data-movement-item]');
 item.addEventListener('change',()=>{form.action=item.selectedOptions[0].dataset.url||'';});
 form.addEventListener('submit',event=>{if(!item.value)event.preventDefault();});

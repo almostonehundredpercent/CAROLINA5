@@ -4,6 +4,36 @@ use App\Models\Room;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
+test('restock history opens recorded purchase details and preserves missing legacy prices', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+    $this->actingAsStaff($admin);
+    $this->post(route('admin.inventory.store'), [
+        'name' => 'Purchase detail test item', 'category' => 'amenities', 'unit' => 'Piece',
+        'stock' => 0, 'minimum' => 0,
+    ])->assertRedirect();
+    $item = DB::table('inventory_items')->where('name', 'Purchase detail test item')->value('id');
+
+    $this->post(route('admin.inventory.move', $item), [
+        'action' => 'receive', 'amount' => 2, 'movement_date' => \App\Support\PropertyTime::today(),
+        'unit_price' => '12.50', 'purchase_source' => 'Business Funds',
+        'supplier' => 'Local market', 'receipt_number' => 'RCPT-42',
+    ])->assertRedirect()->assertSessionHasNoErrors();
+    DB::table('inventory_movements')->insert([
+        'inventory_item_id' => $item, 'user_id' => $admin->id, 'stock_delta' => 1,
+        'reason' => 'Delivery received', 'created_at' => now(),
+    ]);
+
+    $this->get(route('admin.inventory', ['movement_type' => 'restock']))->assertOk()
+        ->assertSee('View details')
+        ->assertSee('₱12.50')
+        ->assertSee('₱25.00')
+        ->assertSee('Local market')
+        ->assertSee('RCPT-42')
+        ->assertSee('Not recorded');
+    $this->get(route('admin.inventory', ['movement_type' => 'opening']))->assertOk()
+        ->assertDontSee('View details');
+});
+
 test('confirmed bookings reserve supplies, cancellations release them and check-in deducts once', function () {
     $admin = User::factory()->create(['is_admin' => true]);
     $guest = User::factory()->create();
