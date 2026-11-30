@@ -129,6 +129,14 @@
     font-size: 12px;
     font-weight: 800;
 }
+.report-breakdown-dialog .dashboard-detail-status.is-paid {
+    background: #e5f4e8;
+    color: #237a42;
+}
+.report-breakdown-dialog .dashboard-detail-status.is-refunded {
+    background: #fde9e7;
+    color: #b42318;
+}
 html.dark-mode .admin-main .report-booking-metrics > .report-breakdown-card {
     background: var(--admin-card) !important;
     box-shadow: 0 8px 22px rgba(0, 0, 0, .18);

@@ -12,7 +12,7 @@
                 <td>{{ $entry->booking?->room?->name ?? '—' }}</td>
                 <td>{{ ucfirst($entry->method ?? '—') }}</td>
                 @if($showNetImpact)
-                <td><span class="dashboard-detail-status">{{ ucfirst($entry->status) }}</span></td>
+                <td><span class="dashboard-detail-status {{ $entry->status === 'paid' ? 'is-paid' : ($entry->status === 'refunded' ? 'is-refunded' : '') }}">{{ ucfirst($entry->status) }}</span></td>
                 <td>{{ $entry->status === 'refunded' ? '−' : '+' }}₱{{ number_format((float) $entry->amount, 2) }}</td>
                 @else
                 <td>₱{{ number_format((float) $entry->amount, 2) }}</td>
