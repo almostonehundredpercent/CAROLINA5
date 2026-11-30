@@ -468,6 +468,12 @@ html.dark-mode .frontdesk-page #shift-operations .today-maintenance-label.is-act
 .frontdesk-page .today-work-countdown{display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;line-height:1.4;background:var(--frontdesk-surface)}
 
 /* Shared dashboard visual language; all Today actions and states stay intact. */
+.frontdesk-page .frontdesk-payments{position:relative;padding-right:190px!important}
+.today-payment-sparkline{position:absolute;right:24px;top:72px;width:145px;height:70px}
+.today-payment-comparison{display:block;font-size:11px;font-weight:700;margin:7px 0 10px;color:var(--frontdesk-muted)}
+.today-payment-comparison[data-direction=up]{color:#28804a}.today-payment-comparison[data-direction=down]{color:#bc3e32}
+html.dark-mode .today-payment-comparison[data-direction=up]{color:#8bd3a4}html.dark-mode .today-payment-comparison[data-direction=down]{color:#ffaaa1}
+@media(max-width:500px){.frontdesk-page .frontdesk-payments{padding-right:120px!important}.today-payment-sparkline{width:90px;right:15px}}
 .frontdesk-page .admin-main{font-family:'DM Sans',sans-serif}
 .frontdesk-page .admin-topbar h1{font-size:36px;letter-spacing:-.025em}
 .frontdesk-page .admin-main>.admin-topbar .admin-kicker,.frontdesk-page .frontdesk-feature-title .admin-kicker,.frontdesk-page .frontdesk-details-heading .admin-kicker{display:none}

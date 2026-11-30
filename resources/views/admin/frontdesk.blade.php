@@ -141,6 +141,8 @@
                 <a class="frontdesk-feature frontdesk-payments frontdesk-payment-trigger" id="payments-collected-today" href="#payments-collected-today" data-today-payments="{{ route('admin.frontdesk.payments-total') }}" data-frontdesk-payments-open aria-haspopup="dialog" aria-controls="frontdesk-payments-dialog">
                     <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">₱</span><div><p class="admin-kicker">CONFIRMED PAYMENTS</p><h2>Payments collected today</h2></div></div>
                     <strong class="frontdesk-payment-total" data-today-payments-total>{{ $todayPaymentsLabel }}</strong>
+                    <svg class="today-payment-sparkline" data-today-payment-chart viewBox="0 0 160 70" role="img" aria-label="Payments collected each hour today"></svg>
+                    <small class="today-payment-comparison" data-today-payment-comparison>Loading comparison…</small>
                     <p class="frontdesk-empty">Gross payments confirmed today, before refunds.</p>
                     <small class="frontdesk-payment-cue">View payment breakdown <span aria-hidden="true">→</span></small>
                 </a>
