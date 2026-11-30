@@ -260,11 +260,12 @@ class InventoryOperationsController extends Controller
                 ->paginate(10, ['booking_supplies.*', 'bookings.reference', 'inventory_items.name', 'rooms.name AS room_name'], 'returns_page')->withQueryString(),
             'rooms' => $admin->roomsWithDisplayStatus()->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE),
             'openWorkOrderCount' => DB::table('room_work_orders')->whereIn('status', ['pending', 'in_progress'])->count(),
-            'jobsByStatus' => collect(['pending' => 'Pending', 'in_progress' => 'In progress', 'complete' => 'Complete', 'archived' => 'Archived'])
+            'jobsByStatus' => collect(['all' => 'All', 'pending' => 'Pending', 'in_progress' => 'In progress', 'complete' => 'Complete', 'archived' => 'Archived'])
                 ->map(fn ($label, $status) => ['label' => $label, 'jobs' => DB::table('room_work_orders')
                     ->join('rooms', 'rooms.id', '=', 'room_work_orders.room_id')
-                    ->where('room_work_orders.status', $status === 'archived' ? 'complete' : $status)
-                    ->when($status === 'archived', fn ($query) => $query->whereNotNull('archived_at'), fn ($query) => $query->whereNull('archived_at'))
+                    ->when($status !== 'all', fn ($query) => $query
+                        ->where('room_work_orders.status', $status === 'archived' ? 'complete' : $status)
+                        ->when($status === 'archived', fn ($query) => $query->whereNotNull('archived_at'), fn ($query) => $query->whereNull('archived_at')))
                     ->select('room_work_orders.*', 'rooms.name AS room_name')
                     ->orderByDesc('room_work_orders.id')->paginate(15, ['*'], $status.'_work_page')->withQueryString()])]);
     }

@@ -112,7 +112,6 @@
         <fieldset class="ops-room-picker" id="work-status-picker" hidden>
             <legend>Status</legend>
             <div class="ops-work-types ops-job-type-tabs">
-                <label class="ops-work-type"><input type="radio" name="work_queue_status" value="all"> <span>All ({{ $jobsByStatus->sum(fn ($group) => $group['jobs']->total()) }})</span></label>
                 @foreach($jobsByStatus as $status => $group)
                     <label class="ops-work-type"><input type="radio" name="work_queue_status" value="{{ $status }}" aria-controls="work-table-{{ $status }}"> <span>{{ $group['label'] }} ({{ $group['jobs']->total() }})</span></label>
                 @endforeach
@@ -123,7 +122,7 @@
         <h3 id="work-status-{{ $status }}">{{ $group['label'] }} ({{ $group['jobs']->total() }})</h3>
         <div class="ops-work-table-scroll" @if($status === 'complete' && $group['jobs']->count() > 4) data-completed-work-scroll @endif role="region" aria-labelledby="work-status-{{ $status }}" tabindex="0">
         <table class="ops-work-table" aria-labelledby="work-status-{{ $status }}">
-            <thead><tr><th scope="col">Room &amp; work</th><th scope="col">Schedule</th>@if(in_array($status, ['pending', 'in_progress'], true))<th scope="col">Countdown</th>@endif @if($status !== 'archived')<th scope="col">Action</th>@endif</tr></thead>
+            <thead><tr><th scope="col">Room &amp; work</th><th scope="col">Schedule</th>@if($status === 'all')<th scope="col">Status</th>@endif @if(in_array($status, ['all', 'pending', 'in_progress'], true))<th scope="col">Countdown</th>@endif @if($status !== 'archived')<th scope="col">Action</th>@endif</tr></thead>
             <tbody>
             @forelse($group['jobs'] as $job)
                 <tr><th scope="row">{{ $job->room_name }} · {{ ucfirst($job->kind) }}
@@ -140,7 +139,10 @@
                     @else
                         No work time scheduled.
                     @endif
-                    </td>@if(in_array($status, ['pending', 'in_progress'], true))<td>
+                    </td>
+                    @php($jobStatus = $job->archived_at ? 'archived' : $job->status)
+                    @if($status === 'all')<td>{{ $jobsByStatus[$jobStatus]['label'] ?? ucfirst($jobStatus) }}</td>@endif
+                    @if(in_array($status, ['all', 'pending', 'in_progress'], true))<td>
                         @if($job->starts_at && $job->ends_at)
                             @if($job->status !== 'complete')
                                 <strong class="ops-job-timer" role="timer" data-work-window data-start="{{ $start->timestamp - $clock }}" data-end="{{ $end->timestamp - $clock }}">{{ $clock < $start->timestamp ? 'Scheduled' : ($clock < $end->timestamp ? 'Work window active' : 'Work window ended') }}</strong>
@@ -153,6 +155,10 @@
                             <form method="POST" action="{{ route('admin.room-operations.update', $job->id) }}">@csrf @method('PATCH')
                                 <button class="ops-work-action" type="submit" name="status" value="{{ $job->status === 'pending' ? 'in_progress' : 'complete' }}">{{ $job->status === 'pending' ? 'Start work' : 'End Work' }}</button>
                             </form>
+                        @elseif($jobStatus === 'complete')
+                            <form method="POST" action="{{ route('admin.room-operations.archive', $job->id) }}">@csrf @method('PATCH')
+                                <button type="submit" class="ops-link" aria-label="Archive work order {{ $job->id }}">Archive</button>
+                            </form>
                         @else — @endif
                     </td>@elseif($status === 'complete')
                     <td><form method="POST" action="{{ route('admin.room-operations.archive', $job->id) }}">@csrf @method('PATCH')
@@ -160,7 +166,7 @@
                     </form></td>
                     @endif
                 </tr>
-            @empty<tr><td colspan="{{ $status === 'archived' ? 2 : ($status === 'complete' ? 3 : 4) }}">No work orders in this group.</td></tr>@endforelse
+            @empty<tr><td colspan="{{ ['all' => 5, 'archived' => 2, 'complete' => 3][$status] ?? 4 }}">No work orders to show.</td></tr>@endforelse
             </tbody>
         </table></div>@include('admin.partials.inventory-pagination', ['pages' => $group['jobs']->fragment('work-table-'.$status)])
         </section>
@@ -174,7 +180,7 @@
                 const defaultStatus = @json($jobsByStatus['in_progress']['jobs']->total() && !$jobsByStatus['pending']['jobs']->total() ? 'in_progress' : 'pending');
                 const show = choice => {
                     choice.checked = true;
-                    tables.forEach(table => { table.hidden = choice.value !== 'all' && table.dataset.workStatus !== choice.value; });
+                    tables.forEach(table => { table.hidden = table.dataset.workStatus !== choice.value; });
                 };
                 choices.forEach(choice => choice.addEventListener('change', () => show(choice)));
                 show(hashChoice ?? choices.find(choice => choice.value === defaultStatus));
