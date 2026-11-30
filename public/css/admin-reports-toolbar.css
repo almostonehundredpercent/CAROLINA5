@@ -471,3 +471,13 @@ html.dark-mode .admin-main :is(.report-booking-metrics, .report-area-card) {
 .report-plot-point { fill: currentColor; stroke: var(--report-surface); stroke-width: 1.5; }
 .report-plot-label { fill: var(--report-subtle); font-size: 11px; }
 .report-plot-value { fill: var(--report-text); font-size: 11px; font-weight: 700; paint-order: stroke; stroke: var(--report-surface); stroke-width: 4; stroke-linejoin: round; }
+
+.admin-main .report-bottom-grid .report-table th {
+    font-size: .8125rem;
+    line-height: 1.4;
+}
+
+.admin-main .report-bottom-grid .report-table td {
+    font-size: .9375rem;
+    line-height: 1.5;
+}
