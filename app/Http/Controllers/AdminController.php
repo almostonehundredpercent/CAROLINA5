@@ -1595,7 +1595,7 @@ class AdminController extends Controller
         if ($metric === 'earnings') {
             $metric = 'payments';
         } // retain old shared links without retaining misleading wording
-        abort_unless(in_array($period, ['daily', 'weekly', 'monthly', 'yearly', 'custom'], true), 404);
+        abort_unless(in_array($period, ['today', 'daily', 'weekly', 'monthly', 'yearly', 'custom'], true), 404);
         abort_unless(in_array($metric, ['payments', 'bookings', 'guests'], true), 404);
 
         try {
@@ -1665,8 +1665,14 @@ class AdminController extends Controller
                 : $booking->created_at->toDateString());
         } else {
             [$dates, $keys, $labels] = $this->reportPeriods($period);
-            $periodStart = $dates->first();
-            $periodEnd = now()->endOfDay();
+            if ($period === 'today') {
+                $propertyToday = $dates->first()->copy();
+                $periodStart = $propertyToday->copy()->startOfDay()->setTimezone('UTC');
+                $periodEnd = $propertyToday->copy()->endOfDay()->setTimezone('UTC');
+            } else {
+                $periodStart = $dates->first();
+                $periodEnd = now()->endOfDay();
+            }
             $bookings = Booking::with(['user', 'room', 'payments'])->whereBetween('created_at', [$periodStart, $periodEnd])->get();
             $grouped = $bookings->groupBy(fn (Booking $booking) => $this->reportKey($booking->created_at, $period));
         }
@@ -1775,11 +1781,18 @@ class AdminController extends Controller
             }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
         }
 
+        $checkoutPeriodStart = $period === 'today'
+            ? Carbon::parse(PropertyTime::today(), 'UTC')->startOfDay()
+            : $periodStart;
+        $checkoutPeriodEnd = $period === 'today'
+            ? $checkoutPeriodStart->copy()->endOfDay()
+            : $periodEnd;
+
         $bookingReportMetrics = $metric === 'bookings' ? [
             'total' => $bookings->count(),
             'cancelled' => $bookings->where('status', 'cancelled')->count(),
             'roomsBooked' => $bookings->where('status', '!=', 'cancelled')->pluck('room_id')->unique()->count(),
-            'completed' => Booking::whereNotNull('checked_out_at')->whereBetween('checked_out_at', [$periodStart, $periodEnd])->count(),
+            'completed' => Booking::whereNotNull('checked_out_at')->whereBetween('checked_out_at', [$checkoutPeriodStart, $checkoutPeriodEnd])->count(),
         ] : null;
         $guestReportMetrics = $metric === 'guests' ? [
             'total' => $guestGroups->count(),
@@ -2117,6 +2130,7 @@ class AdminController extends Controller
     {
         $now = now();
         $configuration = match ($period) {
+            'today' => [1, fn (int $index) => $now->copy()->setTimezone('Asia/Manila')->startOfDay(), fn (Carbon $date) => 'Today'],
             'weekly' => [4, fn (int $index) => $now->copy()->subWeeks(3 - $index)->startOfWeek(), fn (Carbon $date) => 'Week '.$date->weekOfYear],
             'monthly' => [12, fn (int $index) => $now->copy()->subMonths(11 - $index)->startOfMonth(), fn (Carbon $date) => $date->format('M')],
             'yearly' => [5, fn (int $index) => $now->copy()->subYears(4 - $index)->startOfYear(), fn (Carbon $date) => $date->format('Y')],
@@ -2131,6 +2145,7 @@ class AdminController extends Controller
     private function reportKey(Carbon $date, string $period): string
     {
         return match ($period) {
+            'today' => $date->copy()->setTimezone('Asia/Manila')->toDateString(),
             'weekly' => $date->format('o-W'),
             'monthly' => $date->format('Y-m'),
             'yearly' => $date->format('Y'),
