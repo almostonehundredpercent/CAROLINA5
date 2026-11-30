@@ -109,7 +109,6 @@
                     @if($pendingRequests || $pastPendingBookings->isNotEmpty() || $cancellationRequests->isNotEmpty() || $earlyCheckoutRequests->isNotEmpty())
                         <button class="frontdesk-primary-link" type="button" data-frontdesk-request-dialog-open>View request details <span aria-hidden="true">→</span></button>
                     @endif
-                    @include('admin.partials.today-attention-details')
                     @if($canSeeDecisionSupport)
                         <section class="today-attention-activity" aria-label="Recent activity">
                             <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">◷</span><h2>Recent activity</h2></div>
