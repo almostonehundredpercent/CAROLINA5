@@ -472,7 +472,12 @@ html.dark-mode .frontdesk-page #shift-operations .today-maintenance-label.is-act
 .frontdesk-page .frontdesk-summary .frontdesk-status .frontdesk-status-list>div{padding:14px 0;font-size:14px}
 .frontdesk-page .frontdesk-summary .frontdesk-status .frontdesk-status-list strong{font-size:16px}
 .frontdesk-page .frontdesk-summary .frontdesk-status>.today-panel-note{margin-bottom:16px}
-.frontdesk-page .frontdesk-summary .frontdesk-payments .today-payment-sparkline{width:100%;max-height:none;height:120px;min-height:100px;flex:1;margin:12px 0}
+.frontdesk-page .frontdesk-summary .frontdesk-payments .today-payment-sparkline{width:100%;max-height:85px;height:85px;min-height:0;flex:0 0 85px;margin:20px 0}
+.frontdesk-page .frontdesk-summary .frontdesk-payments .frontdesk-feature-title h2{font-size:17px}
+.frontdesk-page .frontdesk-summary .frontdesk-payments .frontdesk-payment-total{font-size:42px}
+.frontdesk-page .frontdesk-summary .frontdesk-payments .today-payment-comparison{font-size:13px;line-height:1.5}
+.frontdesk-page .frontdesk-summary .frontdesk-payments .frontdesk-empty{font-size:13px;line-height:1.5}
+.frontdesk-page .frontdesk-summary .frontdesk-payments .frontdesk-payment-cue{font-size:13px}
 .frontdesk-page .frontdesk-summary .frontdesk-payments .frontdesk-empty{margin-bottom:14px}
 @media(min-width:1001px){.frontdesk-page .today-left-stack>.today-attention-activity,.frontdesk-page .frontdesk-summary>.frontdesk-feature-grid>.frontdesk-carol{align-self:stretch!important}}
 @media(min-width:701px) and (max-width:1000px){.frontdesk-page .today-left-stack>.today-attention-activity{grid-row:4;grid-column:1 / -1}}
