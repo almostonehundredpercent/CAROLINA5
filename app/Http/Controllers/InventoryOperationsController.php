@@ -260,10 +260,11 @@ class InventoryOperationsController extends Controller
                 ->paginate(10, ['booking_supplies.*', 'bookings.reference', 'inventory_items.name', 'rooms.name AS room_name'], 'returns_page')->withQueryString(),
             'rooms' => $admin->roomsWithDisplayStatus()->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE),
             'openWorkOrderCount' => DB::table('room_work_orders')->whereIn('status', ['pending', 'in_progress'])->count(),
-            'jobsByStatus' => collect(['pending' => 'Pending', 'in_progress' => 'In progress', 'complete' => 'Complete'])
+            'jobsByStatus' => collect(['pending' => 'Pending', 'in_progress' => 'In progress', 'complete' => 'Complete', 'archived' => 'Archived'])
                 ->map(fn ($label, $status) => ['label' => $label, 'jobs' => DB::table('room_work_orders')
                     ->join('rooms', 'rooms.id', '=', 'room_work_orders.room_id')
-                    ->where('room_work_orders.status', $status)
+                    ->where('room_work_orders.status', $status === 'archived' ? 'complete' : $status)
+                    ->when($status === 'archived', fn ($query) => $query->whereNotNull('archived_at'), fn ($query) => $query->whereNull('archived_at'))
                     ->select('room_work_orders.*', 'rooms.name AS room_name')
                     ->orderByDesc('room_work_orders.id')->paginate(15, ['*'], $status.'_work_page')->withQueryString()])]);
     }
@@ -342,6 +343,15 @@ class InventoryOperationsController extends Controller
         });
 
         return back()->with('success', 'Work order created and room block scheduled.');
+    }
+
+    public function archiveJob(Request $request, int $job)
+    {
+        abort_unless(DB::table('room_work_orders')->where('id', $job)->where('status', 'complete')
+            ->whereNull('archived_at')->update(['archived_at' => now()]), 409, 'Only completed, unarchived work can be archived.');
+        $this->audit($request, 'work_order_archived', 'Archived completed work #'.$job, $job);
+
+        return redirect(route('admin.room-operations').'#work-table-complete')->with('success', 'Work order archived.');
     }
 
     public function updateJob(Request $request, int $job)

@@ -158,6 +158,7 @@ Route::middleware(['auth', 'admin', 'staff.mfa'])->prefix('admin')->name('admin.
             Route::post('/room-operations/bookings/{booking}/supplies/{item}/return', 'returnBookingSupply')->whereNumber('item')->name('room-operations.supplies.return');
             Route::post('/room-operations', 'createJob')->name('room-operations.store');
             Route::patch('/room-operations/{job}', 'updateJob')->whereNumber('job')->name('room-operations.update');
+            Route::patch('/room-operations/{job}/archive', 'archiveJob')->whereNumber('job')->name('room-operations.archive');
         });
         Route::get('/reports/equipment', 'equipment')->middleware('admin.permission:reports')->name('reports.equipment');
     });

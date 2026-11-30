@@ -122,7 +122,7 @@
         <h3 id="work-status-{{ $status }}">{{ $group['label'] }} ({{ $group['jobs']->total() }})</h3>
         <div class="ops-work-table-scroll" role="region" aria-labelledby="work-status-{{ $status }}" tabindex="0">
         <table class="ops-work-table" aria-labelledby="work-status-{{ $status }}">
-            <thead><tr><th scope="col">Room &amp; work</th><th scope="col">Schedule</th>@unless($status === 'complete')<th scope="col">Countdown</th><th scope="col">Action</th>@endunless</tr></thead>
+            <thead><tr><th scope="col">Room &amp; work</th><th scope="col">Schedule</th>@if(in_array($status, ['pending', 'in_progress'], true))<th scope="col">Countdown</th>@endif @if($status !== 'archived')<th scope="col">Action</th>@endif</tr></thead>
             <tbody>
             @forelse($group['jobs'] as $job)
                 <tr><th scope="row">{{ $job->room_name }} · {{ ucfirst($job->kind) }}
@@ -139,7 +139,7 @@
                     @else
                         No work time scheduled.
                     @endif
-                    </td>@unless($status === 'complete')<td>
+                    </td>@if(in_array($status, ['pending', 'in_progress'], true))<td>
                         @if($job->starts_at && $job->ends_at)
                             @if($job->status !== 'complete')
                                 <strong class="ops-job-timer" role="timer" data-work-window data-start="{{ $start->timestamp - $clock }}" data-end="{{ $end->timestamp - $clock }}">{{ $clock < $start->timestamp ? 'Scheduled' : ($clock < $end->timestamp ? 'Work window active' : 'Work window ended') }}</strong>
@@ -153,9 +153,13 @@
                                 <button class="ops-work-action" type="submit" name="status" value="{{ $job->status === 'pending' ? 'in_progress' : 'complete' }}">{{ $job->status === 'pending' ? 'Start work' : 'End Work' }}</button>
                             </form>
                         @else — @endif
-                    </td>@endunless
+                    </td>@elseif($status === 'complete')
+                    <td><form method="POST" action="{{ route('admin.room-operations.archive', $job->id) }}">@csrf @method('PATCH')
+                        <button type="submit" class="ops-link" aria-label="Archive work order {{ $job->id }}">Archive</button>
+                    </form></td>
+                    @endif
                 </tr>
-            @empty<tr><td colspan="{{ $status === 'complete' ? 2 : 4 }}">No work orders in this group.</td></tr>@endforelse
+            @empty<tr><td colspan="{{ $status === 'archived' ? 2 : ($status === 'complete' ? 3 : 4) }}">No work orders in this group.</td></tr>@endforelse
             </tbody>
         </table></div>@include('admin.partials.inventory-pagination', ['pages' => $group['jobs']->fragment('work-table-'.$status)])
         </section>
