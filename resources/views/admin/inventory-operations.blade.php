@@ -291,6 +291,16 @@
                     <button class="dashboard-detail-close" type="button" data-equipment-detail-close aria-label="Close details">×</button>
                 </header>
                 <div class="dashboard-detail-body">
+                    @foreach($operationKinds as $kind => $label)
+                        <div data-equipment-detail-panel="operation-{{ $kind }}" hidden>
+                            <div class="dashboard-detail-table-wrap"><table class="dashboard-detail-table"><thead><tr><th>Room</th><th>Work order</th><th>Status</th><th>Priority</th><th>Scheduled</th><th>Created</th></tr></thead><tbody>
+                                @forelse($operationDetails->get($kind, collect()) as $order)
+                                    @php($orderLabel = $kind === 'repair' ? ($order->problem ?: ($order->notes ?: 'Repair')) : ($order->notes ?: $label))
+                                    <tr><td>{{ $order->room_name }}</td><td>{{ $orderLabel }}</td><td><span class="dashboard-detail-status">{{ ucfirst(str_replace('_', ' ', $order->status)) }}</span></td><td>{{ $order->priority ? ucfirst($order->priority) : '—' }}</td><td>@if($order->starts_at && $order->ends_at){{ \Carbon\Carbon::parse($order->starts_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, g:i A') }}–{{ \Carbon\Carbon::parse($order->ends_at, 'UTC')->setTimezone('Asia/Manila')->format('g:i A') }}@elseif($order->starts_at){{ \Carbon\Carbon::parse($order->starts_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y g:i A') }}@else Not scheduled @endif</td><td>{{ \Carbon\Carbon::parse($order->created_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y g:i A') }}</td></tr>
+                                @empty<tr><td colspan="6">No {{ strtolower($label) }} work orders were created in this period.</td></tr>@endforelse
+                            </tbody></table></div>
+                        </div>
+                    @endforeach
                     <div data-equipment-detail-panel="low-stock" hidden>
                         <div class="dashboard-detail-table-wrap"><table class="dashboard-detail-table"><thead><tr><th>Item</th><th>Category</th><th>In stock</th><th>Restock at</th><th>Short by</th></tr></thead><tbody>
                             @forelse($lowStockDetails as $item)
@@ -328,7 +338,7 @@
                 <div class="report-table-wrap"><table class="report-table"><thead><tr><th>Operation</th><th>Completed</th><th>Pending</th></tr></thead><tbody>
                     @foreach($operationKinds as $kind => $label)
                         @php($summary = $operationsSummary->get($kind))
-                        <tr><th scope="row">{{ $label }}</th><td>{{ (int) ($summary->completed ?? 0) }}</td><td>{{ (int) ($summary->pending ?? 0) }}</td></tr>
+                        <tr data-equipment-operation-row><th scope="row"><button type="button" class="equipment-operation-trigger" data-equipment-detail-open="operation-{{ $kind }}" data-equipment-detail-title="{{ $label }} work orders" aria-haspopup="dialog" aria-controls="equipment-operations-details"><span>{{ $label }}</span><small>View details →</small></button></th><td>{{ (int) ($summary->completed ?? 0) }}</td><td>{{ (int) ($summary->pending ?? 0) }}</td></tr>
                     @endforeach
                 </tbody></table></div>
                 <p class="equipment-report-note">Pending includes work orders still in progress.</p>
@@ -407,6 +417,13 @@ document.addEventListener('change', (event) => {
             heading.textContent = trigger.dataset.equipmentDetailTitle || 'Details';
             lastTrigger = trigger;
             dialog.showModal();
+        });
+    });
+
+    document.querySelectorAll('[data-equipment-operation-row]').forEach((row) => {
+        row.addEventListener('click', (event) => {
+            if (event.target instanceof Element && event.target.closest('button')) return;
+            row.querySelector('[data-equipment-detail-open]')?.click();
         });
     });
 

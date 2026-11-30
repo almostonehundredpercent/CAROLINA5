@@ -177,16 +177,18 @@
     font-weight: 800;
     cursor: pointer;
 }
-.equipment-report-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin: 0 0 14px; }
+.equipment-report-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0 0 20px; }
 .equipment-report-kpis > .equipment-report-kpi-button {
-    display: grid;
+    display: flex;
     min-width: 0;
-    min-height: 112px;
-    align-content: center;
-    gap: 6px;
-    padding: 16px;
+    min-height: 142px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 7px;
+    padding: 18px;
     border: 1px solid var(--line);
-    border-radius: 16px;
+    border-radius: 18px;
     background: var(--admin-card);
     box-shadow: 0 8px 22px rgba(44, 31, 20, .045);
     color: var(--ink);
@@ -199,13 +201,37 @@
     color: var(--ink);
 }
 .equipment-report-kpis > .equipment-report-kpi-button:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
-.equipment-report-kpis small { color: var(--muted); font-size: 11px; font-weight: 700; }
-.equipment-report-kpis strong { color: var(--ink); font-size: 25px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.equipment-report-kpis small { color: var(--muted); font-size: 10px; font-weight: 700; }
+.equipment-report-kpis strong { margin: 0; color: var(--ink); font-size: 32px; line-height: 1.15; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 .equipment-report-kpis em { color: var(--muted); font-size: 10px; font-style: normal; }
-.equipment-report-kpi-cue { color: var(--orange-dark); font-size: 11px; font-weight: 800; }
+.equipment-report-kpi-cue { margin-top: 2px; color: var(--orange-dark); font-size: 12px; font-weight: 800; }
 .equipment-detail-dialog { width: min(1000px, calc(100% - 32px)); }
 .equipment-detail-dialog .dashboard-detail-body > [hidden] { display: none; }
 .equipment-detail-dialog .dashboard-detail-table td small { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+.equipment-report-summary .equipment-operation-trigger {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 3px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: left;
+    text-transform: none;
+    letter-spacing: normal;
+    cursor: pointer;
+}
+.equipment-report-summary .equipment-operation-trigger:hover { background: transparent; color: var(--ink); }
+.equipment-report-summary .equipment-operation-trigger:focus-visible { outline: 2px solid var(--orange); outline-offset: 1px; }
+.equipment-report-summary .equipment-operation-trigger small { color: var(--orange-dark); font-size: 10px; font-weight: 800; }
+.equipment-report-summary .equipment-operation-trigger:hover small { text-decoration: underline; text-underline-offset: 2px; }
 .equipment-report-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
 .equipment-report-summary-grid > .panel { min-width: 0; margin: 0; padding: 18px; }
 .equipment-report-summary .panel-heading { margin-bottom: 10px; }
@@ -221,6 +247,7 @@
 .equipment-report-activities .report-table th { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
 .equipment-report-summary .report-table tbody tr:last-child > *,
 .equipment-report-activities .report-table tbody tr:last-child > * { border-bottom: 0; }
+.equipment-report-summary .report-table tbody tr[data-equipment-operation-row] { cursor: pointer; }
 .equipment-report-summary .report-table td:last-child,
 .equipment-report-summary .report-table thead th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
 .equipment-report-summary .report-table tbody th { color: var(--ink); text-align: left; text-transform: none; letter-spacing: 0; }
@@ -233,11 +260,10 @@ html.dark-mode .equipment-report-status.is-complete { background: #203b2a; color
 html.dark-mode .equipment-report-status.is-in_progress,
 html.dark-mode .equipment-report-status.is-pending { background: #49371e; color: #ffd086; }
 .equipment-report-activities .report-table td { vertical-align: middle; }
-@media (max-width: 900px) {
-    .equipment-report-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 @media (max-width: 700px) {
     .admin-main .equipment-report-toolbar { align-items: stretch; flex-direction: column; }
+    .equipment-report-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .equipment-report-kpis > .equipment-report-kpi-button { min-height: 118px; padding: 15px; }
     .equipment-report-summary-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) {
@@ -246,7 +272,6 @@ html.dark-mode .equipment-report-status.is-pending { background: #49371e; color:
     .equipment-report-period select { width: 100%; }
     .equipment-report-period > span { align-self: center; flex: 1 1 auto; }
     .equipment-report-period button { flex: 0 0 auto; }
-    .equipment-report-kpis > .equipment-report-kpi-button { min-height: 100px; padding: 13px; }
     .equipment-report-activities .report-table { min-width: 610px; }
 }
 

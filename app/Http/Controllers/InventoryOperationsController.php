@@ -393,6 +393,13 @@ class InventoryOperationsController extends Controller
             ->groupBy('kind')
             ->get()
             ->keyBy('kind');
+        $operationDetails = DB::table('room_work_orders')
+            ->join('rooms', 'rooms.id', '=', 'room_work_orders.room_id')
+            ->whereBetween('room_work_orders.created_at', [$periodStartUtc, $periodEndUtc])
+            ->orderByDesc('room_work_orders.created_at')
+            ->orderByDesc('room_work_orders.id')
+            ->get(['room_work_orders.id', 'room_work_orders.kind', 'room_work_orders.status', 'room_work_orders.notes', 'room_work_orders.problem', 'room_work_orders.priority', 'room_work_orders.starts_at', 'room_work_orders.ends_at', 'room_work_orders.created_at', 'rooms.name AS room_name'])
+            ->groupBy('kind');
         $cleaningTasksQuery = DB::table('room_work_orders')->where('room_work_orders.kind', 'cleaning')
             ->whereBetween('room_work_orders.created_at', [$periodStartUtc, $periodEndUtc]);
         $cleaningTasks = (clone $cleaningTasksQuery)->count();
@@ -478,6 +485,7 @@ class InventoryOperationsController extends Controller
             'periodLabel' => $periodLabel,
             'operationKinds' => $operationKinds,
             'operationsSummary' => $operationsSummary,
+            'operationDetails' => $operationDetails,
             'cleaningTasks' => $cleaningTasks,
             'cleaningTaskDetails' => $cleaningTaskDetails,
             'openRepairs' => $openRepairs,
