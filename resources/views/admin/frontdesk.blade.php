@@ -364,6 +364,9 @@
                                         @csrf<input type="hidden" name="action" value="check_in"><button class="status-select confirmed">Check in</button>
                                     </form>
                                 @endif
+                                @if(\App\Support\FinancialSummary::forBooking($booking)['outstanding'] > 0)
+                                    <button class="status-select" type="button" data-frontdesk-booking-details="{{ route('admin.bookings.show', ['booking' => $booking, 'from' => 'today']) }}" data-booking-reference="{{ $booking->reference }}" data-booking-details-target="record-payment" aria-haspopup="dialog" aria-controls="frontdesk-booking-dialog">Record payment</button>
+                                @endif
                             </div>
                         </td></tr>
                     @empty

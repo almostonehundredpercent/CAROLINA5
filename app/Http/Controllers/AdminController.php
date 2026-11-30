@@ -873,7 +873,7 @@ class AdminController extends Controller
         $pastPendingBookings = $pendingBookingRecords->reject($isCurrentStay)->values();
 
         return view('admin.frontdesk', [
-            'arrivals' => Booking::with(['user', 'room'])->where('status', 'confirmed')->whereDate('check_in', $today)->whereNull('checked_in_at')->get(),
+            'arrivals' => Booking::with(['user', 'room', 'payments'])->where('status', 'confirmed')->whereDate('check_in', $today)->whereNull('checked_in_at')->get(),
             'activeStays' => Booking::with(['user', 'room', 'payments'])->whereNotNull('checked_in_at')->whereNull('checked_out_at')->get(),
             'earlyCheckoutRequests' => Booking::with(['user', 'room', 'payments'])->where('early_checkout_status', 'requested')->whereNull('checked_out_at')->orderBy('early_checkout_requested_at')->get(),
             'cancellationRequests' => Booking::with(['user', 'room'])->where('cancellation_request_status', 'requested')->where('status', '!=', 'cancelled')->whereNull('checked_in_at')->whereNull('checked_out_at')->orderBy('cancellation_requested_at')->get(),

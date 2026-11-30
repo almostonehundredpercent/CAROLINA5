@@ -7,7 +7,7 @@
     @else
         <p class="booking-note">Outstanding balance: ₱{{ number_format($financial['outstanding'], 2) }}. Record each cash or GCash amount received at the property.</p>
     @endif
-    <form method="POST" action="{{ route('admin.bookings.payment', $booking) }}" class="detail-payment-form">
+    <form id="record-payment" method="POST" action="{{ route('admin.bookings.payment', $booking) }}" class="detail-payment-form">
         @csrf @method('PATCH')
         <label>Payment method<select name="payment_method" required><option value="cash">Cash</option><option value="gcash">GCash received at property</option></select></label>
         <label>Amount received<input type="number" name="amount" min="0.01" max="{{ number_format($financial['outstanding'], 2, '.', '') }}" step="0.01" value="{{ number_format($minimumDue, 2, '.', '') }}" required></label>
