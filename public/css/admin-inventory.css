@@ -251,12 +251,30 @@ html.dark-mode .ops-checkup-form .ops-checkup-toggle:has(input:checked){backgrou
 @media(max-width:700px){.ops-page .ops-checkup-form{grid-template-columns:1fr}.ops-checkup-form > label,.ops-page .ops-checkup-form > button{grid-column:1!important}}
 .ops-page .ops-back-operations{gap:10px;min-height:48px;padding:11px 16px;font-size:.95rem}
 .ops-back-operations svg{flex:none}
-.ops-detailed-checks{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:12px;align-items:start}
-.ops-detailed-checks fieldset{min-width:0;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
-.ops-detailed-checks legend{padding:0 6px;font-size:1rem;font-weight:750}
-.ops-detailed-check{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 8px;padding:9px 0;border-bottom:1px solid var(--line)}
-.ops-detailed-check:last-child{border-bottom:0}
-.ops-inspection-choices{display:flex;flex-wrap:wrap;gap:6px}
+.ops-detailed-checks{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.ops-detail-group{min-width:0;margin:0;padding:0;border:1px solid var(--line);border-radius:10px}
+.ops-detail-group legend{margin-left:10px;padding:0 8px;font-size:1rem;font-weight:750}
+.ops-detail-scroll{max-width:100%;overflow-x:auto;border-radius:9px}
+.ops-detail-scroll:focus-visible{outline:2px solid #c97900;outline-offset:2px}
+.ops-page .ops-detail-scroll-hint{display:none;margin:0;padding:5px 14px 8px;color:var(--muted);font-size:.75rem}
+@media(max-width:800px){.ops-page .ops-detail-scroll-hint{display:block}}
+.ops-detail-table{width:100%;min-width:700px;border-collapse:collapse;table-layout:fixed;font-size:.875rem}
+.ops-detail-table :is(th,td){padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.ops-detail-table thead th{background:#f4ede5;color:#68503f;font-size:.72rem;font-weight:750;text-align:center;text-transform:uppercase;letter-spacing:.04em}
+.ops-detail-table thead th:first-child,.ops-detail-table tbody th{text-align:left}
+.ops-detail-table th:first-child{width:25%}
+.ops-detail-table th:last-child{width:28%;text-align:left}
+.ops-detail-table tbody th{font-weight:700}
+.ops-detail-table thead th:first-child{position:sticky;left:0;z-index:2}
+.ops-detail-table tbody th{position:sticky;left:0;z-index:1;background:#f8f3ee}
+.ops-detail-table tbody td:not(:last-child){text-align:center}
+.ops-detail-table tbody tr:last-child>*{border-bottom:0}
+.ops-detail-table tbody tr:hover{background:#fff8ef}
+.ops-detail-table tbody tr:hover th{background:#fff1df}
+html.dark-mode .ops-detail-table thead th{background:#382a20;color:#f1d7bd}
+html.dark-mode .ops-detail-table tbody th{background:#30251d}
+html.dark-mode .ops-detail-table tbody tr:hover{background:#30241c}
+html.dark-mode .ops-detail-table tbody tr:hover th{background:#49311e}
 .ops-page .ops-inspection-choice{display:flex;align-items:center;gap:6px;min-height:36px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;box-sizing:border-box;cursor:pointer;font-size:.76rem;white-space:nowrap}
 .ops-page .ops-inspection-choice input{width:18px;height:18px;min-height:18px;margin:0;padding:0;flex:none;accent-color:#287043}
 .ops-inspection-choice:has(input:checked){background:#e9f4ec;border-color:#6f9e7b;color:#245d35}
@@ -284,14 +302,12 @@ html.dark-mode .ops-inspection-choice[data-result="na"]:has(input:checked){backg
 .ops-page .ops-issue-checklist .ops-inspection-choice input{width:20px;height:20px;min-height:20px}
 .ops-page .ops-issue-checklist .ops-resupply-quantity{font-size:.82rem}
 .ops-page .ops-issue-checklist .ops-resupply-quantity select{min-height:44px;font-size:.95rem}
-.ops-page .ops-detailed-check .ops-inspection-choice{min-height:42px;padding:8px 10px;font-size:.85rem;gap:8px}
-.ops-page .ops-detailed-check .ops-inspection-choice input{width:21px;height:21px;min-height:21px}
-.ops-page .ops-item-notes summary{padding:4px 0;font-size:.8rem;font-weight:600;color:var(--muted);min-height:28px;box-sizing:border-box}
-.ops-detailed-check .ops-item-notes{grid-column:1/-1}
-.ops-detailed-check .ops-inspection-choices{justify-content:flex-end}
+.ops-page .ops-detail-table .ops-inspection-choice{display:inline-flex;align-items:center;justify-content:center;width:38px;min-height:38px;padding:0}
+.ops-page .ops-detail-table .ops-inspection-choice input{width:20px;height:20px;min-height:20px}
+.ops-page .ops-detail-table .ops-item-notes summary{min-height:36px;padding:7px 0;font-size:.78rem;font-weight:600;color:var(--muted);box-sizing:border-box}
+.ops-page .ops-detail-table .ops-item-notes input{width:100%;min-height:38px;margin:4px 0 0;padding:7px 9px}
 .ops-page .ops-checkup-form{gap:12px;margin:12px 0}
 .ops-issue-checklist{align-self:start}
-@media(max-width:1200px){.ops-detailed-check{grid-template-columns:1fr}.ops-detailed-check .ops-inspection-choices{justify-content:flex-start}}
 .ops-item-notes[open] summary{margin-bottom:5px}
 .ops-item-notes input{margin-bottom:3px}
 .ops-issue-checklist[data-issue-type="findings"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -383,10 +399,6 @@ html.dark-mode .inventory-purchase h3{color:#ffda9e}
 html.dark-mode .inventory-purchase output{background:#382d25;color:#fff0df}
 .ops-inspection-choice[data-result="missing"]:has(input:checked),.ops-inspection-choice[data-result="broken"]:has(input:checked){background:#fff0eb;border-color:#ca8c7c;color:#963729}
 html.dark-mode .ops-inspection-choice[data-result="missing"]:has(input:checked),html.dark-mode .ops-inspection-choice[data-result="broken"]:has(input:checked){background:#482923;border-color:#a25b50;color:#ffd0c5}
-.ops-detailed-check .ops-inspection-choices{flex-wrap:wrap}
-.ops-detailed-check:has(.ops-inspection-choice[data-result="missing"]){grid-template-columns:minmax(0,1fr)}
-.ops-detailed-check:has(.ops-inspection-choice[data-result="missing"]) .ops-inspection-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-.ops-page .ops-detailed-check:has(.ops-inspection-choice[data-result="missing"]) .ops-inspection-choice{width:100%;min-width:0;white-space:normal}
 .ops-page[data-section="equipment"]{align-content:start;grid-auto-rows:max-content}
 .ops-page[data-section="equipment"]{display:block}
 .ops-page[data-section="equipment"] > .report-type-tabs{margin:0 0 14px}

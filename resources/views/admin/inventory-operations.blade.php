@@ -36,24 +36,28 @@
                     @elseif($checkup->due_at->lte(\App\Support\PropertyTime::now())) <strong>Overdue — checkup not completed.</strong>@endif
                 </p>
                 @if(!$checkup->completed_at)
-                    <p>Record item counts below. Note anything that needs repair or replenishment, and confirm only work that was done.</p>
+                    <p>Review each item by category. Mark its status, add notes if needed, and confirm only work that was done.</p>
                     <form class="ops-form ops-checkup-form" method="POST" action="{{ route('admin.room-operations.checkups.update', $checkup) }}">@csrf @method('PATCH')
                         <div class="ops-detailed-checks">
                         @foreach(\App\Models\CheckoutRoomCheckup::CHECKS as $group => $checks)
-                            <fieldset><legend>{{ $group }}</legend>
-                            @foreach($checks as $key => $label)
-                                <div class="ops-detailed-check"><strong>{{ $label }}</strong>
-                                    <div class="ops-inspection-choices" role="group" aria-label="{{ $label }} status">
-                                        @foreach(array_merge(['checked' => 'Checked', 'attention' => 'Needs attention'], $group !== 'Cleaning' ? ['missing' => 'Missing', 'broken' => 'Broken'] : []) as $value => $caption)
-                                            <label class="ops-inspection-choice" data-result="{{ $value }}"><input type="checkbox" name="details[{{ $key }}][status]" value="{{ $value }}" @checked(old("details.$key.status", $checkup->details[$key]['status'] ?? '') === $value)><span>{{ $caption }}</span></label>
-                                        @endforeach
-                                    </div>
-                                    <details class="ops-item-notes" @if(old("details.$key.notes", $checkup->details[$key]['notes'] ?? '')) open @endif>
-                                        <summary>Add notes (optional)</summary>
-                                        <input name="details[{{ $key }}][notes]" aria-label="{{ $label }} notes" placeholder="Describe the issue or comment" maxlength="500" value="{{ old("details.$key.notes", $checkup->details[$key]['notes'] ?? '') }}">
-                                    </details>
+                            @php($choices = ['checked' => 'Checked', 'attention' => 'Needs attention'] + ($group === 'Supplies' ? ['missing' => 'Missing', 'broken' => 'Broken'] : []))
+                            <fieldset class="ops-detail-group"><legend>{{ $group }}</legend>
+                                <p class="ops-detail-scroll-hint">Scroll sideways to see every status and notes.</p>
+                                <div class="ops-detail-scroll" role="region" aria-label="{{ $group }} checkup" tabindex="0">
+                                    <table class="ops-detail-table"><thead><tr><th scope="col">Item</th>@foreach($choices as $caption)<th scope="col">{{ $caption }}</th>@endforeach<th scope="col">Notes</th></tr></thead><tbody>
+                                    @foreach($checks as $key => $label)
+                                        <tr class="ops-detail-row"><th scope="row">{{ $label }}</th>
+                                            @foreach($choices as $value => $caption)
+                                                <td><label class="ops-inspection-choice" data-result="{{ $value }}"><input type="checkbox" name="details[{{ $key }}][status]" value="{{ $value }}" aria-label="{{ $label }}: {{ $caption }}" @checked(old("details.$key.status", $checkup->details[$key]['status'] ?? '') === $value)></label></td>
+                                            @endforeach
+                                            <td><details class="ops-item-notes" @if(old("details.$key.notes", $checkup->details[$key]['notes'] ?? '')) open @endif>
+                                                <summary>Add notes (optional)</summary>
+                                                <input name="details[{{ $key }}][notes]" aria-label="{{ $label }} notes" placeholder="Describe the issue or comment" maxlength="500" value="{{ old("details.$key.notes", $checkup->details[$key]['notes'] ?? '') }}">
+                                            </details></td>
+                                        </tr>
+                                    @endforeach
+                                    </tbody></table>
                                 </div>
-                            @endforeach
                             </fieldset>
                         @endforeach
                         </div>
@@ -286,8 +290,8 @@ document.addEventListener('change', (event) => {
         picker.querySelector('summary').focus();
         return;
     }
-    if (!input.matches('.ops-inspection-choice input') || !input.checked) return;
-    input.closest('.ops-inspection-choices').querySelectorAll('input').forEach(other => {
+    if (!input.matches('.ops-detail-row .ops-inspection-choice input') || !input.checked) return;
+    input.closest('.ops-detail-row').querySelectorAll('.ops-inspection-choice input').forEach(other => {
         if (other !== input) other.checked = false;
     });
 });
