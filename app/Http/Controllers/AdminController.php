@@ -794,7 +794,26 @@ class AdminController extends Controller
 
     public function todayPayments()
     {
-        return response()->json(['total' => $this->todayPaymentsLabel()])->header('Cache-Control', 'no-store');
+        $start = now('Asia/Manila')->startOfDay();
+        $payments = Payment::with(['booking.room', 'booking.user'])
+            ->where('status', 'paid')
+            ->where('paid_at', '>=', $start->copy()->utc())
+            ->where('paid_at', '<', $start->copy()->addDay()->utc())
+            ->orderBy('paid_at')
+            ->orderBy('id')
+            ->get();
+
+        return response()->json([
+            'total' => '₱'.number_format((float) $payments->sum('amount'), 2),
+            'payments' => $payments->map(fn (Payment $payment) => [
+                'time' => $payment->paid_at?->setTimezone('Asia/Manila')->format('g:i A') ?? '—',
+                'reference' => $payment->booking?->reference ?? '—',
+                'guest' => $payment->booking?->guest_name ?? $payment->booking?->user?->name ?? 'Guest',
+                'room' => $payment->booking?->room?->name ?? '—',
+                'method' => strtolower((string) $payment->method) === 'gcash' ? 'GCash' : ucfirst($payment->method ?? '—'),
+                'amount' => number_format((float) $payment->amount, 2),
+            ])->values(),
+        ])->header('Cache-Control', 'no-store');
     }
 
     private function todayPaymentsLabel(): string

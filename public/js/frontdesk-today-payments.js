@@ -2,21 +2,95 @@
     const card = document.querySelector('[data-today-payments]');
     const total = card?.querySelector('[data-today-payments-total]');
     if (!total) return;
+    const dialog = document.getElementById('frontdesk-payments-dialog');
+    const content = dialog?.querySelector('[data-frontdesk-payments-content]');
+    const close = dialog?.querySelector('[data-frontdesk-payments-close]');
     let pending = false;
-    async function refresh() {
-        if (document.hidden || pending) return;
+
+    function cell(tag, value) {
+        const element = document.createElement(tag);
+        element.textContent = value;
+        return element;
+    }
+
+    function renderBreakdown(data) {
+        if (typeof data.total === 'string' && total.textContent !== data.total) total.textContent = data.total;
+        if (!content || !Array.isArray(data.payments)) return;
+
+        content.replaceChildren();
+        const summary = document.createElement('div');
+        summary.className = 'dashboard-detail-metrics';
+        for (const [label, value] of [['Transactions', String(data.payments.length)], ['Gross collected', data.total]]) {
+            const metric = document.createElement('div');
+            metric.append(cell('small', label), cell('strong', value));
+            summary.append(metric);
+        }
+        content.append(summary);
+
+        const section = document.createElement('section');
+        section.className = 'dashboard-detail-section';
+        section.append(cell('h3', 'Payment entries'));
+        if (data.payments.length === 0) {
+            const empty = cell('p', 'No payments have been confirmed today.');
+            empty.className = 'dashboard-detail-empty';
+            section.append(empty);
+            content.append(section);
+            return;
+        }
+
+        const wrap = document.createElement('div');
+        wrap.className = 'dashboard-detail-table-wrap';
+        wrap.setAttribute('role', 'region');
+        wrap.setAttribute('aria-label', 'Payments collected today');
+        wrap.tabIndex = 0;
+        const table = document.createElement('table');
+        table.className = 'dashboard-detail-table';
+        const head = document.createElement('thead');
+        const headingRow = document.createElement('tr');
+        for (const label of ['Time', 'Guest / reference', 'Room', 'Method', 'Amount']) headingRow.append(cell('th', label));
+        head.append(headingRow);
+        const body = document.createElement('tbody');
+        for (const payment of data.payments) {
+            const row = document.createElement('tr');
+            row.append(cell('td', payment.time));
+            const guestCell = document.createElement('td');
+            guestCell.append(cell('strong', payment.guest), cell('small', payment.reference));
+            row.append(guestCell, cell('td', payment.room), cell('td', payment.method), cell('td', `₱${payment.amount}`));
+            body.append(row);
+        }
+        table.append(head, body);
+        wrap.append(table);
+        section.append(wrap);
+        content.append(section);
+    }
+
+    async function refresh(force = false) {
+        if ((!force && document.hidden) || pending) return;
         pending = true;
         try {
             const response = await fetch(card.dataset.todayPayments, { headers: { Accept: 'application/json' }, cache: 'no-store', signal: AbortSignal.timeout(8000) });
-            if (!response.ok || response.redirected) return;
+            if (!response.ok || response.redirected) throw new Error('Payment details could not be loaded.');
             const data = await response.json();
-            if (typeof data.total === 'string' && total.textContent !== data.total) total.textContent = data.total;
+            renderBreakdown(data);
         } catch {
-            // Keep the last confirmed total on a transient network error.
+            if (content && dialog?.open) content.textContent = 'Payment details could not be loaded. Try again.';
         } finally {
             pending = false;
         }
     }
+
+    card.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !dialog) return;
+        event.preventDefault();
+        dialog.showModal();
+        if (content) content.textContent = 'Loading payment breakdown…';
+        refresh(true);
+    });
+    close?.addEventListener('click', () => dialog.close());
+    dialog?.addEventListener('click', event => {
+        if (event.target === dialog) dialog.close();
+    });
+    dialog?.addEventListener('close', () => card.focus({ preventScroll: true }));
     setInterval(refresh, 10000);
     document.addEventListener('visibilitychange', refresh);
     window.addEventListener('pageshow', refresh);
