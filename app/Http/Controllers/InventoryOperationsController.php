@@ -155,7 +155,7 @@ class InventoryOperationsController extends Controller
             'resupply' => 'nullable|array|max:4', 'resupply.*' => 'string|in:Towels,Hygiene kits,Bottled water,Tissue',
             'resupply_quantities' => 'nullable|array:Towels,Hygiene kits,Bottled water,Tissue', 'resupply_quantities.*' => 'required|integer|min:0|max:'.(int) $checkup->room->guests,
             'cleaned' => 'nullable|boolean', 'items_checked' => 'nullable|boolean', 'supplies_checked' => 'nullable|boolean',
-            'details' => 'required|array', 'details.*.status' => 'nullable|in:checked,attention',
+            'details' => 'required|array', 'details.*.status' => 'nullable|in:checked,attention,missing,broken',
             'details.*.notes' => 'nullable|string|max:500', 'mode' => 'required|in:save,complete']);
         $status = array_fill_keys(['cleaned', 'items_checked', 'supplies_checked'], false);
         foreach ($status as $key => $value) {
@@ -178,7 +178,7 @@ class InventoryOperationsController extends Controller
                 $choice = $data['details'][$key]['status'] ?? null;
                 if ($choice !== 'checked') {
                     $groupOk = false;
-                    $unresolved[] = $label.($choice === 'attention' ? ' (needs attention)' : ' (not checked)');
+                    $unresolved[] = $label.' ('.match ($choice) { 'attention' => 'needs attention', 'missing' => 'missing', 'broken' => 'broken', default => 'not checked' }.')';
                 }
             }
             $status[array_keys($status)[$index]] = $groupOk;

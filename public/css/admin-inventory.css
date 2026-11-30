@@ -381,3 +381,6 @@ html.dark-mode .ops-page .inventory-form-actions .inventory-clear:hover{backgrou
 .ops-page .inventory-action-help{font-size:.8rem;padding:10px 12px}
 html.dark-mode .inventory-purchase h3{color:#ffda9e}
 html.dark-mode .inventory-purchase output{background:#382d25;color:#fff0df}
+.ops-inspection-choice[data-result="missing"]:has(input:checked),.ops-inspection-choice[data-result="broken"]:has(input:checked){background:#fff0eb;border-color:#ca8c7c;color:#963729}
+html.dark-mode .ops-inspection-choice[data-result="missing"]:has(input:checked),html.dark-mode .ops-inspection-choice[data-result="broken"]:has(input:checked){background:#482923;border-color:#a25b50;color:#ffd0c5}
+.ops-detailed-check .ops-inspection-choices{flex-wrap:wrap}

@@ -34,7 +34,7 @@
                             @foreach($checks as $key => $label)
                                 <div class="ops-detailed-check"><strong>{{ $label }}</strong>
                                     <div class="ops-inspection-choices" role="group" aria-label="{{ $label }} status">
-                                        @foreach(['checked' => 'Checked', 'attention' => 'Needs attention'] as $value => $caption)
+                                        @foreach(array_merge(['checked' => 'Checked', 'attention' => 'Needs attention'], $group !== 'Cleaning' ? ['missing' => 'Missing', 'broken' => 'Broken'] : []) as $value => $caption)
                                             <label class="ops-inspection-choice" data-result="{{ $value }}"><input type="checkbox" name="details[{{ $key }}][status]" value="{{ $value }}" @checked(old("details.$key.status", $checkup->details[$key]['status'] ?? '') === $value)><span>{{ $caption }}</span></label>
                                         @endforeach
                                     </div>
