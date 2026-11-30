@@ -1183,6 +1183,24 @@ class AdminController extends Controller
 
     public function calendar(Request $request)
     {
+        try {
+            return $this->renderCalendar($request);
+        } catch (\Throwable $exception) {
+            if (! $request->boolean('_calendar_diag') || ! $request->user()?->isAdmin()) {
+                throw $exception;
+            }
+
+            return response()->json([
+                'phase' => $request->attributes->get('_calendar_diag_phase', 'calendar_request'),
+                'exception' => get_class($exception),
+                'message' => $exception->getMessage(),
+            ], 500);
+        }
+    }
+
+    private function renderCalendar(Request $request)
+    {
+        $request->attributes->set('_calendar_diag_phase', 'validate_filters');
         $filters = $request->validate([
             'month' => ['nullable', 'date_format:Y-m'],
             'date' => ['nullable', 'date_format:Y-m-d'],
@@ -1190,6 +1208,7 @@ class AdminController extends Controller
             'room_id' => ['nullable', 'integer', 'exists:rooms,id'],
         ]);
 
+        $request->attributes->set('_calendar_diag_phase', 'build_period');
         $selectedDate = Carbon::parse($filters['date'] ?? PropertyTime::today())->startOfDay();
         $month = Carbon::createFromFormat('!Y-m', $filters['month'] ?? $selectedDate->format('Y-m'))->startOfMonth();
         if ($selectedDate->format('Y-m') !== $month->format('Y-m')) {
@@ -1218,7 +1237,9 @@ class AdminController extends Controller
             $summaryEnd = $monthEnd->copy();
         }
 
+        $request->attributes->set('_calendar_diag_phase', 'fetch_rooms');
         $rooms = Room::query()->orderBy('name')->get(['id', 'name']);
+        $request->attributes->set('_calendar_diag_phase', 'fetch_bookings');
         $bookings = Booking::query()
             ->with(['room:id,name', 'user:id,name'])
             ->where(function ($query) use ($rangeStart, $rangeEnd) {
@@ -1241,6 +1262,7 @@ class AdminController extends Controller
             ->orderBy('check_in_at')
             ->get();
 
+        $request->attributes->set('_calendar_diag_phase', 'map_bookings');
         $eventsByDate = [];
         foreach ($bookings as $booking) {
             $checkIn = $booking->check_in->copy()->startOfDay();
@@ -1263,6 +1285,7 @@ class AdminController extends Controller
             $calendarDays[] = $day->copy();
         }
 
+        $request->attributes->set('_calendar_diag_phase', 'summarize_bookings');
         $periodBookings = $calendarView === 'day'
             ? collect($eventsByDate[$selectedDate->toDateString()] ?? [])
             : $bookings->filter(fn (Booking $booking) =>
@@ -1298,6 +1321,7 @@ class AdminController extends Controller
         };
         $today = PropertyTime::today();
 
+        $request->attributes->set('_calendar_diag_phase', 'render_view');
         return view('admin.calendar', compact(
             'bookingSummary', 'calendarDays', 'calendarView', 'eventsByDate',
             'month', 'nextDate', 'nextMonth', 'periodLabel', 'previousDate', 'previousMonth',
