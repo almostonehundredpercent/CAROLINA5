@@ -148,13 +148,19 @@ html:not(.dark-mode) .frontdesk-page .admin-sidebar .admin-logout .logout-button
 }
 
 .frontdesk-metric { position: relative; padding: 19px 21px 17px; }
-a.frontdesk-metric { display: block; text-decoration: none; }
-a.frontdesk-metric:hover { border-color: #c97900; }
-a.frontdesk-metric:focus-visible { outline: 2px solid #c97900; outline-offset: 3px; }
-.frontdesk-metric p { margin: 0 0 8px; color: var(--frontdesk-muted); font-size: .9rem; font-weight: 650; }
+button.frontdesk-metric { display: block; width: 100%; appearance: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+button.frontdesk-metric:hover { border-color: #c97900; }
+button.frontdesk-metric:focus-visible { outline: 2px solid #c97900; outline-offset: 3px; }
+.frontdesk-metric-label { display: block; margin: 0 0 8px; color: var(--frontdesk-muted); font-size: .9rem; font-weight: 650; }
 .frontdesk-metric strong { display: block; color: var(--frontdesk-ink); font-size: clamp(1.85rem, 3vw, 2.5rem); line-height: 1; letter-spacing: -.04em; }
 .frontdesk-metric small { display: block; margin-top: 9px; color: var(--frontdesk-muted); font-size: .78rem; }
 .frontdesk-metric-icon { position: absolute; top: 18px; right: 18px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: #f8e9d9; color: #9f5006; font-size: 1.15rem; font-weight: 800; }
+.frontdesk-page #ready-rooms[hidden] { display: none; }
+.frontdesk-page .frontdesk-metric-dialog { width: min(1100px, calc(100vw - 32px)); max-height: min(88dvh, 900px); }
+.frontdesk-page .frontdesk-metric-dialog [data-frontdesk-metric-content] { min-width: 0; padding: 18px; }
+.frontdesk-page .frontdesk-metric-dialog [data-frontdesk-metric-content] > .panel { min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.frontdesk-page .frontdesk-metric-dialog-hint { display: none; }
+@media (max-width: 700px) { .frontdesk-page .frontdesk-metric-dialog-hint { display: block; } }
 
 .frontdesk-summary { container-type: inline-size; }
 .frontdesk-feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; }
@@ -279,7 +285,7 @@ html.dark-mode .frontdesk-page .frontdesk-feature-title .admin-kicker { color: #
     .frontdesk-page .admin-topbar .frontdesk-walkin { padding-inline: 10px; font-size: .8125rem; }
     .frontdesk-metrics { gap: 9px; }
     .frontdesk-metric { padding: 14px; border-radius: 11px; }
-    .frontdesk-metric p { max-width: calc(100% - 33px); font-size: .79rem; }
+    .frontdesk-metric-label { max-width: calc(100% - 33px); font-size: .79rem; }
     .frontdesk-metric strong { font-size: 1.9rem; }
     .frontdesk-metric small { font-size: .7rem; }
     .frontdesk-metric-icon { top: 12px; right: 11px; width: 25px; height: 25px; font-size: .9rem; }

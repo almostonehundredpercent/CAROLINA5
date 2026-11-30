@@ -85,10 +85,10 @@
 
         <section class="frontdesk-summary" aria-label="Today's overview">
             <div class="frontdesk-metrics">
-                <a class="frontdesk-metric" href="#shift-arrivals"><span class="frontdesk-metric-icon" aria-hidden="true">↗</span><p>Arrivals</p><strong>{{ $arrivals->count() }}</strong><small>Awaiting check-in</small></a>
-                <a class="frontdesk-metric" href="#shift-in-house"><span class="frontdesk-metric-icon" aria-hidden="true">⌂</span><p>In house</p><strong>{{ $activeStays->count() }}</strong><small>Active stays</small></a>
-                <a class="frontdesk-metric" href="#shift-departures"><span class="frontdesk-metric-icon" aria-hidden="true">↗</span><p>Departures</p><strong>{{ $departures->count() }}</strong><small>Due today</small></a>
-                <a class="frontdesk-metric" href="{{ route('admin.rooms') }}"><span class="frontdesk-metric-icon" aria-hidden="true">✓</span><p>Rooms ready</p><strong>{{ $roomStatusCounts['available'] }}</strong><small>Available right now</small></a>
+                <button class="frontdesk-metric" type="button" data-frontdesk-metric-panel="shift-arrivals" aria-haspopup="dialog" aria-controls="frontdesk-metric-dialog"><span class="frontdesk-metric-icon" aria-hidden="true">↗</span><span class="frontdesk-metric-label">Arrivals</span><strong>{{ $arrivals->count() }}</strong><small>Awaiting check-in</small></button>
+                <button class="frontdesk-metric" type="button" data-frontdesk-metric-panel="shift-in-house" aria-haspopup="dialog" aria-controls="frontdesk-metric-dialog"><span class="frontdesk-metric-icon" aria-hidden="true">⌂</span><span class="frontdesk-metric-label">In house</span><strong>{{ $activeStays->count() }}</strong><small>Active stays</small></button>
+                <button class="frontdesk-metric" type="button" data-frontdesk-metric-panel="shift-departures" aria-haspopup="dialog" aria-controls="frontdesk-metric-dialog"><span class="frontdesk-metric-icon" aria-hidden="true">↗</span><span class="frontdesk-metric-label">Departures</span><strong>{{ $departures->count() }}</strong><small>Due today</small></button>
+                <button class="frontdesk-metric" type="button" data-frontdesk-metric-panel="ready-rooms" aria-haspopup="dialog" aria-controls="frontdesk-metric-dialog"><span class="frontdesk-metric-icon" aria-hidden="true">✓</span><span class="frontdesk-metric-label">Rooms ready</span><strong>{{ $roomStatusCounts['available'] }}</strong><small>Available right now</small></button>
             </div>
 
             <div class="frontdesk-feature-grid{{ $canSeeDecisionSupport ? ' has-recommendation' : '' }}">
@@ -438,6 +438,24 @@
                 </div>
             </section>
         </section>
+        <section class="panel" id="ready-rooms" hidden>
+            <div class="panel-heading"><div><p class="admin-kicker">ROOM AVAILABILITY</p><h2>{{ $readyRooms->count() }} room{{ $readyRooms->count() === 1 ? '' : 's' }} ready now</h2></div></div>
+            <div class="shift-table-scroll" role="region" aria-label="Rooms ready now" tabindex="0">
+                <table class="shift-details-table"><thead><tr><th scope="col">Room</th><th scope="col">Type</th><th scope="col">Capacity</th><th scope="col">Rate</th></tr></thead><tbody>
+                @forelse($readyRooms as $readyRoom)
+                    <tr><td><b>{{ $readyRoom->name }}</b></td><td>{{ $readyRoom->room_type ?: 'Room' }}</td><td>{{ $readyRoom->guests }} guest{{ $readyRoom->guests === 1 ? '' : 's' }}</td><td>₱{{ number_format((float) $readyRoom->price_per_night, 2) }} {{ $readyRoom->rate_label }}</td></tr>
+                @empty
+                    <tr><td colspan="4" class="empty-copy">No rooms are ready right now.</td></tr>
+                @endforelse
+                </tbody></table>
+            </div>
+        </section>
+        <dialog class="dashboard-detail-dialog frontdesk-metric-dialog" id="frontdesk-metric-dialog" aria-labelledby="frontdesk-metric-dialog-title">
+            <div class="dashboard-detail-shell">
+                <header class="dashboard-detail-header"><div><p class="admin-kicker">TODAY'S OVERVIEW</p><h2 id="frontdesk-metric-dialog-title" data-frontdesk-metric-title></h2><p class="frontdesk-metric-dialog-hint">Swipe sideways in tables to see all details.</p></div><button class="dashboard-detail-close" type="button" data-frontdesk-metric-close aria-label="Close details">×</button></header>
+                <div class="dashboard-detail-body" data-frontdesk-metric-content></div>
+            </div>
+        </dialog>
     </main>
 </div>
 <nav class="frontdesk-mobile-tabs" aria-label="Quick staff navigation">
@@ -452,6 +470,7 @@
 <script src="{{ asset('js/frontdesk-today-payments.js') }}?v={{ filemtime(public_path('js/frontdesk-today-payments.js')) }}" defer></script>
 @endif
 <script src="{{ asset('js/frontdesk-shift-tabs.js') }}?v={{ filemtime(public_path('js/frontdesk-shift-tabs.js')) }}" defer></script>
+<script src="{{ asset('js/frontdesk-metric-dialog.js') }}?v={{ filemtime(public_path('js/frontdesk-metric-dialog.js')) }}" defer></script>
 <script>
     (() => {
         const trigger = document.querySelector('[data-frontdesk-request-dialog-open]');

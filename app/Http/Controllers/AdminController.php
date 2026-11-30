@@ -814,8 +814,9 @@ class AdminController extends Controller
         $tomorrow = Carbon::parse($today, 'UTC')->addDay();
         $propertyNow = PropertyTime::now();
         $rooms = $this->roomsWithDisplayStatus();
+        $readyRooms = $rooms->where('display_status', 'available')->values();
         $roomStatusCounts = [
-            'available' => $rooms->where('display_status', 'available')->count(),
+            'available' => $readyRooms->count(),
             'occupied' => $rooms->where('display_status', 'occupied')->count(),
             'reserved' => $rooms->where('display_status', 'reserved')->count(),
             'cleaning' => $rooms->where('display_status', 'cleaning')->count(),
@@ -839,6 +840,7 @@ class AdminController extends Controller
             'roomOperationBlocks' => RoomBlock::with(['room', 'checkoutCheckup'])->whereIn('status', ['cleaning', 'maintenance'])->overlapping($today, $tomorrow)->orderBy('starts_at')->get(),
             'propertyNow' => $propertyNow,
             'roomStatusCounts' => $roomStatusCounts,
+            'readyRooms' => $readyRooms,
             'pendingRequests' => $pendingBookingRequests->count(),
             'pendingBookingRequests' => $pendingBookingRequests,
             'pastPendingBookings' => $pastPendingBookings,

@@ -252,6 +252,8 @@ test('front desk overview uses live room and booking counts in the redesigned su
         $response = $this->actingAsStaff($admin)->get(route('admin.frontdesk'))->assertOk();
         $response->assertViewHas('pendingRequests', 1)
             ->assertViewHas('roomStatusCounts', fn ($counts) => $counts['available'] === 1 && $counts['occupied'] === 2)
+            ->assertViewHas('readyRooms', fn ($rooms) => $rooms->count() === 1 && $rooms->first()->name === 'Today ready room')
+            ->assertSee('data-frontdesk-metric-panel="ready-rooms"', false)
             ->assertSee('Needs attention')
             ->assertSee('Review bookings')
             ->assertSee('Room status')
