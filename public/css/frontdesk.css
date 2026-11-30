@@ -468,15 +468,16 @@ html.dark-mode .frontdesk-page #shift-operations .today-maintenance-label.is-act
 .frontdesk-page .today-work-countdown{display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;line-height:1.4;background:var(--frontdesk-surface)}
 
 /* Shared dashboard visual language; all Today actions and states stay intact. */
-.frontdesk-page .frontdesk-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.frontdesk-page .frontdesk-summary{display:grid;grid-template-columns:minmax(0,1.15fr) repeat(2,minmax(0,1fr));gap:20px;align-items:start}
 .frontdesk-page .frontdesk-summary>.frontdesk-metrics{grid-column:1 / -1;order:0;margin-bottom:0}
 .frontdesk-page .frontdesk-summary>.frontdesk-feature-grid,.frontdesk-page .frontdesk-summary>.frontdesk-recent-grid{display:contents}
-.frontdesk-page .frontdesk-summary .frontdesk-attention{order:1}
-.frontdesk-page .frontdesk-summary .frontdesk-status{order:2}
-.frontdesk-page .frontdesk-summary .frontdesk-carol{order:3;grid-column:auto}
-.frontdesk-page .frontdesk-summary .frontdesk-recent-grid .frontdesk-payments{order:4;aspect-ratio:auto;min-height:300px;max-width:none;justify-self:stretch}
+.frontdesk-page .frontdesk-summary .frontdesk-attention{order:1;grid-column:1;grid-row:2 / 4;align-self:stretch;height:auto}
+.frontdesk-page .frontdesk-summary .frontdesk-status{order:2;grid-column:2;grid-row:2}
+.frontdesk-page .frontdesk-summary .frontdesk-carol{order:3;grid-column:3;grid-row:2}
+.frontdesk-page .frontdesk-summary .frontdesk-recent-grid .frontdesk-payments{order:4;grid-column:2 / 4;grid-row:3;aspect-ratio:auto;min-height:210px;max-width:none;justify-self:stretch}
 .frontdesk-page .frontdesk-summary .frontdesk-activity{order:5;grid-column:1 / -1}
-@media(max-width:700px){.frontdesk-page .frontdesk-summary{grid-template-columns:minmax(0,1fr)}.frontdesk-page .frontdesk-summary .frontdesk-carol{grid-column:1}.frontdesk-page .frontdesk-summary .frontdesk-recent-grid .frontdesk-payments{min-height:290px}}
+@media(max-width:1000px){.frontdesk-page .frontdesk-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.frontdesk-page .frontdesk-summary .frontdesk-attention{grid-column:1;grid-row:2}.frontdesk-page .frontdesk-summary .frontdesk-status{grid-column:2;grid-row:2}.frontdesk-page .frontdesk-summary .frontdesk-carol{grid-column:1;grid-row:3}.frontdesk-page .frontdesk-summary .frontdesk-recent-grid .frontdesk-payments{grid-column:2;grid-row:3}}
+@media(max-width:700px){.frontdesk-page .frontdesk-summary{grid-template-columns:minmax(0,1fr)}.frontdesk-page .frontdesk-summary :is(.frontdesk-attention,.frontdesk-status,.frontdesk-carol),.frontdesk-page .frontdesk-summary .frontdesk-recent-grid .frontdesk-payments{grid-column:1;grid-row:auto}.frontdesk-page .frontdesk-summary .frontdesk-recent-grid .frontdesk-payments{min-height:250px}}
 .frontdesk-page .frontdesk-recent-grid{grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:20px}
 .frontdesk-page .frontdesk-recent-grid .frontdesk-payments{order:-1}
 .frontdesk-page .frontdesk-recent-grid .frontdesk-payments{aspect-ratio:1 / 1;width:100%;box-sizing:border-box;display:flex;flex-direction:column;padding:22px!important;overflow:hidden;text-decoration:none}
