@@ -39,9 +39,11 @@
 @forelse($movements as $movement)
 <tr>
     <td>{{ $movement->movement_date ?? \Carbon\Carbon::parse($movement->created_at, 'UTC')->setTimezone('Asia/Manila')->format('Y-m-d') }}<br>{{ \Carbon\Carbon::parse($movement->created_at, 'UTC')->setTimezone('Asia/Manila')->format('g:i A') }}</td>
-    <td>{{ $movement->name }}
+    <td>
         @if(str_starts_with((string) $movement->reason, 'Delivery received'))
-            <button class="inventory-view-details" type="button" data-restock-details="restock-details-{{ $movement->id }}" aria-haspopup="dialog" aria-controls="restock-details-{{ $movement->id }}">View details</button>
+            <button class="inventory-restock-item" type="button" data-restock-details="restock-details-{{ $movement->id }}" aria-haspopup="dialog" aria-controls="restock-details-{{ $movement->id }}" aria-label="View purchase details for {{ $movement->name }}">{{ $movement->name }}</button>
+        @else
+            {{ $movement->name }}
         @endif
     </td>
     <td>{{ $movement->reason }}</td>

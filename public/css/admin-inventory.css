@@ -420,9 +420,9 @@ html.dark-mode .equipment-finance-metric.is-balance{background:#202e40;color:#99
 .inventory-movement-tabs a:hover{background:#fff4e6}
 .inventory-movement-heading{font-size:.95rem;margin:0 0 10px}
 html.dark-mode .inventory-movement-tabs a[aria-current],html.dark-mode .inventory-movement-tabs a:hover{background:#49311e;color:#ffda9e}
-.inventory-view-details{display:block;margin-top:4px;padding:2px 0;border:0;background:transparent;color:#99500b;font-family:inherit;font-size:.78rem;font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
-.inventory-view-details:hover{color:#6d3607}
-.inventory-view-details:focus-visible{outline:2px solid #b86616;outline-offset:3px;border-radius:2px}
+.ops-page button.inventory-restock-item{display:inline;min-height:0;padding:0;border:0;border-radius:0;background:transparent;color:inherit;font:inherit;font-weight:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.ops-page button.inventory-restock-item:hover,.ops-page button.inventory-restock-item:focus-visible{background:transparent;color:#c05a00;text-decoration:underline;text-underline-offset:3px}
+html.dark-mode .ops-page button.inventory-restock-item:hover,html.dark-mode .ops-page button.inventory-restock-item:focus-visible{color:#ffad54}
 .inventory-restock-dialog{width:min(92vw,480px);max-height:min(85vh,720px);padding:0;border:1px solid var(--line);border-radius:16px;background:var(--admin-card);color:var(--ink);box-shadow:0 24px 72px rgba(30,18,8,.28)}
 .inventory-restock-dialog::backdrop{background:rgba(28,20,15,.65)}
 .inventory-restock-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:20px 22px 16px;border-bottom:1px solid var(--line)}

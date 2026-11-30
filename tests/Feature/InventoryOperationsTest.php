@@ -23,13 +23,22 @@ test('restock history opens recorded purchase details and preserves missing lega
         'reason' => 'Delivery received', 'created_at' => now(),
     ]);
 
-    $this->get(route('admin.inventory', ['movement_type' => 'restock']))->assertOk()
-        ->assertSee('View details')
+    $restockPage = $this->get(route('admin.inventory', ['movement_type' => 'restock']))->assertOk()
+        ->assertDontSee('View details')
         ->assertSee('₱12.50')
         ->assertSee('₱25.00')
         ->assertSee('Local market')
         ->assertSee('RCPT-42')
         ->assertSee('Not recorded');
+    $document = new DOMDocument;
+    @$document->loadHTML($restockPage->getContent());
+    $xpath = new DOMXPath($document);
+    $itemButtons = $xpath->query('//button[@data-restock-details and normalize-space(.)="Purchase detail test item"]');
+    expect($itemButtons->length)->toBe(2);
+    foreach ($itemButtons as $button) {
+        expect($xpath->query('//dialog[@id="'.$button->getAttribute('aria-controls').'"]')->length)->toBe(1);
+    }
+
     $this->get(route('admin.inventory', ['movement_type' => 'opening']))->assertOk()
         ->assertDontSee('View details');
 });
