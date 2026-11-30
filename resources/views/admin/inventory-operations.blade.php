@@ -12,7 +12,11 @@
 </head>
 <body><div class="admin-shell">@include('admin.partials.sidebar')
 <main class="admin-main ops-page" data-section="{{ $section }}">
-    <header class="admin-topbar"><div><p class="admin-kicker">{{ $section === 'equipment' ? 'REPORTS' : 'PROPERTY OPERATIONS' }}</p><h1>{{ $title }}</h1></div></header>
+    @if($section === 'equipment')
+    <header class="admin-topbar"><div><p class="admin-kicker">ANALYTICS</p><h1>Reports</h1><p class="admin-subtitle">Track collected payments, bookings, and guest activity.</p></div><div class="admin-user"><span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span><div><b>{{ auth()->user()->name }}</b><small>Organization Admin</small></div></div></header>
+    @else
+    <header class="admin-topbar"><div><p class="admin-kicker">PROPERTY OPERATIONS</p><h1>{{ $title }}</h1></div></header>
+    @endif
     @if(session('success'))<div class="admin-flash" role="status">{{ session('success') }}</div>@endif
     @if($errors->any())<section class="ops-validation-alert" role="alert"><strong>Checkup could not be completed</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></section>@endif
     @if($section === 'inventory')
@@ -249,7 +253,7 @@
             @include('admin.partials.inventory-pagination', ['pages' => $returnableSupplies])
         </section>
     @else
-        <nav class="ops-nav" aria-label="Report sections"><a class="ops-link" href="{{ route('admin.reports') }}">Payments, bookings & guests</a><span aria-current="page">Equipment & operations</span></nav>
+        <nav class="report-tabs report-type-tabs" aria-label="Report sections"><a href="{{ route('admin.reports') }}">Payments, bookings &amp; guests</a><a class="active" aria-current="page" href="{{ route('admin.reports.equipment') }}">Equipment &amp; operations</a></nav>
         <section class="panel ops-panel"><h2>Operations snapshot</h2><p>{{ $lowStock->total() }} low-stock items · {{ $issues->total() }} room item issues · {{ $openRepairs }} open repairs</p><a class="ops-link" href="{{ route('admin.room-operations') }}">Open work queue</a></section>
         <section class="panel ops-panel"><h2>Low stock</h2><div class="ops-list">@forelse($lowStock as $item)<article class="ops-row"><strong>{{ $item->name }}</strong><p>{{ $item->stock }} in stock · threshold {{ $item->minimum }}</p></article>@empty<p>No items at or below their threshold.</p>@endforelse</div>@include('admin.partials.inventory-pagination', ['pages' => $lowStock])</section>
         <section class="panel ops-panel"><h2>Missing or broken room items</h2><div class="ops-list">@forelse($issues as $issue)<article class="ops-row"><strong>{{ $issue->room_name }} · {{ $issue->name }}</strong><p>{{ max(0, $issue->quantity - $issue->observed) }} missing · {{ $issue->broken }} broken</p><a href="{{ route('admin.rooms.checklist', $issue->room_id) }}">Open room checklist</a></article>@empty<p>No missing or broken items have been reported.</p>@endforelse</div>@include('admin.partials.inventory-pagination', ['pages' => $issues])</section>
