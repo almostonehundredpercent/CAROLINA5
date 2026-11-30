@@ -166,11 +166,9 @@
         /* Reference-matched compact metric cards; preserve existing detail dialogs. */
         .metric-grid .metric-card.metric-card--interactive { min-height: 180px; padding: 66px 100px 18px 20px; border: 0; border-radius: 16px; background: #f2f2f1; color: #202220; box-shadow: none; }
         .metric-grid .metric-card.metric-card--payments { background: #1d1f1c; color: #fff; }
-        .metric-grid .metric-card .metric-icon { top: 16px; left: 18px; right: auto; width: 34px; height: 34px; border-radius: 10px; background: #e8e8e5 !important; color: #292d29 !important; }
+        .metric-grid .metric-card .metric-icon { top: 16px; left: 18px; right: auto; width: 34px; height: 34px; border-radius: 10px; background: #ffead5 !important; color: #9a611b !important; }
         .metric-grid .metric-card .metric-icon svg,.metric-grid .metric-card .metric-icon path { fill: currentColor !important; }
-        .metric-grid .metric-card--payments .metric-icon { background: #343026 !important; color: #e5a231 !important; }
-        .metric-grid .metric-card--confirmed .metric-icon { background: #ffead3 !important; color: #d78220 !important; }
-        .metric-grid .metric-card--available .metric-icon { background: #f8e4d8 !important; color: #303631 !important; }
+        html.dark-mode .metric-grid .metric-card .metric-icon { background: #49351f !important; color: #ffd18d !important; }
         .metric-grid .metric-card.metric-card--interactive small { color: #565b56; font-size: 12px; margin-bottom: 5px; }
         .metric-grid .metric-card.metric-card--interactive strong { color: inherit; font-size: 28px; line-height: 1.2; }
         .metric-grid .metric-card.metric-card--interactive em { color: #626b62; font-size: 11px; line-height: 1.4; margin-top: 8px; }
