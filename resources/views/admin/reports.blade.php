@@ -4,7 +4,6 @@
 <main class="admin-main"><header class="admin-topbar"><div><p class="admin-kicker">ANALYTICS</p><h1>Reports</h1><p class="admin-subtitle">Track collected payments, bookings, and guest activity.</p></div><div class="admin-user"><span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span><div><b>{{ auth()->user()->name }}</b><small>Organization Admin</small></div></div></header>
 <nav class="report-tabs report-type-tabs" aria-label="Report sections" style="margin-bottom: 14px"><a class="active" aria-current="page" href="{{ route('admin.reports') }}">Payments, bookings &amp; guests</a><a href="{{ route('admin.reports.equipment') }}">Equipment &amp; operations</a></nav>
 <section class="report-toolbar" aria-label="Report filters"><nav class="report-tabs report-type-tabs" aria-label="Report type"><a class="{{ $metric === 'payments' ? 'active' : '' }}" href="{{ route('admin.reports', ['metric' => 'payments', 'period' => $period] + $range) }}">Payments collected</a><a class="{{ $metric === 'bookings' ? 'active' : '' }}" href="{{ route('admin.reports', ['metric' => 'bookings', 'period' => $period] + $range) }}">Bookings</a><a class="{{ $metric === 'guests' ? 'active' : '' }}" href="{{ route('admin.reports', ['metric' => 'guests', 'period' => $period] + $range) }}">Guests</a></nav><div class="report-toolbar-actions"><form method="GET" class="report-period" aria-label="Report period"><input type="hidden" name="metric" value="{{ $metric }}"><button name="period" value="today" class="{{ $period === 'today' ? 'active' : '' }}">Today</button><button name="period" value="daily" class="{{ $period === 'daily' ? 'active' : '' }}">Daily</button><button name="period" value="weekly" class="{{ $period === 'weekly' ? 'active' : '' }}">Weekly</button><button name="period" value="monthly" class="{{ $period === 'monthly' ? 'active' : '' }}">Monthly</button><button name="period" value="yearly" class="{{ $period === 'yearly' ? 'active' : '' }}">Yearly</button></form><a class="report-export" href="{{ route('admin.reports', array_merge(request()->query(), ['export' => 'csv'])) }}">Export CSV <span aria-hidden="true">↓</span></a></div></section>
-@include('admin.partials.carol-report-insight')
 @php($rangeError = $errors->first('from') ?: $errors->first('to'))
 <form id="report-range-form" method="GET" class="booking-filters" aria-label="Custom report range"><input type="hidden" name="metric" value="{{ $metric }}"><input type="hidden" name="period" value="custom"><div class="report-range-fields" data-report-date-calendars><input type="hidden" name="from" required value="{{ old('from', $range['from'] ?? '') }}"><input type="hidden" name="to" required value="{{ old('to', $range['to'] ?? '') }}"><div class="report-date-field"><span>From</span><button type="button" class="report-date-trigger" data-date-trigger="from" aria-label="Choose start date" aria-haspopup="dialog" aria-expanded="false" aria-controls="report-calendar-from"><span class="report-date-value" data-date-value>{{ ($value = old('from', $range['from'] ?? '')) ? \Carbon\Carbon::parse($value)->format('M j, Y') : 'Choose date' }}</span><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="5" width="14" height="12" rx="2"/><path d="M6 3v4M14 3v4M3 9h14"/></svg></button><div id="report-calendar-from" class="report-date-calendar" data-date-calendar="from" role="dialog" aria-label="Choose start date" hidden></div></div><div class="report-date-field report-date-field-to"><span>To</span><button type="button" class="report-date-trigger" data-date-trigger="to" aria-label="Choose end date" aria-haspopup="dialog" aria-expanded="false" aria-controls="report-calendar-to"><span class="report-date-value" data-date-value>{{ ($value = old('to', $range['to'] ?? '')) ? \Carbon\Carbon::parse($value)->format('M j, Y') : 'Choose date' }}</span><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="5" width="14" height="12" rx="2"/><path d="M6 3v4M14 3v4M3 9h14"/></svg></button><div id="report-calendar-to" class="report-date-calendar" data-date-calendar="to" role="dialog" aria-label="Choose end date" hidden></div></div></div><div class="report-range-actions"><button type="submit">Custom range</button><a class="report-range-reset" href="{{ route('admin.reports', ['metric' => $metric]) }}">Reset range</a></div><small id="report-range-error" class="report-range-error" role="alert" aria-live="polite" @if(!$rangeError) hidden @endif>{{ $rangeError }}</small><small id="report-range-hint">Choose a start date; the end date will fill in 3 months later. You can shorten it.</small></form>
 @if($metric === 'payments')
@@ -27,28 +26,6 @@
             @endif
         </button>
     @endforeach
-</section>
-<section class="report-bottom-grid report-payment-details" aria-label="Complete payment report">
-    <article class="panel">
-        <div class="panel-heading"><div><p class="admin-kicker">PAYMENT ACTIVITY · SELECTED PERIOD</p><h2>Recorded payment entries</h2></div></div>
-        <p class="report-breakdown-explainer">Paid and refunded entries included in the totals above.</p>
-        @include('admin.partials.report-payment-ledger-table', ['statuses' => ['all'], 'showNetImpact' => true, 'tableLabel' => 'Paid and refunded payment entries in selected period', 'emptyMessage' => 'No paid or refunded entries were recorded in this period.'])
-    </article>
-    <article class="panel">
-        <div class="panel-heading"><div><p class="admin-kicker">OPEN BALANCES · SELECTED PERIOD</p><h2>Outstanding balances by booking</h2></div></div>
-        <p class="report-breakdown-explainer">Current outstanding amounts for bookings created in the selected period.</p>
-        @if($outstandingBookingDetails->isNotEmpty())
-        <div class="dashboard-detail-table-wrap" role="region" aria-label="Outstanding balances by booking" tabindex="0">
-            <table class="dashboard-detail-table"><thead><tr><th>Created</th><th>Reference</th><th>Guest</th><th>Room</th><th>Booking total</th><th>Paid</th><th>Refunded</th><th>Net paid</th><th>Outstanding</th></tr></thead><tbody>
-                @foreach($outstandingBookingDetails as $balanceDetail)
-                <tr><td>{{ $balanceDetail['booking']->created_at->format('M j, Y') }}</td><td>{{ $balanceDetail['booking']->reference ?? '—' }}</td><td>{{ $balanceDetail['booking']->guest_name ?? $balanceDetail['booking']->user?->name ?? 'Guest' }}</td><td>{{ $balanceDetail['booking']->room?->name ?? '—' }}</td><td>₱{{ number_format($balanceDetail['financial']['booking_value'], 2) }}</td><td>₱{{ number_format($balanceDetail['financial']['paid'], 2) }}</td><td>₱{{ number_format($balanceDetail['financial']['refunds'], 2) }}</td><td>₱{{ number_format($balanceDetail['financial']['net_collected'], 2) }}</td><td>₱{{ number_format($balanceDetail['financial']['outstanding'], 2) }}</td></tr>
-                @endforeach
-            </tbody></table>
-        </div>
-        @else
-        <p class="dashboard-detail-empty">There are no outstanding booking balances in this period.</p>
-        @endif
-    </article>
 </section>
 <dialog class="dashboard-detail-dialog report-breakdown-dialog" id="report-payment-breakdown" aria-labelledby="report-payment-breakdown-title" data-report-breakdown-dialog>
     <div class="dashboard-detail-shell">

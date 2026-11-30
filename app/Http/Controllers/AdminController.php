@@ -1617,7 +1617,7 @@ class AdminController extends Controller
         return back()->with('success', 'Password changed. Other signed-in sessions have been signed out.');
     }
 
-    public function reports(Request $request, OperationalDecisionSupport $decisionSupport)
+    public function reports(Request $request)
     {
         $this->refreshInventory();
         $period = $request->string('period', 'daily')->value();
@@ -1858,7 +1858,6 @@ class AdminController extends Controller
             'returning' => $guestGroups->keys()->filter(fn (string $key) => $previousGuestKeys->has($key))->count(),
             'averageDurationHours' => $durationHours->isNotEmpty() ? round((float) $durationHours->avg(), 1) : null,
         ] : null;
-        $carolReportInsight = $decisionSupport->reportInsight($metric, $financialMetrics, $bookingReportMetrics, $guestReportMetrics);
         $days = $period === 'today' ? 1
             : (int) $periodStart->copy()->startOfDay()->diffInDays($periodEnd->copy()->startOfDay()) + 1;
         $previousStart = $periodStart->copy()->subDays($days);
@@ -1970,7 +1969,6 @@ class AdminController extends Controller
             'financialMetrics' => $financialMetrics,
             'reportPaymentEntries' => $reportPaymentEntries,
             'outstandingBookingDetails' => $outstandingBookingDetails,
-            'carolReportInsight' => $carolReportInsight,
         ]);
     }
 
