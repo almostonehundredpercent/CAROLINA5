@@ -1695,17 +1695,26 @@ class AdminController extends Controller
         $previousGuestKeys = $metric === 'guests'
             ? Booking::with('user')->where('created_at', '<', $periodStart)->get()->map(fn (Booking $booking) => $this->guestKey($booking))->unique()->flip()
             : collect();
-        $durationHours = $bookings->map(function (Booking $booking): ?float {
-            if ($booking->check_in_at && $booking->check_out_at) {
-                return max(0, ($booking->check_out_at->getTimestamp() - $booking->check_in_at->getTimestamp()) / 3600);
-            }
+        $durationBookingDetails = $metric === 'guests'
+            ? $bookings->map(function (Booking $booking): ?array {
+                if ($booking->check_in_at && $booking->check_out_at) {
+                    return [
+                        'booking' => $booking,
+                        'hours' => max(0, ($booking->check_out_at->getTimestamp() - $booking->check_in_at->getTimestamp()) / 3600),
+                        'basis' => 'Recorded check-in and check-out',
+                    ];
+                }
 
-            if ($booking->booking_type === 'hourly' && (int) $booking->hours > 0) {
-                return (float) $booking->hours;
-            }
+                if ($booking->booking_type === 'hourly' && (int) $booking->hours > 0) {
+                    return ['booking' => $booking, 'hours' => (float) $booking->hours, 'basis' => 'Saved hourly duration'];
+                }
 
-            return (int) $booking->nights > 0 ? (float) $booking->nights * 24 : null;
-        })->filter(fn (?float $duration) => $duration !== null);
+                return (int) $booking->nights > 0
+                    ? ['booking' => $booking, 'hours' => (float) $booking->nights * 24, 'basis' => 'Booked nights']
+                    : null;
+            })->filter()->values()
+            : collect();
+        $durationHours = $durationBookingDetails->pluck('hours');
 
         $financialMetrics = array_merge(
             FinancialSummary::forBookings($bookings),
@@ -1788,11 +1797,18 @@ class AdminController extends Controller
             ? $checkoutPeriodStart->copy()->endOfDay()
             : $periodEnd;
 
+        $completedBookings = $metric === 'bookings'
+            ? Booking::with(['user', 'room'])
+                ->whereNotNull('checked_out_at')
+                ->whereBetween('checked_out_at', [$checkoutPeriodStart, $checkoutPeriodEnd])
+                ->orderByDesc('checked_out_at')
+                ->get()
+            : collect();
         $bookingReportMetrics = $metric === 'bookings' ? [
             'total' => $bookings->count(),
             'cancelled' => $bookings->where('status', 'cancelled')->count(),
             'roomsBooked' => $bookings->where('status', '!=', 'cancelled')->pluck('room_id')->unique()->count(),
-            'completed' => Booking::whereNotNull('checked_out_at')->whereBetween('checked_out_at', [$checkoutPeriodStart, $checkoutPeriodEnd])->count(),
+            'completed' => $completedBookings->count(),
         ] : null;
         $guestReportMetrics = $metric === 'guests' ? [
             'total' => $guestGroups->count(),
@@ -1802,6 +1818,34 @@ class AdminController extends Controller
         ] : null;
         $carolReportInsight = $decisionSupport->reportInsight($metric, $financialMetrics, $bookingReportMetrics, $guestReportMetrics);
         $reportPaymentEntries = $paymentGroups->flatten()->sortByDesc('paid_at')->values();
+        $roomBookingDetails = $metric === 'bookings'
+            ? $bookings->where('status', '!=', 'cancelled')->groupBy('room_id')->map(function ($roomBookings) {
+                $first = $roomBookings->first();
+
+                return [
+                    'room' => $first->room?->name ?? 'No room assigned',
+                    'bookings' => $roomBookings->count(),
+                    'guests' => $roomBookings->map(fn (Booking $booking) => $booking->guest_name ?? $booking->user?->name ?? 'Guest')->unique()->implode(', '),
+                ];
+            })->sortBy('room')->values()
+            : collect();
+        $guestReportDetails = $metric === 'guests'
+            ? $guestGroups->map(function ($guestBookings, string $guestKey) use ($previousGuestKeys) {
+                $orderedBookings = $guestBookings->sortBy('created_at');
+                $first = $orderedBookings->first();
+                $latest = $orderedBookings->last();
+
+                return [
+                    'name' => $latest->guest_name ?? $latest->user?->name ?? 'Guest',
+                    'email' => $latest->guest_email ?? $latest->user?->email,
+                    'bookings' => $guestBookings->count(),
+                    'rooms' => $guestBookings->map(fn (Booking $booking) => $booking->room?->name)->filter()->unique()->implode(', '),
+                    'first_booking' => $first->created_at,
+                    'latest_booking' => $latest->created_at,
+                    'returning' => $previousGuestKeys->has($guestKey),
+                ];
+            })->sortBy('name')->values()
+            : collect();
         $outstandingBookingDetails = $metric === 'payments'
             ? $bookings->map(fn (Booking $booking) => [
                 'booking' => $booking,
@@ -1822,6 +1866,10 @@ class AdminController extends Controller
             'latestBookings' => $bookings->sortByDesc('created_at')->take(5)->values(),
             'bookingReportMetrics' => $bookingReportMetrics,
             'guestReportMetrics' => $guestReportMetrics,
+            'completedBookings' => $completedBookings,
+            'roomBookingDetails' => $roomBookingDetails,
+            'guestReportDetails' => $guestReportDetails,
+            'durationBookingDetails' => $durationBookingDetails,
             'financialMetrics' => $financialMetrics,
             'reportPaymentEntries' => $reportPaymentEntries,
             'outstandingBookingDetails' => $outstandingBookingDetails,
