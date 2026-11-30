@@ -137,6 +137,7 @@
     background: #fde9e7;
     color: #b42318;
 }
+.admin-main .report-bottom-grid.report-bottom-grid-single { grid-template-columns: minmax(0, 1fr); }
 html.dark-mode .admin-main .report-booking-metrics > .report-breakdown-card {
     background: var(--admin-card) !important;
     box-shadow: 0 8px 22px rgba(0, 0, 0, .18);
