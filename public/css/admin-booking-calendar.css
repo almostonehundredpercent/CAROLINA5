@@ -58,8 +58,8 @@
 .booking-calendar-counts .summary-confirmed strong { color: #28643a; }
 .booking-calendar-counts .summary-pending strong { color: #81500d; }
 .booking-calendar-counts .summary-canceled strong { color: #9c382d; }
-.booking-calendar-selected-list { display: grid; gap: 8px; }
-.booking-calendar-selected-booking { display: grid; gap: 5px; padding: 10px; border: 1px solid var(--line); border-radius: 9px; background: color-mix(in srgb, var(--orange) 4%, var(--admin-card)); }
+.booking-calendar-selected-list { display: grid; align-content: start; gap: 8px; }
+.booking-calendar-selected-booking { display: grid; align-content: start; gap: 4px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: color-mix(in srgb, var(--orange) 4%, var(--admin-card)); }
 .booking-calendar-selected-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .booking-calendar-selected-top > strong, .booking-calendar-selected-booking > b { color: var(--ink); font-size: .78rem; }
 .booking-calendar-selected-booking > small { color: var(--muted); font-size: .68rem; line-height: 1.4; }
