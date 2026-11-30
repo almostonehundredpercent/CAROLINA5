@@ -116,7 +116,7 @@
                         <div><span><i class="is-cleaning"></i>Cleaning / maintenance</span><strong>{{ $roomStatusCounts['cleaning'] + $roomStatusCounts['maintenance'] }}</strong></div>
                     </div>
                     <p class="today-panel-note">Held arrivals count here before staff records the guest’s check-in.</p>
-                    <a class="frontdesk-text-link" href="{{ route('admin.rooms') }}">View all rooms <span aria-hidden="true">→</span></a>
+                    <button class="frontdesk-text-link frontdesk-rooms-open" type="button" data-frontdesk-rooms-open aria-haspopup="dialog" aria-controls="frontdesk-rooms-dialog">View all rooms <span aria-hidden="true">→</span></button>
                 </section>
                 @if($canSeeDecisionSupport)
                     <section class="frontdesk-feature frontdesk-carol">
@@ -462,6 +462,37 @@
                 <div class="dashboard-detail-body frontdesk-booking-dialog-body" data-frontdesk-booking-content aria-live="polite"></div>
             </div>
         </dialog>
+        <dialog class="dashboard-detail-dialog frontdesk-rooms-dialog" id="frontdesk-rooms-dialog" aria-labelledby="frontdesk-rooms-dialog-title">
+            <div class="dashboard-detail-shell">
+                <header class="dashboard-detail-header"><div><p class="admin-kicker">LIVE INVENTORY</p><h2 id="frontdesk-rooms-dialog-title">All rooms · {{ $roomDetails->count() }}</h2><p>Current room availability and the next stay or work window.</p></div><button class="dashboard-detail-close" type="button" data-frontdesk-rooms-close aria-label="Close room status">×</button></header>
+                <div class="dashboard-detail-body">
+                    @if($roomDetails->isNotEmpty())
+                        <div class="dashboard-detail-table-wrap" role="region" aria-label="All room statuses" tabindex="0">
+                            <table class="dashboard-detail-table"><thead><tr><th scope="col">Room</th><th scope="col">Status</th><th scope="col">Guest / activity</th><th scope="col">Schedule</th></tr></thead><tbody>
+                                @foreach($roomDetails as $roomDetail)
+                                    @php($roomStatusLabel = match($roomDetail->display_status) { 'occupied' => 'Occupied or held', 'reserved' => 'Reserved later', 'cleaning' => 'Cleaning', 'maintenance' => 'Maintenance', default => 'Available' })
+                                    <tr>
+                                        <td><strong>{{ $roomDetail->name }}</strong><small>{{ $roomDetail->room_type ?: 'Room' }}</small></td>
+                                        <td><span class="dashboard-detail-status">{{ $roomStatusLabel }}</span></td>
+                                        @if($roomDetail->display_booking)
+                                            <td><strong>{{ $roomDetail->display_booking->guest_name ?? $roomDetail->display_booking->user?->name ?? 'Guest' }}</strong><small>{{ $roomDetail->display_status === 'reserved' ? 'Upcoming stay' : 'Current stay' }}</small></td>
+                                            <td>{{ $roomDetail->display_booking->check_in_at?->format('M j, g:i A') ?? $roomDetail->display_booking->check_in?->format('M j, Y') }}<small>to {{ $roomDetail->display_booking->check_out_at?->format('M j, g:i A') ?? $roomDetail->display_booking->check_out?->format('M j, Y') }}</small></td>
+                                        @elseif($roomDetail->display_block)
+                                            <td><strong>{{ ucfirst($roomDetail->display_block->status) }}</strong>@if($roomDetail->display_block->notes)<small>{{ $roomDetail->display_block->notes }}</small>@endif</td>
+                                            <td>{{ $roomDetail->display_block->starts_at->format('M j, g:i A') }}<small>to {{ $roomDetail->display_block->ends_at->format('M j, g:i A') }}</small></td>
+                                        @else
+                                            <td>—</td><td>{{ $roomDetail->display_status === 'available' ? 'Ready now' : 'No schedule recorded' }}</td>
+                                        @endif
+                                    </tr>
+                                @endforeach
+                            </tbody></table>
+                        </div>
+                    @else
+                        <p class="dashboard-detail-empty">No active rooms are in the room list.</p>
+                    @endif
+                </div>
+            </div>
+        </dialog>
     </main>
 </div>
 <nav class="frontdesk-mobile-tabs" aria-label="Quick staff navigation">
@@ -478,6 +509,7 @@
 <script src="{{ asset('js/frontdesk-shift-tabs.js') }}?v={{ filemtime(public_path('js/frontdesk-shift-tabs.js')) }}" defer></script>
 <script src="{{ asset('js/frontdesk-metric-dialog.js') }}?v={{ filemtime(public_path('js/frontdesk-metric-dialog.js')) }}" defer></script>
 <script src="{{ asset('js/frontdesk-booking-dialog.js') }}?v={{ filemtime(public_path('js/frontdesk-booking-dialog.js')) }}" defer></script>
+<script src="{{ asset('js/frontdesk-rooms-dialog.js') }}?v={{ filemtime(public_path('js/frontdesk-rooms-dialog.js')) }}" defer></script>
 <script>
     (() => {
         const trigger = document.querySelector('[data-frontdesk-request-dialog-open]');

@@ -171,6 +171,11 @@ button.frontdesk-metric:focus-visible { outline: 2px solid #c97900; outline-offs
 @media(max-width:900px){.frontdesk-page .frontdesk-booking-dialog .detail-grid{columns:1}}
 @media(max-width:500px){.frontdesk-page .frontdesk-booking-dialog .detail-card .detail-payment-form{grid-template-columns:1fr}}
 
+.frontdesk-page .frontdesk-rooms-dialog { width: min(1050px, calc(100vw - 32px)); max-height: min(88dvh, 900px); }
+.frontdesk-page .frontdesk-rooms-dialog .dashboard-detail-table-wrap { max-height: min(62dvh, 640px); }
+.frontdesk-page .frontdesk-rooms-dialog .dashboard-detail-table { min-width: 700px; }
+.frontdesk-page .frontdesk-rooms-dialog .dashboard-detail-table td small { display: block; margin-top: 4px; }
+
 .frontdesk-summary { container-type: inline-size; }
 .frontdesk-feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; }
 .frontdesk-feature-grid.has-recommendation > .frontdesk-carol { grid-column: 1 / -1; }
@@ -230,7 +235,9 @@ html.dark-mode .shift-jump [aria-selected="true"] b { color: inherit; }
 .frontdesk-status-list .is-reserved { background: #5e7fa4; }
 .frontdesk-status-list .is-cleaning { background: #9a6a4e; }
 .frontdesk-text-link { display: inline-flex; align-items: center; gap: 7px; margin-top: 4px; color: #995006 !important; text-decoration: none; font-size: .86rem; font-weight: 800; }
+.frontdesk-page button.frontdesk-rooms-open { padding: 0; border: 0; background: transparent; font-family: inherit; font-size: .86rem; font-weight: 800; cursor: pointer; }
 .frontdesk-text-link:hover { text-decoration: underline; }
+.frontdesk-rooms-open:focus-visible { outline: 2px solid #c97900; outline-offset: 3px; border-radius: 3px; }
 .frontdesk-feature-title + .frontdesk-activity-row { border-top: 0; }
 .frontdesk-activity-row { display: flex; gap: 9px; align-items: start; padding: 7px 0; border-top: 1px solid var(--frontdesk-border); }
 .frontdesk-activity-row strong { display: block; color: var(--frontdesk-ink); font-size: .88rem; line-height: 1.35; }

@@ -840,6 +840,7 @@ class AdminController extends Controller
             'roomOperationBlocks' => RoomBlock::with(['room', 'checkoutCheckup'])->whereIn('status', ['cleaning', 'maintenance'])->overlapping($today, $tomorrow)->orderBy('starts_at')->get(),
             'propertyNow' => $propertyNow,
             'roomStatusCounts' => $roomStatusCounts,
+            'roomDetails' => $rooms,
             'readyRooms' => $readyRooms,
             'pendingRequests' => $pendingBookingRequests->count(),
             'pendingBookingRequests' => $pendingBookingRequests,
