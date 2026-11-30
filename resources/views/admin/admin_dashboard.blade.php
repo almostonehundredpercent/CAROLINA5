@@ -196,7 +196,7 @@
         </section>
         <script>
         document.querySelectorAll('.metric-grid .metric-card').forEach((card, index) => {
-            const values = @json(array_values($chartValues));
+            const values = {{ Illuminate\Support\Js::from(collect($chartValues)->values()->all()) }};
             const maximum = Math.max(1, ...values);
             const points = values.map((value, i) => `${4 + i * 70 / Math.max(1, values.length - 1)},${48 - value / maximum * 40}`).join(' ');
             const gradient = `metric-chart-fill-${index}`;
