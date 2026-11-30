@@ -468,7 +468,8 @@ html.dark-mode .frontdesk-page #shift-operations .today-maintenance-label.is-act
 .frontdesk-page .today-work-countdown{display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;line-height:1.4;background:var(--frontdesk-surface)}
 
 /* Shared dashboard visual language; all Today actions and states stay intact. */
-.frontdesk-page .frontdesk-recent-grid{grid-template-columns:minmax(0,1fr) minmax(280px,340px);gap:20px}
+.frontdesk-page .frontdesk-recent-grid{grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:20px}
+.frontdesk-page .frontdesk-recent-grid .frontdesk-payments{order:-1}
 .frontdesk-page .frontdesk-recent-grid .frontdesk-payments{aspect-ratio:1 / 1;width:100%;box-sizing:border-box;display:flex;flex-direction:column;padding:22px!important;overflow:hidden;text-decoration:none}
 .frontdesk-page .frontdesk-payments .frontdesk-feature-title{margin-bottom:12px}
 .frontdesk-page .frontdesk-payments .frontdesk-feature-title h2{font-size:15px}
