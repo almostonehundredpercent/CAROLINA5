@@ -23,3 +23,9 @@ html.dark-mode .frontdesk-page .frontdesk-summary .frontdesk-payments .today-pay
 .frontdesk-page .frontdesk-summary .frontdesk-payments .frontdesk-payment-cue{top:18px;right:18px;left:auto;width:32px;height:32px;border-radius:8px}
 .frontdesk-page .frontdesk-summary .frontdesk-payments::after{display:none}
 @media(max-width:400px){.frontdesk-page .frontdesk-summary .frontdesk-payments .frontdesk-payment-total{font-size:27px}.frontdesk-page .frontdesk-summary .frontdesk-recent-grid .frontdesk-payments{gap:10px}}
+.frontdesk-page .frontdesk-summary .frontdesk-recent-grid .frontdesk-payments{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 34px;gap:10px}
+.frontdesk-page .frontdesk-summary .frontdesk-payments .frontdesk-feature-title{grid-column:1 / -1;margin-right:0}
+.frontdesk-page .frontdesk-summary .frontdesk-payments .today-payment-comparison{grid-column:2;grid-row:2 / 4;align-self:center}
+.frontdesk-page .frontdesk-summary .frontdesk-payments .frontdesk-payment-cue{position:static;grid-column:3;grid-row:2 / 4;align-self:center;justify-self:end;width:34px;height:34px}
+.frontdesk-page .frontdesk-summary .frontdesk-payments .frontdesk-empty{display:none}
+.frontdesk-page .frontdesk-summary .frontdesk-payments .today-payment-sparkline{grid-column:1 / -1}
