@@ -70,6 +70,16 @@
         .promo-draft-card > details > summary:hover { background: rgba(201, 121, 0, .09); }
         .promo-draft-card > details > summary:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
         .promo-draft-card .promo-review-actions { margin-top: 4px; }
+        .promo-draft-scroll { max-height: var(--draft-grid-height, 90vh); overflow: auto; scrollbar-gutter: stable; }
+        .promo-draft-scroll:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+        .promo-list.promo-draft-grid { --draft-columns: 4; grid-template-columns: repeat(var(--draft-columns), minmax(0, 1fr)); gap: 12px; }
+        .promo-draft-grid > .promo-draft-card { min-width: 0; padding: 14px; overflow-wrap: anywhere; }
+        .promo-draft-grid .promo-card-head { flex-direction: column; gap: 8px; }
+        .promo-draft-grid .promo-code { white-space: normal; }
+        .promo-draft-grid :is(.promo-grid, .room-checks) { grid-template-columns: minmax(0, 1fr); }
+        .promo-draft-grid > .empty-copy { grid-column: 1 / -1; }
+        @media (max-width: 1250px) { .promo-list.promo-draft-grid { --draft-columns: 2; } }
+        @media (max-width: 620px) { .promo-list.promo-draft-grid { --draft-columns: 1; } }
         .promo-draft-card .promo-review-actions button { min-height: 42px; font-size: 13px; }
         .promo-draft-card .promo-approve { background: #944707; color: #fff8ee; }
         .promo-draft-card .promo-approve:hover { background: #763705; }
@@ -110,7 +120,7 @@
     <header class="admin-topbar"><div><p class="admin-kicker">PRICING</p><h1>Promo codes</h1><p class="admin-subtitle">Create discounts and restrict them to selected rooms, stay lengths, dates, or redemption counts.</p></div></header>
     @include('admin.partials.flash')
     <section class="panel promo-offers-panel"><div class="panel-heading"><div><p class="admin-kicker">CAROL · NEEDS REVIEW</p><h2>Suggested promo drafts</h2><p class="promo-panel-note">CAROL prepares inactive offers from quiet dates. Review the rule and discount before activating any code.</p></div><span class="booking-count">{{ $promoDrafts->count() }} pending</span></div>
-        <div class="promo-list">@forelse($promoDrafts as $promo)
+        <div class="promo-draft-scroll" role="region" aria-label="Suggested promo drafts" tabindex="0"><div class="promo-list promo-draft-grid">@forelse($promoDrafts as $promo)
             <article class="promo-card promo-draft-card"><div class="promo-card-head"><div><span class="promo-code">{{ $promo->code }}</span><h3>{{ $promo->name }}</h3></div><span class="promo-status pending">Awaiting review · inactive</span></div>
                 <p>{{ $promo->description }}</p><p>{{ $promo->carol_notes }}</p>
                 <div class="promo-meta"><span>{{ $promo->discount_type === 'percentage' ? rtrim(rtrim(number_format($promo->discount_value, 2), '0'), '.') . '% off' : ($promo->discount_type === 'fixed_amount' ? '₱'.number_format($promo->discount_value).' off' : '₱'.number_format($promo->discount_value).' total') }}</span><span>{{ ucfirst($promo->carol_category) }}</span><span>Stay {{ $promo->stay_start_date?->format('M j') }}–{{ $promo->stay_end_date?->format('M j, Y') }}</span>@if($promo->stay_day_type)<span>{{ $promo->stay_day_type === 'weekday' ? 'Mon–Fri check-in' : 'Sat–Sun check-in' }}</span>@endif</div>
@@ -121,7 +131,8 @@
                 </form></details>
                 <div class="promo-review-actions"><form method="POST" action="{{ route('admin.promos.approve', $promo) }}">@csrf<button class="promo-approve" type="submit">Approve &amp; activate</button></form><form method="POST" action="{{ route('admin.promos.dismiss', $promo) }}">@csrf<button class="promo-dismiss" type="submit">Dismiss draft</button></form></div>
             </article>
-        @empty<p class="empty-copy">No CAROL drafts are waiting for review. Open CAROL to generate drafts from current low-occupancy dates.</p>@endforelse</div>
+        @empty<p class="empty-copy">No CAROL drafts are waiting for review. Open CAROL to generate drafts from current low-occupancy dates.</p>@endforelse</div></div>
+        <script src="{{ asset('js/promo-draft-grid.js') }}?v={{ filemtime(public_path('js/promo-draft-grid.js')) }}" defer></script>
     </section>
     <div class="promo-layout">
         <section class="panel promo-create-panel"><div class="panel-heading"><div><p class="admin-kicker">NEW OFFER</p><h2>Create promo</h2><p class="promo-panel-note">Set the discount, choose who can use it, and decide when it is available.</p></div></div>
