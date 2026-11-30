@@ -65,6 +65,8 @@
         .frontdesk-page .today-layout .frontdesk-payments .frontdesk-feature-title{margin-bottom:2px}
         .frontdesk-page .today-layout .frontdesk-payments .today-payment-sparkline{height:104px;margin-top:0}
         .frontdesk-page .today-layout-column > :is(.frontdesk-attention,.frontdesk-status,.today-attention-activity,.frontdesk-carol){padding:14px 16px!important}
+        .frontdesk-page .today-attention-activity .frontdesk-activity-row strong{font-size:14px;line-height:18px}
+        .frontdesk-page .today-attention-activity .frontdesk-activity-row small{font-size:12px;line-height:16px}
         .frontdesk-page .today-layout-column > :is(.frontdesk-attention,.frontdesk-status) .frontdesk-feature-title{margin-bottom:8px}
         .frontdesk-page .today-layout .frontdesk-priority-row,.frontdesk-page .today-layout .frontdesk-status .frontdesk-status-list>div{min-height:36px;padding-block:5px}
         .frontdesk-page .today-layout .frontdesk-status>.today-panel-note{margin-bottom:8px}
