@@ -30,6 +30,12 @@
                 @endforeach
             </nav>
 
+            <div class="booking-calendar-period-nav" aria-label="Calendar date navigation">
+                <a href="{{ route('admin.calendar', ['month' => $previousMonth->format('Y-m'), 'date' => $previousDate->toDateString(), 'view' => $calendarView, 'room_id' => $selectedRoomId]) }}" aria-label="Previous {{ $calendarView === 'month' ? 'month' : ($calendarView === 'week' ? 'week' : 'day') }}">‹</a>
+                <h2>{{ $periodLabel }}</h2>
+                <a href="{{ route('admin.calendar', ['month' => $nextMonth->format('Y-m'), 'date' => $nextDate->toDateString(), 'view' => $calendarView, 'room_id' => $selectedRoomId]) }}" aria-label="Next {{ $calendarView === 'month' ? 'month' : ($calendarView === 'week' ? 'week' : 'day') }}">›</a>
+                <a class="booking-calendar-today" href="{{ route('admin.calendar', ['month' => substr($today, 0, 7), 'date' => $today, 'view' => $calendarView, 'room_id' => $selectedRoomId]) }}">Today</a>
+            </div>
             <form method="GET" action="{{ route('admin.calendar') }}" class="booking-calendar-room-filter">
                 <input type="hidden" name="month" value="{{ $month->format('Y-m') }}">
                 <input type="hidden" name="date" value="{{ $selectedDate->toDateString() }}">
@@ -44,15 +50,6 @@
                 <button type="submit" class="booking-calendar-filter-button">Apply</button>
             </form>
         </section>
-
-        <div class="booking-calendar-periodbar">
-            <div class="booking-calendar-period-nav" aria-label="Calendar date navigation">
-                <a href="{{ route('admin.calendar', ['month' => $previousMonth->format('Y-m'), 'date' => $previousDate->toDateString(), 'view' => $calendarView, 'room_id' => $selectedRoomId]) }}" aria-label="Previous {{ $calendarView === 'month' ? 'month' : ($calendarView === 'week' ? 'week' : 'day') }}">‹</a>
-                <h2>{{ $periodLabel }}</h2>
-                <a href="{{ route('admin.calendar', ['month' => $nextMonth->format('Y-m'), 'date' => $nextDate->toDateString(), 'view' => $calendarView, 'room_id' => $selectedRoomId]) }}" aria-label="Next {{ $calendarView === 'month' ? 'month' : ($calendarView === 'week' ? 'week' : 'day') }}">›</a>
-            </div>
-            <a class="booking-calendar-today" href="{{ route('admin.calendar', ['month' => substr($today, 0, 7), 'date' => $today, 'view' => $calendarView, 'room_id' => $selectedRoomId]) }}">Today</a>
-        </div>
 
         <div class="booking-calendar-layout">
             <section class="booking-calendar-main panel" aria-label="{{ ucfirst($calendarView) }} booking calendar">
