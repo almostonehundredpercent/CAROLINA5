@@ -1863,6 +1863,7 @@ class AdminController extends Controller
             'chartLabels' => $labels,
             'chartValues' => $values,
             'chartGrouping' => $period === 'custom' ? ($customWeeklyBuckets ? 'weekly' : 'daily') : $period,
+            'bookings' => $bookings,
             'latestBookings' => $bookings->sortByDesc('created_at')->take(5)->values(),
             'bookingReportMetrics' => $bookingReportMetrics,
             'guestReportMetrics' => $guestReportMetrics,
