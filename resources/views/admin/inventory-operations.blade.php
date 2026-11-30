@@ -266,13 +266,14 @@
         <nav class="report-tabs report-type-tabs" aria-label="Report sections"><a href="{{ route('admin.reports') }}">Payments, bookings &amp; guests</a><a class="active" aria-current="page" href="{{ route('admin.reports.equipment') }}">Equipment &amp; operations</a></nav>
         <section class="equipment-report-toolbar" aria-label="Equipment report filters">
             <form method="GET" class="equipment-report-period">
-                <label for="equipment-report-period">Report period</label>
-                <select id="equipment-report-period" name="period">
-                    <option value="today" @selected($period === 'today')>Today</option>
-                    <option value="weekly" @selected($period === 'weekly')>This week</option>
-                    <option value="monthly" @selected($period === 'monthly')>This month</option>
-                    <option value="yearly" @selected($period === 'yearly')>This year</option>
-                </select>
+                <label for="equipment-report-period">Report period
+                    <select id="equipment-report-period" name="period">
+                        <option value="today" @selected($period === 'today')>Today</option>
+                        <option value="weekly" @selected($period === 'weekly')>This week</option>
+                        <option value="monthly" @selected($period === 'monthly')>This month</option>
+                        <option value="yearly" @selected($period === 'yearly')>This year</option>
+                    </select>
+                </label>
                 <span>{{ $periodLabel }}</span>
                 <button type="submit">Apply</button>
             </form>
