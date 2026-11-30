@@ -15,7 +15,7 @@ class InventoryOperationsController extends Controller
 {
     public function inventory()
     {
-        $items = DB::table('inventory_items')->orderBy('category')->orderBy('name')->paginate(15);
+        $items = DB::table('inventory_items')->orderBy('category')->orderBy('name')->paginate(100);
         $assigned = DB::table('room_inventory')->selectRaw('inventory_item_id, SUM(quantity) AS total')
             ->whereIn('inventory_item_id', collect($items->items())->pluck('id'))->groupBy('inventory_item_id')->pluck('total', 'inventory_item_id');
 
@@ -25,7 +25,8 @@ class InventoryOperationsController extends Controller
             'rooms' => Room::where('is_active', true)->orderBy('name')->get(),
             'movements' => DB::table('inventory_movements')->join('inventory_items', 'inventory_items.id', '=', 'inventory_movements.inventory_item_id')
                 ->leftJoin('rooms', 'rooms.id', '=', 'inventory_movements.room_id')->orderByDesc('inventory_movements.id')
-                ->limit(15)->get(['inventory_movements.*', 'inventory_items.name', 'rooms.name AS room_name'])]);
+                ->leftJoin('users', 'users.id', '=', 'inventory_movements.user_id')
+                ->limit(15)->get(['inventory_movements.*', 'inventory_items.name', 'rooms.name AS room_name', 'users.name AS handler'])]);
     }
 
     public function supplyRule(Request $request)
@@ -49,6 +50,7 @@ class InventoryOperationsController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:120|unique:inventory_items,name',
             'category' => 'required|in:amenities,equipment,furniture,cleaning',
+            'unit' => 'sometimes|required|in:Piece,Bottle,Set,Pack,Roll,Liter,Kilogram',
             'stock' => 'required|integer|min:0|max:1000000',
             'minimum' => 'required|integer|min:0|max:1000000',
         ]);
@@ -67,6 +69,7 @@ class InventoryOperationsController extends Controller
             'room_id' => 'required_if:action,assign,return,register|nullable|exists:rooms,id',
             'amount' => 'required|integer|min:1|max:1000000',
             'reason' => 'nullable|string|max:240',
+            'movement_date' => 'nullable|date_format:Y-m-d|before_or_equal:today',
         ]);
         $amount = (int) $data['amount'];
         $transfer = in_array($data['action'], ['assign', 'return', 'register'], true);
@@ -116,7 +119,8 @@ class InventoryOperationsController extends Controller
     private function movement(Request $request, int $item, ?int $room, int $delta, string $reason): void
     {
         DB::table('inventory_movements')->insert(['inventory_item_id' => $item, 'room_id' => $room,
-            'user_id' => $request->user()->id, 'stock_delta' => $delta, 'reason' => $reason, 'created_at' => now()]);
+            'user_id' => $request->user()->id, 'stock_delta' => $delta, 'reason' => $reason,
+            'movement_date' => $request->input('movement_date', PropertyTime::today()), 'created_at' => now()]);
     }
 
     public function checklist(Room $room, ?CheckoutRoomCheckup $checkup = null)

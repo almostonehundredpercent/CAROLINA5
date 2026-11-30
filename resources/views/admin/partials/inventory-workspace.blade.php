@@ -1,0 +1,51 @@
+<section class="panel ops-panel"><h2>Add Stock Item</h2>
+<form class="ops-form inventory-add" method="POST" action="{{ route('admin.inventory.store') }}">@csrf
+<label>Item Name<input name="name" placeholder="e.g., Towel" maxlength="120" required></label>
+<label>Category<select name="category">@foreach(['amenities'=>'Amenities','equipment'=>'Equipment','furniture'=>'Extra furniture','cleaning'=>'Cleaning supplies'] as $value=>$label)<option value="{{ $value }}">{{ $label }}</option>@endforeach</select></label>
+<label>Unit<select name="unit">@foreach(['Piece','Bottle','Set','Pack','Roll','Liter','Kilogram'] as $unit)<option>{{ $unit }}</option>@endforeach</select></label>
+<label>Starting Stock<input type="number" name="stock" min="0" max="1000000" value="0" required></label>
+<label>Low-Stock Threshold<input type="number" name="minimum" min="0" max="1000000" value="5" required></label><button>Add Item</button>
+</form></section>
+<div class="inventory-workspace">
+<section class="panel ops-panel"><h2>Stockroom</h2>
+<nav class="inventory-tabs" aria-label="Stock categories">@foreach(['amenities'=>'Amenities','equipment'=>'Equipment','furniture'=>'Furniture','cleaning'=>'Cleaning'] as $value=>$label)<button type="button" data-inventory-tab="{{ $value }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">{{ $label }}</button>@endforeach</nav>
+<div class="inventory-item-list">
+@foreach($items as $item)
+<button type="button" class="inventory-item-row" data-item="{{ $item->id }}" data-category="{{ $item->category }}" @if($item->category !== 'amenities') hidden @endif>
+<span class="inventory-item-name"><strong>{{ $item->name }}</strong><small>Unit: {{ $item->unit }} · Threshold: {{ $item->minimum }}</small>@if($reserved[$item->id] ?? 0)<small>{{ $reserved[$item->id] }} reserved · {{ max(0, $item->stock - $reserved[$item->id]) }} unreserved</small>@endif</span>
+<span><small>In Stock</small><strong>{{ $item->stock }}</strong></span><span><small>Assigned</small><strong>{{ $assigned[$item->id] ?? 0 }}</strong></span>
+<span class="inventory-stock-label {{ $item->stock <= $item->minimum ? 'is-low' : '' }}">{{ $item->stock <= $item->minimum ? 'Low Stock' : 'Available' }}</span><span aria-hidden="true">›</span>
+</button>
+@endforeach
+</div>@include('admin.partials.inventory-pagination', ['pages'=>$items])
+</section>
+<section class="panel ops-panel"><h2>Manage Stock</h2>
+<form class="inventory-movement-form" method="POST" data-movement-form>@csrf
+<label>Select Action<select name="action" required><option value="receive">Restock</option><option value="assign">Move to room</option><option value="return">Return from room</option><option value="register">Count items already in room</option><option value="use">Other stock use</option></select></label>
+<p class="inventory-action-help" data-action-help>Add new stock to the stockroom.</p>
+<label>Item<select data-movement-item required><option value="">Select an item</option>@foreach($items as $item)<option value="{{ $item->id }}" data-url="{{ route('admin.inventory.move', $item->id) }}">{{ $item->name }}</option>@endforeach</select></label>
+<label>Quantity<input type="number" name="amount" min="1" max="1000000" required></label>
+<label>Date<input type="date" name="movement_date" value="{{ \App\Support\PropertyTime::today() }}" max="{{ \App\Support\PropertyTime::today() }}" required></label>
+<label data-movement-room hidden>Room<select name="room_id" disabled><option value="">Select room</option>@foreach($rooms as $room)<option value="{{ $room->id }}">{{ $room->name }}</option>@endforeach</select></label>
+<details class="inventory-movement-note"><summary>Add note (optional)</summary><input name="reason" maxlength="240" aria-label="Movement note"></details>
+<button type="submit">Save</button></form></section></div>
+<section class="panel ops-panel"><h2>Recent Stock Movements</h2><div class="ops-work-table-scroll"><table class="ops-work-table"><thead><tr><th>Date &amp; Time</th><th>Item</th><th>Action</th><th>Quantity</th><th>Room</th><th>Handled By</th></tr></thead><tbody>
+@forelse($movements as $movement)<tr><td>{{ $movement->movement_date ?? \Carbon\Carbon::parse($movement->created_at)->format('Y-m-d') }}<br>{{ \Carbon\Carbon::parse($movement->created_at)->format('g:i A') }}</td><td>{{ $movement->name }}</td><td>{{ $movement->reason }}</td><td>{{ $movement->stock_delta > 0 ? '+' : '' }}{{ $movement->stock_delta }}</td><td>{{ $movement->room_name ?? '—' }}</td><td>{{ $movement->handler ?? 'System' }}</td></tr>@empty<tr><td colspan="6">No stock movements yet.</td></tr>@endforelse
+</tbody></table></div></section>
+<script>
+(() => {
+const form=document.querySelector('[data-movement-form]'), item=form.querySelector('[data-movement-item]');
+item.addEventListener('change',()=>{form.action=item.selectedOptions[0].dataset.url||'';});
+form.addEventListener('submit',event=>{if(!item.value)event.preventDefault();});
+document.querySelectorAll('[data-inventory-tab]').forEach(tab=>tab.addEventListener('click',()=>{
+document.querySelectorAll('[data-inventory-tab]').forEach(other=>other.setAttribute('aria-pressed',String(other===tab)));
+document.querySelectorAll('[data-item]').forEach(row=>row.hidden=row.dataset.category!==tab.dataset.inventoryTab);
+}));
+document.querySelectorAll('[data-item]').forEach(row=>row.addEventListener('click',()=>{item.value=row.dataset.item;item.dispatchEvent(new Event('change'));item.focus();}));
+form.elements.action.addEventListener('change',()=>{
+const action=form.elements.action.value,room=form.querySelector('[data-movement-room]'),needs=['assign','return','register'].includes(action);
+room.hidden=!needs;room.querySelector('select').disabled=!needs;room.querySelector('select').required=needs;
+form.querySelector('[data-action-help]').textContent={receive:'Add new stock to the stockroom.',assign:'Transfer stockroom items into a room.',return:'Return room items to the stockroom.',register:'Register existing room items without deducting stock.',use:'Record stock used outside a booking.'}[action];
+});
+})();
+</script>

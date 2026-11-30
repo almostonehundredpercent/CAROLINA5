@@ -16,63 +16,7 @@
     @if(session('success'))<div class="admin-flash" role="status">{{ session('success') }}</div>@endif
     @if($errors->any())<section class="ops-validation-alert" role="alert"><strong>Checkup could not be completed</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></section>@endif
     @if($section === 'inventory')
-        <section class="panel ops-panel">
-            <h2>Add stock item</h2><p>Stockroom counts exclude quantities assigned to rooms.</p>
-            <form class="ops-form" method="POST" action="{{ route('admin.inventory.store') }}">@csrf
-                <label>Item name<input name="name" required maxlength="120"></label>
-                <label>Category<select name="category"><option value="amenities">Amenities</option><option value="equipment">Equipment</option><option value="furniture">Extra furniture</option><option value="cleaning">Cleaning supplies</option></select></label>
-                <label>Starting stock<input type="number" name="stock" min="0" max="1000000" value="0" required></label>
-                <label>Low-stock threshold<input type="number" name="minimum" min="0" max="1000000" value="0" required></label>
-                <button type="submit">Add item</button>
-            </form>
-        </section>
-        <section class="panel ops-panel"><h2>Stockroom</h2>
-            <div class="stockroom-categories">
-            @forelse(collect($items->items())->groupBy('category') as $category => $group)
-            <section class="stockroom-group" aria-labelledby="stockroom-category-{{ $category }}">
-            <h3 id="stockroom-category-{{ $category }}">{{ match ($category) { 'cleaning' => 'Cleaning supplies', 'furniture' => 'Extra furniture', default => ucfirst($category) } }}</h3>
-            <div class="stockroom-grid">
-            @foreach($group as $item)
-                <article class="ops-row stockroom-card">
-                    <header><h3>{{ $item->name }}</h3>@if($item->stock <= $item->minimum)<strong class="stockroom-low">Low stock</strong>@endif</header>
-                    <dl class="stockroom-counts">
-                        <div><dt>In stock</dt><dd>{{ $item->stock }}</dd></div>
-                        <div><dt>Assigned</dt><dd>{{ $assigned[$item->id] ?? 0 }}</dd></div>
-                        <div><dt>Threshold</dt><dd>{{ $item->minimum }}</dd></div>
-                    </dl>
-                    @if($reserved[$item->id] ?? 0)
-                        <p>{{ $reserved[$item->id] }} reserved for bookings · {{ max(0, $item->stock - $reserved[$item->id]) }} unreserved @if($reserved[$item->id] > $item->stock) · <strong>{{ $reserved[$item->id] - $item->stock }} short</strong>@endif</p>
-                    @endif
-                    <details class="stockroom-manage"><summary>Manage stock</summary>
-                    <div class="stockroom-actions">
-                    @foreach(['receive' => 'Restock', 'assign' => 'Move to room', 'return' => 'Return from room', 'register' => 'Count items already in room', 'use' => 'Record other stock use'] as $action => $actionLabel)
-                    <details name="stockroom-item-{{ $item->id }}"><summary>{{ $actionLabel }}</summary>
-                        <form class="ops-form" method="POST" action="{{ route('admin.inventory.move', $item->id) }}">@csrf
-                            <input type="hidden" name="action" value="{{ $action }}">
-                            @if(in_array($action, ['assign', 'return', 'register'], true))
-                                <label>Room<select name="room_id" required><option value="">Select room</option>@foreach($rooms as $option)<option value="{{ $option->id }}">{{ $option->name }}</option>@endforeach</select></label>
-                            @endif
-                            <label>Quantity<input type="number" name="amount" min="1" max="1000000" required></label>
-                            <label>Note (optional)<input name="reason" maxlength="240"></label>
-                            <button type="submit">Confirm</button>
-                        </form>
-                    </details>
-                    @endforeach
-                    </div></details>
-                </article>
-            @endforeach
-            </div>
-            </section>
-            @empty<p>No stock items added yet.</p>@endforelse
-            </div>
-            @include('admin.partials.inventory-pagination', ['pages' => $items])
-        </section>
-        <section class="panel ops-panel"><h2>Recent stock movements</h2><div class="ops-list">
-            @forelse($movements as $movement)
-                <article class="ops-row"><strong>{{ $movement->name }}{{ $movement->room_name ? ' · '.$movement->room_name : '' }}</strong>
-                    <p>Stockroom change: {{ $movement->stock_delta > 0 ? '+' : '' }}{{ $movement->stock_delta }} · {{ $movement->reason }}</p></article>
-            @empty<p>No stock movements yet.</p>@endforelse
-        </div></section>
+        @include('admin.partials.inventory-workspace')
     @elseif($section === 'checklist')
         <nav class="ops-nav"><a class="ops-link ops-back-operations" href="{{ route('admin.room-operations') }}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m10 6-6 6 6 6M4 12h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Back to room operations</a></nav>
         @if($checkup)
