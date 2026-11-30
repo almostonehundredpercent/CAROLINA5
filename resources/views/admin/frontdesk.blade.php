@@ -110,6 +110,16 @@
                         <button class="frontdesk-primary-link" type="button" data-frontdesk-request-dialog-open>View request details <span aria-hidden="true">→</span></button>
                     @endif
                     @include('admin.partials.today-attention-details')
+                    @if($canSeeDecisionSupport)
+                        <section class="today-attention-activity" aria-label="Recent activity">
+                            <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">◷</span><h2>Recent activity</h2></div>
+                            @forelse($recentActivity as $activity)
+                                <div class="frontdesk-activity-row"><span class="frontdesk-activity-dot" aria-hidden="true"></span><div><strong>{{ $activity->description ?: str_replace('_', ' ', ucfirst($activity->event)) }}</strong><small>{{ $activity->created_at?->diffForHumans() }}</small></div></div>
+                            @empty
+                                <p class="frontdesk-empty">No recent activity recorded.</p>
+                            @endforelse
+                        </section>
+                    @endif
                 </section>
                 <section class="frontdesk-feature frontdesk-status">
                     <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">⌂</span><div><p class="admin-kicker">LIVE INVENTORY</p><h2>Room status</h2></div></div>
@@ -131,14 +141,6 @@
             </div>
             @if($canSeeDecisionSupport)
                 <div class="frontdesk-recent-grid">
-                <section class="frontdesk-feature frontdesk-activity">
-                    <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">◷</span><div><p class="admin-kicker">LATEST UPDATES</p><h2>Recent activity</h2></div></div>
-                    @forelse($recentActivity as $activity)
-                        <div class="frontdesk-activity-row"><span class="frontdesk-activity-dot" aria-hidden="true"></span><div><strong>{{ $activity->description ?: str_replace('_', ' ', ucfirst($activity->event)) }}</strong><small>{{ $activity->created_at?->diffForHumans() }}</small></div></div>
-                    @empty
-                        <p class="frontdesk-empty">No recent activity recorded.</p>
-                    @endforelse
-                </section>
                 <a class="frontdesk-feature frontdesk-payments frontdesk-payment-trigger" id="payments-collected-today" href="#payments-collected-today" data-today-payments="{{ route('admin.frontdesk.payments-total') }}" data-frontdesk-payments-open aria-haspopup="dialog" aria-controls="frontdesk-payments-dialog">
                     <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">₱</span><div><p class="admin-kicker">CONFIRMED PAYMENTS</p><h2>Payments collected today</h2></div></div>
                     <strong class="frontdesk-payment-total" data-today-payments-total>{{ $todayPaymentsLabel }}</strong>

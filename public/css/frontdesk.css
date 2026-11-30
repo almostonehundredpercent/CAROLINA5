@@ -468,6 +468,11 @@ html.dark-mode .frontdesk-page #shift-operations .today-maintenance-label.is-act
 .frontdesk-page .today-work-countdown{display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;line-height:1.4;background:var(--frontdesk-surface)}
 
 /* Shared dashboard visual language; all Today actions and states stay intact. */
+.frontdesk-page .frontdesk-summary .frontdesk-attention{display:flex;flex-direction:column}
+.today-attention-activity{margin-top:auto;padding-top:22px}
+.today-attention-activity>.frontdesk-feature-title{padding-top:16px;border-top:1px solid var(--frontdesk-border);margin-bottom:6px}
+.today-attention-activity .frontdesk-activity-row strong{font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.today-attention-activity .frontdesk-activity-row:last-child{border-bottom:0}
 .frontdesk-page .frontdesk-summary{display:grid;grid-template-columns:minmax(0,1.15fr) repeat(2,minmax(0,1fr));gap:20px;align-items:start}
 .frontdesk-page .frontdesk-summary>.frontdesk-metrics{grid-column:1 / -1;order:0;margin-bottom:0}
 .frontdesk-page .frontdesk-summary>.frontdesk-feature-grid,.frontdesk-page .frontdesk-summary>.frontdesk-recent-grid{display:contents}
