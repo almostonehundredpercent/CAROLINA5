@@ -812,15 +812,18 @@ class AdminController extends Controller
             ->orderBy('id')
             ->get();
 
-        $yesterday = (float) Payment::where('status', 'paid')
+        $yesterdayPayments = Payment::where('status', 'paid')
             ->where('paid_at', '>=', $start->copy()->subDay()->utc())
-            ->where('paid_at', '<=', $currentTime->copy()->subDay()->utc())->sum('amount');
+            ->where('paid_at', '<=', $currentTime->copy()->subDay()->utc())->get(['paid_at', 'amount']);
+        $yesterday = (float) $yesterdayPayments->sum('amount');
         $collected = (float) $payments->sum('amount');
         $change = $yesterday != 0 ? ($collected - $yesterday) / abs($yesterday) * 100 : null;
         $hourly = collect(range(0, $currentTime->hour))->map(fn ($hour) => (float) $payments
             ->filter(fn ($payment) => $payment->paid_at->copy()->setTimezone('Asia/Manila')->hour === $hour)->sum('amount'))->all();
         return response()->json([
             'hourly' => $hourly,
+            'yesterday_hourly' => collect(range(0, $currentTime->hour))->map(fn ($hour) => (float) $yesterdayPayments
+                ->filter(fn ($payment) => $payment->paid_at->copy()->setTimezone('Asia/Manila')->hour === $hour)->sum('amount'))->all(),
             'percentage' => $change,
             'comparison' => $change === null ? ($collected == 0 ? 'No change vs yesterday' : 'No yesterday baseline') : ($change > 0 ? '↑ ' : ($change < 0 ? '↓ ' : '')) . number_format(abs($change), 1) . '% vs yesterday (same time)',
             'total' => '₱'.number_format((float) $payments->sum('amount'), 2),

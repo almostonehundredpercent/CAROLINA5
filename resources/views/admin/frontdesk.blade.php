@@ -149,6 +149,7 @@
                     <span class="today-payment-balance-label">Total collected</span>
                     <svg class="today-payment-sparkline" data-today-payment-chart viewBox="0 0 160 70" preserveAspectRatio="none" role="img" aria-label="Payments collected each hour today"></svg>
                     <small class="today-payment-comparison" data-today-payment-comparison>Loading comparison…</small>
+                    <small class="today-payment-legend"><span>Today</span><span>Yesterday (same time)</span></small>
                     <p class="frontdesk-empty">Gross payments confirmed today, before refunds.</p>
                     <small class="frontdesk-payment-cue">View payment breakdown <span aria-hidden="true">→</span></small>
                 </a>

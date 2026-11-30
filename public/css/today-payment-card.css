@@ -29,3 +29,9 @@ html.dark-mode .frontdesk-page .frontdesk-summary .frontdesk-payments .today-pay
 .frontdesk-page .frontdesk-summary .frontdesk-payments .frontdesk-payment-cue{position:static;grid-column:3;grid-row:2 / 4;align-self:center;justify-self:end;width:34px;height:34px}
 .frontdesk-page .frontdesk-summary .frontdesk-payments .frontdesk-empty{display:none}
 .frontdesk-page .frontdesk-summary .frontdesk-payments .today-payment-sparkline{grid-column:1 / -1}
+.frontdesk-page .frontdesk-summary .frontdesk-recent-grid .frontdesk-payments{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 42px}
+.frontdesk-page .frontdesk-summary .frontdesk-payments .frontdesk-payment-cue{width:42px;height:42px;justify-content:center;align-items:center}
+.frontdesk-page .frontdesk-summary .frontdesk-payments .frontdesk-payment-cue span{margin:0;font-size:24px}
+.today-payment-legend{grid-column:1 / -1;grid-row:5;display:flex;justify-content:center;gap:16px;color:var(--frontdesk-muted);font-size:11px}
+.today-payment-legend span::before{content:'';display:inline-block;width:13px;margin-right:5px;vertical-align:middle;border-top:2px solid #23845f}
+.today-payment-legend span+span::before{border-top:2px dashed #d34b45}

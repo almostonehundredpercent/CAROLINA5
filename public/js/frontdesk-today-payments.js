@@ -22,9 +22,21 @@
         }
         const chart = card.querySelector('[data-today-payment-chart]');
         if (chart && Array.isArray(data.hourly) && data.hourly.length) {
-            const max = Math.max(1, ...data.hourly);
+            const yesterday = (data.yesterday_hourly ?? []).map(Number).filter(Number.isFinite);
+            const max = Math.max(1, ...data.hourly, ...yesterday);
             const points = data.hourly.map((v, i) => `${4 + i * 152 / Math.max(1, data.hourly.length - 1)},${64 - v / max * 56}`).join(' ');
             chart.innerHTML = `<title>Hourly collections today: ${data.hourly.map(v => Number(v).toFixed(2)).join(', ')} pesos</title><defs><linearGradient id="today-payment-fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#319b74" stop-opacity=".38"/><stop offset="1" stop-color="#319b74" stop-opacity=".02"/></linearGradient></defs>${[16,32,48,64].map(y => `<line x1="0" x2="160" y1="${y}" y2="${y}" stroke="#7caa94" stroke-width=".3" stroke-dasharray="2 2" opacity=".45"/>`).join('')}<polygon points="0,70 ${points} 160,70" fill="url(#today-payment-fill)"/><polyline points="${points}" fill="none" stroke="#23845f" stroke-width="1.4" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
+            if (yesterday.length) {
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+                line.setAttribute('points', yesterday.map((v, i) => `${4 + i * 152 / Math.max(1, data.hourly.length - 1)},${64 - v / max * 56}`).join(' '));
+                line.setAttribute('fill', 'none');
+                line.setAttribute('stroke', '#d34b45');
+                line.setAttribute('stroke-width', '2');
+                line.setAttribute('stroke-dasharray', '5 3');
+                line.setAttribute('vector-effect', 'non-scaling-stroke');
+                chart.append(line);
+                chart.setAttribute('aria-label', 'Hourly payments: today (green) and yesterday through the same time (red dashed)');
+            }
         }
         if (!content || !Array.isArray(data.payments)) return;
 
