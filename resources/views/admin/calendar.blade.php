@@ -134,11 +134,11 @@
                     </section>
                 @endif
 
-                <section class="booking-calendar-legend panel" aria-labelledby="booking-calendar-legend-title">
-                    <div class="booking-calendar-panel-heading"><h2 id="booking-calendar-legend-title">Legend</h2></div>
+                <section class="booking-calendar-legend panel" aria-labelledby="booking-calendar-status-title">
+                    <div class="booking-calendar-panel-heading"><h2 id="booking-calendar-status-title">Booking status</h2></div>
                     <ul>
-                        <li><span class="calendar-legend-dot legend-confirmed" aria-hidden="true"></span><span><b>Confirmed</b><small>Booking approved</small></span></li>
-                        <li><span class="calendar-legend-dot legend-pending" aria-hidden="true"></span><span><b>Pending</b><small>Reservation awaiting approval</small></span></li>
+                        <li><span class="calendar-legend-dot legend-confirmed" aria-hidden="true"></span><span><b>Confirmed</b><small>Approved</small></span></li>
+                        <li><span class="calendar-legend-dot legend-pending" aria-hidden="true"></span><span><b>Pending</b><small>Awaiting approval</small></span></li>
                         <li><span class="calendar-legend-dot legend-canceled" aria-hidden="true"></span><span><b>Canceled</b><small>Reservation canceled</small></span></li>
                     </ul>
                 </section>
