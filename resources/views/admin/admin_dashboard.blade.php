@@ -198,10 +198,17 @@
         document.querySelectorAll('.metric-grid .metric-card').forEach((card, index) => {
             const trends = {{ Illuminate\Support\Js::from($metricTrends ?? []) }};
             const trend = trends[index];
+            if (trend && trend.values) {
+                card.querySelector('small').textContent = trend.title;
+                card.querySelector('strong').textContent = (index === 0 ? '₱' : '') + Number(trend.value).toLocaleString('en-PH', {maximumFractionDigits: index === 0 ? 2 : 0});
+                card.querySelector('em').textContent = trend.detail + ' · ' + trend.period;
+                card.querySelector('.metric-card-detail-cue').textContent = index === 0 ? 'View all-time payment details' : (index === 1 ? 'View all-time booking breakdown' : 'View all confirmed stays');
+            }
             const comparison = document.createElement('span');
             comparison.className = 'metric-card-detail-cue';
             comparison.textContent = trend?.comparison ?? 'Comparison unavailable';
-            comparison.style.color = comparison.textContent.startsWith('↓') ? '#c64435' : '#348354';
+            comparison.style.color = comparison.textContent.startsWith('↓') ? '#c64435' : (comparison.textContent.startsWith('↑') ? '#348354' : 'inherit');
+            if (trend?.values) comparison.title = `This month: ${trend.value}; same dates last month: ${trend.previous}. Daily chart and total cover ${trend.period}.`;
             card.append(comparison);
             if (!trend?.values) return;
             const values = trend.values;

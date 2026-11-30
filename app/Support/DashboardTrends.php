@@ -37,13 +37,19 @@ class DashboardTrends
         $result = [];
         foreach (['payments', 'bookings', 'confirmed'] as $kind) {
             $measure = fn ($from, $to) => $kind === 'payments' ? $net($from, $to) : $count($from, $to, $kind === 'confirmed');
-            $series = collect(range(6, 0))->map(function ($ago) use ($now, $measure) {
-                $day = $now->copy()->startOfDay()->subDays($ago);
+            $series = collect(range(1, $now->day))->map(function ($dayNumber) use ($start, $now, $measure) {
+                $day = $start->copy()->addDays($dayNumber - 1);
                 $end = $day->copy()->addDay();
                 return $measure($day, $end->lessThan($now) ? $end : $now);
             })->all();
-            $result[] = ['values' => $series, 'comparison' => self::comparison($measure($start, $now), $measure($prior, $priorEnd)),
-                'label' => $kind === 'confirmed' ? 'Currently confirmed bookings created per day · last 7 days' : ($kind === 'payments' ? 'Daily net payments after refunds and stock purchases · last 7 days' : 'Bookings created per day · last 7 days')];
+            $current = $measure($start, $now);
+            $previous = $measure($prior, $priorEnd);
+            $result[] = ['values' => $series, 'value' => $current, 'previous' => $previous,
+                'title' => ['payments' => 'Net payments this month', 'bookings' => 'Bookings this month', 'confirmed' => 'Confirmed bookings this month'][$kind],
+                'detail' => $kind === 'payments' ? 'After refunds and Business Funds purchases' : ($kind === 'confirmed' ? 'Created this month · currently confirmed' : 'All reservations created this month'),
+                'period' => $start->format('M j') . '–' . $now->format('j, Y'),
+                'comparison' => self::comparison($current, $previous),
+                'label' => $kind === 'confirmed' ? 'Currently confirmed bookings created daily · month to date' : ($kind === 'payments' ? 'Daily net payments after refunds and stock purchases · month to date' : 'Bookings created daily · month to date')];
         }
         $result[] = ['values' => null, 'comparison' => 'Live availability · historical snapshots unavailable', 'label' => 'Current availability'];
         return $result;
