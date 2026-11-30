@@ -77,7 +77,6 @@ class AuthController extends Controller
 
         if ($user->hasStaffAccess()) {
             if (config('auth.staff_mfa_enabled') === false) {
-                $request->session()->flash('admin_login_welcome', true);
                 ActivityLog::create([
                     'user_id' => $user->id,
                     'event' => 'staff_login',

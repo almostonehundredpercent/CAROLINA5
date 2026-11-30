@@ -36,14 +36,6 @@
     </button>
     <form method="POST" action="{{ route('logout') }}" class="admin-logout">@csrf<button class="logout-button" type="submit"><i aria-hidden="true">⎋</i>Log out</button></form>
 </aside>
-@if(session('admin_login_welcome'))
-<div class="admin-welcome-overlay" data-admin-welcome role="status" aria-live="polite">
-    <section class="admin-welcome-card"><div class="admin-welcome-mark" aria-hidden="true">C</div><h2 data-welcome-title>Signed in successfully</h2>
-    <ol><li data-welcome-step>Account authenticated</li><li data-welcome-step>Staff access verified</li><li data-welcome-step>Workspace ready</li></ol>
-    <p data-welcome-message>Preparing your workspace…</p><button type="button" data-welcome-dismiss>Continue to workspace</button></section>
-</div>
-<script src="{{ asset('js/admin-login-welcome.js') }}?v={{ filemtime(public_path('js/admin-login-welcome.js')) }}" defer></script>
-@endif
 <script>
     (() => {
         const root = document.documentElement;
