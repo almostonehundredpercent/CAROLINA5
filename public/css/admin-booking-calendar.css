@@ -109,3 +109,84 @@ html.dark-mode .booking-calendar-page .booking-calendar-counts .summary-canceled
     .booking-calendar-counts > div { padding: 8px 6px; }
     .booking-calendar-counts span { font-size: .6rem; }
 }
+
+@media (min-width: 1051px) and (min-height: 640px) {
+    body.booking-calendar-page {
+        height: 100dvh;
+        overflow: hidden;
+    }
+    .booking-calendar-page .admin-shell {
+        height: 100dvh;
+        min-height: 0;
+        overflow: hidden;
+    }
+    .booking-calendar-page .admin-main {
+        display: flex;
+        height: 100dvh;
+        min-height: 0;
+        flex-direction: column;
+        overflow: hidden;
+        padding: 20px clamp(22px, 4vw, 64px) 18px !important;
+    }
+    .booking-calendar-page .admin-topbar {
+        flex: 0 0 auto;
+        margin-bottom: 12px !important;
+    }
+    .booking-calendar-toolbar {
+        flex: 0 0 auto;
+        margin-bottom: 12px;
+    }
+    .booking-calendar-periodbar {
+        flex: 0 0 auto;
+        margin-bottom: 10px;
+    }
+    .booking-calendar-layout {
+        min-height: 0;
+        flex: 1 1 auto;
+        align-items: stretch;
+        overflow: hidden;
+    }
+    .booking-calendar-main {
+        display: flex;
+        height: 100%;
+        min-height: 0;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    .booking-calendar-weekdays { flex: 0 0 auto; }
+    .booking-calendar-grid {
+        min-height: 0;
+        flex: 1 1 auto;
+        grid-auto-rows: minmax(0, 1fr);
+    }
+    .booking-calendar-day { min-height: 0; overflow: hidden; }
+    .booking-calendar-sidebar {
+        height: 100%;
+        min-height: 0;
+        align-content: stretch;
+        overflow: hidden;
+    }
+    .booking-calendar-sidebar:has(.booking-calendar-day-panel) {
+        grid-template-rows: auto minmax(0, 1fr) auto;
+    }
+    .booking-calendar-day-panel {
+        display: flex;
+        min-height: 0;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    .booking-calendar-selected-list {
+        min-height: 0;
+        flex: 1 1 auto;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-gutter: stable;
+        padding-right: 4px;
+    }
+    .booking-calendar-agenda {
+        min-height: 0;
+        flex: 1 1 auto;
+        overflow: auto;
+        overscroll-behavior: contain;
+    }
+}
