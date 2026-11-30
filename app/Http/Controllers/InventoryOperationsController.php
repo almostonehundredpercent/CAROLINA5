@@ -362,18 +362,109 @@ class InventoryOperationsController extends Controller
         return back()->with('success', 'Work order updated.');
     }
 
-    public function equipment()
+    public function equipment(Request $request)
     {
-        $ledger = \App\Support\FinancialSummary::forPayments(\App\Models\Payment::whereIn('status', ['paid', 'refunded'])->get());
-        $expenses = (float) DB::table('inventory_movements')->where('purchase_source', 'Business Funds')->sum('total_cost');
-        return view('admin.inventory-operations', ['section' => 'equipment',
-            'collections' => $ledger['paid'], 'refunds' => $ledger['refunds'], 'stockExpenses' => $expenses,
-            'remainingFunds' => $ledger['net_collected'] - $expenses,
-            'lowStock' => DB::table('inventory_items')->whereColumn('stock', '<=', 'minimum')->orderBy('stock')->paginate(15, ['*'], 'stock_page')->withQueryString(),
-            'issues' => DB::table('room_inventory')->join('inventory_items', 'inventory_items.id', '=', 'room_inventory.inventory_item_id')
-                ->join('rooms', 'rooms.id', '=', 'room_inventory.room_id')->where('rooms.is_active', true)
-                ->where(fn ($query) => $query->where('broken', '>', 0)->orWhereColumn('observed', '<', 'quantity'))
-                ->orderByDesc('inspected_at')->paginate(15, ['room_inventory.*', 'inventory_items.name', 'rooms.name AS room_name'], 'issues_page')->withQueryString(),
-            'openRepairs' => DB::table('room_work_orders')->where('kind', 'repair')->where('status', '!=', 'complete')->count()]);
+        $period = $request->query('period', 'monthly');
+        if (!in_array($period, ['today', 'weekly', 'monthly', 'yearly'], true)) {
+            $period = 'monthly';
+        }
+
+        $now = Carbon::now('Asia/Manila');
+        $periodStart = match ($period) {
+            'today' => $now->copy()->startOfDay(),
+            'weekly' => $now->copy()->startOfWeek(),
+            'yearly' => $now->copy()->startOfYear(),
+            default => $now->copy()->startOfMonth(),
+        };
+        $periodLabel = match ($period) {
+            'today' => 'Today · '.$now->format('M j, Y'),
+            'weekly' => 'This week · '.$periodStart->format('M j').'–'.$now->format('M j, Y'),
+            'yearly' => 'This year · '.$now->format('Y'),
+            default => 'This month · '.$now->format('M Y'),
+        };
+        $periodStartUtc = $periodStart->copy()->setTimezone('UTC');
+        $periodEndUtc = $now->copy()->setTimezone('UTC');
+
+        $operationKinds = ['cleaning' => 'Cleaning', 'maintenance' => 'Maintenance', 'repair' => 'Repair'];
+        $operationsSummary = DB::table('room_work_orders')
+            ->whereBetween('created_at', [$periodStartUtc, $periodEndUtc])
+            ->select('kind')
+            ->selectRaw('COUNT(*) AS total, SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS completed, SUM(CASE WHEN status != ? THEN 1 ELSE 0 END) AS pending', ['complete', 'complete'])
+            ->groupBy('kind')
+            ->get()
+            ->keyBy('kind');
+        $cleaningTasks = DB::table('room_work_orders')->where('kind', 'cleaning')
+            ->whereBetween('created_at', [$periodStartUtc, $periodEndUtc])->count();
+        $openRepairs = DB::table('room_work_orders')->where('kind', 'repair')->where('status', '!=', 'complete')->count();
+
+        $totalInventoryItems = DB::table('inventory_items')->count();
+        $availableStock = (int) DB::table('inventory_items')->sum('stock');
+        $assignedItems = (int) DB::table('room_inventory')->sum('quantity');
+        $lowStockItems = DB::table('inventory_items')->whereColumn('stock', '<=', 'minimum')->count();
+        $roomItemIssues = DB::table('room_inventory')
+            ->join('rooms', 'rooms.id', '=', 'room_inventory.room_id')
+            ->where('rooms.is_active', true)
+            ->where(fn ($query) => $query->where('room_inventory.broken', '>', 0)->orWhereColumn('room_inventory.observed', '<', 'room_inventory.quantity'))
+            ->count();
+
+        $recentActivities = DB::table('room_work_orders')
+            ->join('rooms', 'rooms.id', '=', 'room_work_orders.room_id')
+            ->whereBetween('room_work_orders.created_at', [$periodStartUtc, $periodEndUtc])
+            ->orderByDesc('room_work_orders.created_at')
+            ->orderByDesc('room_work_orders.id')
+            ->limit(12)
+            ->get(['room_work_orders.id', 'room_work_orders.kind', 'room_work_orders.status', 'room_work_orders.notes', 'room_work_orders.problem', 'room_work_orders.created_at', 'rooms.name AS room_name']);
+
+        if ($request->query('export') === 'csv') {
+            $filename = 'carolina-equipment-operations-'.$period.'-'.PropertyTime::today().'.csv';
+
+            return response()->streamDownload(function () use ($operationKinds, $operationsSummary, $periodLabel, $totalInventoryItems, $availableStock, $assignedItems, $lowStockItems, $recentActivities) {
+                $out = fopen('php://output', 'w');
+                $csvValue = fn ($value) => preg_match('/^[=+\-@]/', (string) $value) ? "'".$value : (string) $value;
+                fputcsv($out, ['Equipment & Operations Report', $periodLabel]);
+                fputcsv($out, []);
+                fputcsv($out, ['Operations Summary']);
+                fputcsv($out, ['Operation', 'Completed', 'Pending']);
+                foreach ($operationKinds as $kind => $label) {
+                    $summary = $operationsSummary->get($kind);
+                    fputcsv($out, [$label, (int) ($summary->completed ?? 0), (int) ($summary->pending ?? 0)]);
+                }
+                fputcsv($out, []);
+                fputcsv($out, ['Inventory Summary']);
+                fputcsv($out, ['Total items', $totalInventoryItems]);
+                fputcsv($out, ['Available stock', $availableStock]);
+                fputcsv($out, ['Assigned items', $assignedItems]);
+                fputcsv($out, ['Low-stock items', $lowStockItems]);
+                fputcsv($out, []);
+                fputcsv($out, ['Recent Operational Activities']);
+                fputcsv($out, ['Date', 'Room', 'Activity', 'Status']);
+                foreach ($recentActivities as $activity) {
+                    $activityLabel = $activity->kind === 'repair' ? ($activity->problem ?: $activity->notes) : ($activity->notes ?: ucfirst($activity->kind));
+                    fputcsv($out, array_map($csvValue, [
+                        Carbon::parse($activity->created_at, 'UTC')->setTimezone('Asia/Manila')->format('Y-m-d H:i'),
+                        $activity->room_name,
+                        $activityLabel,
+                        $activity->status === 'complete' ? 'Completed' : ucfirst(str_replace('_', ' ', $activity->status)),
+                    ]));
+                }
+                fclose($out);
+            }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }
+
+        return view('admin.inventory-operations', [
+            'section' => 'equipment',
+            'period' => $period,
+            'periodLabel' => $periodLabel,
+            'operationKinds' => $operationKinds,
+            'operationsSummary' => $operationsSummary,
+            'cleaningTasks' => $cleaningTasks,
+            'openRepairs' => $openRepairs,
+            'roomItemIssues' => $roomItemIssues,
+            'totalInventoryItems' => $totalInventoryItems,
+            'availableStock' => $availableStock,
+            'assignedItems' => $assignedItems,
+            'lowStockItems' => $lowStockItems,
+            'recentActivities' => $recentActivities,
+        ]);
     }
 }

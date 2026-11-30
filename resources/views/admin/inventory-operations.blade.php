@@ -19,7 +19,7 @@
 <body @if($section === 'equipment') class="reports-page" @endif><div class="admin-shell">@include('admin.partials.sidebar')
 <main class="admin-main ops-page" data-section="{{ $section }}">
     @if($section === 'equipment')
-    <header class="admin-topbar"><div><p class="admin-kicker">ANALYTICS</p><h1>Reports</h1><p class="admin-subtitle">Track collected payments, bookings, and guest activity.</p></div><div class="admin-user"><span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span><div><b>{{ auth()->user()->name }}</b><small>Organization Admin</small></div></div></header>
+    <header class="admin-topbar"><div><p class="admin-kicker">ANALYTICS</p><h1>Equipment &amp; Operations Report</h1><p class="admin-subtitle">Track stock levels, room operations, cleaning, and repair work.</p></div><div class="admin-user"><span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span><div><b>{{ auth()->user()->name }}</b><small>Organization Admin</small></div></div></header>
     @else
     <header class="admin-topbar"><div><p class="admin-kicker">PROPERTY OPERATIONS</p><h1>{{ $title }}</h1></div></header>
     @endif
@@ -264,19 +264,63 @@
         </section>
     @else
         <nav class="report-tabs report-type-tabs" aria-label="Report sections"><a href="{{ route('admin.reports') }}">Payments, bookings &amp; guests</a><a class="active" aria-current="page" href="{{ route('admin.reports.equipment') }}">Equipment &amp; operations</a></nav>
-        <section class="panel ops-panel equipment-finance"><h2>Financial Overview</h2>
-            <div class="equipment-finance-grid">
-                <div class="equipment-finance-metric is-collected"><span>Total collections</span><strong>₱{{ number_format($collections, 2) }}</strong></div>
-                <div class="equipment-finance-metric is-expense"><span>Business Funds stock expenses</span><strong>₱{{ number_format($stockExpenses, 2) }}</strong></div>
-                <div class="equipment-finance-metric is-balance"><span>Remaining balance from recorded transactions</span><strong>₱{{ number_format($remainingFunds, 2) }}</strong></div>
-            </div>
-            <p class="equipment-finance-note">All-time recorded totals. Remaining balance = collections − refunds (₱{{ number_format($refunds, 2) }}) − Business Funds stock purchases. Not a bank balance.</p>
+        <section class="equipment-report-toolbar" aria-label="Equipment report filters">
+            <form method="GET" class="equipment-report-period">
+                <label for="equipment-report-period">Report period</label>
+                <select id="equipment-report-period" name="period">
+                    <option value="today" @selected($period === 'today')>Today</option>
+                    <option value="weekly" @selected($period === 'weekly')>This week</option>
+                    <option value="monthly" @selected($period === 'monthly')>This month</option>
+                    <option value="yearly" @selected($period === 'yearly')>This year</option>
+                </select>
+                <span>{{ $periodLabel }}</span>
+                <button type="submit">Apply</button>
+            </form>
+            <a class="report-export" href="{{ route('admin.reports.equipment', ['period' => $period, 'export' => 'csv']) }}">Export CSV <span aria-hidden="true">↓</span></a>
         </section>
-        <div class="equipment-report-cards">
-        <section class="panel ops-panel"><h2>Operations snapshot</h2><p>{{ $lowStock->total() }} low-stock items · {{ $issues->total() }} room item issues · {{ $openRepairs }} open repairs</p><a class="ops-link" href="{{ route('admin.room-operations') }}">Open work queue</a></section>
-        <section class="panel ops-panel"><h2>Low stock</h2><div class="ops-list">@forelse($lowStock as $item)<article class="ops-row"><strong>{{ $item->name }}</strong><p>{{ $item->stock }} in stock · threshold {{ $item->minimum }}</p></article>@empty<p>No items at or below their threshold.</p>@endforelse</div>@include('admin.partials.inventory-pagination', ['pages' => $lowStock])</section>
-        <section class="panel ops-panel"><h2>Missing or broken room items</h2><div class="ops-list">@forelse($issues as $issue)<article class="ops-row"><strong>{{ $issue->room_name }} · {{ $issue->name }}</strong><p>{{ max(0, $issue->quantity - $issue->observed) }} missing · {{ $issue->broken }} broken</p><a href="{{ route('admin.rooms.checklist', $issue->room_id) }}">Open room checklist</a></article>@empty<p>No missing or broken items have been reported.</p>@endforelse</div>@include('admin.partials.inventory-pagination', ['pages' => $issues])</section>
-        </div>
+        <section class="equipment-report-kpis" aria-label="Equipment and operations summary">
+            <article><small>Low-stock items</small><strong>{{ $lowStockItems }}</strong><em>At or below the restock threshold</em></article>
+            <article><small>Open repairs</small><strong>{{ $openRepairs }}</strong><em>Repair work orders not yet complete</em></article>
+            <article><small>Cleaning tasks</small><strong>{{ $cleaningTasks }}</strong><em>Work orders created in the selected period</em></article>
+            <article><small>Room item issues</small><strong>{{ $roomItemIssues }}</strong><em>Missing or broken items reported</em></article>
+        </section>
+        <section class="equipment-report-summary-grid">
+            <article class="panel equipment-report-summary">
+                <div class="panel-heading"><div><p class="admin-kicker">WORK ORDERS · SELECTED PERIOD</p><h2>Operations Summary</h2></div></div>
+                <div class="report-table-wrap"><table class="report-table"><thead><tr><th>Operation</th><th>Completed</th><th>Pending</th></tr></thead><tbody>
+                    @foreach($operationKinds as $kind => $label)
+                        @php($summary = $operationsSummary->get($kind))
+                        <tr><th scope="row">{{ $label }}</th><td>{{ (int) ($summary->completed ?? 0) }}</td><td>{{ (int) ($summary->pending ?? 0) }}</td></tr>
+                    @endforeach
+                </tbody></table></div>
+                <p class="equipment-report-note">Pending includes work orders still in progress.</p>
+            </article>
+            <article class="panel equipment-report-summary">
+                <div class="panel-heading"><div><p class="admin-kicker">CURRENT STOCKROOM SNAPSHOT</p><h2>Inventory Summary</h2></div></div>
+                <div class="report-table-wrap"><table class="report-table"><tbody>
+                    <tr><th scope="row">Total items</th><td>{{ $totalInventoryItems }}</td></tr>
+                    <tr><th scope="row">Available stock</th><td>{{ number_format($availableStock) }}</td></tr>
+                    <tr><th scope="row">Assigned items</th><td>{{ $assignedItems }}</td></tr>
+                    <tr><th scope="row">Low-stock items</th><td>{{ $lowStockItems }}</td></tr>
+                </tbody></table></div>
+            </article>
+        </section>
+        <section class="panel equipment-report-activities">
+            <div class="panel-heading"><div><p class="admin-kicker">LATEST WORK ORDERS · SELECTED PERIOD</p><h2>Recent Operational Activities</h2></div></div>
+            <div class="report-table-wrap"><table class="report-table"><thead><tr><th>Date</th><th>Room / Item</th><th>Activity</th><th>Status</th></tr></thead><tbody>
+                @forelse($recentActivities as $activity)
+                    @php($activityLabel = $activity->kind === 'repair' ? ($activity->problem ?: $activity->notes) : ($activity->notes ?: ucfirst($activity->kind)))
+                    <tr>
+                        <td>{{ \Carbon\Carbon::parse($activity->created_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y g:i A') }}</td>
+                        <td>{{ $activity->room_name }}</td>
+                        <td>{{ $activityLabel }}</td>
+                        <td><span class="equipment-report-status is-{{ $activity->status }}">{{ $activity->status === 'complete' ? 'Completed' : ucfirst(str_replace('_', ' ', $activity->status)) }}</span></td>
+                    </tr>
+                @empty
+                    <tr><td colspan="4" class="no-bookings">No operational activities were recorded in this period.</td></tr>
+                @endforelse
+            </tbody></table></div>
+        </section>
     @endif
 </main></div>
 @if($section === 'checklist')
