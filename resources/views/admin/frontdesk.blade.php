@@ -284,7 +284,7 @@
                                     <form method="POST" action="{{ route('admin.bookings.cancellation-request.resolve', $booking) }}" data-admin-confirm data-confirm-title="Decline cancellation?" data-confirm-message="Decline this request? The booking will remain active and the room will stay reserved." data-confirm-action="Decline request">
                                         @csrf<input type="hidden" name="decision" value="decline"><button class="status-select" type="submit">Decline</button>
                                     </form>
-                                    <a class="status-select" href="{{ route('admin.bookings.show', ['booking' => $booking, 'from' => 'today']) }}">View booking</a>
+                                    <button class="status-select" type="button" data-frontdesk-booking-details="{{ route('admin.bookings.show', ['booking' => $booking, 'from' => 'today']) }}" data-booking-reference="{{ $booking->reference }}" aria-haspopup="dialog" aria-controls="frontdesk-booking-dialog">View booking</button>
                                 </div>
                             </article>
                         @endforeach
@@ -312,7 +312,7 @@
                                     <form method="POST" action="{{ route('admin.bookings.early-checkout.resolve', $booking) }}" data-admin-confirm data-confirm-title="Decline this request?" data-confirm-message="Decline this early check-out request? The guest will remain checked in." data-confirm-action="Decline request" data-confirm-style="cancellation">
                                         @csrf<input type="hidden" name="decision" value="decline"><button class="status-select cancelled" type="submit">Decline</button>
                                     </form>
-                                    <a class="status-select" href="{{ route('admin.bookings.show', ['booking' => $booking, 'from' => 'today']) }}">View booking</a>
+                                    <button class="status-select" type="button" data-frontdesk-booking-details="{{ route('admin.bookings.show', ['booking' => $booking, 'from' => 'today']) }}" data-booking-reference="{{ $booking->reference }}" aria-haspopup="dialog" aria-controls="frontdesk-booking-dialog">View booking</button>
                                 </div>
                             </article>
                         @endforeach
@@ -339,7 +339,7 @@
                                 <div><dt>Check-out</dt><dd><time datetime="{{ $booking->check_out_at?->toIso8601String() }}">{{ $booking->check_out_at?->format('M j, Y') ?? $booking->check_out?->format('M j, Y') }}</time></dd><dd>{{ $booking->check_out_at?->format('g:i A') ?? 'Time not recorded' }}</dd></div>
                             </dl>
                             </td><td><div class="today-actions">
-                                <a class="status-select" href="{{ route('admin.bookings.show', ['booking' => $booking, 'from' => 'today']) }}">View booking</a>
+                                <button class="status-select" type="button" data-frontdesk-booking-details="{{ route('admin.bookings.show', ['booking' => $booking, 'from' => 'today']) }}" data-booking-reference="{{ $booking->reference }}" aria-haspopup="dialog" aria-controls="frontdesk-booking-dialog">View booking</button>
                                 @if($booking->cancellation_request_status !== 'requested' && $booking->check_in_at?->lte($propertyNow))
                                     <form method="POST" action="{{ route('admin.bookings.check-in', $booking) }}" data-admin-confirm data-confirm-title="Check in this guest?" data-confirm-message="Check in {{ $booking->guest_name ?? $booking->user?->name ?? 'this guest' }} now? This marks the reservation as checked in." data-confirm-action="Check in guest">
                                         @csrf<input type="hidden" name="action" value="check_in"><button class="status-select confirmed">Check in</button>
@@ -368,8 +368,8 @@
                                 <div><dt>Check-out</dt><dd><time datetime="{{ $booking->check_out_at?->toIso8601String() }}">{{ $booking->check_out_at?->format('M j, Y') ?? $booking->check_out?->format('M j, Y') }}</time></dd><dd>{{ $booking->check_out_at?->format('g:i A') ?? 'Time not recorded' }}</dd></div>
                             </dl>
                             </td><td><div class="today-actions">
-                                <a class="status-select" href="{{ route('admin.bookings.show', ['booking' => $booking, 'from' => 'today']) }}">View booking</a>
-                                <a class="status-select confirmed" href="{{ route('admin.bookings.show', ['booking' => $booking, 'from' => 'today']) }}#stay-extension">Extend hours</a>
+                                <button class="status-select" type="button" data-frontdesk-booking-details="{{ route('admin.bookings.show', ['booking' => $booking, 'from' => 'today']) }}" data-booking-reference="{{ $booking->reference }}" aria-haspopup="dialog" aria-controls="frontdesk-booking-dialog">View booking</button>
+                                <button class="status-select confirmed" type="button" data-frontdesk-booking-details="{{ route('admin.bookings.show', ['booking' => $booking, 'from' => 'today']) }}" data-booking-reference="{{ $booking->reference }}" data-booking-details-target="stay-extension" aria-haspopup="dialog" aria-controls="frontdesk-booking-dialog">Extend hours</button>
                                 <form method="POST" action="{{ route('admin.bookings.check-out', $booking) }}" data-admin-confirm data-confirm-kicker="GUEST DEPARTURE" data-confirm-title="{{ $booking->early_checkout_status === 'requested' ? 'Confirm early check-out?' : 'Check out this guest?' }}" data-confirm-message="{{ $booking->early_checkout_status === 'requested' ? 'Confirm this guest’s requested departure now? This records check-out and starts room cleaning.' : 'Check out ' . ($booking->guest_name ?? $booking->user?->name ?? 'this guest') . ' now? This records the departure and starts room cleaning.' }}" data-confirm-action="Check out guest">
                                     @csrf<input type="hidden" name="action" value="check_out"><button class="checkout-action-button" type="submit" @disabled($activeStayBalance > 0.001)>Check out</button>
                                 </form>
@@ -405,7 +405,7 @@
                                 @if($departureBalance > 0.001)
                                     @include('admin.partials.balance-dialog', ['booking' => $booking, 'balance' => $departureBalance, 'dialogContext' => 'departure'])
                                 @endif
-                                <a class="status-select" href="{{ route('admin.bookings.show', ['booking' => $booking, 'from' => 'today']) }}">View booking</a>
+                                <button class="status-select" type="button" data-frontdesk-booking-details="{{ route('admin.bookings.show', ['booking' => $booking, 'from' => 'today']) }}" data-booking-reference="{{ $booking->reference }}" aria-haspopup="dialog" aria-controls="frontdesk-booking-dialog">View booking</button>
                             </div>
                         </td></tr>
                     @empty
@@ -456,6 +456,12 @@
                 <div class="dashboard-detail-body" data-frontdesk-metric-content></div>
             </div>
         </dialog>
+        <dialog class="dashboard-detail-dialog frontdesk-booking-dialog" id="frontdesk-booking-dialog" aria-labelledby="frontdesk-booking-dialog-title">
+            <div class="dashboard-detail-shell">
+                <header class="dashboard-detail-header"><div><p class="admin-kicker">BOOKING DETAILS</p><h2 id="frontdesk-booking-dialog-title" data-frontdesk-booking-title></h2></div><button class="dashboard-detail-close" type="button" data-frontdesk-booking-close aria-label="Close booking details">×</button></header>
+                <div class="dashboard-detail-body frontdesk-booking-dialog-body" data-frontdesk-booking-content aria-live="polite"></div>
+            </div>
+        </dialog>
     </main>
 </div>
 <nav class="frontdesk-mobile-tabs" aria-label="Quick staff navigation">
@@ -471,6 +477,7 @@
 @endif
 <script src="{{ asset('js/frontdesk-shift-tabs.js') }}?v={{ filemtime(public_path('js/frontdesk-shift-tabs.js')) }}" defer></script>
 <script src="{{ asset('js/frontdesk-metric-dialog.js') }}?v={{ filemtime(public_path('js/frontdesk-metric-dialog.js')) }}" defer></script>
+<script src="{{ asset('js/frontdesk-booking-dialog.js') }}?v={{ filemtime(public_path('js/frontdesk-booking-dialog.js')) }}" defer></script>
 <script>
     (() => {
         const trigger = document.querySelector('[data-frontdesk-request-dialog-open]');

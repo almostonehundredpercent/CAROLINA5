@@ -161,6 +161,15 @@ button.frontdesk-metric:focus-visible { outline: 2px solid #c97900; outline-offs
 .frontdesk-page .frontdesk-metric-dialog [data-frontdesk-metric-content] > .panel { min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .frontdesk-page .frontdesk-metric-dialog-hint { display: none; }
 @media (max-width: 700px) { .frontdesk-page .frontdesk-metric-dialog-hint { display: block; } }
+.frontdesk-page .frontdesk-booking-dialog { width: min(1100px, calc(100vw - 32px)); max-height: min(88dvh, 900px); }
+.frontdesk-page .frontdesk-booking-dialog-body { min-width: 0; }
+.frontdesk-page .frontdesk-booking-dialog-body[aria-busy="true"] { min-height: 100px; place-items: center; color: var(--muted); }
+.frontdesk-page .frontdesk-booking-dialog .detail-grid { display: block; columns: 2; column-gap: 16px; }
+.frontdesk-page .frontdesk-booking-dialog .detail-grid > .detail-card { break-inside: avoid; page-break-inside: avoid; margin: 0 0 16px; display: inline-grid; width: 100%; box-sizing: border-box; vertical-align: top; }
+.frontdesk-page .frontdesk-booking-dialog .detail-card .detail-payment-form { grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; }
+.frontdesk-page .frontdesk-booking-dialog .detail-card .detail-payment-form > :is(button,p) { grid-column: 1/-1; }
+@media(max-width:900px){.frontdesk-page .frontdesk-booking-dialog .detail-grid{columns:1}}
+@media(max-width:500px){.frontdesk-page .frontdesk-booking-dialog .detail-card .detail-payment-form{grid-template-columns:1fr}}
 
 .frontdesk-summary { container-type: inline-size; }
 .frontdesk-feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; }
