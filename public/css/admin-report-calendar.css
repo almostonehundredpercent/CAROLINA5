@@ -1,3 +1,30 @@
+.report-range-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 8px;
+}
+
+.admin-main .booking-filters .report-range-reset {
+    display: inline-grid;
+    place-items: center;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--admin-card);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.admin-main .booking-filters .report-range-reset:hover,
+.admin-main .booking-filters .report-range-reset:focus-visible {
+    outline: 2px solid var(--orange);
+    outline-offset: 2px;
+}
+
 .report-range-fields {
     display: grid;
     grid-template-columns: repeat(2, minmax(180px, 1fr));
