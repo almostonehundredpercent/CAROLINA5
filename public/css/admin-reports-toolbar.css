@@ -239,6 +239,9 @@
 .equipment-report-activities .panel-heading h2 { margin: 0; font-size: 17px; }
 .equipment-report-summary .report-table,
 .equipment-report-activities .report-table { min-width: 0; border-collapse: collapse; text-align: left; }
+.equipment-report-summary .inventory-summary-table { width: 100%; table-layout: fixed; }
+.equipment-report-summary .inventory-summary-table tbody th { width: 72%; }
+.equipment-report-summary .inventory-summary-table tbody td { width: 28%; }
 .equipment-report-summary .report-table th,
 .equipment-report-summary .report-table td,
 .equipment-report-activities .report-table th,

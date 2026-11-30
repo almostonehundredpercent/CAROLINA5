@@ -345,11 +345,11 @@
             </article>
             <article class="panel equipment-report-summary">
                 <div class="panel-heading"><div><p class="admin-kicker">CURRENT STOCKROOM SNAPSHOT</p><h2>Inventory Summary</h2></div></div>
-                <div class="report-table-wrap"><table class="report-table"><tbody>
-                    <tr><th scope="row">Total items</th><td>{{ $totalInventoryItems }}</td></tr>
-                    <tr><th scope="row">Available stock</th><td>{{ number_format($availableStock) }}</td></tr>
-                    <tr><th scope="row">Assigned items</th><td>{{ $assignedItems }}</td></tr>
-                    <tr><th scope="row">Low-stock items</th><td>{{ $lowStockItems }}</td></tr>
+                <div class="report-table-wrap"><table class="report-table inventory-summary-table"><tbody>
+                    <tr><th scope="row">Total items</th><td><span class="equipment-summary-count">{{ $totalInventoryItems }}</span></td></tr>
+                    <tr><th scope="row">Available stock</th><td><span class="equipment-summary-count">{{ number_format($availableStock) }}</span></td></tr>
+                    <tr><th scope="row">Assigned items</th><td><span class="equipment-summary-count">{{ $assignedItems }}</span></td></tr>
+                    <tr><th scope="row">Low-stock items</th><td><span class="equipment-summary-count">{{ $lowStockItems }}</span></td></tr>
                 </tbody></table></div>
             </article>
         </section>
