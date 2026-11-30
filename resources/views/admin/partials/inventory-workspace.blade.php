@@ -28,7 +28,7 @@
 <label>Date<input type="date" name="movement_date" value="{{ \App\Support\PropertyTime::today() }}" max="{{ \App\Support\PropertyTime::today() }}" required></label>
 <label data-movement-room hidden>Room<select name="room_id" disabled><option value="">Select room</option>@foreach($rooms as $room)<option value="{{ $room->id }}">{{ $room->name }}</option>@endforeach</select></label>
 <details class="inventory-movement-note"><summary>Add note (optional)</summary><input name="reason" maxlength="240" aria-label="Movement note"></details>
-<button type="submit">Save</button></form></section></div>
+<div class="inventory-form-actions"><button type="reset" class="inventory-clear">Clear</button><button type="submit">Save</button></div></form></section></div>
 <section class="panel ops-panel"><h2>Recent Stock Movements</h2><div class="ops-work-table-scroll"><table class="ops-work-table"><thead><tr><th>Date &amp; Time</th><th>Item</th><th>Action</th><th>Quantity</th><th>Room</th><th>Handled By</th></tr></thead><tbody>
 @forelse($movements as $movement)<tr><td>{{ $movement->movement_date ?? \Carbon\Carbon::parse($movement->created_at)->format('Y-m-d') }}<br>{{ \Carbon\Carbon::parse($movement->created_at)->format('g:i A') }}</td><td>{{ $movement->name }}</td><td>{{ $movement->reason }}</td><td>{{ $movement->stock_delta > 0 ? '+' : '' }}{{ $movement->stock_delta }}</td><td>{{ $movement->room_name ?? '—' }}</td><td>{{ $movement->handler ?? 'System' }}</td></tr>@empty<tr><td colspan="6">No stock movements yet.</td></tr>@endforelse
 </tbody></table></div></section>
@@ -49,6 +49,14 @@ form.elements.action.addEventListener('change',()=>{
 const action=form.elements.action.value,room=form.querySelector('[data-movement-room]'),needs=['assign','return','register'].includes(action);
 room.hidden=!needs;room.querySelector('select').disabled=!needs;room.querySelector('select').required=needs;
 form.querySelector('[data-action-help]').textContent={receive:'Add new stock to the stockroom.',assign:'Transfer stockroom items into a room.',return:'Return room items to the stockroom.',register:'Register existing room items without deducting stock.',use:'Record stock used outside a booking.'}[action];
+});
+form.addEventListener('reset',()=>{
+    setTimeout(()=>{
+        item.dispatchEvent(new Event('change'));
+        form.elements.action.dispatchEvent(new Event('change'));
+        form.querySelectorAll('details').forEach(details=>details.open=false);
+        document.querySelectorAll('[data-item]').forEach(row=>row.setAttribute('aria-pressed','false'));
+    },0);
 });
 })();
 </script>

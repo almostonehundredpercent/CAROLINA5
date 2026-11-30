@@ -361,3 +361,12 @@ html.dark-mode .ops-page .inventory-tabs button[aria-pressed="true"]:hover{backg
 .ops-page .inventory-stock-label.is-low{background:#fff0eb;border-color:#dda194;color:#a03726}
 html.dark-mode .ops-page .inventory-stock-label{background:#23402d;border-color:#588567;color:#c3efd0}
 html.dark-mode .ops-page .inventory-stock-label.is-low{background:#492820;border-color:#a76454;color:#ffd0c3}
+.ops-page .inventory-movement-form [hidden]{display:none}
+.ops-page .inventory-movement-form{gap:12px;margin-top:12px}
+.ops-page .inventory-action-help{margin:0;padding:11px 13px}
+.inventory-form-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px}
+.ops-page .inventory-form-actions button{min-width:110px}
+.ops-page .inventory-form-actions .inventory-clear{background:transparent;border-color:var(--line);color:inherit}
+.ops-page .inventory-form-actions .inventory-clear:hover{background:#fff0df;color:#793c08}
+html.dark-mode .ops-page .inventory-form-actions .inventory-clear:hover{background:#46301e;color:#ffda9e}
+.ops-page .inventory-movement-note summary{padding:5px 0}
