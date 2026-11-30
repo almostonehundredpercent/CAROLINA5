@@ -16,7 +16,7 @@
         <link rel="stylesheet" href="{{ asset('css/admin-report-calendar.css') }}?v={{ filemtime(public_path('css/admin-report-calendar.css')) }}">
     @endif
 </head>
-<body><div class="admin-shell">@include('admin.partials.sidebar')
+<body @if($section === 'equipment') class="reports-page" @endif><div class="admin-shell">@include('admin.partials.sidebar')
 <main class="admin-main ops-page" data-section="{{ $section }}">
     @if($section === 'equipment')
     <header class="admin-topbar"><div><p class="admin-kicker">ANALYTICS</p><h1>Reports</h1><p class="admin-subtitle">Track collected payments, bookings, and guest activity.</p></div><div class="admin-user"><span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span><div><b>{{ auth()->user()->name }}</b><small>Organization Admin</small></div></div></header>

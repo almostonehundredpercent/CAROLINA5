@@ -6634,3 +6634,6 @@ html.dark-mode .room-detail-card .room-task-countdown.is-overdue{color:#ffb3a6}
 html.dark-mode .room-detail-card .room-task-countdown{background:#3d2b1c;border-color:#815d36;color:#ffda9e}
 .room-detail-card .room-task-countdown.is-overdue{background:#fff0ec;border-color:#d99e92}
 html.dark-mode .room-detail-card .room-task-countdown.is-overdue{background:#452820;border-color:#985849;color:#ffb3a6}
+.reports-page .admin-main,.reports-page .admin-main :is(h1,h2,h3,p,a,span,b,strong,small,em,label,input,select,button,th,td){font-family:var(--admin-font)!important}
+.reports-page .admin-topbar h1{font-size:36px!important;font-weight:750!important;letter-spacing:-.035em}
+.reports-page .admin-main .panel h2{font-size:18px;font-weight:700;letter-spacing:-.02em}
