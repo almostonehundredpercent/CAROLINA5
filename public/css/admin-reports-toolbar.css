@@ -178,7 +178,7 @@ html.dark-mode .admin-main .report-breakdown-card > .report-period-change[data-d
     font: inherit;
     font-size: 12px;
 }
-.equipment-report-period > span { align-self: end; display: inline-flex; min-height: 38px; align-items: center; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.equipment-report-period > span { align-self: end; display: inline-flex; min-height: 38px; align-items: center; color: var(--ink); font-size: .9375rem; font-weight: 600; line-height: 1.4; }
 .equipment-report-period button {
     min-height: 38px;
     padding: 0 14px;
@@ -348,7 +348,7 @@ html.dark-mode .equipment-report-status.is-pending { background: #49371e; color:
 }
 @media (max-width: 480px) {
     .equipment-report-period { gap: 8px; }
-    .equipment-report-period > span { font-size: 11px; white-space: normal; }
+    .equipment-report-period > span { font-size: .875rem; }
     .equipment-report-activities .report-table { min-width: 610px; }
 }
 
