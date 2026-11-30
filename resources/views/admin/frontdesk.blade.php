@@ -70,7 +70,8 @@
         .frontdesk-page .today-layout .frontdesk-attention>p{margin:7px 0}
         .frontdesk-page .today-layout .frontdesk-attention>.frontdesk-primary-link{align-self:flex-start;min-height:40px}
         @media(min-width:1350px){
-            .frontdesk-page .today-layout-column:nth-child(2){grid-template-columns:repeat(2,minmax(0,1fr))}
+            .frontdesk-page .today-layout-column:nth-child(2){grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr}
+            .frontdesk-page .today-layout-column:nth-child(2)>.frontdesk-feature{align-self:stretch}
         }
         @media(max-width:1050px){.frontdesk-page .frontdesk-summary.today-layout{grid-template-columns:minmax(0,1fr)}}
     </style>
