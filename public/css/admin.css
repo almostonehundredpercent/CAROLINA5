@@ -6408,6 +6408,7 @@ html.dark-mode .admin-theme-toggle .theme-switch-thumb { background: #fffaf2 !im
 .carol-report-insight > p { margin: 0 0 8px; line-height: 1.5; }
 .carol-report-insight > small { display: block; color: var(--muted); font-size: 11px; line-height: 1.5; }
 .carol-report-insight .dss-action { display: inline-flex; margin-top: 10px; color: var(--orange-dark); font-size: 12px; font-weight: 700; text-decoration: none; }
+.carol-report-insight .dss-action-button { padding: 0; border: 0; background: transparent; font-family: inherit; cursor: pointer; }
 .carol-report-insight .dss-action:hover { text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) {
     .admin-theme-toggle .theme-switch-track,
