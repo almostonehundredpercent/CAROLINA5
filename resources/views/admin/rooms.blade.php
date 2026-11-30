@@ -74,6 +74,13 @@
         .room-detail-placeholder strong { color:var(--room-text); font-size:18px; }
         .room-detail-card { max-width:900px; margin:0 auto; border:1px solid var(--room-stroke); }
         .room-detail-card[hidden] { display:none; }
+        .room-selection-layout { display:grid; grid-template-columns:minmax(0, 2fr) minmax(0, 1fr); gap:16px; align-items:start; }
+        .room-selection-layout[hidden] { display:none; }
+        .room-selection-layout .room-detail-card { width:100%; max-width:none; margin:0; }
+        .room-selection-checklist { min-width:0; }
+        .room-selection-checklist h2 { margin:0 0 8px; }
+        .room-selection-checklist .room-listing-options { grid-template-columns:1fr; }
+        @media(max-width:1000px) { .room-selection-layout { grid-template-columns:minmax(0, 1fr); } }
         .room-detail-heading { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; color:#fff; }
         .room-detail-card .room-detail-heading { background:#c65d00; }
         .room-detail-number { font:800 14px var(--admin-font); }
@@ -165,7 +172,17 @@
                         $room = $roomSlots->get($slot - 1);
                     @endphp
                     @if($room)
-                        @include('admin.partials.room-detail-card', ['room' => $room, 'slot' => $slot])
+                        <div class="room-selection-layout" data-room-detail="{{ $slot }}" hidden>
+                            @include('admin.partials.room-detail-card', ['room' => $room, 'slot' => $slot, 'sideChecklist' => true])
+                            <section class="panel room-selection-checklist">
+                                <h2>Room checklist</h2>
+                                <p>Amenities counted: {{ $room->counted_amenities ?? 'Not counted' }}</p>
+                                <a class="room-action-link" href="{{ route('admin.rooms.checklist', $room) }}">Open inspection checklist</a>
+                                @if(auth()->user()->isAdmin())
+                                    @include('admin.partials.room-inclusions-checklist')
+                                @endif
+                            </section>
+                        </div>
                     @endif
                 @endforeach
             </div>

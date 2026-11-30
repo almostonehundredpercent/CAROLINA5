@@ -10,9 +10,8 @@
 <article
     class="room-card room-detail-card {{ $roomVisualStatus }}"
     id="room-detail-{{ $slot }}"
-    data-room-detail="{{ $slot }}"
     aria-labelledby="room-detail-title-{{ $slot }}"
-    hidden
+    @unless($sideChecklist ?? false) data-room-detail="{{ $slot }}" hidden @endunless
 >
     <div class="room-detail-heading">
         <span class="room-detail-number">Room {{ $slot }}</span>
@@ -23,12 +22,14 @@
             <div>
                 <h2 class="room-card-title" id="room-detail-title-{{ $slot }}">{{ $room->name }}</h2>
                 <p class="room-card-meta">{{ $room->room_type }} · Sleeps {{ $room->guests }}</p>
-                <p class="room-card-meta">Amenities counted: {{ $room->counted_amenities ?? 'Not counted' }} · <a href="{{ route('admin.rooms.checklist', $room) }}">Room checklist</a></p>
+                @unless($sideChecklist ?? false)
+                    <p class="room-card-meta">Amenities counted: {{ $room->counted_amenities ?? 'Not counted' }} · <a href="{{ route('admin.rooms.checklist', $room) }}">Room checklist</a></p>
+                @endunless
                 <span class="room-card-rate">₱{{ number_format(\App\Support\StayPricing::startingPrice($room)) }} <small>Starting price · {{ \App\Support\StayPricing::startingPackageLabel($room) }}</small></span>
             </div>
             <span class="room-status {{ $roomVisualStatus }}">{{ ucfirst($roomVisualStatus) }}</span>
         </div>
-        @if(auth()->user()->isAdmin())
+        @if(!($sideChecklist ?? false) && auth()->user()->isAdmin())
             @include('admin.partials.room-inclusions-checklist')
         @endif
         <div class="room-card-schedule">
