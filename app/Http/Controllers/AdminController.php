@@ -1322,11 +1322,13 @@ class AdminController extends Controller
         $today = PropertyTime::today();
 
         $request->attributes->set('_calendar_diag_phase', 'render_view');
-        return view('admin.calendar', compact(
+        $html = view('admin.calendar', compact(
             'bookingSummary', 'calendarDays', 'calendarView', 'eventsByDate',
             'month', 'nextDate', 'nextMonth', 'periodLabel', 'previousDate', 'previousMonth',
             'rooms', 'selectedDate', 'selectedBookings', 'selectedRoomId', 'today'
-        ));
+        ))->render();
+
+        return response()->make($html);
     }
 
     public function bookings(Request $request)
