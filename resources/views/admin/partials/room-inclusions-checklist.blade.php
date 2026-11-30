@@ -4,8 +4,8 @@
     $amenities = collect(['Free Wi-Fi', 'Towel', 'Hygiene kit', 'Bottled mineral water', 'Tissue'])->merge($catalog->where('category', 'amenities')->pluck('name'))->merge($room->amenities ?? [])->diff($equipment)->unique()->values();
     $selected = collect($room->amenities ?? [])->map(fn ($value) => mb_strtolower(trim($value)));
 @endphp
-<details class="room-listing-checklist">
-    <summary>Equipment &amp; amenities <small>Edit guest listing</small></summary>
+<section class="room-listing-checklist">
+    <h3 class="room-listing-heading">Equipment &amp; amenities</h3>
     <form method="POST" action="{{ route('admin.rooms.inclusions', $room) }}">
         @csrf @method('PATCH')
         <p>Checked items appear on this room’s guest listing. This does not change inventory quantities.</p>
@@ -20,9 +20,10 @@
         </div>
         <button type="submit">Save equipment &amp; amenities</button>
     </form>
-</details>
+</section>
 @once
 <style>
+.room-listing-checklist .room-listing-heading{margin:0;font-size:14px;color:var(--ink)}
 .room-listing-checklist{margin:20px 0;border:1px solid var(--line);border-radius:12px;padding:14px}.room-listing-checklist summary{font-weight:700;cursor:pointer;color:var(--ink)}.room-listing-checklist summary small{font-weight:400;color:var(--muted);margin-left:10px}.room-listing-checklist form{display:block!important;margin-top:14px}.room-listing-checklist p{font-size:12px;color:var(--muted)}.room-listing-groups{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0}.room-listing-groups fieldset{min-width:0;border:0;padding:0}.room-listing-groups legend{font-weight:700;margin-bottom:10px}.room-listing-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}.room-listing-options label{display:flex;align-items:center;gap:9px;padding:9px;border:1px solid var(--line);border-radius:7px;font-size:12px;cursor:pointer}.room-listing-options input{width:18px!important;height:18px;accent-color:#aa5b12;flex-shrink:0}.room-listing-options label:has(input:checked){background:color-mix(in srgb,var(--orange) 12%,transparent);border-color:var(--orange)}@media(max-width:650px){.room-listing-groups{grid-template-columns:1fr}}
 </style>
 @endonce
