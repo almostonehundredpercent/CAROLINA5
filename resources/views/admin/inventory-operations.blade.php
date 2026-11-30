@@ -274,15 +274,14 @@
     @else
         <nav class="report-tabs report-type-tabs" aria-label="Report sections"><a href="{{ route('admin.reports') }}">Payments, bookings &amp; guests</a><a class="active" aria-current="page" href="{{ route('admin.reports.equipment') }}">Equipment &amp; operations</a></nav>
         <section class="equipment-report-toolbar" aria-label="Equipment report filters">
-            <form method="GET" class="equipment-report-period">
+            <form method="GET" action="{{ route('admin.reports.equipment') }}" class="equipment-report-period">
                 <fieldset class="equipment-period-options">
                     <legend>Report period</legend>
                     @foreach(['today' => 'Today', 'weekly' => 'This week', 'monthly' => 'This month', 'yearly' => 'This year'] as $value => $label)
-                        <label><input type="radio" name="period" value="{{ $value }}" @checked($period === $value)> <span>{{ $label }}</span></label>
+                        <button type="submit" name="period" value="{{ $value }}" @if($period === $value) aria-current="true" @endif>{{ $label }}</button>
                     @endforeach
                 </fieldset>
                 <span>{{ $periodLabel }}</span>
-                <button type="submit">Apply</button>
             </form>
             <a class="report-export" href="{{ route('admin.reports.equipment', ['period' => $period, 'export' => 'csv']) }}">Export CSV <span aria-hidden="true">↓</span></a>
         </section>

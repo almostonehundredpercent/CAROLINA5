@@ -163,7 +163,7 @@ html.dark-mode .admin-main .report-breakdown-card > .report-period-change[data-d
     background: var(--admin-card);
     box-shadow: 0 8px 22px rgba(44, 31, 20, .06);
 }
-.equipment-report-period { display: grid; grid-template-columns: minmax(220px, 420px) max-content max-content; align-items: end; gap: 10px; min-width: 0; }
+.equipment-report-period { display: grid; grid-template-columns: minmax(220px, 420px) max-content; align-items: end; gap: 10px; min-width: 0; }
 .equipment-report-period label { display: grid; gap: 5px; min-width: 0; color: var(--muted); font-size: 11px; font-weight: 700; }
 .equipment-report-period select {
     box-sizing: border-box;
@@ -201,9 +201,7 @@ html.dark-mode .admin-main .report-breakdown-card > .report-period-change[data-d
     border: 0;
 }
 .equipment-period-options legend { margin-bottom: 5px; color: var(--muted); font-size: .8rem; font-weight: 700; }
-.equipment-period-options label { position: relative; cursor: pointer; }
-.equipment-period-options input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.equipment-period-options label > span {
+.equipment-report-period .equipment-period-options button {
     display: grid;
     place-items: center;
     min-height: 36px;
@@ -214,12 +212,13 @@ html.dark-mode .admin-main .report-breakdown-card > .report-period-change[data-d
     color: var(--ink);
     font-size: .8rem;
 }
-.equipment-period-options input:checked + span {
+.equipment-report-period .equipment-period-options button[aria-current="true"],
+.equipment-report-period .equipment-period-options button:hover {
     border-color: var(--orange);
     background: color-mix(in srgb, var(--orange) 14%, var(--admin-card));
     color: var(--orange-dark);
 }
-.equipment-period-options input:focus-visible + span { outline: 2px solid var(--orange); outline-offset: 2px; }
+.equipment-period-options button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 .equipment-report-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin: 0 0 20px; }
 .equipment-report-kpis > .equipment-report-kpi-button {
     display: flex;
