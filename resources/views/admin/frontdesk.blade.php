@@ -63,9 +63,7 @@
         .frontdesk-page .today-layout .frontdesk-recent-grid .frontdesk-payments{max-width:none;min-height:0;padding:16px!important;grid-template-rows:auto auto auto minmax(100px,1fr) auto}
         .frontdesk-page .today-layout .frontdesk-payments .frontdesk-feature-title{margin-bottom:2px}
         .frontdesk-page .today-layout .frontdesk-payments .today-payment-sparkline{height:104px;margin-top:0}
-        .frontdesk-page .today-update-panel>.frontdesk-feature{padding:0!important;border-radius:0!important}
-        .frontdesk-page .today-update-panel>.frontdesk-carol{border-top:1px solid var(--frontdesk-border)!important;margin-top:14px;padding-top:16px!important}
-        .frontdesk-page .today-layout-column > :is(.frontdesk-attention,.frontdesk-status,.today-update-panel){padding:14px 16px!important}
+        .frontdesk-page .today-layout-column > :is(.frontdesk-attention,.frontdesk-status,.today-attention-activity,.frontdesk-carol){padding:14px 16px!important}
         .frontdesk-page .today-layout-column > :is(.frontdesk-attention,.frontdesk-status) .frontdesk-feature-title{margin-bottom:8px}
         .frontdesk-page .today-layout .frontdesk-priority-row,.frontdesk-page .today-layout .frontdesk-status .frontdesk-status-list>div{min-height:36px;padding-block:5px}
         .frontdesk-page .today-layout .frontdesk-status>.today-panel-note{margin-bottom:8px}
@@ -73,7 +71,7 @@
         .frontdesk-page .today-layout .frontdesk-attention>.frontdesk-primary-link{align-self:flex-start;min-height:40px}
         @media(min-width:1350px){
             .frontdesk-page .today-layout-column:nth-child(2){grid-template-columns:repeat(2,minmax(0,1fr))}
-            .frontdesk-page .today-layout-column>.today-update-panel{grid-column:1 / -1}
+            .frontdesk-page .today-layout-column > :is(.today-attention-activity,.frontdesk-carol){grid-column:1 / -1}
         }
         @media(max-width:1050px){.frontdesk-page .frontdesk-summary.today-layout{grid-template-columns:minmax(0,1fr)}}
     </style>
@@ -163,20 +161,18 @@
                     <button class="frontdesk-text-link frontdesk-rooms-open" type="button" data-frontdesk-rooms-open aria-haspopup="dialog" aria-controls="frontdesk-rooms-dialog">View all rooms <span aria-hidden="true">→</span></button>
                 </section>
                 @if($canSeeDecisionSupport)
-                    <div class="frontdesk-feature today-update-panel">
-                        <section class="frontdesk-feature today-attention-activity" aria-label="Recent activity">
-                            <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">◷</span><h2>Recent activity</h2></div>
-                            @forelse($recentActivity as $activity)
-                                <div class="frontdesk-activity-row"><span class="frontdesk-activity-dot" aria-hidden="true"></span><div><strong>{{ $activity->description ?: str_replace('_', ' ', ucfirst($activity->event)) }}</strong><small>{{ $activity->created_at?->diffForHumans() }}</small></div></div>
-                            @empty
-                                <p class="frontdesk-empty">No recent activity recorded.</p>
-                            @endforelse
-                        </section>
-                        <section class="frontdesk-feature frontdesk-carol">
+                    <section class="frontdesk-feature today-attention-activity" aria-label="Recent activity">
+                        <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">◷</span><h2>Recent activity</h2></div>
+                        @forelse($recentActivity as $activity)
+                            <div class="frontdesk-activity-row"><span class="frontdesk-activity-dot" aria-hidden="true"></span><div><strong>{{ $activity->description ?: str_replace('_', ' ', ucfirst($activity->event)) }}</strong><small>{{ $activity->created_at?->diffForHumans() }}</small></div></div>
+                        @empty
+                            <p class="frontdesk-empty">No recent activity recorded.</p>
+                        @endforelse
+                    </section>
+                    <section class="frontdesk-feature frontdesk-carol">
                         <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">✦</span><div><p class="admin-kicker">CAROL · DECISION SUPPORT</p><h2>Recommendation</h2></div></div>
                         @include('admin.partials.carol-recommendation-deck', ['signals' => $carolSignals ?? collect(), 'paymentReminderEnabled' => $carolPaymentReminderEnabled])
                     </section>
-                    </div>
                 @endif
             </div>
             @if($canSeeDecisionSupport)
