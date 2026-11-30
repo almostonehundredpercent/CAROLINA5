@@ -268,9 +268,11 @@
             </div>
             <p class="equipment-finance-note">All-time recorded totals. Remaining balance = collections − refunds (₱{{ number_format($refunds, 2) }}) − Business Funds stock purchases. Not a bank balance.</p>
         </section>
+        <div class="equipment-report-cards">
         <section class="panel ops-panel"><h2>Operations snapshot</h2><p>{{ $lowStock->total() }} low-stock items · {{ $issues->total() }} room item issues · {{ $openRepairs }} open repairs</p><a class="ops-link" href="{{ route('admin.room-operations') }}">Open work queue</a></section>
         <section class="panel ops-panel"><h2>Low stock</h2><div class="ops-list">@forelse($lowStock as $item)<article class="ops-row"><strong>{{ $item->name }}</strong><p>{{ $item->stock }} in stock · threshold {{ $item->minimum }}</p></article>@empty<p>No items at or below their threshold.</p>@endforelse</div>@include('admin.partials.inventory-pagination', ['pages' => $lowStock])</section>
         <section class="panel ops-panel"><h2>Missing or broken room items</h2><div class="ops-list">@forelse($issues as $issue)<article class="ops-row"><strong>{{ $issue->room_name }} · {{ $issue->name }}</strong><p>{{ max(0, $issue->quantity - $issue->observed) }} missing · {{ $issue->broken }} broken</p><a href="{{ route('admin.rooms.checklist', $issue->room_id) }}">Open room checklist</a></article>@empty<p>No missing or broken items have been reported.</p>@endforelse</div>@include('admin.partials.inventory-pagination', ['pages' => $issues])</section>
+        </div>
     @endif
 </main></div>
 @if($section === 'checklist')
