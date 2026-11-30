@@ -283,6 +283,7 @@
             <button type="button" class="equipment-report-kpi-button" data-equipment-detail-open="repairs" data-equipment-detail-title="Open repairs" aria-haspopup="dialog" aria-controls="equipment-operations-details"><small>Open repairs</small><strong>{{ $openRepairs }}</strong><em>Repair work orders not yet complete</em><span class="equipment-report-kpi-cue">View details →</span></button>
             <button type="button" class="equipment-report-kpi-button" data-equipment-detail-open="cleaning" data-equipment-detail-title="Cleaning tasks" aria-haspopup="dialog" aria-controls="equipment-operations-details"><small>Cleaning tasks</small><strong>{{ $cleaningTasks }}</strong><em>Work orders created in the selected period</em><span class="equipment-report-kpi-cue">View details →</span></button>
             <button type="button" class="equipment-report-kpi-button" data-equipment-detail-open="issues" data-equipment-detail-title="Room item issues" aria-haspopup="dialog" aria-controls="equipment-operations-details"><small>Room item issues</small><strong>{{ $roomItemIssues }}</strong><em>Missing or broken items reported</em><span class="equipment-report-kpi-cue">View details →</span></button>
+            <button type="button" class="equipment-report-kpi-button" data-equipment-detail-open="inventory-expenses" data-equipment-detail-title="Inventory expenses" aria-haspopup="dialog" aria-controls="equipment-operations-details"><small>Inventory expenses</small><strong class="equipment-report-kpi-money">₱{{ number_format($inventoryExpenses, 2) }}</strong><em>Business-funded restocks in this period</em><span class="equipment-report-kpi-cue">View details →</span></button>
         </section>
         <dialog class="dashboard-detail-dialog equipment-detail-dialog" id="equipment-operations-details" aria-labelledby="equipment-operations-details-title" data-equipment-detail-dialog>
             <div class="dashboard-detail-shell">
@@ -306,6 +307,16 @@
                             @forelse($inventoryItemDetails as $item)
                                 <tr><td>{{ $item->name }}</td><td>{{ ucfirst($item->category) }}</td><td>{{ number_format($item->stock) }}</td><td>{{ number_format($item->minimum) }}</td></tr>
                             @empty<tr><td colspan="4">No inventory items have been added.</td></tr>@endforelse
+                        </tbody></table></div>
+                    </div>
+                    <div data-equipment-detail-panel="inventory-expenses" hidden>
+                        <div class="equipment-expense-period-total"><span>Business-funded purchases in {{ $periodLabel }}</span><strong>₱{{ number_format($inventoryExpenses, 2) }}</strong></div>
+                        <p class="equipment-expense-note">Only inventory restocks marked as paid from Business Funds are counted. Purchases without a recorded cost appear as “Not recorded” and are excluded from the total.</p>
+                        <div class="dashboard-detail-table-wrap"><table class="dashboard-detail-table"><thead><tr><th>Purchase date</th><th>Item</th><th>Quantity</th><th>Unit price</th><th>Supplier / receipt</th><th>Total cost</th><th>Handled by</th></tr></thead><tbody>
+                            @forelse($inventoryExpenseDetails as $movement)
+                                @php($movementTotal = $movement->total_cost ?? ($movement->unit_price !== null ? (float) $movement->unit_price * (int) $movement->stock_delta : null))
+                                <tr><td>{{ $movement->movement_date ? \Carbon\Carbon::parse($movement->movement_date, 'Asia/Manila')->format('M j, Y') : \Carbon\Carbon::parse($movement->created_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y') }}</td><td>{{ $movement->item_name }}<small>{{ ucfirst($movement->category) }}</small></td><td>{{ number_format($movement->stock_delta) }}</td><td>{{ $movement->unit_price !== null ? '₱'.number_format((float) $movement->unit_price, 2) : 'Not recorded' }}</td><td>{{ $movement->supplier ?: 'Supplier not recorded' }}<small>Receipt: {{ $movement->receipt_number ?: 'Not recorded' }}</small></td><td>{{ $movementTotal !== null ? '₱'.number_format((float) $movementTotal, 2) : 'Not recorded' }}</td><td>{{ $movement->handler ?: '—' }}</td></tr>
+                            @empty<tr><td colspan="7">No Business Funds inventory purchases were recorded in this period.</td></tr>@endforelse
                         </tbody></table></div>
                     </div>
                     <div data-equipment-detail-panel="inventory-assigned" hidden>

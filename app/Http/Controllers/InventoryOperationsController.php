@@ -385,6 +385,43 @@ class InventoryOperationsController extends Controller
         $periodStartUtc = $periodStart->copy()->setTimezone('UTC');
         $periodEndUtc = $now->copy()->setTimezone('UTC');
 
+        $inventoryExpenseDetails = DB::table('inventory_movements')
+            ->join('inventory_items', 'inventory_items.id', '=', 'inventory_movements.inventory_item_id')
+            ->leftJoin('users', 'users.id', '=', 'inventory_movements.user_id')
+            ->where('inventory_movements.purchase_source', 'Business Funds')
+            ->where('inventory_movements.stock_delta', '>', 0)
+            ->where(function ($query) use ($periodStart, $now, $periodStartUtc, $periodEndUtc) {
+                $query->whereBetween('inventory_movements.movement_date', [$periodStart->toDateString(), $now->toDateString()])
+                    ->orWhere(function ($legacyQuery) use ($periodStartUtc, $periodEndUtc) {
+                        $legacyQuery->whereNull('inventory_movements.movement_date')
+                            ->whereBetween('inventory_movements.created_at', [$periodStartUtc, $periodEndUtc]);
+                    });
+            })
+            ->orderByDesc('inventory_movements.movement_date')
+            ->orderByDesc('inventory_movements.created_at')
+            ->get([
+                'inventory_movements.stock_delta',
+                'inventory_movements.unit_price',
+                'inventory_movements.total_cost',
+                'inventory_movements.purchase_source',
+                'inventory_movements.supplier',
+                'inventory_movements.receipt_number',
+                'inventory_movements.movement_date',
+                'inventory_movements.created_at',
+                'inventory_items.name AS item_name',
+                'inventory_items.category',
+                'users.name AS handler',
+            ]);
+        $inventoryExpenses = $inventoryExpenseDetails->sum(function ($movement) {
+            if ($movement->total_cost !== null) {
+                return (float) $movement->total_cost;
+            }
+
+            return $movement->unit_price !== null
+                ? (float) $movement->unit_price * (int) $movement->stock_delta
+                : 0;
+        });
+
         $operationKinds = ['cleaning' => 'Cleaning', 'maintenance' => 'Maintenance', 'repair' => 'Repair'];
         $operationsSummary = DB::table('room_work_orders')
             ->whereBetween('created_at', [$periodStartUtc, $periodEndUtc])
@@ -454,7 +491,7 @@ class InventoryOperationsController extends Controller
         if ($request->query('export') === 'csv') {
             $filename = 'carolina-equipment-operations-'.$period.'-'.PropertyTime::today().'.csv';
 
-            return response()->streamDownload(function () use ($operationKinds, $operationsSummary, $periodLabel, $totalInventoryItems, $availableStock, $assignedItems, $lowStockItems, $recentActivities) {
+            return response()->streamDownload(function () use ($operationKinds, $operationsSummary, $periodLabel, $totalInventoryItems, $availableStock, $assignedItems, $lowStockItems, $inventoryExpenses, $inventoryExpenseDetails, $recentActivities) {
                 $out = fopen('php://output', 'w');
                 $csvValue = fn ($value) => preg_match('/^[=+\-@]/', (string) $value) ? "'".$value : (string) $value;
                 fputcsv($out, ['Equipment & Operations Report', $periodLabel]);
@@ -471,6 +508,23 @@ class InventoryOperationsController extends Controller
                 fputcsv($out, ['Available stock', $availableStock]);
                 fputcsv($out, ['Assigned items', $assignedItems]);
                 fputcsv($out, ['Low-stock items', $lowStockItems]);
+                fputcsv($out, []);
+                fputcsv($out, ['Inventory Expenses · Business Funds', number_format($inventoryExpenses, 2, '.', '')]);
+                fputcsv($out, ['Purchase Date', 'Item', 'Category', 'Quantity', 'Unit Price', 'Supplier', 'Receipt Number', 'Total Cost', 'Handled By']);
+                foreach ($inventoryExpenseDetails as $movement) {
+                    $movementTotal = $movement->total_cost ?? ($movement->unit_price !== null ? (float) $movement->unit_price * (int) $movement->stock_delta : null);
+                    fputcsv($out, array_map($csvValue, [
+                        $movement->movement_date ?: Carbon::parse($movement->created_at, 'UTC')->setTimezone('Asia/Manila')->format('Y-m-d'),
+                        $movement->item_name,
+                        ucfirst($movement->category),
+                        (int) $movement->stock_delta,
+                        $movement->unit_price !== null ? number_format((float) $movement->unit_price, 2, '.', '') : 'Not recorded',
+                        $movement->supplier ?: 'Not recorded',
+                        $movement->receipt_number ?: 'Not recorded',
+                        $movementTotal !== null ? number_format((float) $movementTotal, 2, '.', '') : 'Not recorded',
+                        $movement->handler ?: '—',
+                    ]));
+                }
                 fputcsv($out, []);
                 fputcsv($out, ['Recent Operational Activities']);
                 fputcsv($out, ['Date', 'Room', 'Activity', 'Status']);
@@ -507,6 +561,8 @@ class InventoryOperationsController extends Controller
             'assignedItemDetails' => $assignedItemDetails,
             'lowStockItems' => $lowStockItems,
             'lowStockDetails' => $lowStockDetails,
+            'inventoryExpenses' => $inventoryExpenses,
+            'inventoryExpenseDetails' => $inventoryExpenseDetails,
             'recentActivities' => $recentActivities,
         ]);
     }
