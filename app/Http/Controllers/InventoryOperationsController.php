@@ -393,19 +393,40 @@ class InventoryOperationsController extends Controller
             ->groupBy('kind')
             ->get()
             ->keyBy('kind');
-        $cleaningTasks = DB::table('room_work_orders')->where('kind', 'cleaning')
-            ->whereBetween('created_at', [$periodStartUtc, $periodEndUtc])->count();
-        $openRepairs = DB::table('room_work_orders')->where('kind', 'repair')->where('status', '!=', 'complete')->count();
+        $cleaningTasksQuery = DB::table('room_work_orders')->where('room_work_orders.kind', 'cleaning')
+            ->whereBetween('room_work_orders.created_at', [$periodStartUtc, $periodEndUtc]);
+        $cleaningTasks = (clone $cleaningTasksQuery)->count();
+        $cleaningTaskDetails = $cleaningTasksQuery
+            ->join('rooms', 'rooms.id', '=', 'room_work_orders.room_id')
+            ->orderByDesc('room_work_orders.created_at')
+            ->orderByDesc('room_work_orders.id')
+            ->get(['room_work_orders.id', 'room_work_orders.status', 'room_work_orders.notes', 'room_work_orders.starts_at', 'room_work_orders.ends_at', 'room_work_orders.created_at', 'rooms.name AS room_name']);
+
+        $openRepairsQuery = DB::table('room_work_orders')->where('room_work_orders.kind', 'repair')->where('room_work_orders.status', '!=', 'complete');
+        $openRepairs = (clone $openRepairsQuery)->count();
+        $openRepairDetails = $openRepairsQuery
+            ->join('rooms', 'rooms.id', '=', 'room_work_orders.room_id')
+            ->orderByDesc('room_work_orders.created_at')
+            ->orderByDesc('room_work_orders.id')
+            ->get(['room_work_orders.id', 'room_work_orders.status', 'room_work_orders.notes', 'room_work_orders.problem', 'room_work_orders.priority', 'room_work_orders.starts_at', 'room_work_orders.ends_at', 'room_work_orders.created_at', 'rooms.name AS room_name']);
 
         $totalInventoryItems = DB::table('inventory_items')->count();
         $availableStock = (int) DB::table('inventory_items')->sum('stock');
         $assignedItems = (int) DB::table('room_inventory')->sum('quantity');
-        $lowStockItems = DB::table('inventory_items')->whereColumn('stock', '<=', 'minimum')->count();
-        $roomItemIssues = DB::table('room_inventory')
+        $lowStockQuery = DB::table('inventory_items')->whereColumn('stock', '<=', 'minimum');
+        $lowStockItems = (clone $lowStockQuery)->count();
+        $lowStockDetails = $lowStockQuery->orderBy('stock')->orderBy('name')->get(['name', 'category', 'stock', 'minimum']);
+
+        $roomItemIssuesQuery = DB::table('room_inventory')
             ->join('rooms', 'rooms.id', '=', 'room_inventory.room_id')
             ->where('rooms.is_active', true)
-            ->where(fn ($query) => $query->where('room_inventory.broken', '>', 0)->orWhereColumn('room_inventory.observed', '<', 'room_inventory.quantity'))
-            ->count();
+            ->join('inventory_items', 'inventory_items.id', '=', 'room_inventory.inventory_item_id')
+            ->where(fn ($query) => $query->where('room_inventory.broken', '>', 0)->orWhereColumn('room_inventory.observed', '<', 'room_inventory.quantity'));
+        $roomItemIssues = (clone $roomItemIssuesQuery)->count();
+        $roomItemIssueDetails = $roomItemIssuesQuery
+            ->orderBy('rooms.name')
+            ->orderBy('inventory_items.name')
+            ->get(['rooms.name AS room_name', 'inventory_items.name AS item_name', 'inventory_items.category', 'room_inventory.quantity', 'room_inventory.observed', 'room_inventory.broken', 'room_inventory.notes', 'room_inventory.inspected_at']);
 
         $recentActivities = DB::table('room_work_orders')
             ->join('rooms', 'rooms.id', '=', 'room_work_orders.room_id')
@@ -458,12 +479,16 @@ class InventoryOperationsController extends Controller
             'operationKinds' => $operationKinds,
             'operationsSummary' => $operationsSummary,
             'cleaningTasks' => $cleaningTasks,
+            'cleaningTaskDetails' => $cleaningTaskDetails,
             'openRepairs' => $openRepairs,
+            'openRepairDetails' => $openRepairDetails,
             'roomItemIssues' => $roomItemIssues,
+            'roomItemIssueDetails' => $roomItemIssueDetails,
             'totalInventoryItems' => $totalInventoryItems,
             'availableStock' => $availableStock,
             'assignedItems' => $assignedItems,
             'lowStockItems' => $lowStockItems,
+            'lowStockDetails' => $lowStockDetails,
             'recentActivities' => $recentActivities,
         ]);
     }

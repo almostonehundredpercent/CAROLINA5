@@ -178,7 +178,7 @@
     cursor: pointer;
 }
 .equipment-report-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin: 0 0 14px; }
-.equipment-report-kpis > article {
+.equipment-report-kpis > .equipment-report-kpi-button {
     display: grid;
     min-width: 0;
     min-height: 112px;
@@ -189,10 +189,21 @@
     border-radius: 16px;
     background: var(--admin-card);
     box-shadow: 0 8px 22px rgba(44, 31, 20, .045);
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
 }
+.equipment-report-kpis > .equipment-report-kpi-button:hover { border-color: var(--orange); box-shadow: 0 10px 24px rgba(44, 31, 20, .09); transform: translateY(-1px); }
+.equipment-report-kpis > .equipment-report-kpi-button:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
 .equipment-report-kpis small { color: var(--muted); font-size: 11px; font-weight: 700; }
 .equipment-report-kpis strong { color: var(--ink); font-size: 25px; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .equipment-report-kpis em { color: var(--muted); font-size: 10px; font-style: normal; }
+.equipment-report-kpi-cue { color: var(--orange-dark); font-size: 11px; font-weight: 800; }
+.equipment-detail-dialog { width: min(1000px, calc(100% - 32px)); }
+.equipment-detail-dialog .dashboard-detail-body > [hidden] { display: none; }
+.equipment-detail-dialog .dashboard-detail-table td small { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
 .equipment-report-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
 .equipment-report-summary-grid > .panel { min-width: 0; margin: 0; padding: 18px; }
 .equipment-report-summary .panel-heading { margin-bottom: 10px; }
@@ -233,7 +244,7 @@ html.dark-mode .equipment-report-status.is-pending { background: #49371e; color:
     .equipment-report-period select { width: 100%; }
     .equipment-report-period > span { align-self: center; flex: 1 1 auto; }
     .equipment-report-period button { flex: 0 0 auto; }
-    .equipment-report-kpis > article { min-height: 100px; padding: 13px; }
+    .equipment-report-kpis > .equipment-report-kpi-button { min-height: 100px; padding: 13px; }
     .equipment-report-activities .report-table { min-width: 610px; }
 }
 

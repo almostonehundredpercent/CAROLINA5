@@ -279,11 +279,49 @@
             <a class="report-export" href="{{ route('admin.reports.equipment', ['period' => $period, 'export' => 'csv']) }}">Export CSV <span aria-hidden="true">↓</span></a>
         </section>
         <section class="equipment-report-kpis" aria-label="Equipment and operations summary">
-            <article><small>Low-stock items</small><strong>{{ $lowStockItems }}</strong><em>At or below the restock threshold</em></article>
-            <article><small>Open repairs</small><strong>{{ $openRepairs }}</strong><em>Repair work orders not yet complete</em></article>
-            <article><small>Cleaning tasks</small><strong>{{ $cleaningTasks }}</strong><em>Work orders created in the selected period</em></article>
-            <article><small>Room item issues</small><strong>{{ $roomItemIssues }}</strong><em>Missing or broken items reported</em></article>
+            <button type="button" class="equipment-report-kpi-button" data-equipment-detail-open="low-stock" data-equipment-detail-title="Low-stock items" aria-haspopup="dialog" aria-controls="equipment-operations-details"><small>Low-stock items</small><strong>{{ $lowStockItems }}</strong><em>At or below the restock threshold</em><span class="equipment-report-kpi-cue">View details →</span></button>
+            <button type="button" class="equipment-report-kpi-button" data-equipment-detail-open="repairs" data-equipment-detail-title="Open repairs" aria-haspopup="dialog" aria-controls="equipment-operations-details"><small>Open repairs</small><strong>{{ $openRepairs }}</strong><em>Repair work orders not yet complete</em><span class="equipment-report-kpi-cue">View details →</span></button>
+            <button type="button" class="equipment-report-kpi-button" data-equipment-detail-open="cleaning" data-equipment-detail-title="Cleaning tasks" aria-haspopup="dialog" aria-controls="equipment-operations-details"><small>Cleaning tasks</small><strong>{{ $cleaningTasks }}</strong><em>Work orders created in the selected period</em><span class="equipment-report-kpi-cue">View details →</span></button>
+            <button type="button" class="equipment-report-kpi-button" data-equipment-detail-open="issues" data-equipment-detail-title="Room item issues" aria-haspopup="dialog" aria-controls="equipment-operations-details"><small>Room item issues</small><strong>{{ $roomItemIssues }}</strong><em>Missing or broken items reported</em><span class="equipment-report-kpi-cue">View details →</span></button>
         </section>
+        <dialog class="dashboard-detail-dialog equipment-detail-dialog" id="equipment-operations-details" aria-labelledby="equipment-operations-details-title" data-equipment-detail-dialog>
+            <div class="dashboard-detail-shell">
+                <header class="dashboard-detail-header">
+                    <div><p class="admin-kicker">EQUIPMENT &amp; OPERATIONS</p><h2 id="equipment-operations-details-title" data-equipment-detail-heading>Details</h2><p>Records included in this report summary.</p></div>
+                    <button class="dashboard-detail-close" type="button" data-equipment-detail-close aria-label="Close details">×</button>
+                </header>
+                <div class="dashboard-detail-body">
+                    <div data-equipment-detail-panel="low-stock" hidden>
+                        <div class="dashboard-detail-table-wrap"><table class="dashboard-detail-table"><thead><tr><th>Item</th><th>Category</th><th>In stock</th><th>Restock at</th><th>Short by</th></tr></thead><tbody>
+                            @forelse($lowStockDetails as $item)
+                                <tr><td>{{ $item->name }}</td><td>{{ ucfirst($item->category) }}</td><td>{{ number_format($item->stock) }}</td><td>{{ number_format($item->minimum) }}</td><td>{{ number_format(max(0, $item->minimum - $item->stock)) }}</td></tr>
+                            @empty<tr><td colspan="5">No items are at or below the restock threshold.</td></tr>@endforelse
+                        </tbody></table></div>
+                    </div>
+                    <div data-equipment-detail-panel="repairs" hidden>
+                        <div class="dashboard-detail-table-wrap"><table class="dashboard-detail-table"><thead><tr><th>Room</th><th>Problem</th><th>Status</th><th>Priority</th><th>Scheduled</th></tr></thead><tbody>
+                            @forelse($openRepairDetails as $repair)
+                                <tr><td>{{ $repair->room_name }}</td><td>{{ $repair->problem ?: ($repair->notes ?: '—') }}</td><td><span class="dashboard-detail-status">{{ ucfirst(str_replace('_', ' ', $repair->status)) }}</span></td><td>{{ $repair->priority ? ucfirst($repair->priority) : '—' }}</td><td>@if($repair->starts_at && $repair->ends_at){{ \Carbon\Carbon::parse($repair->starts_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, g:i A') }}–{{ \Carbon\Carbon::parse($repair->ends_at, 'UTC')->setTimezone('Asia/Manila')->format('g:i A') }}@elseif($repair->starts_at){{ \Carbon\Carbon::parse($repair->starts_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y g:i A') }}@else Not scheduled @endif</td></tr>
+                            @empty<tr><td colspan="5">There are no open repair work orders.</td></tr>@endforelse
+                        </tbody></table></div>
+                    </div>
+                    <div data-equipment-detail-panel="cleaning" hidden>
+                        <div class="dashboard-detail-table-wrap"><table class="dashboard-detail-table"><thead><tr><th>Room</th><th>Task / notes</th><th>Status</th><th>Scheduled</th><th>Created</th></tr></thead><tbody>
+                            @forelse($cleaningTaskDetails as $task)
+                                <tr><td>{{ $task->room_name }}</td><td>{{ $task->notes ?: 'Cleaning' }}</td><td><span class="dashboard-detail-status">{{ ucfirst(str_replace('_', ' ', $task->status)) }}</span></td><td>@if($task->starts_at && $task->ends_at){{ \Carbon\Carbon::parse($task->starts_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, g:i A') }}–{{ \Carbon\Carbon::parse($task->ends_at, 'UTC')->setTimezone('Asia/Manila')->format('g:i A') }}@elseif($task->starts_at){{ \Carbon\Carbon::parse($task->starts_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y g:i A') }}@else Not scheduled @endif</td><td>{{ \Carbon\Carbon::parse($task->created_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y g:i A') }}</td></tr>
+                            @empty<tr><td colspan="5">No cleaning work orders were created in this period.</td></tr>@endforelse
+                        </tbody></table></div>
+                    </div>
+                    <div data-equipment-detail-panel="issues" hidden>
+                        <div class="dashboard-detail-table-wrap"><table class="dashboard-detail-table"><thead><tr><th>Room</th><th>Item</th><th>Assigned</th><th>Present</th><th>Missing</th><th>Broken</th><th>Last inspected</th></tr></thead><tbody>
+                            @forelse($roomItemIssueDetails as $issue)
+                                <tr><td>{{ $issue->room_name }}</td><td>{{ $issue->item_name }}<small>{{ ucfirst($issue->category) }}@if($issue->notes) · {{ $issue->notes }}@endif</small></td><td>{{ number_format($issue->quantity) }}</td><td>{{ is_null($issue->observed) ? 'Not checked' : number_format(min($issue->observed, $issue->quantity)) }}</td><td>{{ is_null($issue->observed) ? '—' : number_format(max(0, $issue->quantity - $issue->observed)) }}</td><td>{{ number_format($issue->broken ?? 0) }}</td><td>{{ $issue->inspected_at ? \Carbon\Carbon::parse($issue->inspected_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y g:i A') : '—' }}</td></tr>
+                            @empty<tr><td colspan="7">No missing or broken room items have been reported.</td></tr>@endforelse
+                        </tbody></table></div>
+                    </div>
+                </div>
+            </div>
+        </dialog>
         <section class="equipment-report-summary-grid">
             <article class="panel equipment-report-summary">
                 <div class="panel-heading"><div><p class="admin-kicker">WORK ORDERS · SELECTED PERIOD</p><h2>Operations Summary</h2></div></div>
@@ -348,6 +386,36 @@ document.addEventListener('change', (event) => {
     const calendar = document.querySelector('[data-ops-calendar]');
     mountReportDateCalendars(calendar);
     await import("{{ asset('js/room-operation-duration.js') }}?v={{ filemtime(public_path('js/room-operation-duration.js')) }}");
+</script>
+@endif
+@if($section === 'equipment')
+<script>
+(() => {
+    const dialog = document.querySelector('[data-equipment-detail-dialog]');
+    if (!dialog) return;
+
+    const heading = dialog.querySelector('[data-equipment-detail-heading]');
+    const panels = [...dialog.querySelectorAll('[data-equipment-detail-panel]')];
+    let lastTrigger = null;
+
+    document.querySelectorAll('[data-equipment-detail-open]').forEach((trigger) => {
+        trigger.addEventListener('click', () => {
+            const panelName = trigger.dataset.equipmentDetailOpen;
+            const panel = panels.find((candidate) => candidate.dataset.equipmentDetailPanel === panelName);
+            if (!panel) return;
+            panels.forEach((candidate) => { candidate.hidden = candidate !== panel; });
+            heading.textContent = trigger.dataset.equipmentDetailTitle || 'Details';
+            lastTrigger = trigger;
+            dialog.showModal();
+        });
+    });
+
+    dialog.querySelector('[data-equipment-detail-close]')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => lastTrigger?.focus());
+})();
 </script>
 @endif
 </body></html>
