@@ -191,6 +191,35 @@ html.dark-mode .admin-main .report-breakdown-card > .report-period-change[data-d
     font-weight: 800;
     cursor: pointer;
 }
+.equipment-report-period .equipment-period-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+.equipment-period-options legend { margin-bottom: 5px; color: var(--muted); font-size: .8rem; font-weight: 700; }
+.equipment-period-options label { position: relative; cursor: pointer; }
+.equipment-period-options input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.equipment-period-options label > span {
+    display: grid;
+    place-items: center;
+    min-height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--admin-canvas);
+    color: var(--ink);
+    font-size: .8rem;
+}
+.equipment-period-options input:checked + span {
+    border-color: var(--orange);
+    background: color-mix(in srgb, var(--orange) 14%, var(--admin-card));
+    color: var(--orange-dark);
+}
+.equipment-period-options input:focus-visible + span { outline: 2px solid var(--orange); outline-offset: 2px; }
 .equipment-report-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin: 0 0 20px; }
 .equipment-report-kpis > .equipment-report-kpi-button {
     display: flex;
@@ -309,7 +338,7 @@ html.dark-mode .equipment-report-status.is-pending { background: #49371e; color:
 @media (max-width: 900px) {
     .admin-main .equipment-report-toolbar { align-items: stretch; flex-direction: column; }
     .equipment-report-period { width: 100%; grid-template-columns: minmax(0, 1fr) max-content; }
-    .equipment-report-period label { grid-column: 1 / -1; }
+    .equipment-period-options { grid-column: 1 / -1; }
     .equipment-report-period > span { align-self: center; }
     .admin-main .equipment-report-toolbar > .report-export { align-self: flex-end; }
 }
