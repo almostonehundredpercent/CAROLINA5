@@ -51,7 +51,7 @@
         html.dark-mode .frontdesk-carol-button.is-primary{border-color:#a1500a;background:#a1500a}
         @media(max-width:1250px){.today-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
         @media(max-width:700px){.today-grid{grid-template-columns:1fr;gap:12px}.today-schedule{gap:6px}.today-schedule>div{padding:8px}}
-        .frontdesk-page .frontdesk-summary.today-layout{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);align-items:start;gap:18px}
+        .frontdesk-page .frontdesk-summary.today-layout{grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:start;gap:18px}
         .today-layout-column{display:grid;gap:18px;min-width:0}
         .frontdesk-page .today-layout .today-layout-column{grid-template-columns:minmax(0,1fr)}
         .frontdesk-page .today-layout .today-layout-column > *{grid-area:auto;order:0;min-width:0}
