@@ -1,8 +1,7 @@
 @php
     $series = $values->values();
-    $scaleValues = $mini ? collect($paymentChartSeries)->collapse() : $series;
-    $floor = min(0, (float) $scaleValues->min());
-    $ceiling = max($floor + 1, (float) $scaleValues->max(), 0);
+    $floor = min(0, (float) $series->min());
+    $ceiling = max($floor + 1, (float) $series->max(), 0);
     [$left, $right, $top, $bottom] = $mini ? [2, 318, 5, 60] : [76, 980, 32, 205];
     $yFor = fn ($value) => round($bottom - ($value - $floor) / ($ceiling - $floor) * ($bottom - $top), 2);
     $points = $series->map(fn ($value, $i) => [
@@ -11,7 +10,13 @@
     ]);
     $line = '';
     foreach ($points as $i => [$x, $y]) {
-        $line .= $i === 0 ? "M $x $y" : " L $x $y";
+        if ($i === 0) {
+            $line = "M $x $y";
+        } else {
+            [$px, $py] = $points[$i - 1];
+            $mid = ($px + $x) / 2;
+            $line .= " C $mid $py $mid $y $x $y";
+        }
     }
     $zeroY = $yFor(0);
     $area = $points->count() > 1 ? $line . ' L ' . $points->last()[0] . ' ' . $zeroY . ' L ' . $points->first()[0] . ' ' . $zeroY . ' Z' : '';
@@ -29,12 +34,6 @@
     @endunless
     @if($area)<path d="{{ $area }}" fill="url(#report-fill-{{ $plotId }})"/>@endif
     @if($line)<path class="report-plot-line" d="{{ $line }}"/>@endif
-    @if($mini)
-        <line class="report-plot-grid" x1="{{ $left }}" x2="{{ $right }}" y1="{{ $zeroY }}" y2="{{ $zeroY }}"/>
-        @foreach($points as [$x, $y])
-            <circle fill="currentColor" cx="{{ $x }}" cy="{{ $y }}" r="1.6"/>
-        @endforeach
-    @endif
     @unless($mini)
         @foreach($points as $i => [$x, $y])
             @php($showPoint = $i === 0 || ($series->count() - 1 - $i) % $labelStep === 0)
