@@ -106,62 +106,90 @@
             text-align: center;
         }
         .booking-note { color: var(--muted); font-size: 12px; margin: 5px 0; }
-        .bookings-page .booking-stat-grid article { position: relative; }
-        .bookings-page .booking-stat-grid article:has(.room-stat-trigger) { display: grid; padding: 0 !important; }
-        .bookings-page .booking-stat-grid .room-stat-trigger {
+        .bookings-page .booking-stat-grid article { position: relative; min-height: 126px; overflow: hidden; }
+        .bookings-page .booking-stat-grid article.occupied { --room-stat-accent: #c94b3c; }
+        .bookings-page .booking-stat-grid article.reserved { --room-stat-accent: #4778ad; }
+        .bookings-page .booking-stat-grid article.available { --room-stat-accent: #3f8f5b; }
+        .bookings-page .booking-stat-grid article.maintenance { --room-stat-accent: #d97706; }
+        .bookings-page .booking-stat-grid article:has(.room-stat-trigger) {
             display: grid;
-            place-content: center;
-            justify-items: center;
-            gap: 5px;
+            padding: 0 !important;
+            border-left: 3px solid var(--room-stat-accent) !important;
+            transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+        }
+        .bookings-page .booking-stat-grid .room-stat-trigger {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: flex-start;
+            gap: 0;
             width: 100%;
-            min-height: 118px;
-            padding: 12px 8px;
+            min-height: 126px;
+            padding: 16px 18px;
             border: 0;
             border-radius: inherit;
             background: transparent;
             color: inherit;
             font: inherit;
-            text-align: center;
+            text-align: left;
             cursor: pointer;
+            transition: background-color .16s ease;
         }
         .bookings-page .booking-stat-grid .room-stat-trigger > small,
         .bookings-page .booking-stat-grid .room-stat-trigger > em {
             margin: 0;
-            color: inherit !important;
             opacity: 1;
             line-height: 1.35;
         }
-        .bookings-page .booking-stat-grid .room-stat-trigger > small { font-size: .875rem; font-weight: 700; }
-        .bookings-page .booking-stat-grid .room-stat-trigger > strong { margin: 0; font-size: 1.875rem; line-height: 1.1; }
+        .bookings-page .booking-stat-grid .room-stat-trigger > small {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--muted) !important;
+            font-size: .8125rem;
+            font-weight: 700;
+        }
+        .bookings-page .booking-stat-grid .room-stat-trigger > small::before {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--room-stat-accent);
+            content: "";
+        }
+        .bookings-page .booking-stat-grid .room-stat-trigger > strong {
+            margin: 5px 0 0;
+            color: var(--room-stat-accent) !important;
+            font-size: 1.875rem;
+            line-height: 1.1;
+        }
         .bookings-page .booking-stat-grid .room-stat-trigger > em {
             display: inline-flex;
             align-items: center;
-            justify-content: center;
             gap: 5px;
-            margin-top: 3px;
-            padding: 5px 9px;
-            border: 1px solid currentColor;
-            border-color: color-mix(in srgb, currentColor 26%, transparent);
-            border-radius: 8px;
-            background: color-mix(in srgb, currentColor 7%, transparent);
+            margin-top: 7px;
+            padding: 0;
+            border: 0 !important;
+            border-radius: 0;
+            background: transparent !important;
+            color: #a45100 !important;
             font-size: .8125rem;
             font-style: normal;
-            font-weight: 650;
+            font-weight: 700;
         }
-        .room-stat-trigger > em svg { width: 13px; height: 13px; flex: none; }
-        .room-stat-trigger:is(:hover, :focus-visible) > em {
-            border-color: color-mix(in srgb, currentColor 45%, transparent);
-            background: color-mix(in srgb, currentColor 14%, transparent);
+        .room-stat-trigger > em svg { width: 13px; height: 13px; flex: none; transition: transform .16s ease; }
+        .bookings-page .booking-stat-grid article:has(.room-stat-trigger:is(:hover, :focus-visible)) {
+            border-color: color-mix(in srgb, var(--room-stat-accent) 52%, #e5ddd4) !important;
+            box-shadow: 0 8px 22px rgba(63, 38, 20, .09) !important;
+            transform: translateY(-1px);
         }
-        html.dark-mode .bookings-page .booking-stat-grid .room-stat-trigger > em {
-            border-color: transparent;
-            background: #fffaf3;
-            color: #8a440a !important;
+        .room-stat-trigger:is(:hover, :focus-visible) > em { text-decoration: underline; text-underline-offset: 3px; }
+        .room-stat-trigger:is(:hover, :focus-visible) > em svg { transform: translateX(2px); }
+        .bookings-page .booking-stat-grid .room-stat-trigger:focus-visible {
+            outline: 2px solid var(--orange);
+            outline-offset: -4px;
+            z-index: 1;
         }
-        html.dark-mode .bookings-page .booking-stat-grid .room-stat-trigger:is(:hover, :focus-visible) > em {
-            background: #ffe8cc;
-        }
-        .bookings-page .booking-stat-grid .room-stat-trigger:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; z-index: 1; }
+        html.dark-mode .bookings-page .booking-stat-grid .room-stat-trigger > em { color: #ffc47f !important; }
         .booking-payment-proof {
             display: inline-flex;
             align-items: center;
@@ -246,7 +274,7 @@
 
             <section class="booking-stat-grid">
                 <article class="occupied"><button class="room-stat-trigger" type="button" data-room-stat-dialog-open="room-stat-occupied" aria-haspopup="dialog" aria-controls="room-stat-occupied"><small>Rooms occupied</small><strong>{{ $occupiedRooms }}</strong><em>View room details <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 4 4 4-4 4"/></svg></em></button></article>
-                <article class="reserved"><button class="room-stat-trigger" type="button" data-room-stat-dialog-open="room-stat-upcoming" aria-haspopup="dialog" aria-controls="room-stat-upcoming"><small>Upcoming</small><strong>{{ $reservedRooms }}</strong><em>View room details <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 4 4 4-4 4"/></svg></em></button></article>
+                <article class="reserved"><button class="room-stat-trigger" type="button" data-room-stat-dialog-open="room-stat-upcoming" aria-haspopup="dialog" aria-controls="room-stat-upcoming"><small>Upcoming reservations</small><strong>{{ $reservedRooms }}</strong><em>View room details <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 4 4 4-4 4"/></svg></em></button></article>
                 <article class="available"><button class="room-stat-trigger" type="button" data-room-stat-dialog-open="room-stat-available" aria-haspopup="dialog" aria-controls="room-stat-available"><small>Ready to book</small><strong>{{ $availableRooms }}</strong><em>View room details <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 4 4 4-4 4"/></svg></em></button></article>
                 <article class="maintenance"><button class="room-stat-trigger" type="button" data-room-stat-dialog-open="room-stat-unavailable" aria-haspopup="dialog" aria-controls="room-stat-unavailable"><small>Unavailable</small><strong>{{ $unavailableRooms }}</strong><em>View room details <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 4 4 4-4 4"/></svg></em></button></article>
             </section>
