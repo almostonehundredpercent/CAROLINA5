@@ -162,6 +162,24 @@
                 height: 40px;
             }
         }
+        /* Reference-matched compact metric cards; preserve existing detail dialogs. */
+        .metric-grid .metric-card.metric-card--interactive { min-height: 180px; padding: 66px 100px 18px 20px; border: 0; border-radius: 16px; background: #f2f2f1; color: #202220; box-shadow: none; }
+        .metric-grid .metric-card.metric-card--payments { background: #1d1f1c; color: #fff; }
+        .metric-grid .metric-card .metric-icon { top: 16px; left: 18px; right: auto; width: 34px; height: 34px; border-radius: 10px; background: #e8e8e5 !important; color: #292d29 !important; }
+        .metric-grid .metric-card .metric-icon svg,.metric-grid .metric-card .metric-icon path { fill: currentColor !important; }
+        .metric-grid .metric-card--payments .metric-icon { background: #343026 !important; color: #e5a231 !important; }
+        .metric-grid .metric-card--confirmed .metric-icon { background: #ffead3 !important; color: #d78220 !important; }
+        .metric-grid .metric-card--available .metric-icon { background: #f8e4d8 !important; color: #303631 !important; }
+        .metric-grid .metric-card.metric-card--interactive small { color: #565b56; font-size: 12px; margin-bottom: 5px; }
+        .metric-grid .metric-card.metric-card--interactive strong { color: inherit; font-size: 28px; line-height: 1.2; }
+        .metric-grid .metric-card.metric-card--interactive em { color: #626b62; font-size: 11px; line-height: 1.4; margin-top: 8px; }
+        .metric-grid .metric-card--payments.metric-card--interactive small,.metric-grid .metric-card--payments.metric-card--interactive em,.metric-grid .metric-card--payments .metric-card-detail-cue { color: #c9d0c7; }
+        .metric-grid .metric-card .metric-card-detail-cue { margin-top: 7px; color: #496c52; font-size: 10px; }
+        .metric-sparkline { position: absolute; right: 16px; top: 62px; width: 78px; height: 56px; color: #e6a32e; }
+        html.dark-mode .metric-grid .metric-card--interactive:not(.metric-card--payments) { background: #282b28; color: #f5f5ef; }
+        html.dark-mode .metric-grid .metric-card--interactive small,html.dark-mode .metric-grid .metric-card--interactive em,html.dark-mode .metric-grid .metric-card-detail-cue { color: #ccd4ca; }
+        .metric-grid .metric-card--interactive:hover { transform: translateY(-2px); box-shadow: 0 5px 14px #00000012; }
+        @media(max-width:700px) { .metric-grid .metric-card.metric-card--interactive { padding-left:16px; padding-right:90px; } }
     </style>
 </head>
 <body>
@@ -176,6 +194,15 @@
             <button class="metric-card metric-card--confirmed metric-card--interactive" type="button" data-dashboard-dialog-open="dashboard-confirmed-dialog" aria-haspopup="dialog" aria-controls="dashboard-confirmed-dialog"><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm4.78-12.88a1 1 0 0 0-1.56-1.24l-4.18 5.22-2.33-2.33a1 1 0 0 0-1.42 1.42l3.12 3.12a1 1 0 0 0 1.49-.08l4.88-6.11Z" clip-rule="evenodd"/></svg></span><small>Confirmed</small><strong>{{ $confirmedCount }}</strong><em>Ready for arrival</em><span class="metric-card-detail-cue">View confirmed stays</span></button>
             <button class="metric-card metric-card--available metric-card--interactive" type="button" data-dashboard-dialog-open="dashboard-available-dialog" aria-haspopup="dialog" aria-controls="dashboard-available-dialog"><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12.67 2.5a1 1 0 0 0-1.34 0l-9 8A1 1 0 0 0 3 12.25h1V20a2 2 0 0 0 2 2h4v-6h4v6h4a2 2 0 0 0 2-2v-7.75h1a1 1 0 0 0 .67-1.75l-9-8Z"/></svg></span><small>Available now</small><strong>{{ $roomsByStatus['available'] }}</strong><em>{{ $roomCount }} active room{{ $roomCount === 1 ? '' : 's' }}</em><span class="metric-card-detail-cue">View available rooms</span></button>
         </section>
+        <script>
+        document.querySelectorAll('.metric-grid .metric-card').forEach((card, index) => {
+            const values = @json(array_values($chartValues));
+            const maximum = Math.max(1, ...values);
+            const points = values.map((value, i) => `${4 + i * 70 / Math.max(1, values.length - 1)},${48 - value / maximum * 40}`).join(' ');
+            const gradient = `metric-chart-fill-${index}`;
+            card.insertAdjacentHTML('beforeend', `<svg class="metric-sparkline" viewBox="0 0 78 56" role="img" aria-label="Booking activity over the last seven days"><title>Booking activity over the last seven days</title><defs><linearGradient id="${gradient}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".32"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><polygon points="4,56 ${points} 74,56" fill="url(#${gradient})"/><polyline points="${points}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`);
+        });
+        </script>
         <dialog class="dashboard-detail-dialog" id="dashboard-payments-dialog" aria-labelledby="dashboard-payments-title">
             <div class="dashboard-detail-shell">
                 <header class="dashboard-detail-header"><div><p class="admin-kicker">PAYMENT LEDGER</p><h2 id="dashboard-payments-title">Net payments recorded</h2><p>{{ $paymentSourceLabel }}</p></div><button class="dashboard-detail-close" type="button" data-dashboard-dialog-close aria-label="Close payment details">×</button></header>
