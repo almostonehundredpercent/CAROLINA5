@@ -24,7 +24,7 @@
         if (chart && Array.isArray(data.hourly) && data.hourly.length) {
             const max = Math.max(1, ...data.hourly);
             const points = data.hourly.map((v, i) => `${4 + i * 152 / Math.max(1, data.hourly.length - 1)},${64 - v / max * 56}`).join(' ');
-            chart.innerHTML = `<title>Hourly collections today: ${data.hourly.map(v => Number(v).toFixed(2)).join(', ')} pesos</title><defs><linearGradient id="today-payment-fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f0a126" stop-opacity=".35"/><stop offset="1" stop-color="#f0a126" stop-opacity="0"/></linearGradient></defs><polygon points="4,70 ${points} 156,70" fill="url(#today-payment-fill)"/><polyline points="${points}" fill="none" stroke="#f0a126" stroke-width="2" stroke-linejoin="round"/>`;
+            chart.innerHTML = `<title>Hourly collections today: ${data.hourly.map(v => Number(v).toFixed(2)).join(', ')} pesos</title><defs><linearGradient id="today-payment-fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#319b74" stop-opacity=".38"/><stop offset="1" stop-color="#319b74" stop-opacity=".02"/></linearGradient></defs>${[16,32,48,64].map(y => `<line x1="0" x2="160" y1="${y}" y2="${y}" stroke="#7caa94" stroke-width=".3" stroke-dasharray="2 2" opacity=".45"/>`).join('')}<polygon points="0,70 ${points} 160,70" fill="url(#today-payment-fill)"/><polyline points="${points}" fill="none" stroke="#23845f" stroke-width="1.4" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
         }
         if (!content || !Array.isArray(data.payments)) return;
 
