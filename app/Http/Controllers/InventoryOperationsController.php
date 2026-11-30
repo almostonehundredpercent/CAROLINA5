@@ -403,7 +403,7 @@ class InventoryOperationsController extends Controller
     public function equipment(Request $request)
     {
         $period = $request->query('period', 'monthly');
-        if (!in_array($period, ['today', 'weekly', 'monthly', 'yearly'], true)) {
+        if (!in_array($period, ['today', 'weekly', 'monthly', 'yearly', 'previous-day', 'previous-week', 'previous-month', 'previous-year'], true)) {
             $period = 'monthly';
         }
 
@@ -412,24 +412,39 @@ class InventoryOperationsController extends Controller
             'today' => $now->copy()->startOfDay(),
             'weekly' => $now->copy()->startOfWeek(),
             'yearly' => $now->copy()->startOfYear(),
+            'previous-day' => $now->copy()->startOfDay()->subDay(),
+            'previous-week' => $now->copy()->startOfWeek()->subWeek(),
+            'previous-month' => $now->copy()->startOfMonth()->subMonth(),
+            'previous-year' => $now->copy()->startOfYear()->subYear(),
             default => $now->copy()->startOfMonth(),
         };
+        $periodEnd = match ($period) {
+            'previous-day' => $periodStart->copy()->endOfDay(),
+            'previous-week' => $periodStart->copy()->endOfWeek(),
+            'previous-month' => $periodStart->copy()->endOfMonth(),
+            'previous-year' => $periodStart->copy()->endOfYear(),
+            default => $now,
+        };
         $periodLabel = match ($period) {
+            'previous-day' => 'Previous day · '.$periodStart->format('M j, Y'),
+            'previous-week' => 'Previous week · '.$periodStart->format('M j, Y').'–'.$periodEnd->format('M j, Y'),
+            'previous-month' => 'Previous month · '.$periodStart->format('M Y'),
+            'previous-year' => 'Previous year · '.$periodStart->format('Y'),
             'today' => 'Today · '.$now->format('M j, Y'),
             'weekly' => 'This week · '.$periodStart->format('M j').'–'.$now->format('M j, Y'),
             'yearly' => 'This year · '.$now->format('Y'),
             default => 'This month · '.$now->format('M Y'),
         };
         $periodStartUtc = $periodStart->copy()->setTimezone('UTC');
-        $periodEndUtc = $now->copy()->setTimezone('UTC');
+        $periodEndUtc = $periodEnd->copy()->setTimezone('UTC');
 
         $inventoryExpenseDetails = DB::table('inventory_movements')
             ->join('inventory_items', 'inventory_items.id', '=', 'inventory_movements.inventory_item_id')
             ->leftJoin('users', 'users.id', '=', 'inventory_movements.user_id')
             ->where('inventory_movements.purchase_source', 'Business Funds')
             ->where('inventory_movements.stock_delta', '>', 0)
-            ->where(function ($query) use ($periodStart, $now, $periodStartUtc, $periodEndUtc) {
-                $query->whereBetween('inventory_movements.movement_date', [$periodStart->toDateString(), $now->toDateString()])
+            ->where(function ($query) use ($periodStart, $periodEnd, $periodStartUtc, $periodEndUtc) {
+                $query->whereBetween('inventory_movements.movement_date', [$periodStart->toDateString(), $periodEnd->toDateString()])
                     ->orWhere(function ($legacyQuery) use ($periodStartUtc, $periodEndUtc) {
                         $legacyQuery->whereNull('inventory_movements.movement_date')
                             ->whereBetween('inventory_movements.created_at', [$periodStartUtc, $periodEndUtc]);

@@ -287,7 +287,7 @@
             <form method="GET" action="{{ route('admin.reports.equipment') }}" class="equipment-report-period">
                 <fieldset class="equipment-period-options">
                     <legend>Report period</legend>
-                    @foreach(['today' => 'Today', 'weekly' => 'This week', 'monthly' => 'This month', 'yearly' => 'This year'] as $value => $label)
+                    @foreach(['today' => 'Today', 'weekly' => 'This week', 'monthly' => 'This month', 'yearly' => 'This year', 'previous-day' => 'Previous day', 'previous-week' => 'Previous week', 'previous-month' => 'Previous month', 'previous-year' => 'Previous year'] as $value => $label)
                         <button type="submit" name="period" value="{{ $value }}" @if($period === $value) aria-current="true" @endif>{{ $label }}</button>
                     @endforeach
                 </fieldset>
