@@ -1240,8 +1240,8 @@ class AdminController extends Controller
         $monthEnd = $month->copy()->endOfMonth();
 
         if ($calendarView === 'week') {
-            $rangeStart = $selectedDate->copy()->startOfWeek(Carbon::SUNDAY);
-            $rangeEnd = $selectedDate->copy()->endOfWeek(Carbon::SATURDAY);
+            $rangeStart = $selectedDate->copy()->startOfWeek(Carbon::MONDAY);
+            $rangeEnd = $selectedDate->copy()->endOfWeek(Carbon::SUNDAY);
             $summaryStart = $rangeStart->copy();
             $summaryEnd = $rangeEnd->copy();
         } elseif ($calendarView === 'day') {
@@ -1250,8 +1250,8 @@ class AdminController extends Controller
             $summaryStart = $selectedDate->copy();
             $summaryEnd = $selectedDate->copy();
         } else {
-            $rangeStart = $monthStart->copy()->startOfWeek(Carbon::SUNDAY);
-            $rangeEnd = $monthEnd->copy()->endOfWeek(Carbon::SATURDAY);
+            $rangeStart = $monthStart->copy()->startOfWeek(Carbon::MONDAY);
+            $rangeEnd = $monthEnd->copy()->endOfWeek(Carbon::SUNDAY);
             $summaryStart = $monthStart->copy();
             $summaryEnd = $monthEnd->copy();
         }

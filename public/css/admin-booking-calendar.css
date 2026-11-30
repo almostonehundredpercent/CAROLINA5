@@ -1,8 +1,8 @@
 .booking-calendar-page .admin-topbar { margin-bottom: 20px; }
 .booking-calendar-page .admin-subtitle { margin: 5px 0 0; }
-.booking-calendar-toolbar { display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); align-items: center; gap: 8px 16px; margin-bottom: 12px; padding: 10px 14px; }
-.booking-calendar-toolbar > .booking-calendar-views { justify-self: start; }
-.booking-calendar-toolbar > .booking-calendar-period-nav { justify-self: center; text-align: center; }
+.booking-calendar-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px 16px; margin-bottom: 12px; padding: 10px 14px; }
+.booking-calendar-toolbar > .booking-calendar-views { justify-self: end; }
+.booking-calendar-toolbar > .booking-calendar-period-nav { justify-self: start; text-align: center; flex-wrap: wrap; }
 .booking-calendar-toolbar > .booking-calendar-room-filter { justify-self: end; }
 .booking-calendar-room-filter { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .booking-calendar-room-filter label { color: var(--muted); font-size: .78rem; font-weight: 700; }
@@ -16,7 +16,8 @@
 .booking-calendar-views a:focus-visible, .booking-calendar-period-nav a:focus-visible, .booking-calendar-day:focus-visible, .booking-calendar-today:focus-visible { outline: 3px solid color-mix(in srgb, var(--orange) 45%, transparent); outline-offset: 2px; }
 @media (max-width: 1050px) {
     .booking-calendar-toolbar { grid-template-columns: minmax(0, 1fr) auto; }
-    .booking-calendar-toolbar > .booking-calendar-period-nav { grid-column: 1 / -1; grid-row: 1; }
+    .booking-calendar-toolbar > .booking-calendar-period-nav { grid-column: 1 / -1; }
+    .booking-calendar-toolbar > .booking-calendar-views { justify-self: start; }
 }
 @media (max-width: 600px) {
     .booking-calendar-toolbar > .booking-calendar-room-filter { grid-column: 1 / -1; width: 100%; }
@@ -73,6 +74,25 @@
 .legend-confirmed { background: #4a9a5c; }
 .legend-pending { background: #d99b31; }
 .legend-canceled { background: #db6a5c; }
+
+/* Separate calendar tiles, with status accents rather than filled booking bars. */
+.booking-calendar-page .booking-calendar-weekdays,
+.booking-calendar-page .booking-calendar-grid { gap: 4px; border: 0; background: transparent; }
+.booking-calendar-page .booking-calendar-weekdays > span { text-transform: none; font-size: .75rem; letter-spacing: 0; }
+.booking-calendar-page .booking-calendar-day { border: 0; border-radius: 5px; gap: 2px; background: color-mix(in srgb, var(--ink) 5%, var(--admin-card)); }
+.booking-calendar-page .booking-calendar-day.is-outside-month { background: transparent; }
+.booking-calendar-page .booking-calendar-day:hover,
+.booking-calendar-page .booking-calendar-day.is-selected { background: color-mix(in srgb, var(--orange) 10%, var(--admin-card)); }
+.booking-calendar-page .booking-calendar-day-number { align-self: flex-end; margin-bottom: auto; }
+.booking-calendar-page .booking-calendar-event[class] { background: transparent; color: var(--ink); }
+.booking-calendar-event::before { content: ""; display: inline-block; width: .48em; height: .48em; margin-inline-end: .4em; border-radius: 50%; vertical-align: .13em; background: var(--event-color, var(--orange)); }
+.booking-calendar-event.calendar-status-confirmed { --event-color: #4a9a5c; }
+.booking-calendar-event.calendar-status-pending { --event-color: #d99b31; }
+.booking-calendar-event.calendar-status-canceled { --event-color: #db6a5c; }
+.booking-calendar-page .booking-calendar-day.is-selected .booking-calendar-event { background: color-mix(in srgb, var(--event-color, var(--orange)) 16%, var(--admin-card)); }
+.booking-calendar-page .booking-calendar-period-nav a:not(.booking-calendar-today) { background: transparent; border-color: transparent; color: var(--orange-dark); }
+.booking-calendar-page .booking-calendar-period-nav .booking-calendar-today { background: var(--admin-canvas); color: var(--ink); border-color: var(--line); }
+.booking-calendar-page .booking-calendar-views a.active { background: var(--admin-card); color: var(--ink); box-shadow: 0 1px 4px #0002; }
 .booking-calendar-agenda { overflow-x: auto; }
 .booking-calendar-agenda-head, .booking-calendar-agenda-row { display: grid; grid-template-columns: minmax(110px, .7fr) minmax(150px, 1fr) minmax(170px, 1.2fr); align-items: center; gap: 12px; min-width: 520px; }
 .booking-calendar-agenda-head { padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px 9px 0 0; background: color-mix(in srgb, var(--orange) 8%, var(--admin-card)); color: var(--muted); font-size: .65rem; font-weight: 800; letter-spacing: .05em; }
