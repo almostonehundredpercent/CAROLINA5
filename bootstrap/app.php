@@ -10,6 +10,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -22,6 +23,15 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('bookings:expire-holds')->everyMinute()->withoutOverlapping(10);
         $schedule->command('bookings:send-hold-reminders')->everyMinute()->withoutOverlapping(10);
         $schedule->command('bookings:send-check-in-reminders')->everyMinute()->withoutOverlapping(10);
+        $schedule->call(function (): void {
+            $now = now();
+            // Work orders record their transition to complete in updated_at.
+            DB::table('room_work_orders')
+                ->where('status', 'complete')
+                ->whereNull('archived_at')
+                ->where('updated_at', '<=', $now->copy()->subWeek())
+                ->update(['archived_at' => $now]);
+        })->name('room-work:archive-completed')->everyMinute()->withoutOverlapping(10);
         $schedule->command('carol:generate-promo-drafts')->dailyAt('02:00')->timezone('Asia/Manila')->withoutOverlapping();
     })
     ->withMiddleware(function (Middleware $middleware): void {
