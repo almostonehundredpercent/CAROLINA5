@@ -124,7 +124,11 @@
 .admin-main .report-breakdown-card strong { margin: 0; }
 .admin-main .report-breakdown-card > .report-period-change {
     color: var(--muted);
-    font-size: .75rem;
+    font-family: system-ui, sans-serif;
+    font-size: .8125rem;
+    font-weight: 600;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
 }
 html .admin-main .report-breakdown-card > .report-period-change[data-direction="up"] { color: #176641; }
 html .admin-main .report-breakdown-card > .report-period-change[data-direction="down"] { color: #a83027; }
