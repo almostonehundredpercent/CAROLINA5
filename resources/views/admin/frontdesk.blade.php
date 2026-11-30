@@ -55,10 +55,14 @@
         .today-layout-column{display:grid;gap:18px;min-width:0}
         .frontdesk-page .today-layout .today-layout-column{grid-template-columns:minmax(0,1fr)}
         .frontdesk-page .today-layout .today-layout-column > *{grid-area:auto;order:0;min-width:0}
-        .frontdesk-page .today-layout .frontdesk-metrics{grid-template-columns:repeat(2,minmax(0,1fr));background:var(--frontdesk-surface);border-radius:16px;padding:16px;gap:12px;margin:0}
-        .frontdesk-page .today-layout .frontdesk-metric{background:var(--frontdesk-soft)!important;min-height:142px}
+        .frontdesk-page .today-layout .frontdesk-metrics{grid-template-columns:repeat(2,minmax(0,1fr));background:var(--frontdesk-surface);border-radius:16px;padding:12px;gap:10px;margin:0}
+        .frontdesk-page .today-layout .frontdesk-metric{background:var(--frontdesk-soft)!important;min-height:0;padding:49px 16px 12px!important}
+        .frontdesk-page .today-layout .frontdesk-metric-icon{top:12px;left:16px;width:28px;height:28px}
+        .frontdesk-page .today-layout .frontdesk-metric strong{margin:4px 0}
         .frontdesk-page .today-layout .frontdesk-recent-grid{display:block}
-        .frontdesk-page .today-layout .frontdesk-recent-grid .frontdesk-payments{max-width:none}
+        .frontdesk-page .today-layout .frontdesk-recent-grid .frontdesk-payments{max-width:none;min-height:0;padding:16px!important;grid-template-rows:auto auto auto minmax(100px,1fr) auto}
+        .frontdesk-page .today-layout .frontdesk-payments .frontdesk-feature-title{margin-bottom:2px}
+        .frontdesk-page .today-layout .frontdesk-payments .today-payment-sparkline{height:104px;margin-top:0}
         .frontdesk-page .today-update-panel>.frontdesk-feature{padding:0!important;border-radius:0!important}
         .frontdesk-page .today-update-panel>.frontdesk-carol{border-top:1px solid var(--frontdesk-border)!important;margin-top:14px;padding-top:16px!important}
         @media(max-width:1050px){.frontdesk-page .frontdesk-summary.today-layout{grid-template-columns:minmax(0,1fr)}}
