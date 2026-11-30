@@ -1072,6 +1072,18 @@ class AdminController extends Controller
         return redirect()->route('admin.rooms')->with('success', 'Room details updated.');
     }
 
+    public function updateRoomInclusions(Request $request, Room $room)
+    {
+        abort_unless($request->user()->isAdmin(), 403);
+        $data = $request->validate(['inclusions' => 'nullable|array|max:100', 'inclusions.*' => 'required|string|max:120|distinct']);
+        $before = $room->amenities;
+        $room->amenities = array_values($data['inclusions'] ?? []);
+        $room->listing_checklist_set = true;
+        $room->save();
+        $this->audit($request->user()->id, 'room_updated', 'Guest-facing equipment and amenities updated.', $room, ['amenities' => $before], ['amenities' => $room->amenities]);
+        return back()->with('success', 'Room equipment and amenities saved and synced to the guest listing.');
+    }
+
     public function requestRoomPriceChange(Request $request, Room $room)
     {
         abort_unless($request->user()->isAdmin(), 403, 'Only Organization Admins can request a room rate change.');

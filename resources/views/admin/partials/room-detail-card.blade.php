@@ -28,6 +28,9 @@
             </div>
             <span class="room-status {{ $roomVisualStatus }}">{{ ucfirst($roomVisualStatus) }}</span>
         </div>
+        @if(auth()->user()->isAdmin())
+            @include('admin.partials.room-inclusions-checklist')
+        @endif
         <div class="room-card-schedule">
             <div class="schedule-item {{ $stay ? '' : 'empty' }}">
                 <small>{{ $stayLabel }}</small>

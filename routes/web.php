@@ -165,6 +165,7 @@ Route::middleware(['auth', 'admin', 'staff.mfa'])->prefix('admin')->name('admin.
     Route::post('/rooms', [AdminController::class, 'storeRoom'])->middleware('admin.permission:staff')->name('rooms.store');
     Route::get('/rooms/{room}/edit', [AdminController::class, 'editRoom'])->middleware('admin.permission:staff')->name('rooms.edit');
     Route::patch('/rooms/{room}', [AdminController::class, 'updateRoom'])->middleware('admin.permission:staff')->name('rooms.update');
+    Route::patch('/rooms/{room}/inclusions', [AdminController::class, 'updateRoomInclusions'])->middleware('admin.permission:staff')->name('rooms.inclusions');
     Route::post('/rooms/{room}/price-change-requests', [AdminController::class, 'requestRoomPriceChange'])->middleware('admin.permission:staff')->name('rooms.price-changes.store');
     Route::post('/rooms/{room}/price-change-requests/{change}/apply', [AdminController::class, 'applyApprovedRoomPriceChange'])->middleware('admin.permission:staff')->name('rooms.price-changes.apply');
     Route::delete('/rooms/{room}', [AdminController::class, 'archiveRoom'])->middleware('admin.permission:staff')->name('rooms.archive');

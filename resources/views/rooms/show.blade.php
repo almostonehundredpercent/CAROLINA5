@@ -19,6 +19,12 @@
         <div class="room-promo"><b>Free breakfast is package-specific.</b><small>It is included only with the 22-hour package at ₱850 for up to 2 guests. Other packages do not include breakfast.</small></div>
         @foreach($room->promoCodes as $promo)<div class="room-promo"><b>{{ $promo->name }}</b><small>{{ $promo->description }}</small><code>Use {{ $promo->code }}</code></div>@endforeach
         <section class="room-inclusions" aria-label="Room amenities and equipment">
+            @if($room->listing_checklist_set)
+                @php
+                    $inRoomItems = collect();
+                    $includedSupplies = collect();
+                @endphp
+            @endif
             <h3>Amenities &amp; equipment</h3>
             <div class="amenities">@foreach($room->amenities ?? [] as $amenity)@continue(strcasecmp(trim($amenity), 'Free breakfast') === 0)<span><svg class="detail-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.3 2.3 4.8-5"/></svg>{{ $amenity }}</span>@endforeach</div>
             @if($inRoomItems->isNotEmpty())
