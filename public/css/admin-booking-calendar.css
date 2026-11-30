@@ -23,8 +23,9 @@
 }
 .booking-calendar-period-nav { display: flex; align-items: center; gap: 12px; }
 .booking-calendar-period-nav h2 { margin: 0; color: var(--ink); font: 700 1.15rem "DM Sans", sans-serif; }
-.booking-calendar-period-nav a { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid var(--line); border-radius: 9px; background: var(--admin-card); color: var(--ink); text-decoration: none; font-size: 1.5rem; line-height: 1; }
-.booking-calendar-period-nav a:hover { border-color: var(--orange); color: var(--orange-dark); }
+.booking-calendar-period-nav a:not(.booking-calendar-today) { display: grid; flex-shrink: 0; width: 34px; height: 34px; place-items: center; border: 1px solid var(--line); border-radius: 9px; background: var(--admin-card); color: var(--ink); text-decoration: none; font-size: 1.5rem; line-height: 1; }
+.booking-calendar-period-nav a:not(.booking-calendar-today):hover { border-color: var(--orange); color: var(--orange-dark); }
+.booking-calendar-period-nav .booking-calendar-today { flex-shrink: 0; white-space: nowrap; }
 .booking-calendar-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(260px, .78fr); align-items: start; gap: 14px; }
 .booking-calendar-main, .booking-calendar-sidebar > .panel { min-width: 0; padding: 15px; }
 .booking-calendar-weekdays, .booking-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
@@ -101,7 +102,7 @@ html.dark-mode .booking-calendar-page .booking-calendar-counts .summary-canceled
     .booking-calendar-views { display: grid; grid-template-columns: repeat(3, 1fr); }
     .booking-calendar-period-nav { gap: 7px; }
     .booking-calendar-period-nav h2 { font-size: .92rem; }
-    .booking-calendar-period-nav a { width: 30px; height: 30px; }
+    .booking-calendar-period-nav a:not(.booking-calendar-today) { width: 30px; height: 30px; }
     .booking-calendar-today { min-height: 34px; padding-inline: 10px; font-size: .75rem; }
     .booking-calendar-layout { gap: 10px; }
     .booking-calendar-main, .booking-calendar-sidebar > .panel { padding: 10px; }
