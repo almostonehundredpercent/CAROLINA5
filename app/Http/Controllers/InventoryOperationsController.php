@@ -420,6 +420,14 @@ class InventoryOperationsController extends Controller
         $totalInventoryItems = DB::table('inventory_items')->count();
         $availableStock = (int) DB::table('inventory_items')->sum('stock');
         $assignedItems = (int) DB::table('room_inventory')->sum('quantity');
+        $inventoryItemDetails = DB::table('inventory_items')->orderBy('name')->get(['name', 'category', 'stock', 'minimum']);
+        $assignedItemDetails = DB::table('room_inventory')
+            ->join('rooms', 'rooms.id', '=', 'room_inventory.room_id')
+            ->join('inventory_items', 'inventory_items.id', '=', 'room_inventory.inventory_item_id')
+            ->where('room_inventory.quantity', '>', 0)
+            ->orderBy('rooms.name')
+            ->orderBy('inventory_items.name')
+            ->get(['rooms.name AS room_name', 'inventory_items.name AS item_name', 'inventory_items.category', 'room_inventory.quantity', 'room_inventory.observed', 'room_inventory.broken']);
         $lowStockQuery = DB::table('inventory_items')->whereColumn('stock', '<=', 'minimum');
         $lowStockItems = (clone $lowStockQuery)->count();
         $lowStockDetails = $lowStockQuery->orderBy('stock')->orderBy('name')->get(['name', 'category', 'stock', 'minimum']);
@@ -495,6 +503,8 @@ class InventoryOperationsController extends Controller
             'totalInventoryItems' => $totalInventoryItems,
             'availableStock' => $availableStock,
             'assignedItems' => $assignedItems,
+            'inventoryItemDetails' => $inventoryItemDetails,
+            'assignedItemDetails' => $assignedItemDetails,
             'lowStockItems' => $lowStockItems,
             'lowStockDetails' => $lowStockDetails,
             'recentActivities' => $recentActivities,

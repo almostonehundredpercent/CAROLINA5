@@ -250,7 +250,8 @@
 .equipment-report-activities .report-table th { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
 .equipment-report-summary .report-table tbody tr:last-child > *,
 .equipment-report-activities .report-table tbody tr:last-child > * { border-bottom: 0; }
-.equipment-report-summary .report-table tbody tr[data-equipment-operation-row] { cursor: pointer; }
+.equipment-report-summary .report-table tbody tr[data-equipment-operation-row],
+.equipment-report-summary .report-table tbody tr[data-equipment-inventory-row] { cursor: pointer; }
 .equipment-report-summary .report-table tbody td:not(:first-child),
 .equipment-report-summary .report-table thead th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
 .equipment-report-summary .report-table tbody th { color: var(--ink); text-align: left; text-transform: none; letter-spacing: 0; }

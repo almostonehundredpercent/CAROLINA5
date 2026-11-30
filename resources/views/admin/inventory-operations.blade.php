@@ -301,6 +301,20 @@
                             </tbody></table></div>
                         </div>
                     @endforeach
+                    <div data-equipment-detail-panel="inventory-items" hidden>
+                        <div class="dashboard-detail-table-wrap"><table class="dashboard-detail-table"><thead><tr><th>Item</th><th>Category</th><th>In stock</th><th>Restock at</th></tr></thead><tbody>
+                            @forelse($inventoryItemDetails as $item)
+                                <tr><td>{{ $item->name }}</td><td>{{ ucfirst($item->category) }}</td><td>{{ number_format($item->stock) }}</td><td>{{ number_format($item->minimum) }}</td></tr>
+                            @empty<tr><td colspan="4">No inventory items have been added.</td></tr>@endforelse
+                        </tbody></table></div>
+                    </div>
+                    <div data-equipment-detail-panel="inventory-assigned" hidden>
+                        <div class="dashboard-detail-table-wrap"><table class="dashboard-detail-table"><thead><tr><th>Room</th><th>Item</th><th>Assigned</th><th>Present</th><th>Missing</th><th>Broken</th></tr></thead><tbody>
+                            @forelse($assignedItemDetails as $assignedItem)
+                                <tr><td>{{ $assignedItem->room_name }}</td><td>{{ $assignedItem->item_name }}<small>{{ ucfirst($assignedItem->category) }}</small></td><td>{{ number_format($assignedItem->quantity) }}</td><td>{{ is_null($assignedItem->observed) ? 'Not checked' : number_format(min($assignedItem->observed, $assignedItem->quantity)) }}</td><td>{{ is_null($assignedItem->observed) ? '—' : number_format(max(0, $assignedItem->quantity - $assignedItem->observed)) }}</td><td>{{ number_format($assignedItem->broken ?? 0) }}</td></tr>
+                            @empty<tr><td colspan="6">No inventory items are assigned to rooms.</td></tr>@endforelse
+                        </tbody></table></div>
+                    </div>
                     <div data-equipment-detail-panel="low-stock" hidden>
                         <div class="dashboard-detail-table-wrap"><table class="dashboard-detail-table"><thead><tr><th>Item</th><th>Category</th><th>In stock</th><th>Restock at</th><th>Short by</th></tr></thead><tbody>
                             @forelse($lowStockDetails as $item)
@@ -346,10 +360,10 @@
             <article class="panel equipment-report-summary">
                 <div class="panel-heading"><div><p class="admin-kicker">CURRENT STOCKROOM SNAPSHOT</p><h2>Inventory Summary</h2></div></div>
                 <div class="report-table-wrap"><table class="report-table inventory-summary-table"><tbody>
-                    <tr><th scope="row">Total items</th><td><span class="equipment-summary-count">{{ $totalInventoryItems }}</span></td></tr>
-                    <tr><th scope="row">Available stock</th><td><span class="equipment-summary-count">{{ number_format($availableStock) }}</span></td></tr>
-                    <tr><th scope="row">Assigned items</th><td><span class="equipment-summary-count">{{ $assignedItems }}</span></td></tr>
-                    <tr><th scope="row">Low-stock items</th><td><span class="equipment-summary-count">{{ $lowStockItems }}</span></td></tr>
+                    <tr data-equipment-inventory-row><th scope="row"><button type="button" class="equipment-operation-trigger" data-equipment-detail-open="inventory-items" data-equipment-detail-title="Inventory items" aria-haspopup="dialog" aria-controls="equipment-operations-details"><span>Total items</span><small>View details →</small></button></th><td><span class="equipment-summary-count">{{ $totalInventoryItems }}</span></td></tr>
+                    <tr data-equipment-inventory-row><th scope="row"><button type="button" class="equipment-operation-trigger" data-equipment-detail-open="inventory-items" data-equipment-detail-title="Available stock by item" aria-haspopup="dialog" aria-controls="equipment-operations-details"><span>Available stock</span><small>View details →</small></button></th><td><span class="equipment-summary-count">{{ number_format($availableStock) }}</span></td></tr>
+                    <tr data-equipment-inventory-row><th scope="row"><button type="button" class="equipment-operation-trigger" data-equipment-detail-open="inventory-assigned" data-equipment-detail-title="Items assigned to rooms" aria-haspopup="dialog" aria-controls="equipment-operations-details"><span>Assigned items</span><small>View details →</small></button></th><td><span class="equipment-summary-count">{{ $assignedItems }}</span></td></tr>
+                    <tr data-equipment-inventory-row><th scope="row"><button type="button" class="equipment-operation-trigger" data-equipment-detail-open="low-stock" data-equipment-detail-title="Low-stock items" aria-haspopup="dialog" aria-controls="equipment-operations-details"><span>Low-stock items</span><small>View details →</small></button></th><td><span class="equipment-summary-count">{{ $lowStockItems }}</span></td></tr>
                 </tbody></table></div>
             </article>
         </section>
@@ -420,7 +434,7 @@ document.addEventListener('change', (event) => {
         });
     });
 
-    document.querySelectorAll('[data-equipment-operation-row]').forEach((row) => {
+    document.querySelectorAll('[data-equipment-operation-row], [data-equipment-inventory-row]').forEach((row) => {
         row.addEventListener('click', (event) => {
             if (event.target instanceof Element && event.target.closest('button')) return;
             row.querySelector('[data-equipment-detail-open]')?.click();
