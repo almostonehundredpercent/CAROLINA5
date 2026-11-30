@@ -194,7 +194,7 @@ body {
 }
 .dashboard-grid {
     display: grid;
-    grid-template-columns: 1.55fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
     margin-bottom: 20px;
 }
@@ -6245,9 +6245,9 @@ html.dark-mode .admin-main {
 /* Compact dashboard summaries while keeping their labels readable. */
 .dashboard-summary-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr) minmax(280px, 0.9fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: stretch;
-    gap: 14px;
+    gap: 20px;
     margin-bottom: 20px;
 }
 .dashboard-summary-grid > .dashboard-summary-panel {
