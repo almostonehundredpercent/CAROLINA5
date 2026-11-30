@@ -237,6 +237,7 @@
                                 <label class="ops-work-type"><input type="radio" name="duration_unit" value="{{ $value }}" @checked(old('duration_unit', 'hours') === $value) required>{{ $label }}</label>
                             @endforeach
                         </div></fieldset>
+                        <div class="ops-start-actions">
                         <div class="ops-start-field">
                             <label><span data-start-caption>Start date and time (Manila)</span><input type="{{ old('duration_unit') === 'days' ? 'date' : 'datetime-local' }}" name="starts_at" value="{{ old('starts_at') }}" required></label>
                             <div class="report-date-field" data-booking-date-calendar data-ops-calendar data-calendar-label="Choose work start date" data-min-date="{{ \App\Support\PropertyTime::today() }}" hidden>
@@ -245,6 +246,8 @@
                                 <div id="ops-start-calendar" class="report-date-calendar" data-date-calendar="arrival" role="dialog" aria-label="Choose work start date" hidden></div>
                                 <label data-ops-time-label>Exact time (Manila, 24-hour)<input type="time" data-ops-time value="{{ substr((string) old('starts_at'), 11, 5) }}"></label>
                             </div>
+                        </div>
+                            <button type="submit" data-kind-submit @disabled($rooms->isEmpty())>Add work order</button>
                         </div>
                         <div class="ops-duration-field" data-kind-duration>
                             <label for="ops-hour-duration" data-duration-label>Duration</label>
@@ -259,7 +262,6 @@
                     </div>
                     <output data-block-end aria-live="polite"></output>
                 </fieldset>
-                <button type="submit" data-kind-submit @disabled($rooms->isEmpty())>Add work order</button>
             </form>
         </section>
         <section class="panel ops-panel" id="checkout-supply-returns"><h2>Checkout supply returns</h2><p>Only return unopened supplies that have been brought back to the stockroom.</p>
