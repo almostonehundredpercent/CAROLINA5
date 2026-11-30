@@ -13,8 +13,14 @@ use Illuminate\Validation\ValidationException;
 
 class InventoryOperationsController extends Controller
 {
-    public function inventory()
+    public function inventory(Request $request)
     {
+        $movementType = $request->query('movement_type', 'all');
+        $movementGroups = ['all' => 'All movements', 'restock' => 'Restocks', 'transfers' => 'Room transfers', 'booking' => 'Booking supplies', 'opening' => 'Opening counts', 'other' => 'Other usage'];
+        if (!array_key_exists($movementType, $movementGroups)) $movementType = 'all';
+        $movementQuery = DB::table('inventory_movements');
+        $classify = "CASE WHEN reason LIKE 'Delivery received%' THEN 'restock' WHEN reason LIKE 'Moved to room%' OR reason LIKE 'Returned to stockroom%' THEN 'transfers' WHEN reason LIKE 'Check-in %' OR reason LIKE 'Checkup %' OR reason LIKE '%booking%' THEN 'booking' WHEN reason LIKE 'Opening %' THEN 'opening' ELSE 'other' END";
+        if ($movementType !== 'all') $movementQuery->whereRaw("($classify) = ?", [$movementType]);
         $items = DB::table('inventory_items')->orderBy('category')->orderBy('name')->paginate(100);
         $assigned = DB::table('room_inventory')->selectRaw('inventory_item_id, SUM(quantity) AS total')
             ->whereIn('inventory_item_id', collect($items->items())->pluck('id'))->groupBy('inventory_item_id')->pluck('total', 'inventory_item_id');
@@ -23,7 +29,8 @@ class InventoryOperationsController extends Controller
             ->selectRaw('inventory_item_id, SUM(quantity) AS total')->pluck('total', 'inventory_item_id');
         return view('admin.inventory-operations', ['section' => 'inventory', 'items' => $items, 'assigned' => $assigned, 'reserved' => $reserved,
             'rooms' => Room::where('is_active', true)->orderBy('name')->get(),
-            'movements' => DB::table('inventory_movements')->join('inventory_items', 'inventory_items.id', '=', 'inventory_movements.inventory_item_id')
+            'movementType' => $movementType, 'movementGroups' => $movementGroups,
+            'movements' => $movementQuery->join('inventory_items', 'inventory_items.id', '=', 'inventory_movements.inventory_item_id')
                 ->leftJoin('rooms', 'rooms.id', '=', 'inventory_movements.room_id')->orderByDesc('inventory_movements.id')
                 ->leftJoin('users', 'users.id', '=', 'inventory_movements.user_id')
                 ->limit(15)->get(['inventory_movements.*', 'inventory_items.name', 'rooms.name AS room_name', 'users.name AS handler'])]);
