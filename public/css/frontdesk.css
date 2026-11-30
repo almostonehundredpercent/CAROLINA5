@@ -175,7 +175,14 @@ html.dark-mode .frontdesk-payment-cue { color: #ffc17d; }
 .frontdesk-page .frontdesk-booking-dialog-body[aria-busy="true"] { min-height: 100px; place-items: center; color: var(--muted); }
 .frontdesk-page .frontdesk-booking-dialog .detail-grid { display: block; columns: 2; column-gap: 16px; }
 .frontdesk-page .frontdesk-booking-dialog .detail-grid > .detail-card { break-inside: avoid; page-break-inside: avoid; margin: 0 0 16px; display: inline-grid; width: 100%; box-sizing: border-box; vertical-align: top; }
-.frontdesk-page .frontdesk-booking-dialog .detail-card .detail-payment-form { grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; }
+.frontdesk-page .frontdesk-booking-dialog .detail-card dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 18px; margin:0; }
+.frontdesk-page .frontdesk-booking-dialog .detail-card dt { color:var(--muted); font-size:12px; font-weight:600; }
+.frontdesk-page .frontdesk-booking-dialog .detail-card dd { margin:4px 0 0; font-weight:600; overflow-wrap:anywhere; }
+.frontdesk-page .frontdesk-booking-dialog .detail-card .detail-payment-form { display:grid; gap:12px; margin:0; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; }
+.frontdesk-page .frontdesk-booking-dialog .detail-payment-form label { display:grid; gap:5px; min-width:0; font-size:12px; font-weight:700; }
+.frontdesk-page .frontdesk-booking-dialog .detail-payment-form :is(input,select,textarea) { width:100%; min-width:0; box-sizing:border-box; }
+.frontdesk-page .frontdesk-booking-dialog .detail-payment-form label:has(textarea) { grid-column:1 / -1; }
+.frontdesk-page .frontdesk-booking-dialog .detail-payment-form > button { justify-self:start; }
 .frontdesk-page .frontdesk-booking-dialog .detail-card .detail-payment-form > :is(button,p) { grid-column: 1/-1; }
 @media(max-width:900px){.frontdesk-page .frontdesk-booking-dialog .detail-grid{columns:1}}
 @media(max-width:500px){.frontdesk-page .frontdesk-booking-dialog .detail-card .detail-payment-form{grid-template-columns:1fr}}
