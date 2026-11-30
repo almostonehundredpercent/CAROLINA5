@@ -109,11 +109,14 @@
     @elseif($section === 'operations')
         <div>
         <section class="panel ops-panel ops-top-work-queue"><h2 id="work-queue-title">Work queue ({{ $openWorkOrderCount }} open)</h2>
-        <div class="ops-work-table-scroll" role="region" aria-labelledby="work-queue-title" tabindex="0">
-        <table class="ops-work-table" aria-labelledby="work-queue-title">
-            <thead><tr><th scope="col">Room &amp; work</th><th scope="col">Schedule</th><th scope="col">Countdown</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+        @foreach($jobsByStatus as $status => $group)
+        <section style="margin-top:16px">
+        <h3 id="work-status-{{ $status }}">{{ $group['label'] }} ({{ $group['jobs']->total() }})</h3>
+        <div class="ops-work-table-scroll" role="region" aria-labelledby="work-status-{{ $status }}" tabindex="0">
+        <table class="ops-work-table" aria-labelledby="work-status-{{ $status }}">
+            <thead><tr><th scope="col">Room &amp; work</th><th scope="col">Schedule</th>@unless($status === 'complete')<th scope="col">Countdown</th><th scope="col">Action</th>@endunless</tr></thead>
             <tbody>
-            @forelse($jobs as $job)
+            @forelse($group['jobs'] as $job)
                 <tr><th scope="row">{{ $job->room_name }} · {{ ucfirst($job->kind) }}
                     @if($job->kind === 'repair' && $job->priority)<small><strong>{{ ucfirst($job->priority) }} priority</strong></small>@endif
                     @if($job->problem)<small>{{ $job->problem }}</small>@endif
@@ -128,7 +131,7 @@
                     @else
                         No work time scheduled.
                     @endif
-                    </td><td>
+                    </td>@unless($status === 'complete')<td>
                         @if($job->starts_at && $job->ends_at)
                             @if($job->status !== 'complete')
                                 <strong class="ops-job-timer" role="timer" data-work-window data-start="{{ $start->timestamp - $clock }}" data-end="{{ $end->timestamp - $clock }}">{{ $clock < $start->timestamp ? 'Scheduled' : ($clock < $end->timestamp ? 'Work window active' : 'Work window ended') }}</strong>
@@ -136,17 +139,20 @@
                                 <strong>Complete</strong>
                             @endif
                         @else — @endif
-                    </td><td><span class="ops-job-status" data-status="{{ $job->status }}">{{ ['pending' => 'Pending', 'in_progress' => 'In progress', 'complete' => 'Complete'][$job->status] ?? 'Unknown' }}</span></td><td>
+                    </td><td>
                         @if(in_array($job->status, ['pending', 'in_progress'], true))
                             <form method="POST" action="{{ route('admin.room-operations.update', $job->id) }}">@csrf @method('PATCH')
                                 <button class="ops-work-action" type="submit" name="status" value="{{ $job->status === 'pending' ? 'in_progress' : 'complete' }}">{{ $job->status === 'pending' ? 'Start work' : 'End Work' }}</button>
                             </form>
                         @else — @endif
-                    </td>
+                    </td>@endunless
                 </tr>
-            @empty<tr><td colspan="5">No work orders yet.</td></tr>@endforelse
+            @empty<tr><td colspan="{{ $status === 'complete' ? 2 : 4 }}">No work orders in this group.</td></tr>@endforelse
             </tbody>
-        </table></div>@include('admin.partials.inventory-pagination', ['pages' => $jobs])</section>
+        </table></div>@include('admin.partials.inventory-pagination', ['pages' => $group['jobs']])
+        </section>
+        @endforeach
+        </section>
         </div>
         <section class="panel ops-panel ops-new-work" id="new-work-order"><h2>New work order</h2>
             <form class="ops-form" method="POST" action="{{ route('admin.room-operations.store') }}">@csrf
