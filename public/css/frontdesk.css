@@ -461,7 +461,7 @@ html.dark-mode .frontdesk-page #shift-operations .today-maintenance-label.is-act
 .frontdesk-page .frontdesk-feature-grid{align-items:start}
 .frontdesk-page .frontdesk-feature-grid > :is(.frontdesk-attention,.frontdesk-status){height:auto;min-height:0;align-self:start;padding:16px 18px}
 .frontdesk-page .frontdesk-priority-row{min-height:40px;box-sizing:border-box}
-.frontdesk-page a.frontdesk-priority-row{text-decoration:none;border-radius:5px;padding-inline:7px}
+.frontdesk-page a.frontdesk-priority-row{text-decoration:none;border-radius:5px;padding-inline:0}
 .frontdesk-page a.frontdesk-priority-row:hover{background:color-mix(in srgb,var(--frontdesk-ink) 7%,transparent)}
 .frontdesk-page .frontdesk-feature-grid .frontdesk-status-list{margin-bottom:10px}
 .frontdesk-page .frontdesk-status > .frontdesk-text-link{display:inline-flex;align-items:center;min-height:38px;padding:6px 10px;border:1px solid var(--frontdesk-border);border-radius:8px;box-sizing:border-box}
@@ -515,7 +515,7 @@ html.dark-mode .today-payment-comparison[data-direction=up]{color:#8bd3a4}html.d
 .frontdesk-page .frontdesk-feature-title h2,.frontdesk-page .today-grid>.panel h2,.frontdesk-page .frontdesk-details-heading h2{font:700 16px 'DM Sans',sans-serif;margin:0}
 .frontdesk-page .frontdesk-feature-icon{width:34px;height:34px;border-radius:10px;background:#ffead5!important;color:#9a611b!important}
 .frontdesk-page .frontdesk-priority-row,.frontdesk-page .frontdesk-status-list>div{padding:10px 0;min-height:40px;font-size:13px;border-bottom:1px solid var(--frontdesk-border)}
-.frontdesk-page .frontdesk-priority-row strong{display:grid;place-items:center;min-width:30px;height:28px;padding:0 7px;background:var(--frontdesk-soft);border-radius:7px;font-size:14px;color:var(--frontdesk-ink)}
+.frontdesk-page .frontdesk-priority-row strong{display:grid;place-items:center;min-width:30px;height:28px;padding:0 7px;box-sizing:border-box;flex-shrink:0;background:var(--frontdesk-soft);border-radius:7px;font-size:14px;color:var(--frontdesk-ink)}
 .frontdesk-page .frontdesk-feature .today-panel-note,.frontdesk-page .frontdesk-empty{font-size:12px;line-height:1.5}
 .frontdesk-page .frontdesk-carol-recommendation{border:0;border-radius:0;background:transparent!important;border-top:1px solid var(--frontdesk-border)}
 .frontdesk-page .frontdesk-carol-recommendation summary{padding:14px 0}.frontdesk-page .frontdesk-carol-detail{padding:0 0 12px}
