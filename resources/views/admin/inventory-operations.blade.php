@@ -120,7 +120,8 @@
         @foreach($jobsByStatus as $status => $group)
         <section id="work-table-{{ $status }}" data-work-status="{{ $status }}" style="margin-top:16px">
         <h3 id="work-status-{{ $status }}">{{ $group['label'] }} ({{ $group['jobs']->total() }})</h3>
-        <div class="ops-work-table-scroll" @if($status === 'complete' && $group['jobs']->count() > 4) data-completed-work-scroll @endif role="region" aria-labelledby="work-status-{{ $status }}" tabindex="0">
+        @php($visibleRows = ['complete' => 4, 'all' => 5][$status] ?? null)
+        <div class="ops-work-table-scroll" @if($visibleRows !== null && $group['jobs']->count() > $visibleRows) data-completed-work-scroll="{{ $visibleRows }}" @endif role="region" aria-labelledby="work-status-{{ $status }}" tabindex="0">
         <table class="ops-work-table" aria-labelledby="work-status-{{ $status }}">
             <thead><tr><th scope="col">Room &amp; work</th><th scope="col">Schedule</th>@if($status === 'all')<th scope="col">Status</th>@endif @if(in_array($status, ['all', 'pending', 'in_progress'], true))<th scope="col">Countdown</th>@endif @if($status !== 'archived')<th scope="col">Action</th>@endif</tr></thead>
             <tbody>
