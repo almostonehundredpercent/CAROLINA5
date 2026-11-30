@@ -1,0 +1,62 @@
+const chart = document.querySelector('.report-main-plot');
+const region = chart?.closest('.report-area-scroll');
+const selection = document.querySelector('#report-chart-selection');
+const points = chart ? [...chart.querySelectorAll('.report-plot-point')] : [];
+
+if (region && selection && points.length) {
+    const marker = document.createElementNS(chart.namespaceURI, 'circle');
+    marker.setAttribute('class', 'report-plot-point');
+    marker.setAttribute('r', '7');
+    marker.setAttribute('aria-hidden', 'true');
+    marker.style.cursor = 'grab';
+    marker.style.touchAction = 'none';
+    chart.append(marker);
+    let index = 0;
+    let dragging = null;
+
+    function select(next) {
+        index = Math.max(0, Math.min(points.length - 1, next));
+        const point = points[index];
+        for (const attr of ['cx', 'cy']) marker.setAttribute(attr, point.getAttribute(attr));
+        const label = point.querySelector('title').textContent;
+        if (selection.textContent !== label) selection.textContent = label;
+    }
+
+    function move(event) {
+        const matrix = chart.getScreenCTM();
+        if (!matrix) return;
+        const x = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse()).x;
+        const nearest = points.reduce((best, point, i) =>
+            Math.abs(point.cx.baseVal.value - x) < Math.abs(points[best].cx.baseVal.value - x) ? i : best, 0);
+        select(nearest);
+    }
+
+    marker.addEventListener('pointerdown', event => {
+        if (!event.isPrimary || event.button !== 0) return;
+        dragging = event.pointerId;
+        marker.setPointerCapture(dragging);
+        marker.style.cursor = 'grabbing';
+        event.preventDefault();
+    });
+    marker.addEventListener('pointermove', event => {
+        if (dragging === event.pointerId) move(event);
+    });
+    marker.addEventListener('lostpointercapture', () => {
+        dragging = null;
+        marker.style.cursor = 'grab';
+    });
+    region.addEventListener('keydown', event => {
+        const next = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: points.length - 1 }[event.key];
+        if (typeof next !== 'number') return;
+        event.preventDefault();
+        select(next);
+        const bounds = region.getBoundingClientRect();
+        const dot = marker.getBoundingClientRect();
+        if (dot.left < bounds.left || dot.right > bounds.right) {
+            region.scrollLeft += (dot.left + dot.right - bounds.left - bounds.right) / 2;
+        }
+    });
+
+    select(0);
+    selection.hidden = false;
+}

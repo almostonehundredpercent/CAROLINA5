@@ -81,9 +81,10 @@
 @php($maxValue = max(1, $chartValues->max()))
 <section class="panel report-main-card report-area-card" aria-label="{{ $chartTitle }} over time">
     <header><h2>{{ $chartTitle }} over time</h2><span>{{ ucfirst($period === 'custom' ? $chartGrouping : $period) }} · {{ $metric === 'payments' ? '₱' . number_format($total, 2) : number_format($total) }}</span></header>
-    <div class="report-area-scroll" role="region" aria-label="Report trend chart" tabindex="0">
+    <div class="report-area-scroll" role="region" aria-label="Report trend chart" aria-describedby="report-chart-selection" tabindex="0">
         @include('admin.partials.report-area-plot', ['values' => $chartValues, 'plotId' => 'main', 'mini' => false])
     </div>
+    <output id="report-chart-selection" class="report-chart-note" aria-live="polite" hidden></output>
 </section>
 <section class="report-bottom-grid {{ $metric === 'payments' ? 'report-bottom-grid-single' : '' }}">@if($metric !== 'payments')<article class="panel"><div class="panel-heading"><div><p class="admin-kicker">BREAKDOWN</p><h2>{{ $chartTitle }} by period</h2></div></div><div class="report-bars">@foreach($chartValues as $index => $value)<div><span style="height:{{ max(8, $value / $maxValue * 130) }}px"></span><b>{{ $metric === 'payments' ? '₱' . number_format($value) : $value }}</b><small>{{ $chartLabels[$index] }}</small></div>@endforeach</div></article>@endif<article class="panel"><div class="panel-heading"><div><p class="admin-kicker">BOOKING DETAIL · SELECTED PERIOD</p><h2>Latest bookings</h2></div></div><div class="report-table-wrap"><table class="report-table"><thead><tr><th>Date</th><th>Guest</th><th>Room</th><th>Room rate at booking</th><th>Total</th></tr></thead><tbody>@forelse($latestBookings as $booking)<tr><td>{{ $booking->created_at->format('Y-m-d') }}</td><td>{{ $booking->guest_name ?? $booking->user?->name ?? 'Guest' }}</td><td>{{ $booking->room?->name ?? '—' }}</td><td>{{ $booking->room_rate_at_booking !== null ? '₱'.number_format((float) $booking->room_rate_at_booking, 2) : 'Not recorded' }}</td><td>₱{{ number_format($booking->total_amount) }}</td></tr>@empty<tr><td colspan="5" class="no-bookings">No bookings were created in this period.</td></tr>@endforelse</tbody></table></div></article></section>
 
@@ -112,4 +113,5 @@
 })();
 </script>
 <script type="module">import { mountReportDateCalendars } from "{{ asset('js/admin-report-calendar.mjs') }}?v={{ filemtime(public_path('js/admin-report-calendar.mjs')) }}"; mountReportDateCalendars(document.querySelector('[data-report-date-calendars]'));</script>
+<script type="module" src="{{ asset('js/admin-report-scrubber.mjs') }}?v={{ filemtime(public_path('js/admin-report-scrubber.mjs')) }}"></script>
 </body></html>
