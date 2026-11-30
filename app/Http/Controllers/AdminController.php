@@ -1190,10 +1190,22 @@ class AdminController extends Controller
                 throw $exception;
             }
 
+            $cause = $exception->getPrevious();
+            $causeSourceLine = null;
+            if ($cause && is_file($cause->getFile())) {
+                $compiledView = file($cause->getFile());
+                $causeSourceLine = trim($compiledView[$cause->getLine() - 1] ?? '');
+            }
+
             return response()->json([
                 'phase' => $request->attributes->get('_calendar_diag_phase', 'calendar_request'),
                 'exception' => get_class($exception),
                 'message' => $exception->getMessage(),
+                'cause' => $cause ? get_class($cause) : null,
+                'cause_message' => $cause?->getMessage(),
+                'cause_file' => $cause ? basename($cause->getFile()) : null,
+                'cause_line' => $cause?->getLine(),
+                'cause_source' => $causeSourceLine,
             ], 500);
         }
     }
