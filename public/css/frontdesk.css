@@ -162,8 +162,8 @@ button.frontdesk-metric:focus-visible { outline: 2px solid #c97900; outline-offs
 .frontdesk-page .frontdesk-metric-dialog-hint { display: none; }
 @media (max-width: 700px) { .frontdesk-page .frontdesk-metric-dialog-hint { display: block; } }
 .frontdesk-page a.frontdesk-payment-trigger { color: inherit; text-decoration: none; cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease; }
-.frontdesk-page a.frontdesk-payment-trigger:hover { border-color: #c97900; box-shadow: 0 8px 26px rgba(45, 29, 18, .09); }
-.frontdesk-page a.frontdesk-payment-trigger:focus-visible { outline: 2px solid #c97900; outline-offset: 3px; }
+.frontdesk-page a.frontdesk-payment-trigger:hover { border-color: #b85e00; box-shadow: 0 4px 16px rgba(45, 29, 18, .07); }
+.frontdesk-page a.frontdesk-payment-trigger:focus-visible { outline: none; border-color: #b85e00; box-shadow: 0 0 0 2px rgba(184, 94, 0, .18); }
 .frontdesk-payment-cue { display: inline-block; margin-top: 5px; color: #995006; font-size: .78rem; font-weight: 750; }
 html.dark-mode .frontdesk-payment-cue { color: #ffc17d; }
 .frontdesk-page .frontdesk-payments-dialog { width: min(1000px, calc(100vw - 32px)); max-height: min(88dvh, 900px); }
