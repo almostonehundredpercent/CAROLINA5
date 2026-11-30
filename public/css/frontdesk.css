@@ -468,6 +468,12 @@ html.dark-mode .frontdesk-page #shift-operations .today-maintenance-label.is-act
 .frontdesk-page .today-work-countdown{display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;line-height:1.4;background:var(--frontdesk-surface)}
 
 /* Shared dashboard visual language; all Today actions and states stay intact. */
+.frontdesk-page .frontdesk-summary .frontdesk-status .frontdesk-status-list{display:flex;flex-direction:column;flex:1;justify-content:space-evenly;margin-bottom:12px}
+.frontdesk-page .frontdesk-summary .frontdesk-status .frontdesk-status-list>div{padding:14px 0;font-size:14px}
+.frontdesk-page .frontdesk-summary .frontdesk-status .frontdesk-status-list strong{font-size:16px}
+.frontdesk-page .frontdesk-summary .frontdesk-status>.today-panel-note{margin-bottom:16px}
+.frontdesk-page .frontdesk-summary .frontdesk-payments .today-payment-sparkline{width:100%;max-height:none;height:120px;min-height:100px;flex:1;margin:12px 0}
+.frontdesk-page .frontdesk-summary .frontdesk-payments .frontdesk-empty{margin-bottom:14px}
 @media(min-width:1001px){.frontdesk-page .today-left-stack>.today-attention-activity,.frontdesk-page .frontdesk-summary>.frontdesk-feature-grid>.frontdesk-carol{align-self:stretch!important}}
 @media(min-width:701px) and (max-width:1000px){.frontdesk-page .today-left-stack>.today-attention-activity{grid-row:4;grid-column:1 / -1}}
 @media(max-width:700px){.frontdesk-page .today-left-stack>.frontdesk-attention,.frontdesk-page .today-left-stack>.today-attention-activity{grid-column:1!important;grid-row:auto!important}.frontdesk-page .today-left-stack>.today-attention-activity{order:5!important}}
