@@ -1862,7 +1862,8 @@ class AdminController extends Controller
         $carolReportInsight = $decisionSupport->reportInsight($metric, $financialMetrics, $bookingReportMetrics, $guestReportMetrics);
         $bookingReportChanges = [];
         if ($metric === 'bookings') {
-            $days = (int) $periodStart->copy()->startOfDay()->diffInDays($periodEnd->copy()->startOfDay()) + 1;
+            $days = $period === 'today' ? 1
+                : (int) $periodStart->copy()->startOfDay()->diffInDays($periodEnd->copy()->startOfDay()) + 1;
             $previous = Booking::query()->where('created_at', '>=', $periodStart->copy()->subDays($days))
                 ->where('created_at', '<', $periodStart);
             $previousCounts = [
