@@ -295,7 +295,7 @@
         </section>
         <section class="dashboard-grid" id="reports">
             @include('admin.partials.overview-area-chart')
-            <article class="panel status-panel"><div class="panel-heading"><div><p class="admin-kicker">AT A GLANCE</p><h2>Reservation status</h2></div></div><div class="status-row"><span>Pending review</span><b>{{ $pendingCount }}</b><i style="--value: {{ $bookingCount ? min(100, round($pendingCount / $bookingCount * 100)) : 0 }}%"></i></div><div class="status-row"><span>Confirmed stays</span><b>{{ $confirmedCount }}</b><i class="green" style="--value: {{ $bookingCount ? min(100, round($confirmedCount / $bookingCount * 100)) : 0 }}%"></i></div><div class="status-row"><span>Active rooms</span><b>{{ $roomCount }}</b><i class="blue" style="--value: 100%"></i></div></article>
+            @include('admin.partials.reservation-donut')
         </section>
         <section class="decision-support-grid" aria-label="CAROL operational decision support">
             <article class="panel">

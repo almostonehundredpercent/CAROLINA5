@@ -78,6 +78,7 @@ class AdminController extends Controller
             Log::warning('Dashboard metric trends unavailable.', ['exception' => $exception]);
         }
         view()->share('metricTrends', $metricTrends);
+        view()->share('reservationStatusCounts', Booking::query()->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status')->all());
         try {
             try {
                 $this->refreshInventory();
