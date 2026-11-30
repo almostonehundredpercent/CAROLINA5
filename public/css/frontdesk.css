@@ -262,7 +262,7 @@ html.dark-mode .shift-jump [aria-selected="true"] b { color: inherit; }
 .frontdesk-activity-row strong { display: block; color: var(--frontdesk-ink); font-size: .88rem; line-height: 1.35; }
 .frontdesk-activity-row small { display: block; margin-top: 4px; color: var(--frontdesk-muted); font-size: .74rem; }
 .frontdesk-activity-dot { flex: 0 0 9px; width: 9px; height: 9px; margin-top: 5px; border-radius: 50%; background: #c0741b; }
-.frontdesk-recent-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); align-items: stretch; gap: 12px; }
+.frontdesk-recent-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); align-items: start; gap: 12px; }
 .frontdesk-payment-total { display: block; margin: 6px 0; font-size: clamp(1.6rem, 3vw, 2.3rem); font-variant-numeric: tabular-nums; color: var(--frontdesk-ink); }
 .frontdesk-carol { background: #f6eee4; }
 .frontdesk-carol :is(.carol-recommendation-card, .carol-reminder-status) { gap: 6px; padding: 10px 11px; }
