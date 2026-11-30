@@ -134,6 +134,16 @@ class InventoryOperationsController extends Controller
             'supplier' => $request->input('action') === 'receive' ? $request->input('supplier') : null,
             'receipt_number' => $request->input('action') === 'receive' ? $request->input('receipt_number') : null,
             'created_at' => now()]);
+        $name = DB::table('inventory_items')->where('id', $item)->value('name');
+        $this->audit($request, 'inventory_changed', $reason.' · '.$name.' · stock change '.($delta > 0 ? '+' : '').$delta
+            .($room ? ' · Room #'.$room : '')
+            .($request->input('action') === 'receive' && $request->filled('unit_price') ? ' · Cost ₱'.number_format((float) $request->input('unit_price') * abs($delta), 2).' · '.$request->input('purchase_source') : ''), $item);
+    }
+
+    private function audit(Request $request, string $event, string $description, ?int $subject = null): void
+    {
+        \App\Models\ActivityLog::create(['user_id' => $request->user()->id, 'event' => $event,
+            'subject_type' => null, 'subject_id' => $subject, 'description' => $description]);
     }
 
     public function checklist(Room $room, ?CheckoutRoomCheckup $checkup = null)
@@ -211,6 +221,8 @@ class InventoryOperationsController extends Controller
             }
             $locked->update($status + ['details' => $data['details'], 'findings' => $data['findings'] ?? null, 'resupply' => $data['resupply'] ?? null]
                 + ($complete ? ['completed_at' => now(), 'completed_by' => $request->user()->id] : []));
+            $this->audit($request, $complete ? 'room_checkup_completed' : 'room_checkup_saved',
+                $locked->room->name.' · Checkup #'.$locked->id.' · Findings: '.($data['findings'] ?: 'None').' · Replenishment: '.($data['resupply'] ?: 'None'), $locked->id);
         });
         return back()->with('success', $complete ? 'Room checkup completed.' : 'Room checkup saved.');
     }
@@ -222,6 +234,7 @@ class InventoryOperationsController extends Controller
         $updated = DB::table('room_inventory')->where('room_id', $room->id)->where('inventory_item_id', $item)
             ->where('quantity', '>', 0)->update($data + ['inspected_by' => $request->user()->id, 'inspected_at' => now()]);
         abort_unless($updated, 404);
+        $this->audit($request, 'room_item_inspected', $room->name.' · Item #'.$item.' · Present '.$data['observed'].' · Broken '.$data['broken'], $item);
 
         return back()->with('success', 'Inspection saved.');
     }
@@ -318,6 +331,7 @@ class InventoryOperationsController extends Controller
                     'created_by' => $request->user()->id]);
             DB::table('room_work_orders')->insert($data + ['starts_at' => $start, 'ends_at' => $end, 'status' => 'pending', 'updated_by' => $request->user()->id,
                 'created_at' => now(), 'updated_at' => now()]);
+            $this->audit($request, 'work_order_created', $room->name.' · '.ucfirst($data['kind']).' · '.$start->format('M j, Y g:i A').' to '.$end->format('M j, Y g:i A').' · '.($data['problem'] ?? $data['notes']));
         });
 
         return back()->with('success', 'Work order created and room block scheduled.');
@@ -335,6 +349,7 @@ class InventoryOperationsController extends Controller
                 throw ValidationException::withMessages(['status' => 'Start the work order before completing it.']);
             }
             $query->update($data + ['updated_by' => $request->user()->id, 'updated_at' => now()]);
+            $this->audit($request, 'work_order_updated', 'Work #'.$job.' · '.$order->status.' → '.$data['status'], $job);
         });
 
         return back()->with('success', 'Work order updated.');
