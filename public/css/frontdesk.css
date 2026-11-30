@@ -466,3 +466,35 @@ html.dark-mode .frontdesk-page #shift-operations .today-maintenance-label.is-act
 .frontdesk-page .frontdesk-feature-grid .frontdesk-status-list{margin-bottom:10px}
 .frontdesk-page .frontdesk-status > .frontdesk-text-link{display:inline-flex;align-items:center;min-height:38px;padding:6px 10px;border:1px solid var(--frontdesk-border);border-radius:8px;box-sizing:border-box}
 .frontdesk-page .today-work-countdown{display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;line-height:1.4;background:var(--frontdesk-surface)}
+
+/* Shared dashboard visual language; all Today actions and states stay intact. */
+.frontdesk-page .admin-main{font-family:'DM Sans',sans-serif}
+.frontdesk-page .admin-topbar h1{font-size:36px;letter-spacing:-.025em}
+.frontdesk-page .admin-main>.admin-topbar .admin-kicker,.frontdesk-page .frontdesk-feature-title .admin-kicker,.frontdesk-page .frontdesk-details-heading .admin-kicker{display:none}
+.frontdesk-page .frontdesk-metrics{gap:20px}
+.frontdesk-page .frontdesk-metric{position:relative;min-height:166px;padding:65px 20px 20px!important;border:0!important;border-radius:16px!important;box-shadow:none!important;background:var(--frontdesk-surface)!important;text-align:left}
+.frontdesk-page .frontdesk-metric-icon{position:absolute;top:16px;left:18px;right:auto;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#ffead5!important;color:#a96610!important;font-size:19px}
+.frontdesk-page .frontdesk-metric-label{font-size:12px;color:var(--frontdesk-muted)}
+.frontdesk-page .frontdesk-metric strong{font-size:29px;line-height:1.2;color:var(--frontdesk-ink);margin:7px 0}
+.frontdesk-page .frontdesk-metric small{font-size:11px;color:var(--frontdesk-muted)}
+.frontdesk-page .frontdesk-feature,.frontdesk-page .today-grid>.panel{border:0!important;border-radius:16px!important;box-shadow:none!important;background:var(--frontdesk-surface)!important;padding:20px!important;min-height:0;align-self:start}
+.frontdesk-page .frontdesk-feature-title{gap:10px;align-items:center;margin-bottom:16px}
+.frontdesk-page .frontdesk-feature-title h2,.frontdesk-page .today-grid>.panel h2,.frontdesk-page .frontdesk-details-heading h2{font:700 16px 'DM Sans',sans-serif;margin:0}
+.frontdesk-page .frontdesk-feature-icon{width:34px;height:34px;border-radius:10px;background:#ffead5!important;color:#9a611b!important}
+.frontdesk-page .frontdesk-priority-row,.frontdesk-page .frontdesk-status-list>div{padding:10px 0;min-height:40px;font-size:13px;border-bottom:1px solid var(--frontdesk-border)}
+.frontdesk-page .frontdesk-priority-row strong{display:grid;place-items:center;min-width:30px;height:28px;padding:0 7px;background:var(--frontdesk-soft);border-radius:7px;font-size:14px;color:var(--frontdesk-ink)}
+.frontdesk-page .frontdesk-feature .today-panel-note,.frontdesk-page .frontdesk-empty{font-size:12px;line-height:1.5}
+.frontdesk-page .frontdesk-carol-recommendation{border:0;border-radius:0;background:transparent!important;border-top:1px solid var(--frontdesk-border)}
+.frontdesk-page .frontdesk-carol-recommendation summary{padding:14px 0}.frontdesk-page .frontdesk-carol-detail{padding:0 0 12px}
+.frontdesk-page .frontdesk-activity-row{padding:11px 0;font-size:12px}.frontdesk-page .frontdesk-activity-row small{font-size:11px}
+.frontdesk-page .frontdesk-payment-total{font-size:30px;letter-spacing:-.02em}.frontdesk-page .frontdesk-payment-cue{font-size:11px}
+.frontdesk-page .shift-jump{display:flex;flex-wrap:wrap;gap:5px;background:var(--frontdesk-soft);border-radius:24px;padding:5px;width:fit-content;margin-top:14px}
+.frontdesk-page .shift-jump .shift-tab{border:0!important;border-radius:20px!important;background:transparent!important;color:var(--frontdesk-muted)!important;padding:10px 14px;font-size:12px;box-shadow:none!important;text-decoration:none}
+.frontdesk-page .shift-jump .shift-tab:is(.active,[aria-selected=true],[aria-current=true]){background:#252824!important;color:#fff!important}
+.frontdesk-page .shift-table-scroll{border-radius:10px;border:1px solid var(--frontdesk-border)}
+.frontdesk-page .shift-details-table th{background:var(--frontdesk-soft);font-size:10px;letter-spacing:.05em;padding:13px 14px}
+.frontdesk-page .shift-details-table td{padding:16px 14px;font-size:13px}.frontdesk-page .today-actions{gap:8px}
+.frontdesk-page .today-actions :is(button,.button,a){border-radius:7px}.frontdesk-page .today-panel-note{font-size:12px}
+.frontdesk-page :is(button,a,summary):focus-visible{outline:2px solid #e9a03c;outline-offset:3px}
+html.dark-mode .frontdesk-page .frontdesk-metric-icon,html.dark-mode .frontdesk-page .frontdesk-feature-icon{background:#49351f!important;color:#ffd18d!important}
+@media(max-width:700px){.frontdesk-page .frontdesk-metrics{gap:12px}.frontdesk-page .frontdesk-feature,.frontdesk-page .today-grid>.panel{padding:16px!important}.frontdesk-page .shift-jump{border-radius:12px}.frontdesk-page .shift-jump .shift-tab{padding:9px 11px}.frontdesk-page .admin-topbar h1{font-size:30px}}
