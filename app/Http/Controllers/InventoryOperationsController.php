@@ -366,6 +366,33 @@ class InventoryOperationsController extends Controller
             if ($data['status'] !== $next) {
                 throw ValidationException::withMessages(['status' => 'Start the work order before completing it.']);
             }
+            if ($data['status'] === 'in_progress' && $order->starts_at && $order->ends_at) {
+                $start = Carbon::parse($order->starts_at, 'UTC');
+                $actualStart = PropertyTime::now();
+                if ($actualStart->lt($start)) {
+                    $room = Room::whereKey($order->room_id)->lockForUpdate()->firstOrFail();
+                    $blockStatus = $order->kind === 'cleaning' ? 'cleaning' : 'maintenance';
+                    $end = Carbon::parse($order->ends_at, 'UTC');
+                    $block = $room->blocks()->where('status', $blockStatus)
+                        ->where('starts_at', $start)->where('ends_at', $end)
+                        ->whereNull('completed_at')->lockForUpdate()->first();
+
+                    if ($room->bookings()->blocking()->overlapping($actualStart, $end, includeCleaning: false)->exists()
+                        || $room->blocks()->overlapping($actualStart, $end)
+                            ->when($block, fn ($blocks) => $blocks->where('id', '!=', $block->id))->exists()) {
+                        throw ValidationException::withMessages(['status' => 'This room has a conflicting booking or work block. Clear the conflict before starting early.']);
+                    }
+
+                    if ($block) {
+                        $block->update(['starts_at' => $actualStart]);
+                    } else {
+                        $room->blocks()->create(['status' => $blockStatus, 'starts_at' => $actualStart,
+                            'ends_at' => $end, 'created_by' => $request->user()->id,
+                            'notes' => \Illuminate\Support\Str::limit($order->notes ?? '', 255, '')]);
+                    }
+                    $data['starts_at'] = $actualStart;
+                }
+            }
             $query->update($data + ['updated_by' => $request->user()->id, 'updated_at' => now()]);
             $this->audit($request, 'work_order_updated', 'Work #'.$job.' · '.$order->status.' → '.$data['status'], $job);
         });
