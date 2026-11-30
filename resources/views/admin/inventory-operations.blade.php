@@ -112,6 +112,7 @@
         <fieldset class="ops-room-picker" id="work-status-picker" hidden>
             <legend>Status</legend>
             <div class="ops-work-types ops-job-type-tabs">
+                <label class="ops-work-type"><input type="radio" name="work_queue_status" value="all"> <span>All ({{ $jobsByStatus->sum(fn ($group) => $group['jobs']->total()) }})</span></label>
                 @foreach($jobsByStatus as $status => $group)
                     <label class="ops-work-type"><input type="radio" name="work_queue_status" value="{{ $status }}" aria-controls="work-table-{{ $status }}"> <span>{{ $group['label'] }} ({{ $group['jobs']->total() }})</span></label>
                 @endforeach
@@ -173,7 +174,7 @@
                 const defaultStatus = @json($jobsByStatus['in_progress']['jobs']->total() && !$jobsByStatus['pending']['jobs']->total() ? 'in_progress' : 'pending');
                 const show = choice => {
                     choice.checked = true;
-                    tables.forEach(table => { table.hidden = table.dataset.workStatus !== choice.value; });
+                    tables.forEach(table => { table.hidden = choice.value !== 'all' && table.dataset.workStatus !== choice.value; });
                 };
                 choices.forEach(choice => choice.addEventListener('change', () => show(choice)));
                 show(hashChoice ?? choices.find(choice => choice.value === defaultStatus));
