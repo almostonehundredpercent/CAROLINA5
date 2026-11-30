@@ -53,6 +53,8 @@
         @media(max-width:700px){.today-grid{grid-template-columns:1fr;gap:12px}.today-schedule{gap:6px}.today-schedule>div{padding:8px}}
         .frontdesk-page .frontdesk-summary.today-layout{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);align-items:start;gap:18px}
         .today-layout-column{display:grid;gap:18px;min-width:0}
+        .frontdesk-page .today-layout .today-layout-column{grid-template-columns:minmax(0,1fr)}
+        .frontdesk-page .today-layout .today-layout-column > *{grid-area:auto;order:0;min-width:0}
         .frontdesk-page .today-layout .frontdesk-metrics{grid-template-columns:repeat(2,minmax(0,1fr));background:var(--frontdesk-surface);border-radius:16px;padding:16px;gap:12px;margin:0}
         .frontdesk-page .today-layout .frontdesk-metric{background:var(--frontdesk-soft)!important;min-height:142px}
         .frontdesk-page .today-layout .frontdesk-recent-grid{display:block}
