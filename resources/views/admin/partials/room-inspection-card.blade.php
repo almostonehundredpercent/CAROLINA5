@@ -5,7 +5,7 @@
                 $inspectionDate = fn ($entry) => \Carbon\Carbon::parse($entry->created_at, 'UTC')->timezone('Asia/Manila')->format('M j, Y · g:i A');
             @endphp
             @include('admin.partials.room-condition-inspection')
-        @else
+        @endif
         <h3>Items and quantities</h3><p>Count every item physically present, including broken items. Missing quantities are calculated from the assigned count.</p><div class="ops-list">
             @if($room->is_active && \App\Support\AdminPermissions::allows(auth()->user(), 'inventory'))
                 <details><summary>Assign from stockroom</summary>
@@ -42,7 +42,6 @@
                 </article>
             @empty<p>No items assigned yet. Assign an item before recording a shortage.</p>@endforelse
         </div>
-        @endif
         @if($embedded ?? false)
             <details class="room-condition-history">
                 <summary>Recent inspection history</summary>
