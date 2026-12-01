@@ -85,8 +85,8 @@
         .room-selection-layout .room-card-schedule { align-items:start; margin-top:14px; }
         .room-selection-layout .schedule-item { min-height:0; padding:12px; }
         .room-selection-checklist .room-listing-checklist { margin:12px 0 0; padding:12px 0 0; border:0; border-top:1px solid var(--line); border-radius:0; }
-        .room-selection-checklist .room-listing-options { grid-template-columns:repeat(auto-fit,minmax(min(100%,115px),1fr)); gap:6px; }
-        .room-selection-checklist .room-listing-options label { min-width:0; padding:6px 8px; overflow-wrap:anywhere; }
+        .room-selection-checklist .room-listing-options { grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr)); gap:8px; }
+        .room-selection-checklist .room-listing-options label { min-width:0; padding:6px 8px; overflow-wrap:normal; word-break:normal; }
         .room-selection-checklist .room-listing-checklist button[type=submit] { padding:8px 12px; border:1px solid var(--line); border-radius:8px; background:var(--paper); color:var(--ink); font:inherit; font-weight:700; cursor:pointer; }
         @media(max-width:1000px) { .room-selection-layout { grid-template-columns:minmax(0, 1fr); } }
         .room-selection-layout {
@@ -94,6 +94,9 @@
             background:var(--admin-card); overflow:hidden;
         }
         .room-selection-layout .room-detail-card { border:0; border-radius:0; box-shadow:none; background:transparent; }
+        html .room-selection-layout > :is(.room-detail-card, .room-selection-checklist) {
+            border-radius:0 !important; background:transparent !important; box-shadow:none !important;
+        }
         .room-selection-layout .room-detail-card .room-detail-heading {
             background:transparent; color:var(--orange-dark); border-bottom:1px solid var(--line); padding:10px 20px;
         }
