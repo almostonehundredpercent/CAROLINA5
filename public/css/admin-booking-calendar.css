@@ -247,9 +247,14 @@ html.dark-mode .booking-calendar-page .booking-calendar-counts .summary-canceled
     grid-column: 1 / -1; grid-row: 1; width: 100%; box-sizing: border-box;
     background: var(--cal-cell); border-radius: 5px; padding: 2px 8px; gap: 4px; flex-wrap: nowrap;
 }
-.booking-calendar-period-nav h2 { margin-inline-end: auto; font-size: .82rem; text-align: start; }
-.booking-calendar-page .booking-calendar-period-nav a { width: 26px; height: 28px; font-size: 1.15rem; }
-.booking-calendar-page .booking-calendar-period-nav a:not(.booking-calendar-today) { color: var(--cal-muted); }
+.booking-calendar-period-nav h2 { margin-inline-end: 8px; font-size: .82rem; text-align: start; }
+.booking-calendar-page .booking-calendar-period-nav a:not(.booking-calendar-today) {
+    box-sizing: border-box; width: 44px; height: 44px; font-size: 1.65rem; font-weight: 700;
+    background: var(--cal-soft); border-color: var(--cal-line); color: var(--cal-accent);
+}
+.booking-calendar-page .booking-calendar-period-nav a:not(.booking-calendar-today):hover {
+    border-color: var(--cal-accent); background: var(--cal-cell);
+}
 .booking-calendar-page .booking-calendar-views { padding: 0; gap: 5px; border: 0; background: transparent; }
 .booking-calendar-toolbar > .booking-calendar-views { grid-column: 1; grid-row: 2; justify-self: start; margin-inline-start: 8px; }
 .booking-calendar-page .booking-calendar-views a { min-height: 28px; padding: 4px 10px; font-size: .75rem; background: var(--cal-soft); }
