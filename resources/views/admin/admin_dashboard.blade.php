@@ -222,7 +222,7 @@
                 card.querySelector('small').textContent = trend.title;
                 card.querySelector('strong').textContent = (index === 0 ? '₱' : '') + Number(trend.value).toLocaleString('en-PH', {maximumFractionDigits: index === 0 ? 2 : 0});
                 card.querySelector('em').textContent = trend.detail + ' · ' + trend.period;
-                card.querySelector('.metric-card-detail-cue').textContent = index === 0 ? 'View this month’s payment details' : (index === 1 ? 'View all-time booking breakdown' : 'View all confirmed stays');
+                card.querySelector('.metric-card-detail-cue').textContent = index === 0 ? 'View this month’s payment details' : (index === 1 ? 'View this month’s booking breakdown' : 'View all confirmed stays');
             }
             const comparison = document.createElement('span');
             comparison.className = 'metric-card-detail-cue';
@@ -264,13 +264,13 @@
         </dialog>
         <dialog class="dashboard-detail-dialog" id="dashboard-bookings-dialog" aria-labelledby="dashboard-bookings-title">
             <div class="dashboard-detail-shell">
-                <header class="dashboard-detail-header"><div><p class="admin-kicker">ALL RESERVATIONS</p><h2 id="dashboard-bookings-title">Total bookings · {{ $bookingCount }}</h2><p>Breakdown by current reservation status, plus the latest bookings.</p></div><button class="dashboard-detail-close" type="button" data-dashboard-dialog-close aria-label="Close booking details">×</button></header>
+                <header class="dashboard-detail-header"><div><p class="admin-kicker">MONTHLY RESERVATIONS</p><h2 id="dashboard-bookings-title">Bookings this month · {{ $monthlyBookingCount }}</h2><p>{{ $paymentMonth }} · Bookings created month to date (Philippine time)</p></div><button class="dashboard-detail-close" type="button" data-dashboard-dialog-close aria-label="Close booking details">×</button></header>
                 <div class="dashboard-detail-body">
-                    <div class="dashboard-detail-metrics"><div><small>Pending review</small><strong>{{ $pendingCount }}</strong></div><div><small>Confirmed</small><strong>{{ $confirmedCount }}</strong></div><div><small>Cancelled</small><strong>{{ $cancelledCount }}</strong></div></div>
-                    <section class="dashboard-detail-section"><h3>Latest bookings · showing {{ $bookings->count() }} of {{ $bookingCount }}</h3>
-                        @if($bookings->isNotEmpty())<div class="dashboard-detail-table-wrap" role="region" aria-label="Latest booking records" tabindex="0"><table class="dashboard-detail-table"><thead><tr><th>Reference</th><th>Guest</th><th>Room</th><th>Stay</th><th>Status</th><th>Total</th></tr></thead><tbody>
-                            @foreach($bookings as $modalBooking)<tr><td>{{ $modalBooking->reference }}</td><td>{{ $modalBooking->guest_name ?? $modalBooking->user?->name ?? 'Guest' }}</td><td>{{ $modalBooking->room?->name ?? 'Room removed' }}</td><td>{{ $modalBooking->check_in?->format('M j') }}–{{ $modalBooking->check_out?->format('M j, Y') }}</td><td><span class="dashboard-detail-status">{{ ucfirst($modalBooking->status) }}</span></td><td>₱{{ number_format((float) $modalBooking->total_amount, 2) }}</td></tr>@endforeach
-                        </tbody></table></div>@else<p class="dashboard-detail-empty">No reservations have been created yet.</p>@endif
+                    <div class="dashboard-detail-metrics"><div><small>Pending</small><strong>{{ $monthlyBookingCounts->get('pending', 0) }}</strong></div><div><small>Confirmed</small><strong>{{ $monthlyBookingCounts->get('confirmed', 0) }}</strong></div><div><small>Cancelled</small><strong>{{ $monthlyBookingCounts->get('cancelled', 0) }}</strong></div></div>
+                    <section class="dashboard-detail-section"><h3>Latest bookings this month · showing {{ $monthlyBookingDetails->count() }} of {{ $monthlyBookingCount }}</h3>
+                        @if($monthlyBookingDetails->isNotEmpty())<div class="dashboard-detail-table-wrap" role="region" aria-label="Latest booking records" tabindex="0"><table class="dashboard-detail-table"><thead><tr><th>Created</th><th>Reference</th><th>Guest</th><th>Room</th><th>Stay</th><th>Status</th><th>Total</th></tr></thead><tbody>
+                            @foreach($monthlyBookingDetails as $modalBooking)<tr><td>{{ $modalBooking->created_at?->copy()->timezone('Asia/Manila')->format('M j, Y') }}</td><td>{{ $modalBooking->reference }}</td><td>{{ $modalBooking->guest_name ?? $modalBooking->user?->name ?? 'Guest' }}</td><td>{{ $modalBooking->room?->name ?? 'Room removed' }}</td><td>{{ $modalBooking->check_in?->format('M j') }}–{{ $modalBooking->check_out?->format('M j, Y') }}</td><td><span class="dashboard-detail-status">{{ ucfirst($modalBooking->status) }}</span></td><td>₱{{ number_format((float) $modalBooking->total_amount, 2) }}</td></tr>@endforeach
+                        </tbody></table></div>@else<p class="dashboard-detail-empty">No reservations have been created this month.</p>@endif
                     </section>
                 </div>
             </div>

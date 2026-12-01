@@ -82,6 +82,16 @@ class AdminController extends Controller
         }
         view()->share('metricTrends', $metricTrends);
         view()->share('reservationStatusCounts', Booking::query()->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status')->all());
+        $monthlyBookings = Booking::query()
+            ->where('created_at', '>=', $paymentAsOf->copy()->startOfMonth()->utc())
+            ->where('created_at', '<', $paymentAsOf->copy()->utc());
+        $monthlyBookingCounts = (clone $monthlyBookings)
+            ->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status');
+        view()->share([
+            'monthlyBookingCounts' => $monthlyBookingCounts,
+            'monthlyBookingCount' => (int) $monthlyBookingCounts->sum(),
+            'monthlyBookingDetails' => $monthlyBookings->with(['user', 'room'])->latest()->orderByDesc('id')->take(8)->get(),
+        ]);
         try {
             try {
                 $this->refreshInventory();

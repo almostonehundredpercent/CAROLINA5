@@ -42,6 +42,24 @@ test('dashboard ledger only includes payments recorded this Manila month', funct
     expect($response->viewData('paymentModalTotals')['net_collected'])->toBe(400.0);
 });
 
+test('dashboard booking breakdown counts bookings created this Manila month', function () {
+    $this->travelTo(Carbon::parse('2026-12-01 12:00:00', 'Asia/Manila'));
+    $room = adminDayRoom('monthly-booking-breakdown');
+    $guest = User::factory()->create();
+    $older = adminDayBooking($room, $guest, ['status' => 'confirmed']);
+    $older->forceFill(['created_at' => '2026-11-30 15:59:59'])->save();
+    $current = adminDayBooking($room, $guest, ['status' => 'cancelled']);
+    $current->forceFill(['created_at' => '2026-11-30 16:00:00'])->save();
+    $response = $this->actingAsStaff(User::factory()->create(['is_admin' => true]))
+        ->get(route('admin.dashboard'))->assertOk();
+    $document = new DOMDocument;
+    @$document->loadHTML($response->getContent());
+    $xpath = new DOMXPath($document);
+    $popup = $xpath->query('//dialog[@id="dashboard-bookings-dialog"]')->item(0)->textContent;
+    expect($popup)->toContain('Bookings this month · 1', $current->reference, 'Cancelled1')
+        ->not->toContain($older->reference);
+});
+
 function adminDayRoom(string $slug, int $capacity = 2): Room
 {
     return Room::create([
