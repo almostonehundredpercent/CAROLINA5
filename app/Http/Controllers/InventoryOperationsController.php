@@ -366,7 +366,7 @@ class InventoryOperationsController extends Controller
             }
             if ($data['status'] === 'complete') {
                 $data['completed_at'] = now();
-                if ($order->kind === 'repair') {
+                if (in_array($order->kind, ['repair', 'maintenance'], true)) {
                     $data['repair_cost'] = $request->validate(['repair_cost' => 'required|numeric|decimal:0,2|min:0|max:9999999999.99'])['repair_cost'];
                 }
             }
@@ -548,10 +548,10 @@ class InventoryOperationsController extends Controller
 
         $repairExpenses = DB::table('room_work_orders')
             ->join('rooms', 'rooms.id', '=', 'room_work_orders.room_id')
-            ->where('room_work_orders.kind', 'repair')->where('room_work_orders.status', 'complete')
+            ->whereIn('room_work_orders.kind', ['repair', 'maintenance'])->where('room_work_orders.status', 'complete')
             ->whereNotNull('repair_cost')->whereBetween('room_work_orders.completed_at', [$periodStartUtc, $periodEndUtc])
             ->orderByDesc('room_work_orders.completed_at')
-            ->get(['rooms.name AS room_name', 'room_work_orders.problem', 'room_work_orders.notes', 'room_work_orders.completed_at', 'room_work_orders.repair_cost']);
+            ->get(['rooms.name AS room_name', 'room_work_orders.kind', 'room_work_orders.problem', 'room_work_orders.notes', 'room_work_orders.completed_at', 'room_work_orders.repair_cost']);
         if ($request->query('export') === 'csv') {
             $filename = 'carolina-equipment-operations-'.$period.'-'.PropertyTime::today().'.csv';
 
@@ -590,12 +590,12 @@ class InventoryOperationsController extends Controller
                     ]));
                 }
                 fputcsv($out, []);
-                fputcsv($out, ['Repair expenses', number_format((float) $repairExpenses->sum('repair_cost'), 2, '.', '')]);
-                fputcsv($out, ['Completed (Manila)', 'Room', 'Repair', 'Cost']);
+                fputcsv($out, ['Repair & maintenance expenses', number_format((float) $repairExpenses->sum('repair_cost'), 2, '.', '')]);
+                fputcsv($out, ['Completed (Manila)', 'Room', 'Work type', 'Description', 'Cost']);
                 foreach ($repairExpenses as $repair) {
                     fputcsv($out, array_map($csvValue, [
                         Carbon::parse($repair->completed_at, 'UTC')->setTimezone('Asia/Manila')->format('Y-m-d H:i'),
-                        $repair->room_name, $repair->problem ?: $repair->notes, $repair->repair_cost,
+                        $repair->room_name, ucfirst($repair->kind), $repair->problem ?: $repair->notes, $repair->repair_cost,
                     ]));
                 }
                 fputcsv($out, []);

@@ -161,8 +161,8 @@
                                     <div><dt>Description</dt><dd>{{ $job->problem ?: ($job->notes ?: 'No description') }}</dd></div>
                                 </dl>
                                 <form method="POST" action="{{ route('admin.room-operations.update', $job->id) }}">@csrf @method('PATCH')
-                                    @if($job->kind === 'repair')
-                                        <label>Repair cost (₱)<input type="number" name="repair_cost" min="0" max="9999999999.99" step="0.01" placeholder="0.00" required></label>
+                                    @if(in_array($job->kind, ['repair', 'maintenance'], true))
+                                        <label>{{ ucfirst($job->kind) }} cost (₱)<input type="number" name="repair_cost" min="0" max="9999999999.99" step="0.01" placeholder="0.00" required></label>
                                         <p>Enter 0 if there was no charge. The cost will appear in Equipment &amp; Operations.</p>
                                     @endif
                                     <div class="ops-end-work-actions">
@@ -320,6 +320,7 @@
             <button type="button" class="equipment-report-kpi-button" data-equipment-detail-open="cleaning" data-equipment-detail-title="Cleaning tasks" aria-haspopup="dialog" aria-controls="equipment-operations-details"><small>Cleaning tasks</small><strong>{{ $cleaningTasks }}</strong><em>Work orders created in the selected period</em><span class="equipment-report-kpi-cue">View details →</span></button>
             <button type="button" class="equipment-report-kpi-button" data-equipment-detail-open="issues" data-equipment-detail-title="Room item issues" aria-haspopup="dialog" aria-controls="equipment-operations-details"><small>Room item issues</small><strong>{{ $roomItemIssues }}</strong><em>Missing or broken items reported</em><span class="equipment-report-kpi-cue">View details →</span></button>
             <button type="button" class="equipment-report-kpi-button" data-equipment-detail-open="inventory-expenses" data-equipment-detail-title="Inventory expenses" aria-haspopup="dialog" aria-controls="equipment-operations-details"><small>Inventory expenses</small><strong class="equipment-report-kpi-money">₱{{ number_format($inventoryExpenses, 2) }}</strong><em>Business-funded restocks in this period</em><span class="equipment-report-kpi-cue">View details →</span></button>
+            <a class="equipment-report-kpi-button" href="#repair-expenses-title"><small>Repair &amp; maintenance expenses</small><strong class="equipment-report-kpi-money">₱{{ number_format($repairExpenses->sum('repair_cost'), 2) }}</strong><em>Costs recorded on completion</em><span class="equipment-report-kpi-cue">View details →</span></a>
         </section>
         <dialog class="dashboard-detail-dialog equipment-detail-dialog" id="equipment-operations-details" aria-labelledby="equipment-operations-details-title" data-equipment-detail-dialog>
             <div class="dashboard-detail-shell">
@@ -415,13 +416,13 @@
             </article>
         </section>
         <section class="panel equipment-report-activities" aria-labelledby="repair-expenses-title">
-            <div class="panel-heading"><div><p class="admin-kicker">COMPLETED WORK · SELECTED PERIOD</p><h2 id="repair-expenses-title">Repair expenses</h2></div><strong>₱{{ number_format($repairExpenses->sum('repair_cost'), 2) }}</strong></div>
+            <div class="panel-heading"><div><p class="admin-kicker">COMPLETED WORK · SELECTED PERIOD</p><h2 id="repair-expenses-title">Repair &amp; maintenance expenses</h2></div><strong>₱{{ number_format($repairExpenses->sum('repair_cost'), 2) }}</strong></div>
             <div class="report-table-wrap" @if($repairExpenses->count() > 10) data-completed-work-scroll="10" @endif role="region" aria-labelledby="repair-expenses-title" tabindex="0">
-                <table class="report-table"><thead><tr><th>Completed</th><th>Room</th><th>Repair</th><th>Cost</th></tr></thead><tbody>
+                <table class="report-table"><thead><tr><th>Completed</th><th>Room</th><th>Work type</th><th>Description</th><th>Cost</th></tr></thead><tbody>
                     @forelse($repairExpenses as $repair)
-                        <tr><td>{{ \Carbon\Carbon::parse($repair->completed_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y g:i A') }}</td><td>{{ $repair->room_name }}</td><td>{{ $repair->problem ?: $repair->notes }}</td><td>₱{{ number_format($repair->repair_cost, 2) }}</td></tr>
+                        <tr><td>{{ \Carbon\Carbon::parse($repair->completed_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y g:i A') }}</td><td>{{ $repair->room_name }}</td><td>{{ ucfirst($repair->kind) }}</td><td>{{ $repair->problem ?: $repair->notes }}</td><td>₱{{ number_format($repair->repair_cost, 2) }}</td></tr>
                     @empty
-                        <tr><td colspan="4">No repair costs recorded in this period.</td></tr>
+                        <tr><td colspan="5">No repair or maintenance costs recorded in this period.</td></tr>
                     @endforelse
                 </tbody></table>
             </div>
