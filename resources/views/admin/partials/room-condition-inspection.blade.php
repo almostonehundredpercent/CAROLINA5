@@ -38,8 +38,21 @@
                     </fieldset>
                 @endforeach
             </div>
-            <div class="room-inspection-extras">
+            <div class="room-missing-prompt">
+                <div><strong>Report Missing Items</strong><p>Did you find any missing items during the inspection?</p></div>
+                <div class="room-missing-actions">
+                    <button type="button" data-room-missing-choice="no" aria-pressed="false" aria-controls="room-missing-{{ $room->id }}">No, none found</button>
+                    <button type="button" data-room-missing-choice="yes" aria-expanded="false" aria-controls="room-missing-{{ $room->id }}">Yes, report items</button>
+                </div>
+            </div>
+            <fieldset id="room-missing-{{ $room->id }}" class="ops-issue-checklist room-missing-items" hidden>
+                <legend>Which items are missing?</legend>
+                @foreach($checks->except($cleaning->keys()->all()) as $key => $label)
+                    <label class="ops-inspection-choice" data-result="missing"><input type="checkbox" data-condition-key="{{ $key }}" name="issues[{{ $key }}]" value="missing">{{ $label }}</label>
+                @endforeach
+            </fieldset>
                 @if(\App\Support\AdminPermissions::allows(auth()->user(), 'inventory') && $suppliesByRoom[$room->id]->isNotEmpty())
+                    <details class="room-inspection-extras"><summary>Supplies to replenish</summary>
                     <fieldset class="ops-issue-checklist room-replenishment-grid"><legend>Supplies to replenish</legend>
                         @foreach($suppliesByRoom[$room->id] as $supply)
                             <label>{{ $supply->name }} <small>({{ $supply->stock }} in stockroom)</small>
@@ -47,11 +60,8 @@
                             </label>
                         @endforeach
                     </fieldset>
-                @elseif(\App\Support\AdminPermissions::allows(auth()->user(), 'inventory'))
-                    <p class="room-replenishment-empty"><strong>Supplies to replenish:</strong> No stockroom supplies are listed or assigned to this room.</p>
+                    </details>
                 @endif
-            </div>
-            <label>Inspection notes<textarea name="notes" maxlength="1000" rows="2"></textarea></label>
             <button type="submit">Save inspection</button>
         </form>
         @if($findings->isNotEmpty())

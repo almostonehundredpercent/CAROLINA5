@@ -516,6 +516,13 @@ a.ops-checklist-tile[aria-current="true"] { outline:2px solid var(--orange); out
 .room-inspection-extras .room-replenishment-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:8px; }
 .room-replenishment-empty { grid-column:1/-1; }
 .room-replenishment-empty { margin:0; color:var(--muted); }
+.room-missing-prompt { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-block:16px 12px; padding:14px; border:1px solid var(--line); border-radius:10px; background:color-mix(in srgb,var(--orange) 9%,var(--admin-card)); }
+.room-missing-prompt p { margin:4px 0 0; }
+.room-missing-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.ops-page .room-missing-actions button:first-child { background:var(--admin-card); color:var(--ink); border:1px solid var(--line); }
+.ops-page .room-missing-actions button[aria-pressed="true"] { border-color:var(--orange); }
+.room-missing-items { margin-bottom:12px; }
+.room-missing-items[hidden] { display:none; }
 .room-inspection-extras input[type="number"] { width:100%; }
 .ops-page .ops-inspection-choice input[data-condition-key] { appearance:auto; color-scheme:light; }
 html.dark-mode .ops-page .ops-inspection-choice input[data-condition-key] { color-scheme:dark; }

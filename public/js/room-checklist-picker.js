@@ -8,6 +8,18 @@
         });
     });
 
+    document.querySelectorAll('[data-room-missing-choice]').forEach(button => {
+        button.addEventListener('click', () => {
+            const show = button.dataset.roomMissingChoice === 'yes';
+            const panel = document.getElementById(button.getAttribute('aria-controls'));
+            const form = button.form;
+            panel.hidden = !show;
+            if (!show) panel.querySelectorAll('input').forEach(input => { input.checked = false; });
+            form.querySelector('[data-room-missing-choice="yes"]').setAttribute('aria-expanded', String(show));
+            form.querySelector('[data-room-missing-choice="no"]').setAttribute('aria-pressed', String(!show));
+        });
+    });
+
     const tiles = Array.from(document.querySelectorAll('[data-checklist-room]'));
     const cards = Array.from(document.querySelectorAll('[data-checklist-card]'));
 
