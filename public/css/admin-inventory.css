@@ -510,7 +510,7 @@ a.ops-checklist-tile[aria-current="true"] { outline:2px solid var(--orange); out
 #room-inspection { scroll-margin-top:16px; }
 .room-condition-table .ops-inspection-choice { display:inline-flex; }
 .ops-page .room-condition-table thead th:first-child,
-.ops-page .room-condition-table tbody th[scope="row"] { font-size:1rem; font-weight:800; color:var(--ink); text-transform:none; letter-spacing:normal; }
+.ops-page .room-condition-table tbody th[scope="row"] { font-size:18px; font-weight:800; line-height:1.3; color:var(--ink); text-transform:none; letter-spacing:normal; }
 .room-inspection-extras { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); align-items:start; gap:12px; margin-block:16px; }
 .room-inspection-extras .ops-issue-checklist { grid-column:auto; min-width:0; }
 .room-inspection-extras .room-replenishment-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:8px; }
