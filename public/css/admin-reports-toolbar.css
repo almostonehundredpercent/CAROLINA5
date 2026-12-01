@@ -297,9 +297,15 @@ html.dark-mode .equipment-detail-dialog .dashboard-detail-status.is-complete { b
 .equipment-report-summary .inventory-summary-table { width: 100%; table-layout: fixed; }
 .equipment-report-summary .inventory-summary-table tbody th { width: 41%; }
 .equipment-report-summary .inventory-summary-table tbody td { width: 59%; }
+.equipment-report-summary:has(> .equipment-inventory-grid) {
+    display: flex;
+    flex-direction: column;
+}
 .equipment-inventory-grid {
     display: grid;
+    flex: 1 0 auto;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
     gap: 10px;
 }
 .ops-page .equipment-inventory-grid > .equipment-inventory-tile {
