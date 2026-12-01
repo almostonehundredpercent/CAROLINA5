@@ -264,10 +264,25 @@ class InventoryOperationsController extends Controller
         return back()->with('success', $complete ? 'Room checkup completed.' : 'Room checkup saved.');
     }
 
+    public function assignInspectionItem(Request $request, Room $room)
+    {
+        abort_unless($room->is_active, 404);
+        $data = $request->validate(['item_id' => 'required|integer|exists:inventory_items,id', 'amount' => 'required|integer|min:1|max:1000000']);
+        $request->replace(['action' => 'assign', 'room_id' => $room->id, 'amount' => $data['amount']]);
+
+        return $this->move($request, (int) $data['item_id']);
+    }
+
     public function inspect(Request $request, Room $room, int $item)
     {
         $data = $request->validate(['observed' => 'required|integer|min:0|max:1000000',
             'broken' => 'required|integer|min:0|lte:observed', 'notes' => 'nullable|string|max:500']);
+        if ($request->boolean('report_missing')) {
+            $assigned = DB::table('room_inventory')->where('room_id', $room->id)->where('inventory_item_id', $item)->value('quantity');
+            if ($assigned === null || (int) $data['observed'] >= $assigned) {
+                throw ValidationException::withMessages(['observed' => 'To report missing items, enter a present count below the assigned quantity.']);
+            }
+        }
         $updated = DB::table('room_inventory')->where('room_id', $room->id)->where('inventory_item_id', $item)
             ->where('quantity', '>', 0)->update($data + ['inspected_by' => $request->user()->id, 'inspected_at' => now()]);
         abort_unless($updated, 404);

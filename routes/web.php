@@ -149,6 +149,7 @@ Route::middleware(['auth', 'admin', 'staff.mfa'])->prefix('admin')->name('admin.
             Route::post('/inventory', 'createItem')->name('inventory.store');
             Route::post('/inventory/supply-rules', 'supplyRule')->name('inventory.supply-rules');
             Route::post('/inventory/{item}/movements', 'move')->whereNumber('item')->name('inventory.move');
+            Route::post('/rooms/{room}/checklist/assign', 'assignInspectionItem')->name('rooms.checklist.assign');
             Route::patch('/inventory/funds/{account}', 'updateFundAccount')->whereNumber('account')->name('inventory.funds.update');
         });
         Route::get('/rooms/{room}/checklist', 'checklist')->middleware('admin.permission:rooms')->name('rooms.checklist');
