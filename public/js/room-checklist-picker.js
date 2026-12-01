@@ -17,28 +17,46 @@
                 panel.showModal();
             } else {
                 panel.querySelector('form').reset();
+                panel.querySelectorAll('[data-report-row]').forEach((row, index) => { if (index) row.remove(); });
                 panel.querySelectorAll('[data-report-item]').forEach(item => item.dispatchEvent(new Event('change')));
-                panel.querySelector('[data-report-count]')?.dispatchEvent(new Event('change'));
                 button.setAttribute('aria-pressed', 'true');
             }
         });
     });
     document.querySelectorAll('.ops-missing-quantity-dialog').forEach(dialog => {
-        dialog.querySelectorAll('[data-report-item]').forEach(item => {
-            item.addEventListener('change', () => {
+        dialog.addEventListener('change', event => {
+                const item = event.target;
+                if (!item.matches('[data-report-item]')) return;
                 const label = item.closest('[data-report-row]').querySelector('.room-report-other');
                 const field = label.querySelector('input');
                 const isOther = item.value === '__other__';
                 label.hidden = field.disabled = !isOther;
                 field.required = isOther;
-            });
         });
         dialog.querySelectorAll('[data-report-cancel]').forEach(button =>
             button.addEventListener('click', () => dialog.close()));
-        dialog.querySelector('[data-report-count]')?.addEventListener('change', event => {
-            dialog.querySelectorAll('[data-report-row]').forEach((row, index) => {
-                row.hidden = row.disabled = index >= Number(event.target.value);
+        const rows = dialog.querySelector('[data-report-rows]');
+        if (!rows) return;
+        const template = rows.firstElementChild.cloneNode(true);
+        const renumber = () => Array.from(rows.children).forEach((row, index) => {
+            row.querySelector('.room-report-number').textContent = index + 1;
+            row.querySelectorAll('[name]').forEach(field => {
+                field.name = field.name.replace(/^items\[\d+\]/, 'items[' + index + ']');
             });
+        });
+        dialog.querySelector('[data-report-add]').addEventListener('click', () => {
+            const row = template.cloneNode(true);
+            row.querySelector('[data-report-remove]').hidden = false;
+            rows.append(row);
+            renumber();
+            row.querySelector('[data-report-item]').focus();
+        });
+        rows.addEventListener('click', event => {
+            const button = event.target.closest('[data-report-remove]');
+            if (!button) return;
+            button.closest('[data-report-row]').remove();
+            renumber();
+            dialog.querySelector('[data-report-add]').focus();
         });
     });
 

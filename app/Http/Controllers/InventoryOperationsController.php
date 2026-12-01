@@ -299,7 +299,7 @@ class InventoryOperationsController extends Controller
         abort_unless($room->is_active, 404);
         $allowed = $this->missingReportItems($room, $this->inspectionRows([$room->id]));
         $data = $request->validate([
-            'items' => 'required|array|min:1|max:2',
+            'items' => 'required|array|min:1',
             'items.*.name' => ['required', 'string', \Illuminate\Validation\Rule::in($allowed->concat(['__other__'])->all())],
             'items.*.other' => 'nullable|required_if:items.*.name,__other__|string|max:255',
             'items.*.quantity' => 'required|integer|min:1|max:1000000',

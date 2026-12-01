@@ -68,12 +68,13 @@
                 </header>
                 <p>First, let's record how many specific items are missing and their details.</p>
                     <div class="room-report-count">
-                        <label><span>Number of Missing Items <b>*</b></span><select data-report-count><option value="1">1</option><option value="2">2</option></select></label>
-                        <div class="room-report-hint"><span aria-hidden="true">ⓘ</span> Select how many different items are missing (maximum of 2).</div>
+                        <button type="button" data-report-add>+ Add item</button>
+                        <div class="room-report-hint"><span aria-hidden="true">ⓘ</span> Add a row for each different missing item.</div>
                     </div>
                     <h3 class="room-report-subtitle">Missing Item Details</h3>
-                    @for($i = 0; $i < 2; $i++)
-                        <fieldset data-report-row @if($i) hidden disabled @endif>
+                    <div data-report-rows>
+                    @php($i = 0)
+                        <fieldset data-report-row>
                             <span class="room-report-number" aria-hidden="true">{{ $i + 1 }}</span>
                             <label><span>Item <b>*</b></span><select data-report-item required name="items[{{ $i }}][name]"><option value="" disabled selected>Choose item</option>
                                 @foreach($reportItemsByRoom[$room->id] as $item)<option value="{{ $item }}">{{ $item }}</option>@endforeach
@@ -81,8 +82,9 @@
                             </select></label>
                             <label><span>Quantity <b>*</b></span><input required type="number" name="items[{{ $i }}][quantity]" value="1" min="1" max="1000000"></label>
                             <label class="room-report-other" hidden><span>Specify item <b>*</b></span><input disabled name="items[{{ $i }}][other]" maxlength="255" placeholder="Enter item name"></label>
+                            <button type="button" data-report-remove hidden>Remove item</button>
                         </fieldset>
-                    @endfor
+                    </div>
                     <label>Notes (optional)<textarea name="notes" maxlength="1000" rows="3"></textarea></label>
                 <div class="ops-missing-quantity-actions">
                     <button type="button" data-report-cancel>Cancel</button>
