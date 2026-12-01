@@ -42,7 +42,9 @@
                     <form class="ops-form ops-checkup-form" method="POST" action="{{ route('admin.room-operations.checkups.update', $checkup) }}">@csrf @method('PATCH')
                         <div class="ops-detailed-checks">
                         @foreach(\App\Models\CheckoutRoomCheckup::CHECKS as $group => $checks)
-                            @php($choices = ['checked' => 'Checked', 'attention' => 'Needs attention'] + ($group === 'Supplies' ? ['missing' => 'Missing', 'broken' => 'Broken'] : []))
+                            @php
+                                $choices = ['checked' => 'Checked', 'attention' => 'Needs attention'] + ($group === 'Supplies' ? ['missing' => 'Missing', 'broken' => 'Broken'] : []);
+                            @endphp
                             <fieldset class="ops-detail-group"><legend>{{ $group }}</legend>
                                 <p class="ops-detail-scroll-hint">Scroll sideways to see every status and notes.</p>
                                 <div class="ops-detail-scroll" role="region" aria-label="{{ $group }} checkup" tabindex="0">
@@ -65,7 +67,9 @@
                         </div>
                         @foreach(['findings' => 'Missing or broken items', 'resupply' => 'Supplies to replenish'] as $field => $caption)
                             <fieldset class="ops-issue-checklist" data-issue-type="{{ $field }}"><legend>{{ $caption }}</legend>
-                                @php($choices = $field === 'findings' ? \App\Models\CheckoutRoomCheckup::CHECKS['Equipment and fixtures'] : \App\Models\CheckoutRoomCheckup::CHECKS['Supplies'])
+                                @php
+                                    $choices = $field === 'findings' ? \App\Models\CheckoutRoomCheckup::CHECKS['Equipment and fixtures'] : \App\Models\CheckoutRoomCheckup::CHECKS['Supplies'];
+                                @endphp
                                 @foreach($choices as $label)
                                     <div class="ops-supply-entry">
                                     <label class="ops-inspection-choice"><input type="checkbox" name="{{ $field }}[]" value="{{ $label }}" @checked(in_array($label, (array) old($field, array_filter(explode(', ', $checkup->$field ?? ''))), true))><span>{{ $label }}</span></label>
@@ -175,7 +179,9 @@
         @foreach($jobsByStatus as $status => $group)
         <section id="work-table-{{ $status }}" data-work-status="{{ $status }}" style="margin-top:16px">
         <h3 id="work-status-{{ $status }}">{{ $group['label'] }} ({{ $group['jobs']->total() }})</h3>
-        @php($visibleRows = ['complete' => 4, 'all' => 5][$status] ?? null)
+        @php
+            $visibleRows = ['complete' => 4, 'all' => 5][$status] ?? null;
+        @endphp
         <div class="ops-work-table-scroll" @if($visibleRows !== null && $group['jobs']->count() > $visibleRows) data-completed-work-scroll="{{ $visibleRows }}" @endif role="region" aria-labelledby="work-status-{{ $status }}" tabindex="0">
         <table class="ops-work-table" aria-labelledby="work-status-{{ $status }}">
             <thead><tr><th scope="col">Room &amp; work</th><th scope="col">Schedule</th>@if($status === 'all')<th scope="col">Status</th>@endif @if(in_array($status, ['all', 'pending', 'in_progress'], true))<th scope="col">Countdown</th>@endif @if($status !== 'archived')<th scope="col">Action</th>@endif</tr></thead>
@@ -187,16 +193,24 @@
                     <small>{{ $job->notes }}</small></th>
                     <td>
                     @if($job->starts_at && $job->ends_at)
-                        @php($start = \Carbon\Carbon::parse($job->starts_at, 'UTC'))
-                        @php($end = \Carbon\Carbon::parse($job->ends_at, 'UTC'))
-                        @php($clock = \App\Support\PropertyTime::now()->getTimestamp())
+                        @php
+                            $start = \Carbon\Carbon::parse($job->starts_at, 'UTC');
+                        @endphp
+                        @php
+                            $end = \Carbon\Carbon::parse($job->ends_at, 'UTC');
+                        @endphp
+                        @php
+                            $clock = \App\Support\PropertyTime::now()->getTimestamp();
+                        @endphp
                             <div><strong>Starts</strong> {{ $start->format('M j, Y · g:i A') }}</div>
                             <div><strong>Ends</strong> {{ $end->format('M j, Y · g:i A') }}</div>
                     @else
                         No work time scheduled.
                     @endif
                     </td>
-                    @php($jobStatus = $job->archived_at ? 'archived' : $job->status)
+                    @php
+                        $jobStatus = $job->archived_at ? 'archived' : $job->status;
+                    @endphp
                     @if($status === 'all')<td>{{ $jobsByStatus[$jobStatus]['label'] ?? ucfirst($jobStatus) }}</td>@endif
                     @if(in_array($status, ['all', 'pending', 'in_progress'], true))<td>
                         @if($job->starts_at && $job->ends_at)
@@ -240,7 +254,9 @@
                         @if(in_array($job->kind, ['maintenance', 'repair'], true) && $job->completed_at)
                             <small><strong>Verified cause:</strong> {{ $job->verified_cause ?: 'Not recorded' }}</small>
                             <small><strong>Repair:</strong> {{ $job->repair_performed ?: 'Not recorded' }}</small>
-                            @php($repairCost = $job->actual_cost ?? ($job->repair_cost ?? null))
+                            @php
+                                $repairCost = $job->actual_cost ?? ($job->repair_cost ?? null);
+                            @endphp
                             @if($repairCost !== null)<small><strong>Actual cost:</strong> ₱{{ number_format((float) $repairCost, 2) }}@if($job->purchase_source) · {{ $job->purchase_source }}@endif</small>@endif
                         @endif
                         <form method="POST" action="{{ route('admin.room-operations.archive', $job->id) }}">@csrf @method('PATCH')
@@ -323,9 +339,13 @@
                 <fieldset class="ops-room-picker"><legend>Select a room</legend>
                     <div class="ops-room-grid">
                         @forelse($rooms as $option)
-                            @php($status = $option->display_status)
+                            @php
+                                $status = $option->display_status;
+                            @endphp
                             <label class="ops-room-choice" data-status="{{ $status }}">
-                                @php($windows = $option->bookings->map(fn ($booking) => [($booking->check_in_at ?? $booking->check_in->copy()->startOfDay())->format('Y-m-d\TH:i:s'), ($booking->check_out_at ?? $booking->check_out->copy()->startOfDay())->format('Y-m-d\TH:i:s')])->concat($option->blocks->map(fn ($block) => [$block->starts_at->format('Y-m-d\TH:i:s'), $block->ends_at->format('Y-m-d\TH:i:s')])))
+                                @php
+                                    $windows = $option->bookings->map(fn ($booking) => [($booking->check_in_at ?? $booking->check_in->copy()->startOfDay())->format('Y-m-d\TH:i:s'), ($booking->check_out_at ?? $booking->check_out->copy()->startOfDay())->format('Y-m-d\TH:i:s')])->concat($option->blocks->map(fn ($block) => [$block->starts_at->format('Y-m-d\TH:i:s'), $block->ends_at->format('Y-m-d\TH:i:s')]));
+                                @endphp
                                 <input type="radio" name="room_id" value="{{ $option->id }}" data-busy-windows="{{ $windows->values()->toJson() }}" @checked((string) old('room_id', request('room_id')) === (string) $option->id) required>
                                 <span class="ops-room-tile">
                                     <span class="ops-room-top"><strong>{{ preg_match('/\d+/', $option->name, $number) ? $number[0] : $loop->iteration }}</strong><small>{{ $status === 'reserved' ? 'Booked soon' : ucfirst($status) }}</small></span>
@@ -371,7 +391,9 @@
                             <label for="ops-hour-duration" data-duration-label>Duration</label>
                             <select id="ops-hour-duration" class="ops-duration-select" name="duration" data-hour-duration @disabled(old('duration_unit') === 'days') @if(old('duration_unit') === 'days') hidden @endif required>
                                 @for($halfHours = 1; $halfHours <= 24; $halfHours++)
-                                    @php($hours = $halfHours / 2)
+                                    @php
+                                        $hours = $halfHours / 2;
+                                    @endphp
                                     <option value="{{ $hours }}" @selected((string) old('duration', '1') === (string) $hours)>{{ $hours === 0.5 ? '30 minutes' : ($hours === 1 ? '1 hour' : $hours.' hours') }}</option>
                                 @endfor
                             </select>
@@ -432,7 +454,9 @@
                         <div data-equipment-detail-panel="operation-{{ $kind }}" hidden>
                             <div class="dashboard-detail-table-wrap"><table class="dashboard-detail-table"><thead><tr><th>Room</th><th>Work order</th><th>Status</th><th>Priority</th><th>Scheduled</th><th>Created</th></tr></thead><tbody>
                                 @forelse($operationDetails->get($kind, collect()) as $order)
-                                    @php($orderLabel = $kind === 'repair' ? ($order->problem ?: ($order->notes ?: 'Repair')) : ($order->notes ?: $label))
+                                    @php
+                                        $orderLabel = $kind === 'repair' ? ($order->problem ?: ($order->notes ?: 'Repair')) : ($order->notes ?: $label);
+                                    @endphp
                                     <tr><td>{{ $order->room_name }}</td><td>{{ $orderLabel }}</td><td><span class="dashboard-detail-status {{ $order->status === 'complete' ? 'is-complete' : ($order->status === 'in_progress' ? 'is-in-progress' : '') }}">{{ ucfirst(str_replace('_', ' ', $order->status)) }}</span></td><td>{{ $order->priority ? ucfirst($order->priority) : '—' }}</td><td>@if($order->starts_at && $order->ends_at){{ \Carbon\Carbon::parse($order->starts_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, g:i A') }}–{{ \Carbon\Carbon::parse($order->ends_at, 'UTC')->setTimezone('Asia/Manila')->format('g:i A') }}@elseif($order->starts_at){{ \Carbon\Carbon::parse($order->starts_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y g:i A') }}@else Not scheduled @endif</td><td>{{ \Carbon\Carbon::parse($order->created_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y g:i A') }}</td></tr>
                                 @empty<tr><td colspan="6">No {{ strtolower($label) }} work orders were created in this period.</td></tr>@endforelse
                             </tbody></table></div>
@@ -450,7 +474,9 @@
                         <p class="equipment-expense-note">Only inventory restocks marked as paid from Business Funds are counted. Purchases without a recorded cost appear as “Not recorded” and are excluded from the total.</p>
                         <div class="dashboard-detail-table-wrap"><table class="dashboard-detail-table"><thead><tr><th>Purchase date</th><th>Item</th><th>Quantity</th><th>Unit price</th><th>Supplier / receipt</th><th>Total cost</th><th>Handled by</th></tr></thead><tbody>
                             @forelse($inventoryExpenseDetails as $movement)
-                                @php($movementTotal = $movement->total_cost ?? ($movement->unit_price !== null ? (float) $movement->unit_price * (int) $movement->stock_delta : null))
+                                @php
+                                    $movementTotal = $movement->total_cost ?? ($movement->unit_price !== null ? (float) $movement->unit_price * (int) $movement->stock_delta : null);
+                                @endphp
                                 <tr><td>{{ $movement->movement_date ? \Carbon\Carbon::parse($movement->movement_date, 'Asia/Manila')->format('M j, Y') : \Carbon\Carbon::parse($movement->created_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y') }}</td><td>{{ $movement->item_name }}<small>{{ ucfirst($movement->category) }}</small></td><td>{{ number_format($movement->stock_delta) }}</td><td>{{ $movement->unit_price !== null ? '₱'.number_format((float) $movement->unit_price, 2) : 'Not recorded' }}</td><td>{{ $movement->supplier ?: 'Supplier not recorded' }}<small>Receipt: {{ $movement->receipt_number ?: 'Not recorded' }}</small></td><td>{{ $movementTotal !== null ? '₱'.number_format((float) $movementTotal, 2) : 'Not recorded' }}</td><td>{{ $movement->handler ?: '—' }}</td></tr>
                             @empty<tr><td colspan="7">No Business Funds inventory purchases were recorded in this period.</td></tr>@endforelse
                         </tbody></table></div>
@@ -498,7 +524,9 @@
                 <div class="panel-heading"><div><p class="admin-kicker">WORK ORDERS · SELECTED PERIOD</p><h2>Operations Summary</h2></div></div>
                 <div class="report-table-wrap"><table class="report-table"><thead><tr><th>Operation</th><th>Completed</th><th>Pending</th></tr></thead><tbody>
                     @foreach($operationKinds as $kind => $label)
-                        @php($summary = $operationsSummary->get($kind))
+                        @php
+                            $summary = $operationsSummary->get($kind);
+                        @endphp
                         <tr data-equipment-operation-row><th scope="row"><button type="button" class="equipment-operation-trigger" data-equipment-detail-open="operation-{{ $kind }}" data-equipment-detail-title="{{ $label }} work orders" aria-haspopup="dialog" aria-controls="equipment-operations-details"><span>{{ $label }}</span><small>View details →</small></button></th><td><span class="equipment-summary-count">{{ (int) ($summary->completed ?? 0) }}</span></td><td><span class="equipment-summary-count">{{ (int) ($summary->pending ?? 0) }}</span></td></tr>
                     @endforeach
                 </tbody></table></div>
@@ -554,7 +582,9 @@
             <div class="panel-heading"><div><p class="admin-kicker">LATEST WORK ORDERS · SELECTED PERIOD</p><h2>Recent Operational Activities</h2></div></div>
             <div class="report-table-wrap" @if($recentActivities->count() > 10) data-completed-work-scroll="10" @endif role="region" aria-label="Recent operational activities" tabindex="0"><table class="report-table"><thead><tr><th>Date</th><th>Room / Item</th><th>Activity</th><th>Status</th></tr></thead><tbody>
                 @forelse($recentActivities as $activity)
-                    @php($activityLabel = $activity->kind === 'repair' ? ($activity->problem ?: $activity->notes) : ($activity->notes ?: ucfirst($activity->kind)))
+                    @php
+                        $activityLabel = $activity->kind === 'repair' ? ($activity->problem ?: $activity->notes) : ($activity->notes ?: ucfirst($activity->kind));
+                    @endphp
                     <tr>
                         <td>{{ \Carbon\Carbon::parse($activity->created_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y g:i A') }}</td>
                         <td>{{ $activity->room_name }}</td>
