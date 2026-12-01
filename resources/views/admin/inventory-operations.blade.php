@@ -387,12 +387,12 @@
             </article>
             <article class="panel equipment-report-summary">
                 <div class="panel-heading"><div><p class="admin-kicker">CURRENT STOCKROOM SNAPSHOT</p><h2>Inventory Summary</h2></div></div>
-                <div class="report-table-wrap"><table class="report-table inventory-summary-table"><tbody>
-                    <tr data-equipment-inventory-row><th scope="row"><button type="button" class="equipment-operation-trigger" data-equipment-detail-open="inventory-items" data-equipment-detail-title="Inventory items" aria-haspopup="dialog" aria-controls="equipment-operations-details"><span>Total items</span><small>View details →</small></button></th><td><span class="equipment-summary-count">{{ $totalInventoryItems }}</span></td></tr>
-                    <tr data-equipment-inventory-row><th scope="row"><button type="button" class="equipment-operation-trigger" data-equipment-detail-open="inventory-items" data-equipment-detail-title="Available stock by item" aria-haspopup="dialog" aria-controls="equipment-operations-details"><span>Available stock</span><small>View details →</small></button></th><td><span class="equipment-summary-count">{{ number_format($availableStock) }}</span></td></tr>
-                    <tr data-equipment-inventory-row><th scope="row"><button type="button" class="equipment-operation-trigger" data-equipment-detail-open="inventory-assigned" data-equipment-detail-title="Items assigned to rooms" aria-haspopup="dialog" aria-controls="equipment-operations-details"><span>Assigned items</span><small>View details →</small></button></th><td><span class="equipment-summary-count">{{ $assignedItems }}</span></td></tr>
-                    <tr data-equipment-inventory-row><th scope="row"><button type="button" class="equipment-operation-trigger" data-equipment-detail-open="low-stock" data-equipment-detail-title="Low-stock items" aria-haspopup="dialog" aria-controls="equipment-operations-details"><span>Low-stock items</span><small>View details →</small></button></th><td><span class="equipment-summary-count">{{ $lowStockItems }}</span></td></tr>
-                </tbody></table></div>
+                <div class="equipment-inventory-grid">
+                    <button type="button" class="equipment-inventory-tile" data-equipment-detail-open="inventory-items" data-equipment-detail-title="Inventory items" aria-haspopup="dialog" aria-controls="equipment-operations-details"><span>Total items</span><small>View details →</small><strong>{{ $totalInventoryItems }}</strong></button>
+                    <button type="button" class="equipment-inventory-tile" data-equipment-detail-open="inventory-items" data-equipment-detail-title="Available stock by item" aria-haspopup="dialog" aria-controls="equipment-operations-details"><span>Available stock</span><small>View details →</small><strong>{{ number_format($availableStock) }}</strong></button>
+                    <button type="button" class="equipment-inventory-tile" data-equipment-detail-open="inventory-assigned" data-equipment-detail-title="Items assigned to rooms" aria-haspopup="dialog" aria-controls="equipment-operations-details"><span>Assigned items</span><small>View details →</small><strong>{{ $assignedItems }}</strong></button>
+                    <button type="button" class="equipment-inventory-tile" data-equipment-detail-open="low-stock" data-equipment-detail-title="Low-stock items" aria-haspopup="dialog" aria-controls="equipment-operations-details"><span>Low-stock items</span><small>View details →</small><strong>{{ $lowStockItems }}</strong></button>
+                </div>
             </article>
         </section>
         <section class="panel equipment-report-activities" id="report-stock-movements">
