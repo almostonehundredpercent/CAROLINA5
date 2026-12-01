@@ -41,7 +41,7 @@
                 <details class="admin-ops-menu" @if(request()->routeIs('admin.room-operations', 'admin.room-operations.*', 'admin.rooms.checklist')) open @endif>
                     <summary>@include('admin.partials.sidebar-icon', ['route' => $item['route']]) Room operations</summary>
                     <div class="admin-ops-submenu">
-                    @foreach(['queue' => 'Work queue', 'checklists' => 'Room checklist', 'missing-items' => 'Missing items log'] as $view => $label)
+                    @foreach(['queue' => 'Work queue', 'checklists' => 'Room checkup', 'missing-items' => 'Missing items log'] as $view => $label)
                         @php
                             $active = (request()->routeIs('admin.room-operations') && request()->query('view', 'queue') === $view)
                                 || ($view === 'checklists' && request()->routeIs('admin.rooms.checklist', 'admin.room-operations.checkups.show'));
