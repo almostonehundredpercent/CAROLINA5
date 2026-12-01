@@ -85,7 +85,14 @@
         .room-selection-layout .room-card-schedule { align-items:start; margin-top:14px; }
         .room-selection-layout .schedule-item { min-height:0; padding:12px; }
         .room-selection-checklist .room-listing-checklist { margin:12px 0 0; padding:12px 0 0; border:0; border-top:1px solid var(--line); border-radius:0; }
-        .room-selection-checklist .room-listing-options { grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr)); gap:8px; }
+        .room-selection-checklist .room-listing-groups fieldset { container-type:inline-size; }
+        .room-selection-checklist .room-listing-options { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+        @container (max-width:300px) {
+            .room-selection-checklist .room-listing-options { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        }
+        @container (max-width:190px) {
+            .room-selection-checklist .room-listing-options { grid-template-columns:minmax(0,1fr); }
+        }
         .room-selection-checklist .room-listing-options label { min-width:0; padding:6px 8px; overflow-wrap:normal; word-break:normal; }
         .room-selection-checklist .room-listing-checklist button[type=submit] { padding:8px 12px; border:1px solid var(--line); border-radius:8px; background:var(--paper); color:var(--ink); font:inherit; font-weight:700; cursor:pointer; }
         @media(max-width:1000px) { .room-selection-layout { grid-template-columns:minmax(0, 1fr); } }
@@ -122,7 +129,7 @@
         }
         .room-selection-checklist .room-listing-groups legend { padding-inline:5px; margin:0; }
         .room-selection-checklist .room-listing-options label {
-            position:relative; align-items:flex-end; min-height:66px; padding:10px 12px;
+            position:relative; align-items:center; min-height:48px; padding:7px 9px;
             background:var(--admin-card); border-radius:9px; font-size:.875rem; font-weight:600;
         }
         .room-selection-checklist .room-listing-options label:hover { border-color:var(--orange); }
