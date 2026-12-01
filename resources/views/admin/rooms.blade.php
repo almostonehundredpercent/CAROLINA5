@@ -196,6 +196,9 @@
             .room-detail-card { border-radius:17px; }
         }
     </style>
+    <style>
+        .admin-main > .admin-topbar.room-operations-header { margin-bottom:16px; padding-bottom:0; }
+    </style>
 </head>
 <body>
 <div class="admin-shell">
