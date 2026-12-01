@@ -37,6 +37,14 @@ test('staff can inspect an unstocked room and see the saved condition history', 
     $this->get(route('admin.room-operations', ['view' => 'missing-items', 'room_id' => $room->id]))
         ->assertOk()->assertSee('Missing after inspection');
     $this->assertDatabaseHas('room_missing_reports', ['room_id' => $room->id, 'item_name' => 'Towel', 'missing_quantity' => 2]);
+    $missing = DB::table('room_missing_reports')->where('room_id', $room->id)->where('item_name', 'Towel')->first();
+    $log = route('admin.room-operations', ['view' => 'missing-items', 'room_id' => $room->id]);
+    $this->get($log)->assertOk()->assertSee('Returned / Recovered');
+    $this->from($log)->post(route('admin.room-operations.missing-items.resolve'), [
+        'source' => 'report', 'room_id' => $room->id, 'record_id' => $missing->id,
+        'inspected_at' => $missing->created_at, 'status' => 'recovered', 'resolution_notes' => 'Returned to room',
+    ])->assertRedirect($log)->assertSessionHasNoErrors();
+    $this->get($log)->assertOk()->assertViewHas('resolvedMissingRecords', 1)->assertSee('Returned to room');
     $this->from($page)->post($report, ['items' => [['name' => '__other__', 'quantity' => 1]]])
         ->assertSessionHasErrors('items.0.other');
     $this->from($page)->post($report, ['items' => [

@@ -319,6 +319,46 @@ class InventoryOperationsController extends Controller
         return back()->with('success', 'Missing items report saved.');
     }
 
+    private function missingRecords()
+    {
+        $inventoryShortages = DB::table('room_inventory')
+                ->join('rooms', 'rooms.id', '=', 'room_inventory.room_id')
+                ->join('inventory_items', 'inventory_items.id', '=', 'room_inventory.inventory_item_id')
+                ->whereNotNull('room_inventory.inspected_at')
+                ->whereColumn('room_inventory.observed', '<', 'room_inventory.quantity')
+                ->selectRaw('rooms.id AS room_id, rooms.name AS room_name, inventory_items.id AS item_id, inventory_items.name AS item_name, room_inventory.quantity, room_inventory.quantity - room_inventory.observed AS missing_quantity, room_inventory.notes, room_inventory.inspected_at, NULL AS checkup_id, room_inventory.inventory_item_id AS record_id, \'inventory\' AS source');
+        $checkoutShortages = DB::table('checkout_missing_items as shortages')
+            ->join('checkout_room_checkups as checkups', 'checkups.id', '=', 'shortages.checkup_id')
+            ->join('rooms', 'rooms.id', '=', 'checkups.room_id')
+            ->selectRaw('rooms.id AS room_id, rooms.name AS room_name, NULL AS item_id, shortages.item_key AS item_name, NULL AS quantity, shortages.missing_quantity, shortages.notes, checkups.completed_at AS inspected_at, checkups.id AS checkup_id, shortages.id AS record_id, \'checkout\' AS source');
+        $roomReports = DB::table('room_missing_reports as reports')
+            ->join('rooms', 'rooms.id', '=', 'reports.room_id')
+            ->selectRaw('rooms.id AS room_id, rooms.name AS room_name, NULL AS item_id, reports.item_name, NULL AS quantity, reports.missing_quantity, reports.notes, reports.created_at AS inspected_at, NULL AS checkup_id, reports.id AS record_id, \'report\' AS source');
+        return DB::query()->fromSub($inventoryShortages->unionAll($checkoutShortages)->unionAll($roomReports), 'records');
+    }
+
+    public function resolveMissingItem(Request $request)
+    {
+        $data = $request->validate([
+            'source' => 'required|in:inventory,checkout,report',
+            'room_id' => 'required|integer|min:1',
+            'record_id' => 'required|integer|min:1',
+            'inspected_at' => 'required|string|max:80|date',
+            'status' => 'required|in:recovered',
+            'resolution_notes' => 'nullable|string|max:1000',
+        ]);
+        $record = $this->missingRecords()->where('source', $data['source'])->where('room_id', $data['room_id'])
+            ->where('record_id', $data['record_id'])->where('inspected_at', $data['inspected_at'])->first();
+        abort_unless($record, 404);
+        DB::table('missing_item_resolutions')->insertOrIgnore([
+            'source' => $record->source, 'room_id' => $record->room_id, 'record_id' => $record->record_id,
+            'inspected_at' => $record->inspected_at, 'notes' => $data['resolution_notes'] ?? null,
+            'resolved_by' => $request->user()->id, 'resolved_at' => now(),
+        ]);
+
+        return back()->with('success', 'Missing item marked as returned / recovered.');
+    }
+
     private function inspectionRows(array $roomIds)
     {
         return DB::table('room_inventory')->join('inventory_items', 'inventory_items.id', '=', 'room_inventory.inventory_item_id')
@@ -477,32 +517,24 @@ class InventoryOperationsController extends Controller
                 'item_id' => ['nullable', 'regex:/^(?:[0-9]+|checkout:(?:'.implode('|', array_keys($supplies)).'))$/D'],
                 'from' => 'nullable|date_format:Y-m-d', 'to' => 'nullable|date_format:Y-m-d',
             ]);
-            $inventoryShortages = DB::table('room_inventory')
-                    ->join('rooms', 'rooms.id', '=', 'room_inventory.room_id')
-                    ->join('inventory_items', 'inventory_items.id', '=', 'room_inventory.inventory_item_id')
-                    ->whereNotNull('room_inventory.inspected_at')
-                    ->whereColumn('room_inventory.observed', '<', 'room_inventory.quantity')
-                    ->selectRaw('rooms.id AS room_id, rooms.name AS room_name, inventory_items.id AS item_id, inventory_items.name AS item_name, room_inventory.quantity, room_inventory.quantity - room_inventory.observed AS missing_quantity, room_inventory.notes, room_inventory.inspected_at, NULL AS checkup_id, room_inventory.inventory_item_id AS record_id');
-            $checkoutShortages = DB::table('checkout_missing_items as shortages')
-                ->join('checkout_room_checkups as checkups', 'checkups.id', '=', 'shortages.checkup_id')
-                ->join('rooms', 'rooms.id', '=', 'checkups.room_id')
-                ->selectRaw('rooms.id AS room_id, rooms.name AS room_name, NULL AS item_id, shortages.item_key AS item_name, NULL AS quantity, shortages.missing_quantity, shortages.notes, checkups.completed_at AS inspected_at, checkups.id AS checkup_id, shortages.id AS record_id');
-            $roomReports = DB::table('room_missing_reports as reports')
-                ->join('rooms', 'rooms.id', '=', 'reports.room_id')
-                ->selectRaw('rooms.id AS room_id, rooms.name AS room_name, NULL AS item_id, reports.item_name, NULL AS quantity, reports.missing_quantity, reports.notes, reports.created_at AS inspected_at, NULL AS checkup_id, reports.id AS record_id');
-            $query = DB::query()->fromSub($inventoryShortages->unionAll($checkoutShortages)->unionAll($roomReports), 'records');
+            $query = $this->missingRecords()->leftJoin('missing_item_resolutions as resolutions', function ($join) {
+                $join->on('resolutions.source', '=', 'records.source')->on('resolutions.room_id', '=', 'records.room_id')
+                    ->on('resolutions.record_id', '=', 'records.record_id')->on('resolutions.inspected_at', '=', 'records.inspected_at');
+            })->select('records.*', 'resolutions.resolved_at', 'resolutions.notes as resolution_notes');
             $totalMissingRecords = (clone $query)->count();
-            $query->when($filters['room_id'] ?? null, fn ($q, $id) => $q->where('room_id', $id))
+            $resolvedMissingRecords = (clone $query)->whereNotNull('resolutions.resolved_at')->count();
+            $query->when($filters['room_id'] ?? null, fn ($q, $id) => $q->where('records.room_id', $id))
                 ->when($filters['item_id'] ?? null, fn ($q, $id) => str_starts_with($id, 'checkout:')
                     ? $q->whereNotNull('checkup_id')->where('item_name', substr($id, 9)) : $q->where('item_id', $id))
-                ->when($filters['from'] ?? null, fn ($q, $date) => $q->where('inspected_at', '>=', Carbon::parse($date, 'Asia/Manila')->startOfDay()->utc()))
-                ->when($filters['to'] ?? null, fn ($q, $date) => $q->where('inspected_at', '<', Carbon::parse($date, 'Asia/Manila')->startOfDay()->addDay()->utc()));
+                ->when($filters['from'] ?? null, fn ($q, $date) => $q->where('records.inspected_at', '>=', Carbon::parse($date, 'Asia/Manila')->startOfDay()->utc()))
+                ->when($filters['to'] ?? null, fn ($q, $date) => $q->where('records.inspected_at', '<', Carbon::parse($date, 'Asia/Manila')->startOfDay()->addDay()->utc()));
             return view('admin.inventory-operations', [
                 'section' => 'missing-items', 'filters' => $filters, 'totalMissingRecords' => $totalMissingRecords,
                 'filterRooms' => Room::orderBy('name')->get(['id', 'name']),
                 'filterItems' => DB::table('inventory_items')->orderBy('name')->get(['id', 'name']),
                 'checkoutSupplies' => $supplies,
-                'missingItems' => $query->orderByDesc('inspected_at')->orderBy('room_id')->orderBy('checkup_id')->orderBy('record_id')
+                'resolvedMissingRecords' => $resolvedMissingRecords,
+                'missingItems' => $query->orderByDesc('records.inspected_at')->orderBy('records.room_id')->orderBy('records.source')->orderBy('records.record_id')
                     ->paginate(5)->withQueryString(),
             ]);
         }

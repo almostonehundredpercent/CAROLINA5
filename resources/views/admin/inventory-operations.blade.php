@@ -146,8 +146,8 @@
     @elseif($section === 'missing-items')
         <div class="missing-log-summary" aria-label="Missing item totals">
             <div class="panel"><svg class="missing-log-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6m-6 4h4"/></svg><strong>{{ $totalMissingRecords }}</strong><span>Total records</span></div>
-            <div class="panel missing-log-unresolved"><svg class="missing-log-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 17H2L12 3zm0 7v4m0 3h.01"/></svg><strong>{{ $totalMissingRecords }}</strong><span>Unresolved</span></div>
-            <div class="panel"><svg class="missing-log-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><strong>—</strong><span>Resolved · history not tracked</span></div>
+            <div class="panel missing-log-unresolved"><svg class="missing-log-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 17H2L12 3zm0 7v4m0 3h.01"/></svg><strong>{{ $totalMissingRecords - $resolvedMissingRecords }}</strong><span>Unresolved</span></div>
+            <div class="panel"><svg class="missing-log-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><strong>{{ $resolvedMissingRecords }}</strong><span>Resolved</span></div>
         </div>
         <form class="panel ops-form missing-log-filters" method="GET" action="{{ route('admin.room-operations') }}">
             <input type="hidden" name="view" value="missing-items">
@@ -164,13 +164,36 @@
             <div class="ops-work-table-scroll" role="region" aria-label="Missing items" tabindex="0">
                 <table class="ops-work-table"><thead><tr><th>No.</th><th>Room</th><th>Item</th><th>Assigned qty</th><th>Missing qty</th><th>Last inspected</th><th>Status</th><th>Notes</th><th>Action</th></tr></thead><tbody>
                     @forelse($missingItems as $item)
-                        <tr><td>{{ $missingItems->firstItem() + $loop->index }}</td><td>{{ $item->room_name }}</td><td>{{ $item->checkup_id ? ($checkoutSupplies[$item->item_name] ?? $item->item_name) : $item->item_name }}</td><td>{{ $item->quantity ?? "—" }}</td><td>{{ $item->missing_quantity }}</td><td>{{ \Carbon\Carbon::parse($item->inspected_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y g:i A') }}</td><td><span class="missing-log-status">Unresolved</span></td><td>{{ $item->notes ?: '—' }}</td><td><a class="ops-link" href="{{ $item->checkup_id ? route('admin.room-operations.checkups.show', $item->checkup_id) : route('admin.rooms.checklist', $item->room_id) }}">{{ $item->checkup_id ? 'View checkup' : 'View checklist' }}</a></td></tr>
+                        <tr><td>{{ $missingItems->firstItem() + $loop->index }}</td><td>{{ $item->room_name }}</td><td>{{ $item->checkup_id ? ($checkoutSupplies[$item->item_name] ?? $item->item_name) : $item->item_name }}</td><td>{{ $item->quantity ?? "—" }}</td><td>{{ $item->missing_quantity }}</td><td>{{ \Carbon\Carbon::parse($item->inspected_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y g:i A') }}</td><td><span class="missing-log-status {{ $item->resolved_at ? 'is-resolved' : '' }}">{{ $item->resolved_at ? 'Resolved' : 'Unresolved' }}</span></td><td>{{ $item->notes ?: '—' }}@if($item->resolution_notes)<p>Resolution: {{ $item->resolution_notes }}</p>@endif</td><td>@unless($item->resolved_at)<button type="button" class="ops-link" data-missing-resolve="missing-resolve-{{ $loop->index }}" aria-haspopup="dialog">View checklist</button>@endunless</td></tr>
                     @empty
                         <tr><td colspan="9">No missing items match these filters.</td></tr>
                     @endforelse
                 </tbody></table>
             </div>
             @include('admin.partials.inventory-pagination', ['pages' => $missingItems])
+            @foreach($missingItems as $item)
+                @unless($item->resolved_at)
+                    <dialog id="missing-resolve-{{ $loop->index }}" class="missing-resolution-dialog" aria-labelledby="missing-resolve-title-{{ $loop->index }}">
+                        <form method="POST" action="{{ route('admin.room-operations.missing-items.resolve') }}">
+                            @csrf
+                            @foreach(['source', 'room_id', 'record_id', 'inspected_at'] as $field)
+                                <input type="hidden" name="{{ $field }}" value="{{ $item->$field }}">
+                            @endforeach
+                            <header><h2 id="missing-resolve-title-{{ $loop->index }}">Resolve Missing Item</h2><button type="button" class="missing-resolution-close" data-missing-dismiss aria-label="Close">×</button></header>
+                            <label><span>Update Status <b>*</b></span><select name="status" required><option value="recovered">Returned / Recovered</option></select></label>
+                            <label>Resolution Notes (optional)<textarea name="resolution_notes" maxlength="1000" rows="3"></textarea></label>
+                            <footer><button type="button" data-missing-dismiss>Cancel</button><button type="submit"><span aria-hidden="true">✓</span> Update Status</button></footer>
+                        </form>
+                    </dialog>
+                @endunless
+            @endforeach
+            <script>
+                document.querySelectorAll('[data-missing-resolve]').forEach(button => {
+                    const dialog = document.getElementById(button.dataset.missingResolve);
+                    button.addEventListener('click', () => dialog.showModal());
+                    dialog.querySelectorAll('[data-missing-dismiss]').forEach(close => close.addEventListener('click', () => dialog.close()));
+                });
+            </script>
         </section>
     @elseif($section === 'operations')
         <div>

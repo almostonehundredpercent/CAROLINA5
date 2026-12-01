@@ -532,6 +532,18 @@ html.dark-mode .ops-page .ops-inspection-choice input[data-condition-key] { colo
 .ops-inspection-reveal h3, .room-condition-history { margin-top:14px; }
 .ops-page .ops-missing-quantity-dialog { width:min(480px,calc(100% - 32px)); padding:20px; border:1px solid var(--line); border-radius:14px; color:var(--ink); background:var(--admin-card); }
 .ops-missing-quantity-dialog::backdrop { background:#211a15a6; }
+.ops-page .missing-resolution-dialog { box-sizing:border-box; width:min(410px,calc(100% - 24px)); padding:14px; border:1px solid var(--line); border-radius:10px; background:var(--admin-card); color:var(--ink); }
+.missing-resolution-dialog::backdrop { background:#211a15a6; }
+.missing-resolution-dialog form { display:grid; gap:10px; }
+.missing-resolution-dialog header,.missing-resolution-dialog footer { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.missing-resolution-dialog header h2 { margin:0; font-size:1rem; }
+.missing-resolution-dialog footer { justify-content:flex-end; }
+.missing-resolution-dialog label { display:grid; gap:4px; }
+.missing-resolution-dialog label b { color:#bd3326; }
+.missing-resolution-dialog :is(select,textarea) { box-sizing:border-box; width:100%; padding:7px; border:1px solid var(--line); border-radius:6px; background:var(--admin-card); color:var(--ink); }
+.ops-page .missing-resolution-dialog [data-missing-dismiss] { background:var(--admin-card); color:var(--ink); border:1px solid var(--line); }
+.ops-page .missing-resolution-dialog .missing-resolution-close { padding:0 6px; border:0; min-height:28px; font-size:20px; }
+.missing-log-status.is-resolved { color:#205b3b; background:#e4f2e8; }
 .ops-missing-quantity-dialog label[hidden] { display:none; }
 .ops-missing-quantity-dialog label:not([hidden]) { display:grid; gap:4px; margin-block:10px; }
 .ops-missing-quantity-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; margin-top:16px; }
