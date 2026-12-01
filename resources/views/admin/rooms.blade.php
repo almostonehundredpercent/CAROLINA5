@@ -100,13 +100,14 @@
             gap:0; align-items:stretch; border:1px solid var(--line); border-radius:20px;
             background:var(--admin-card); overflow:hidden;
         }
-        .room-selection-layout .room-detail-card { border:0; border-radius:0; box-shadow:none; background:transparent; }
+        .room-selection-layout .room-detail-card { position:relative; border:0; border-radius:0; box-shadow:none; background:transparent; }
         html .room-selection-layout > :is(.room-detail-card, .room-selection-checklist) {
             border-radius:0 !important; background:transparent !important; box-shadow:none !important;
         }
         .room-selection-layout .room-detail-card .room-detail-heading {
-            background:transparent; color:var(--orange-dark); border-bottom:1px solid var(--line); padding:10px 20px;
+            position:absolute; inset-block-start:14px; inset-inline-end:16px; z-index:1; background:transparent; padding:0;
         }
+        .room-selection-layout .room-card-top { padding-inline-end:42px; }
         .room-selection-layout .room-detail-close { color:var(--ink); background:var(--admin-canvas); }
         .room-selection-layout .room-card-title { font-size:1.6rem; }
         .room-selection-layout .room-card-rate { margin-top:12px; font-size:1.15rem; }

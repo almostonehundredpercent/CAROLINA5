@@ -14,7 +14,9 @@
     @unless($sideChecklist ?? false) data-room-detail="{{ $slot }}" hidden @endunless
 >
     <div class="room-detail-heading">
-        <span class="room-detail-number">Room {{ $slot }}</span>
+        @unless($sideChecklist ?? false)
+            <span class="room-detail-number">Room {{ $slot }}</span>
+        @endunless
         <button class="room-detail-close" type="button" aria-label="Close room details">×</button>
     </div>
     <div class="room-card-main">
