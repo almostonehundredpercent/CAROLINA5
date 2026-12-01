@@ -12,11 +12,22 @@
         button.addEventListener('click', () => {
             const show = button.dataset.roomMissingChoice === 'yes';
             const panel = document.getElementById(button.getAttribute('aria-controls'));
-            const form = button.form;
-            panel.hidden = !show;
-            if (!show) panel.querySelectorAll('input').forEach(input => { input.checked = false; });
-            form.querySelector('[data-room-missing-choice="yes"]').setAttribute('aria-expanded', String(show));
-            form.querySelector('[data-room-missing-choice="no"]').setAttribute('aria-pressed', String(!show));
+            if (show) {
+                button.form.querySelector('[data-room-missing-choice="no"]').setAttribute('aria-pressed', 'false');
+                panel.showModal();
+            } else {
+                panel.querySelector('form').reset();
+                panel.querySelector('[data-report-count]')?.dispatchEvent(new Event('change'));
+                button.setAttribute('aria-pressed', 'true');
+            }
+        });
+    });
+    document.querySelectorAll('.ops-missing-quantity-dialog').forEach(dialog => {
+        dialog.querySelector('[data-report-cancel]')?.addEventListener('click', () => dialog.close());
+        dialog.querySelector('[data-report-count]')?.addEventListener('change', event => {
+            dialog.querySelectorAll('[data-report-row]').forEach((row, index) => {
+                row.hidden = row.disabled = index >= Number(event.target.value);
+            });
         });
     });
 

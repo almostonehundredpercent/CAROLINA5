@@ -42,15 +42,9 @@
                 <div><strong>Report Missing Items</strong><p>Did you find any missing items during the inspection?</p></div>
                 <div class="room-missing-actions">
                     <button type="button" data-room-missing-choice="no" aria-pressed="false" aria-controls="room-missing-{{ $room->id }}">No, none found</button>
-                    <button type="button" data-room-missing-choice="yes" aria-expanded="false" aria-controls="room-missing-{{ $room->id }}">Yes, report items</button>
+                    <button type="button" data-room-missing-choice="yes" aria-haspopup="dialog" aria-controls="room-missing-{{ $room->id }}">Yes, report items</button>
                 </div>
             </div>
-            <fieldset id="room-missing-{{ $room->id }}" class="ops-issue-checklist room-missing-items" hidden>
-                <legend>Which items are missing?</legend>
-                @foreach($checks->except($cleaning->keys()->all()) as $key => $label)
-                    <label class="ops-inspection-choice" data-result="missing"><input type="checkbox" data-condition-key="{{ $key }}" name="issues[{{ $key }}]" value="missing">{{ $label }}</label>
-                @endforeach
-            </fieldset>
                 @if(\App\Support\AdminPermissions::allows(auth()->user(), 'inventory') && $suppliesByRoom[$room->id]->isNotEmpty())
                     <details class="room-inspection-extras"><summary>Supplies to replenish</summary>
                     <fieldset class="ops-issue-checklist room-replenishment-grid"><legend>Supplies to replenish</legend>
@@ -64,6 +58,32 @@
                 @endif
             <button type="submit">Save inspection</button>
         </form>
+        <dialog id="room-missing-{{ $room->id }}" class="ops-missing-quantity-dialog" aria-labelledby="room-missing-title-{{ $room->id }}">
+            <form method="POST" action="{{ route('admin.rooms.checklist.missing-report', $room) }}">
+                @csrf
+                <h2 id="room-missing-title-{{ $room->id }}">Report Missing Items</h2>
+                <p>{{ $room->name }} · Report up to two different items.</p>
+                @if($reportItemsByRoom[$room->id]->isNotEmpty())
+                    <label>Number of missing items <select data-report-count><option value="1">1</option>@if($reportItemsByRoom[$room->id]->count() > 1)<option value="2">2</option>@endif</select></label>
+                    @for($i = 0; $i < 2; $i++)
+                        <fieldset data-report-row @if($i) hidden disabled @endif>
+                            <legend>Item {{ $i + 1 }}</legend>
+                            <label>Item<select required name="items[{{ $i }}][name]"><option value="">Choose item</option>
+                                @foreach($reportItemsByRoom[$room->id] as $item)<option value="{{ $item }}">{{ $item }}</option>@endforeach
+                            </select></label>
+                            <label>Quantity<input required type="number" name="items[{{ $i }}][quantity]" value="1" min="1" max="1000000"></label>
+                        </fieldset>
+                    @endfor
+                    <label>Notes (optional)<textarea name="notes" maxlength="1000" rows="3"></textarea></label>
+                @else
+                    <p>No reportable items are listed or assigned to this room.</p>
+                @endif
+                <div class="ops-missing-quantity-actions">
+                    <button type="button" data-report-cancel>Cancel</button>
+                    @if($reportItemsByRoom[$room->id]->isNotEmpty())<button type="submit">Save Report</button>@endif
+                </div>
+            </form>
+        </dialog>
         @if($findings->isNotEmpty())
             <ul>
                 @foreach($findings as $finding)

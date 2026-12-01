@@ -288,6 +288,30 @@ class InventoryOperationsController extends Controller
             || in_array($item->id, $assigned));
     }
 
+    private function missingReportItems(Room $room, $rows)
+    {
+        return collect($room->listingInclusions())->reject(fn ($name) => in_array(strtolower($name), ['free wi-fi', 'common cr', 'private cr', 'netflix', 'parking'], true))
+            ->merge(collect($rows)->pluck('name'))->unique(fn ($name) => mb_strtolower($name))->sort()->values();
+    }
+
+    public function saveRoomMissingReport(Request $request, Room $room)
+    {
+        abort_unless($room->is_active, 404);
+        $allowed = $this->missingReportItems($room, $this->inspectionRows([$room->id]));
+        $data = $request->validate([
+            'items' => 'required|array|min:1|max:2',
+            'items.*.name' => ['required', 'string', 'distinct', \Illuminate\Validation\Rule::in($allowed->all())],
+            'items.*.quantity' => 'required|integer|min:1|max:1000000',
+            'notes' => 'nullable|string|max:1000',
+        ]);
+        DB::table('room_missing_reports')->insert(array_map(fn ($item) => [
+            'room_id' => $room->id, 'user_id' => $request->user()->id, 'item_name' => $item['name'],
+            'missing_quantity' => $item['quantity'], 'notes' => $data['notes'] ?? null, 'created_at' => now(),
+        ], $data['items']));
+
+        return back()->with('success', 'Missing items report saved.');
+    }
+
     private function inspectionRows(array $roomIds)
     {
         return DB::table('room_inventory')->join('inventory_items', 'inventory_items.id', '=', 'room_inventory.inventory_item_id')
@@ -432,6 +456,7 @@ class InventoryOperationsController extends Controller
                 'conditionHistory' => $conditionHistory,
                 'conditionLabels' => $rooms->mapWithKeys(fn ($room) => [$room->id => $this->conditionChecks($room)]),
                 'rowsByRoom' => $rowsByRoom,
+                'reportItemsByRoom' => $rooms->mapWithKeys(fn ($room) => [$room->id => $this->missingReportItems($room, $rowsByRoom->get($room->id, []))]),
                 'suppliesByRoom' => $rooms->mapWithKeys(fn ($room) => [$room->id => $this->conditionSupplies($room, $supplyCatalog, $rowsByRoom->get($room->id, []))]),
                 'stockChoices' => \App\Support\AdminPermissions::allows($request->user(), 'inventory')
                     ? DB::table('inventory_items')->where('stock', '>', 0)->orderBy('name')->get(['id', 'name', 'stock'])
@@ -454,7 +479,10 @@ class InventoryOperationsController extends Controller
                 ->join('checkout_room_checkups as checkups', 'checkups.id', '=', 'shortages.checkup_id')
                 ->join('rooms', 'rooms.id', '=', 'checkups.room_id')
                 ->selectRaw('rooms.id AS room_id, rooms.name AS room_name, NULL AS item_id, shortages.item_key AS item_name, NULL AS quantity, shortages.missing_quantity, shortages.notes, checkups.completed_at AS inspected_at, checkups.id AS checkup_id, shortages.id AS record_id');
-            $query = DB::query()->fromSub($inventoryShortages->unionAll($checkoutShortages), 'records');
+            $roomReports = DB::table('room_missing_reports as reports')
+                ->join('rooms', 'rooms.id', '=', 'reports.room_id')
+                ->selectRaw('rooms.id AS room_id, rooms.name AS room_name, NULL AS item_id, reports.item_name, NULL AS quantity, reports.missing_quantity, reports.notes, reports.created_at AS inspected_at, NULL AS checkup_id, reports.id AS record_id');
+            $query = DB::query()->fromSub($inventoryShortages->unionAll($checkoutShortages)->unionAll($roomReports), 'records');
             $totalMissingRecords = (clone $query)->count();
             $query->when($filters['room_id'] ?? null, fn ($q, $id) => $q->where('room_id', $id))
                 ->when($filters['item_id'] ?? null, fn ($q, $id) => str_starts_with($id, 'checkout:')

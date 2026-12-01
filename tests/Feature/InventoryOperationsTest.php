@@ -16,8 +16,7 @@ test('staff can inspect an unstocked room and see the saved condition history', 
         ->assertDontSee('Items and quantities')->assertSee('Recent inspection history')->assertSee('Supplies to replenish')->assertSee('ops-detail-table', false)
         ->assertSee('name="check_notes[door_lock]"', false)
         ->assertSee('Report Missing Items')->assertSee('No, none found')->assertSee('Yes, report items')
-        ->assertSee('name="issues[door_lock]" value="missing"', false)
-        ->assertDontSee('name="notes" maxlength="1000"', false)
+        ->assertSee('Save Report')->assertSee('name="items[0][name]"', false)
         ->assertDontSee('<select name="checks[door_lock]"', false);
     $this->from($page)->post(url("/admin/rooms/{$room->id}/checklist/condition"), [
         'checks' => ['door_lock' => 'broken'], 'check_notes' => ['door_lock' => 'Latch broken'],
@@ -29,10 +28,16 @@ test('staff can inspect an unstocked room and see the saved condition history', 
         ->assertSee('class="missing-log-status">Broken</strong>', false);
     $this->assertDatabaseHas('room_inventory', ['room_id' => $room->id, 'inventory_item_id' => $towel, 'quantity' => 2]);
     $this->assertDatabaseHas('inventory_items', ['id' => $towel, 'stock' => 3]);
-    $this->from($page)->post(url("/admin/rooms/{$room->id}/checklist/condition"), [
-        'issues' => ['door_lock' => 'missing'],
+    $report = route('admin.rooms.checklist.missing-report', $room);
+    $this->from($page)->post($report, ['items' => [['name' => 'Unlisted item', 'quantity' => 1]]])
+        ->assertSessionHasErrors('items.0.name');
+    $this->from($page)->post($report, [
+        'items' => [['name' => 'Towel', 'quantity' => 2]], 'notes' => 'Missing after inspection',
     ])->assertRedirect()->assertSessionHasNoErrors();
-    $this->get($page)->assertOk()->assertSee('class="missing-log-status">Missing</strong>', false);
+    $this->get(route('admin.room-operations', ['view' => 'missing-items', 'room_id' => $room->id]))
+        ->assertOk()->assertSee('Missing after inspection');
+    $this->assertDatabaseHas('room_missing_reports', ['room_id' => $room->id, 'item_name' => 'Towel', 'missing_quantity' => 2]);
+    $this->assertDatabaseHas('inventory_items', ['id' => $towel, 'stock' => 3]);
 });
 
 test('room checklist picker renders each active room and only opens the selected one', function () {
