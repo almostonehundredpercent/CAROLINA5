@@ -222,7 +222,7 @@
                 card.querySelector('small').textContent = trend.title;
                 card.querySelector('strong').textContent = (index === 0 ? '₱' : '') + Number(trend.value).toLocaleString('en-PH', {maximumFractionDigits: index === 0 ? 2 : 0});
                 card.querySelector('em').textContent = trend.detail + ' · ' + trend.period;
-                card.querySelector('.metric-card-detail-cue').textContent = index === 0 ? 'View this month’s payment details' : (index === 1 ? 'View this month’s booking breakdown' : 'View all confirmed stays');
+                card.querySelector('.metric-card-detail-cue').textContent = index === 0 ? 'View this month’s payment details' : (index === 1 ? 'View this month’s booking breakdown' : 'View this month’s confirmed bookings');
             }
             const comparison = document.createElement('span');
             comparison.className = 'metric-card-detail-cue';
@@ -277,11 +277,11 @@
         </dialog>
         <dialog class="dashboard-detail-dialog" id="dashboard-confirmed-dialog" aria-labelledby="dashboard-confirmed-title">
             <div class="dashboard-detail-shell">
-                <header class="dashboard-detail-header"><div><p class="admin-kicker">CONFIRMED RESERVATIONS</p><h2 id="dashboard-confirmed-title">Confirmed · {{ $confirmedCount }}</h2><p>Guest, room, and stay dates for every confirmed reservation.</p></div><button class="dashboard-detail-close" type="button" data-dashboard-dialog-close aria-label="Close confirmed reservation details">×</button></header>
+                <header class="dashboard-detail-header"><div><p class="admin-kicker">CONFIRMED RESERVATIONS</p><h2 id="dashboard-confirmed-title">Confirmed this month · {{ $confirmedBookings->count() }}</h2><p>{{ $paymentMonth }} · Bookings created this month and currently confirmed (Philippine time)</p></div><button class="dashboard-detail-close" type="button" data-dashboard-dialog-close aria-label="Close confirmed reservation details">×</button></header>
                 <div class="dashboard-detail-body"><section class="dashboard-detail-section">
                     @if($confirmedBookings->isNotEmpty())<div class="dashboard-detail-table-wrap" role="region" aria-label="Confirmed reservations" tabindex="0"><table class="dashboard-detail-table"><thead><tr><th>Reference</th><th>Guest</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>Stay status</th></tr></thead><tbody>
                         @foreach($confirmedBookings as $confirmedBooking)<tr><td>{{ $confirmedBooking->reference }}</td><td>{{ $confirmedBooking->guest_name ?? $confirmedBooking->user?->name ?? 'Guest' }}</td><td>{{ $confirmedBooking->room?->name ?? 'Room removed' }}</td><td>{{ $confirmedBooking->check_in_at?->format('M j, Y g:i A') ?? $confirmedBooking->check_in?->format('M j, Y') ?? '—' }}</td><td>{{ $confirmedBooking->check_out_at?->format('M j, Y g:i A') ?? $confirmedBooking->check_out?->format('M j, Y') ?? '—' }}</td><td><span class="dashboard-detail-status">{{ $confirmedBooking->checked_out_at ? 'Checked out' : ($confirmedBooking->checked_in_at ? 'Checked in' : 'Upcoming') }}</span></td></tr>@endforeach
-                    </tbody></table></div>@else<p class="dashboard-detail-empty">There are no confirmed reservations.</p>@endif
+                    </tbody></table></div>@else<p class="dashboard-detail-empty">No currently confirmed reservations were created this month.</p>@endif
                 </section></div>
             </div>
         </dialog>

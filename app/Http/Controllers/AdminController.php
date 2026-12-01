@@ -90,6 +90,8 @@ class AdminController extends Controller
         view()->share([
             'monthlyBookingCounts' => $monthlyBookingCounts,
             'monthlyBookingCount' => (int) $monthlyBookingCounts->sum(),
+            'confirmedBookings' => (clone $monthlyBookings)->where('status', 'confirmed')
+                ->with(['user', 'room'])->orderBy('check_in_at')->orderBy('check_in')->get(),
             'monthlyBookingDetails' => $monthlyBookings->with(['user', 'room'])->latest()->orderByDesc('id')->take(8)->get(),
         ]);
         try {
@@ -105,11 +107,6 @@ class AdminController extends Controller
             $rooms = $this->roomsWithDisplayStatus();
             $operationalMetrics = $this->dashboardOperationalMetrics($rooms);
             $availableRoomDetails = $rooms->whereIn('display_status', ['available', 'reserved'])->values();
-            $confirmedBookings = Booking::with(['user', 'room'])
-                ->where('status', 'confirmed')
-                ->orderBy('check_in_at')
-                ->orderBy('check_in')
-                ->get();
             $paymentModalTotals = null;
             $paymentDetails = collect();
             try {
@@ -152,7 +149,6 @@ class AdminController extends Controller
                 'paymentModalTotals' => $paymentModalTotals,
                 'paymentDetails' => $paymentDetails,
                 'availableRoomDetails' => $availableRoomDetails,
-                'confirmedBookings' => $confirmedBookings,
                 'checkedInCount' => $operationalMetrics['checkedInCount'],
                 'checkedOutCount' => $operationalMetrics['checkedOutCount'],
                 'cancelledCount' => Booking::where('status', 'cancelled')->count(),
@@ -198,7 +194,6 @@ class AdminController extends Controller
                 'paymentModalTotals' => null,
                 'paymentDetails' => collect(),
                 'availableRoomDetails' => $fallbackRooms->whereIn('display_status', ['available', 'reserved'])->values(),
-                'confirmedBookings' => Booking::with(['user', 'room'])->where('status', 'confirmed')->orderBy('check_in_at')->orderBy('check_in')->get(),
                 'checkedInCount' => $operationalMetrics['checkedInCount'],
                 'checkedOutCount' => $operationalMetrics['checkedOutCount'],
                 'cancelledCount' => $cancelledCount,
