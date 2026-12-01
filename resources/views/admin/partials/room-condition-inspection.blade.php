@@ -1,6 +1,6 @@
 @php
     $latest = $history->first();
-    $findings = collect($latest ? json_decode($latest->checks, true) : [])->where('status', 'attention')->pluck('label');
+    $findings = collect($latest ? json_decode($latest->checks, true) : [])->whereIn('status', ['attention', 'missing', 'broken']);
     $itemIssues = collect($rows)->filter(fn ($row) => $row->inspected_at && (($row->observed !== null && $row->observed < $row->quantity) || $row->broken > 0))->count();
 @endphp
 <div class="ops-list">
@@ -38,13 +38,36 @@
                     </fieldset>
                 @endforeach
             </div>
+            <div class="room-inspection-extras">
+                <fieldset class="ops-issue-checklist"><legend>Missing or broken items</legend>
+                    @foreach($checks->except($cleaning->keys()->all()) as $key => $label)
+                        <label>{{ $label }}
+                            <select name="issues[{{ $key }}]" aria-label="{{ $label }} issue">
+                                <option value="">No issue marked</option><option value="missing">Missing</option><option value="broken">Broken</option>
+                            </select>
+                        </label>
+                    @endforeach
+                </fieldset>
+                @if(\App\Support\AdminPermissions::allows(auth()->user(), 'inventory'))
+                    <fieldset class="ops-issue-checklist"><legend>Supplies to replenish</legend>
+                        @forelse($suppliesByRoom[$room->id] as $supply)
+                            <label>{{ $supply->name }} <small>({{ $supply->stock }} in stockroom)</small>
+                                <input type="number" name="replenish[{{ $supply->id }}]" min="0" max="{{ min(1000000, $supply->stock) }}" value="0">
+                            </label>
+                        @empty
+                            <p>No stockroom supplies are listed or assigned to this room.</p>
+                        @endforelse
+                    </fieldset>
+                @endif
+            </div>
             <label>Inspection notes<textarea name="notes" maxlength="1000" rows="2"></textarea></label>
             <button type="submit">Save inspection</button>
         </form>
         @if($findings->isNotEmpty())
             <ul>
                 @foreach($findings as $finding)
-                    <li>{{ $finding }} · Needs attention <a class="ops-link" href="{{ route('admin.room-operations', ['kind' => 'repair', 'room_id' => $room->id, 'notes' => $finding]) }}#new-work-order">Create work order</a></li>
+                    <li>{{ $finding['label'] }} · <strong class="missing-log-status">{{ ['attention' => 'Needs attention', 'missing' => 'Missing', 'broken' => 'Broken'][$finding['status']] }}</strong>
+                        <a class="ops-link" href="{{ route('admin.room-operations', ['kind' => 'repair', 'room_id' => $room->id, 'notes' => $finding['label']]) }}#new-work-order">Create work order</a></li>
                 @endforeach
             </ul>
         @endif

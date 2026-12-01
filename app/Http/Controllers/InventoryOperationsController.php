@@ -205,31 +205,87 @@ class InventoryOperationsController extends Controller
         abort_unless($room->is_active, 404);
         $labels = $this->conditionChecks($room);
         $data = $request->validate([
-            'checks' => ['required', 'array:'.implode(',', array_keys($labels))],
-            'checks.*' => 'nullable|in:ok,attention,na',
+            'checks' => ['nullable', 'array:'.implode(',', array_keys($labels))],
+            'checks.*' => 'nullable|in:ok,attention,na,missing,broken',
+            'issues' => ['nullable', 'array:'.implode(',', array_keys($labels))],
+            'issues.*' => 'nullable|in:missing,broken',
+            'replenish' => 'nullable|array|max:100',
+            'replenish.*' => 'required|integer|min:0|max:1000000',
             'check_notes' => ['nullable', 'array:'.implode(',', array_keys($labels))],
             'check_notes.*' => 'nullable|string|max:500',
             'notes' => 'nullable|string|max:1000',
         ]);
-        $checks = array_filter($data['checks']);
+        $checks = array_replace(array_filter($data['checks'] ?? []), array_filter($data['issues'] ?? []));
+        $replenish = array_filter($data['replenish'] ?? [], fn ($quantity) => (int) $quantity > 0);
+        abort_if($replenish && !\App\Support\AdminPermissions::allows($request->user(), 'inventory'), 403);
+        foreach (array_keys($replenish) as $id) {
+            if (!is_int($id) || $id < 1) {
+                throw ValidationException::withMessages(['replenish' => 'Choose a valid stockroom item.']);
+            }
+        }
         foreach (array_filter($data['check_notes'] ?? []) as $key => $note) {
             if (!isset($checks[$key])) {
                 throw ValidationException::withMessages(['checks' => 'Select a status for '.$labels[$key].' before saving its note.']);
             }
         }
-        if ($checks === []) {
+        if ($checks === [] && $replenish === []) {
             throw ValidationException::withMessages(['checks' => 'Mark at least one condition before saving.']);
         }
-        DB::table('room_condition_inspections')->insert([
+        DB::transaction(function () use ($request, $room, $checks, $labels, $data, $replenish) {
+            $replenished = [];
+            if ($replenish) {
+                Room::whereKey($room->id)->lockForUpdate()->firstOrFail();
+                $allowed = $this->conditionSupplies($room, DB::table('inventory_items')->where('category', 'amenities')->get(),
+                    $this->inspectionRows([$room->id]))->keyBy('id');
+                $stockRows = DB::table('inventory_items')->whereIn('id', array_keys($replenish))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+                foreach ($replenish as $id => $quantity) {
+                    $stock = $stockRows->get($id);
+                    if (!$allowed->has($id) || !$stock) {
+                        throw ValidationException::withMessages(['replenish' => 'Choose supplies listed or assigned to this room.']);
+                    }
+                    $reserved = DB::table('booking_supplies')->where('inventory_item_id', $id)->whereNull('deducted')->sum('quantity');
+                    $key = ['room_id' => $room->id, 'inventory_item_id' => $id];
+                    $assignment = DB::table('room_inventory')->where($key)->lockForUpdate()->first();
+                    $newQuantity = ($assignment->quantity ?? 0) + (int) $quantity;
+                    if ($stock->stock - $reserved < $quantity || $newQuantity > 1000000) {
+                        throw ValidationException::withMessages(['replenish' => 'Cannot transfer the requested quantity of '.$stock->name.'.']);
+                    }
+                    DB::table('inventory_items')->where('id', $id)->decrement('stock', (int) $quantity, ['updated_at' => now()]);
+                    $update = ['quantity' => $newQuantity];
+                    if ($assignment && $assignment->observed !== null) {
+                        $update['observed'] = $assignment->observed + (int) $quantity;
+                    }
+                    DB::table('room_inventory')->updateOrInsert($key, $update);
+                    $this->movement($request, (int) $id, $room->id, -(int) $quantity, 'Moved to room: inspection replenishment');
+                    $replenished[] = $stock->name.' × '.(int) $quantity;
+                }
+            }
+            DB::table('room_condition_inspections')->insert([
             'room_id' => $room->id, 'user_id' => $request->user()->id,
             'checks' => json_encode(array_map(fn ($key) => [
                 'label' => $labels[$key], 'status' => $checks[$key],
                 'notes' => $data['check_notes'][$key] ?? null,
             ], array_keys($checks)), JSON_THROW_ON_ERROR),
-            'notes' => $data['notes'] ?? null, 'created_at' => now(),
-        ]);
+            'notes' => implode("\n", array_filter([$data['notes'] ?? null, $replenished ? 'Replenished: '.implode(', ', $replenished) : null])) ?: null,
+            'created_at' => now(),
+            ]);
+        });
 
         return back()->with('success', 'Room inspection saved.');
+    }
+
+    private function conditionSupplies(Room $room, $catalog, $assignments)
+    {
+        $normalize = fn ($name) => match ($name = mb_strtolower(trim($name))) {
+            'towels' => 'towel', 'hygiene kits' => 'hygiene kit',
+            'bottled water', 'free mineral water' => 'bottled mineral water',
+            default => $name,
+        };
+        $listed = array_map($normalize, $room->listingInclusions());
+        $assigned = collect($assignments)->pluck('inventory_item_id')->all();
+
+        return $catalog->filter(fn ($item) => in_array($normalize($item->name), $listed, true)
+            || in_array($item->id, $assigned));
     }
 
     private function inspectionRows(array $roomIds)
@@ -368,11 +424,15 @@ class InventoryOperationsController extends Controller
                 ->selectRaw('ROW_NUMBER() OVER (PARTITION BY inspections.room_id ORDER BY inspections.id DESC) as room_rank');
             $conditionHistory = DB::query()->fromSub($history, 'recent')->where('room_rank', '<=', 5)
                 ->orderBy('room_rank')->get()->groupBy('room_id');
+            $rowsByRoom = $this->inspectionRows($rooms->pluck('id')->all())->groupBy('room_id');
+            $supplyCatalog = \App\Support\AdminPermissions::allows($request->user(), 'inventory')
+                ? DB::table('inventory_items')->where('category', 'amenities')->orderBy('name')->get() : collect();
             return view('admin.inventory-operations', ['section' => 'checklists', 'rooms' => $rooms,
                 'room' => $room,
                 'conditionHistory' => $conditionHistory,
                 'conditionLabels' => $rooms->mapWithKeys(fn ($room) => [$room->id => $this->conditionChecks($room)]),
-                'rowsByRoom' => $this->inspectionRows($rooms->pluck('id')->all())->groupBy('room_id'),
+                'rowsByRoom' => $rowsByRoom,
+                'suppliesByRoom' => $rooms->mapWithKeys(fn ($room) => [$room->id => $this->conditionSupplies($room, $supplyCatalog, $rowsByRoom->get($room->id, []))]),
                 'stockChoices' => \App\Support\AdminPermissions::allows($request->user(), 'inventory')
                     ? DB::table('inventory_items')->where('stock', '>', 0)->orderBy('name')->get(['id', 'name', 'stock'])
                     : collect()]);

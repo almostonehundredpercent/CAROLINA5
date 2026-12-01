@@ -8,16 +8,22 @@ test('staff can inspect an unstocked room and see the saved condition history', 
     $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
     $room = Room::create(['name' => 'Condition test room', 'slug' => 'condition-test-room',
         'room_type' => 'Fan room', 'description' => 'Test', 'beds' => 1, 'guests' => 2,
-        'price_per_night' => 450, 'is_active' => true, 'amenities' => ['Electric fan']]);
+        'price_per_night' => 450, 'is_active' => true, 'amenities' => ['Electric fan', 'Towel']]);
+    $towel = DB::table('inventory_items')->where('name', 'Towel')->value('id');
+    DB::table('inventory_items')->where('id', $towel)->update(['stock' => 5]);
     $page = route('admin.room-operations', ['view' => 'checklists', 'room_id' => $room->id]);
     $this->get($page)->assertOk()->assertSee('Room condition checks')->assertSee('Electric fan')
-        ->assertSee('No items assigned yet')->assertSee('ops-detail-table', false)
+        ->assertSee('No items assigned yet')->assertSee('Supplies to replenish')->assertSee('ops-detail-table', false)
         ->assertSee('name="check_notes[door_lock]"', false)
         ->assertDontSee('<select name="checks[door_lock]"', false);
     $this->from($page)->post(url("/admin/rooms/{$room->id}/checklist/condition"), [
-        'checks' => ['door_lock' => 'attention'], 'check_notes' => ['door_lock' => 'Latch sticks'],
+        'issues' => ['door_lock' => 'missing'], 'check_notes' => ['door_lock' => 'Latch missing'],
+        'replenish' => [$towel => 2],
     ])->assertRedirect()->assertSessionHasNoErrors();
-    $this->get($page)->assertOk()->assertSee('Latch sticks')->assertSee('1 condition issue');
+    $this->get($page)->assertOk()->assertSee('Latch missing')->assertSee('1 condition issue')
+        ->assertSee('class="missing-log-status">Missing</strong>', false);
+    $this->assertDatabaseHas('room_inventory', ['room_id' => $room->id, 'inventory_item_id' => $towel, 'quantity' => 2]);
+    $this->assertDatabaseHas('inventory_items', ['id' => $towel, 'stock' => 3]);
 });
 
 test('room checklist picker renders each active room and only opens the selected one', function () {
