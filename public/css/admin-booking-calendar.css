@@ -257,6 +257,10 @@ html.dark-mode .booking-calendar-page .booking-calendar-counts .summary-canceled
 }
 .booking-calendar-page .booking-calendar-views { padding: 0; gap: 5px; border: 0; background: transparent; }
 .booking-calendar-toolbar > .booking-calendar-views { grid-column: 1; grid-row: 2; justify-self: start; margin-inline-start: 8px; }
+.booking-calendar-toolbar > .booking-calendar-room-filter { grid-column: 1; grid-row: 2; justify-self: end; }
+@media (max-width: 700px) {
+    .booking-calendar-toolbar > .booking-calendar-room-filter { grid-row: 3; width: 100%; }
+}
 .booking-calendar-page .booking-calendar-views a { min-height: 28px; padding: 4px 10px; font-size: .75rem; background: var(--cal-soft); }
 .booking-calendar-page .booking-calendar-views a.active { background: var(--cal-accent); color: #fff; }
 html.dark-mode .booking-calendar-page .booking-calendar-views a.active { color: #21102f; }
