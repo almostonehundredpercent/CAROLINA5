@@ -137,6 +137,7 @@
                         <a class="frontdesk-priority-row" href="#shift-arrivals"><span>Arrivals awaiting check-in</span><strong>{{ $arrivals->count() }}</strong></a>
                         <a class="frontdesk-priority-row" href="#shift-departures"><span>Departures due today</span><strong>{{ $departures->count() }}</strong></a>
                         <a class="frontdesk-priority-row" href="#shift-operations"><span>Room operations today</span><strong>{{ $roomOperationBlocks->count() }}</strong></a>
+                        <button class="frontdesk-priority-row frontdesk-guest-issue-row" type="button" data-guest-issues-open aria-haspopup="dialog" aria-controls="frontdesk-guest-issues-dialog"><span>Guest issues waiting</span><strong data-guest-issue-open-count>{{ $guestIssueUnreadCount }}</strong></button>
                     </div>
                     @if($pastPendingBookings->isNotEmpty())<p><strong>{{ $pastPendingBookings->count() }}</strong> past booking{{ $pastPendingBookings->count() === 1 ? '' : 's' }} still marked pending</p>@endif
                     @if($cancellationRequests->isNotEmpty())<p><strong>{{ $cancellationRequests->count() }}</strong> cancellation request{{ $cancellationRequests->count() === 1 ? '' : 's' }} from the previous approval workflow</p>@endif
@@ -157,7 +158,7 @@
                     <button class="frontdesk-text-link frontdesk-rooms-open" type="button" data-frontdesk-rooms-open aria-haspopup="dialog" aria-controls="frontdesk-rooms-dialog">View all rooms <span aria-hidden="true">→</span></button>
                 </section>
                 @if($canSeeDecisionSupport)
-                    <section class="frontdesk-feature today-attention-activity" aria-label="Recent activity">
+                    <section class="frontdesk-feature today-attention-activity" aria-label="Recent activity" data-frontdesk-recent-activity>
                         <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">◷</span><h2>Recent activity</h2></div>
                         @forelse($recentActivity as $activity)
                             <div class="frontdesk-activity-row"><span class="frontdesk-activity-dot" aria-hidden="true"></span><div><strong>{{ $activity->description ?: str_replace('_', ' ', ucfirst($activity->event)) }}</strong><small>{{ $activity->created_at?->diffForHumans() }}</small></div></div>
@@ -188,6 +189,31 @@
                 </dialog>
             @endif
         </section>
+
+        <div hidden data-guest-issue-center data-summary-url="{{ route('admin.today.guest-issues.summary') }}" data-index-url="{{ route('admin.today.guest-issues.index') }}" data-initial-latest-id="{{ $latestGuestIssueMessageId }}"></div>
+        <dialog class="dashboard-detail-dialog frontdesk-guest-issues-dialog" id="frontdesk-guest-issues-dialog" aria-labelledby="frontdesk-guest-issues-title">
+            <div class="dashboard-detail-shell">
+                <header class="dashboard-detail-header">
+                    <div><p class="admin-kicker">ACTIVE-STAY GUEST MESSAGES</p><h2 id="frontdesk-guest-issues-title">Guest help chats</h2><p>Messages are linked to the guest’s active stay and room.</p></div>
+                    <button class="dashboard-detail-close" type="button" data-guest-issues-close aria-label="Close guest help chats">×</button>
+                </header>
+                <div class="frontdesk-guest-issues-layout">
+                    <nav class="frontdesk-guest-issue-list" data-guest-issue-thread-list aria-label="Open guest chats"></nav>
+                    <section class="frontdesk-guest-issue-conversation" aria-label="Selected guest chat">
+                        <div class="frontdesk-guest-issue-conversation-head"><div><h3 data-guest-issue-thread-title>Select a guest chat</h3><small data-guest-issue-thread-meta></small></div><button class="frontdesk-guest-issue-close" type="button" data-guest-issue-close-thread hidden>Close chat</button></div>
+                        <p class="frontdesk-guest-issue-suggestion" data-guest-issue-suggestion hidden></p>
+                        <div class="frontdesk-guest-issue-messages" data-guest-issue-messages aria-live="polite" aria-relevant="additions text"><p class="frontdesk-empty">Choose a guest chat to review its messages.</p></div>
+                        <form class="frontdesk-guest-issue-reply" data-guest-issue-reply hidden>
+                            @csrf
+                            <label class="sr-only" for="frontdesk-guest-issue-reply-message">Reply to the guest</label>
+                            <textarea id="frontdesk-guest-issue-reply-message" name="message" rows="2" maxlength="1500" placeholder="Reply to the guest…" required></textarea>
+                            <button class="frontdesk-carol-button is-primary" type="submit">Send reply</button>
+                        </form>
+                    </section>
+                </div>
+            </div>
+        </dialog>
+        <button class="frontdesk-guest-issue-toast" type="button" data-guest-issue-toast hidden aria-live="polite"></button>
 
         @if($pendingRequests || $pastPendingBookings->isNotEmpty() || $cancellationRequests->isNotEmpty() || $earlyCheckoutRequests->isNotEmpty())
             <dialog class="dashboard-detail-dialog" id="frontdesk-request-dialog" aria-labelledby="frontdesk-request-dialog-title">
@@ -558,6 +584,7 @@
 <script src="{{ asset('js/frontdesk-metric-dialog.js') }}?v={{ filemtime(public_path('js/frontdesk-metric-dialog.js')) }}" defer></script>
 <script src="{{ asset('js/frontdesk-booking-dialog.js') }}?v={{ filemtime(public_path('js/frontdesk-booking-dialog.js')) }}" defer></script>
 <script src="{{ asset('js/frontdesk-rooms-dialog.js') }}?v={{ filemtime(public_path('js/frontdesk-rooms-dialog.js')) }}" defer></script>
+<script src="{{ asset('js/frontdesk-guest-issues.js') }}?v={{ filemtime(public_path('js/frontdesk-guest-issues.js')) }}" defer></script>
 <script>
     (() => {
         const trigger = document.querySelector('[data-frontdesk-request-dialog-open]');

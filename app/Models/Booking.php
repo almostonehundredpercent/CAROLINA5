@@ -47,6 +47,11 @@ class Booking extends Model
         return $this->hasMany(ActivityLog::class);
     }
 
+    public function guestIssueThread()
+    {
+        return $this->hasOne(GuestIssueThread::class);
+    }
+
     public function review()
     {
         return $this->hasOne(Review::class);

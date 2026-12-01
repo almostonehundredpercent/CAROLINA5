@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
 use App\Models\Booking;
+use App\Models\GuestIssueThread;
 use App\Models\Room;
 use App\Support\FinancialSummary;
 use Illuminate\Http\Request;
@@ -30,8 +31,19 @@ class StayController extends Controller
         $notices = DB::table('stay_notices')->where('active', true)
             ->where('starts_at', '<=', now())->where('ends_at', '>', now())
             ->where(fn ($q) => $q->whereNull('room_id')->orWhere('room_id', $booking->room_id))->latest('updated_at')->get();
+        $guestIssueChatEnabled = $booking->checked_in_at !== null && $booking->checked_out_at === null;
+        $guestIssueThread = $guestIssueChatEnabled
+            ? GuestIssueThread::with(['messages' => fn ($query) => $query->orderByDesc('id')->limit(100)])->where('booking_id', $booking->id)->first()
+            : null;
+        $guestIssueMessages = $guestIssueThread?->messages?->sortBy('id')->values() ?? collect();
+        $guestIssueSendUrl = $guestIssueChatEnabled
+            ? URL::temporarySignedRoute('stay.issue-messages.store', now()->addDays(7), ['booking' => $booking->id])
+            : null;
+        $guestIssuePollUrl = $guestIssueChatEnabled
+            ? URL::temporarySignedRoute('stay.issue-messages.index', now()->addDays(7), ['booking' => $booking->id])
+            : null;
 
-        return response()->view('bookings.stay', compact('booking', 'notices', 'financial'))
+        return response()->view('bookings.stay', compact('booking', 'notices', 'financial', 'guestIssueChatEnabled', 'guestIssueThread', 'guestIssueMessages', 'guestIssueSendUrl', 'guestIssuePollUrl'))
             ->header('Cache-Control', 'private, no-store')->header('Referrer-Policy', 'no-referrer')->header('X-Robots-Tag', 'noindex, nofollow');
     }
 

@@ -1,0 +1,260 @@
+(() => {
+    const config = document.querySelector('[data-guest-issue-center]');
+    const dialog = document.getElementById('frontdesk-guest-issues-dialog');
+    if (!config || !dialog || typeof dialog.showModal !== 'function') return;
+
+    const list = dialog.querySelector('[data-guest-issue-thread-list]');
+    const title = dialog.querySelector('[data-guest-issue-thread-title]');
+    const meta = dialog.querySelector('[data-guest-issue-thread-meta]');
+    const suggestion = dialog.querySelector('[data-guest-issue-suggestion]');
+    const messages = dialog.querySelector('[data-guest-issue-messages]');
+    const replyForm = dialog.querySelector('[data-guest-issue-reply]');
+    const closeThread = dialog.querySelector('[data-guest-issue-close-thread]');
+    const count = document.querySelector('[data-guest-issue-open-count]');
+    const toast = document.querySelector('[data-guest-issue-toast]');
+    const openButtons = document.querySelectorAll('[data-guest-issues-open]');
+    const csrf = dialog.querySelector('input[name="_token"]')?.value || '';
+    let threads = [];
+    let selectedId = null;
+    let latestId = Number(config.dataset.initialLatestId || 0);
+    let polling = false;
+    let lastTrigger = null;
+
+    const updateOpenCount = (value) => {
+        if (count && Number.isFinite(Number(value))) count.textContent = String(value);
+    };
+
+    const request = async (url, options = {}) => {
+        const response = await fetch(url, {
+            credentials: 'same-origin',
+            cache: 'no-store',
+            headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf, ...(options.headers || {}) },
+            ...options,
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.message || 'The guest chat could not be loaded.');
+        return data;
+    };
+
+    const selectedThread = () => threads.find(thread => Number(thread.id) === Number(selectedId));
+
+    const renderList = () => {
+        list.replaceChildren();
+        if (!threads.length) {
+            const empty = document.createElement('p');
+            empty.className = 'frontdesk-empty';
+            empty.textContent = 'There are no open guest chats.';
+            list.append(empty);
+            return;
+        }
+        threads.forEach(thread => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = `frontdesk-guest-issue-thread-choice${Number(thread.id) === Number(selectedId) ? ' is-selected' : ''}`;
+            const room = document.createElement('strong');
+            room.textContent = `${thread.room} · ${thread.guest}`;
+            const last = (thread.messages || []).at(-1);
+            const excerpt = document.createElement('span');
+            excerpt.textContent = last?.message || 'New guest chat';
+            button.append(room, excerpt);
+            if (thread.unread_count > 0) {
+                const badge = document.createElement('b');
+                badge.className = 'frontdesk-guest-issue-unread';
+                badge.textContent = String(thread.unread_count);
+                button.append(badge);
+            }
+            button.addEventListener('click', () => selectThread(thread.id));
+            list.append(button);
+        });
+    };
+
+    const renderMessages = (thread) => {
+        messages.replaceChildren();
+        (thread?.messages || []).forEach(message => {
+            const item = document.createElement('article');
+            item.className = `frontdesk-guest-issue-message ${message.sender_type === 'guest' ? 'is-guest' : 'is-staff'}`;
+            const sender = document.createElement('small');
+            sender.textContent = message.sender_type === 'guest' ? thread.guest : (message.sender || 'Front desk');
+            const body = document.createElement('p');
+            body.textContent = message.message || '';
+            const time = document.createElement('time');
+            time.textContent = message.created_at || '';
+            item.append(sender, body, time);
+            messages.append(item);
+        });
+        messages.scrollTop = messages.scrollHeight;
+    };
+
+    const selectThread = async (id) => {
+        selectedId = Number(id);
+        const thread = selectedThread();
+        if (!thread) return;
+        title.textContent = `Guest issue · ${thread.room}`;
+        meta.textContent = `${thread.guest}${thread.reference ? ` · ${thread.reference}` : ''}`;
+        suggestion.textContent = `CAROL suggests: ${thread.suggestion}`;
+        suggestion.hidden = false;
+        replyForm.hidden = false;
+        closeThread.hidden = false;
+        renderMessages(thread);
+        renderList();
+        try {
+            const data = await request(`${config.dataset.indexUrl}/${thread.id}/read`, { method: 'POST' });
+            thread.unread_count = 0;
+            updateOpenCount(data.unread_count ?? 0);
+            renderList();
+        } catch (_) {
+            // Keep the conversation visible; the next poll will update unread counts.
+        }
+        replyForm.querySelector('textarea')?.focus({ preventScroll: true });
+    };
+
+    const loadThreads = async (targetId = null) => {
+        list.innerHTML = '<p class="frontdesk-empty">Loading guest chats…</p>';
+        try {
+            const data = await request(config.dataset.indexUrl);
+            threads = data.threads || [];
+            updateOpenCount(data.unread_count ?? 0);
+            if (!threads.some(thread => Number(thread.id) === Number(selectedId))) selectedId = null;
+            renderList();
+            const chosen = targetId ?? selectedId ?? threads[0]?.id;
+            if (chosen && threads.some(thread => Number(thread.id) === Number(chosen))) await selectThread(chosen);
+            else {
+                selectedId = null;
+                title.textContent = 'Select a guest chat';
+                meta.textContent = '';
+                suggestion.hidden = true;
+                messages.innerHTML = '<p class="frontdesk-empty">Choose a guest chat to review its messages.</p>';
+                replyForm.hidden = true;
+                closeThread.hidden = true;
+            }
+        } catch (error) {
+            list.innerHTML = '';
+            const failure = document.createElement('p');
+            failure.className = 'frontdesk-empty';
+            failure.textContent = error.message;
+            list.append(failure);
+        }
+    };
+
+    const openDialog = async (threadId = null, trigger = null) => {
+        lastTrigger = trigger || document.querySelector('[data-guest-issues-open]');
+        if (!dialog.open) dialog.showModal();
+        await loadThreads(threadId);
+    };
+
+    openButtons.forEach(button => button.addEventListener('click', () => openDialog(null, button)));
+    dialog.querySelector('[data-guest-issues-close]')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', () => lastTrigger?.focus({ preventScroll: true }));
+
+    replyForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        const thread = selectedThread();
+        const field = replyForm.querySelector('textarea[name="message"]');
+        const submit = replyForm.querySelector('button[type="submit"]');
+        if (!thread || !field?.value.trim() || !submit) return;
+        submit.disabled = true;
+        try {
+            const data = await request(`${config.dataset.indexUrl}/${thread.id}/messages`, { method: 'POST', body: new FormData(replyForm) });
+            thread.messages.push(data.message);
+            thread.unread_count = 0;
+            field.value = '';
+            updateOpenCount(data.unread_count ?? 0);
+            renderMessages(thread);
+            renderList();
+        } catch (error) {
+            window.alert(error.message);
+        } finally {
+            submit.disabled = false;
+        }
+    });
+
+    closeThread.addEventListener('click', async () => {
+        const thread = selectedThread();
+        if (!thread) return;
+        closeThread.disabled = true;
+        try {
+            const data = await request(`${config.dataset.indexUrl}/${thread.id}/close`, { method: 'POST', body: new FormData(replyForm) });
+            threads = threads.filter(item => Number(item.id) !== Number(thread.id));
+            selectedId = null;
+            updateOpenCount(data.unread_count ?? 0);
+            renderList();
+            await loadThreads();
+        } catch (error) {
+            window.alert(error.message);
+        } finally {
+            closeThread.disabled = false;
+        }
+    });
+
+    const addRecentActivity = (latest) => {
+        const section = document.querySelector('[data-frontdesk-recent-activity]');
+        if (!section) return;
+        const old = section.querySelector('[data-live-guest-issue-activity]');
+        old?.remove();
+        const row = document.createElement('div');
+        row.className = 'frontdesk-activity-row';
+        row.dataset.liveGuestIssueActivity = '';
+        const dot = document.createElement('span');
+        dot.className = 'frontdesk-activity-dot';
+        dot.setAttribute('aria-hidden', 'true');
+        const content = document.createElement('div');
+        const strong = document.createElement('strong');
+        strong.textContent = `Guest report · ${latest.room}`;
+        const small = document.createElement('small');
+        small.textContent = latest.message;
+        content.append(strong, small);
+        row.append(dot, content);
+        section.insertBefore(row, section.children[1] || null);
+    };
+
+    const showToast = latest => {
+        if (!toast || !latest) return;
+        toast.textContent = `New guest issue · ${latest.room} · ${latest.guest}. Open report`;
+        toast.dataset.threadId = String(latest.thread_id);
+        toast.hidden = false;
+        addRecentActivity(latest);
+    };
+
+    toast?.addEventListener('click', () => {
+        const threadId = Number(toast.dataset.threadId);
+        toast.hidden = true;
+        openDialog(threadId, document.querySelector('[data-guest-issues-open]'));
+    });
+
+    const poll = async () => {
+        if (polling) return;
+        polling = true;
+        try {
+            const data = await request(config.dataset.summaryUrl);
+            updateOpenCount(data.unread_count ?? 0);
+            const currentLatestId = Number(data.latest?.id || 0);
+            if (currentLatestId > latestId) showToast(data.latest);
+            latestId = Math.max(latestId, currentLatestId);
+            if (dialog.open && selectedId) {
+                const refreshed = await request(config.dataset.indexUrl);
+                threads = refreshed.threads || [];
+                updateOpenCount(refreshed.unread_count ?? data.unread_count ?? 0);
+                if (!threads.some(thread => Number(thread.id) === Number(selectedId))) {
+                    selectedId = null;
+                    await loadThreads();
+                } else {
+                    renderList();
+                    renderMessages(selectedThread());
+                    if (selectedThread().unread_count > 0) {
+                        const read = await request(`${config.dataset.indexUrl}/${selectedId}/read`, { method: 'POST' });
+                        selectedThread().unread_count = 0;
+                        updateOpenCount(read.unread_count ?? 0);
+                        renderList();
+                    }
+                }
+            }
+        } catch (_) {
+            // Retry on the next interval while the Today page remains open.
+        } finally {
+            polling = false;
+        }
+    };
+
+    window.setInterval(poll, 12000);
+})();

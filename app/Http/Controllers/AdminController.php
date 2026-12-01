@@ -9,6 +9,8 @@ use App\Models\ActivityLog;
 use App\Models\Booking;
 use App\Models\BookingTimeAdjustment;
 use App\Models\GuestNote;
+use App\Models\GuestIssueMessage;
+use App\Models\GuestIssueThread;
 use App\Models\GuestRestriction;
 use App\Models\Payment;
 use App\Models\Review;
@@ -868,6 +870,8 @@ class AdminController extends Controller
         $isCurrentStay = fn (Booking $booking) => ($booking->check_out_at ?? $booking->check_out?->copy()->endOfDay())?->gt($propertyNow) ?? false;
         $pendingBookingRequests = $pendingBookingRecords->filter($isCurrentStay)->values();
         $pastPendingBookings = $pendingBookingRecords->reject($isCurrentStay)->values();
+        $guestIssueUnreadCount = GuestIssueThread::where('status', 'open')->whereHas('messages', fn ($query) => $query->where('sender_type', 'guest')->whereNull('read_by_staff_at'))->count();
+        $latestGuestIssueMessageId = (int) (GuestIssueMessage::where('sender_type', 'guest')->max('id') ?? 0);
 
         return view('admin.frontdesk', [
             'arrivals' => Booking::with(['user', 'room', 'payments'])->where('status', 'confirmed')->whereDate('check_in', $today)->whereNull('checked_in_at')->get(),
@@ -883,6 +887,8 @@ class AdminController extends Controller
             'pendingRequests' => $pendingBookingRequests->count(),
             'pendingBookingRequests' => $pendingBookingRequests,
             'pastPendingBookings' => $pastPendingBookings,
+            'guestIssueUnreadCount' => $guestIssueUnreadCount,
+            'latestGuestIssueMessageId' => $latestGuestIssueMessageId,
             'recentActivity' => $canSeeDecisionSupport ? ActivityLog::latest()->take(3)->get() : collect(),
             'todayPaymentsLabel' => $canSeeDecisionSupport ? $this->todayPaymentsLabel() : null,
             'carolSignals' => $canSeeDecisionSupport

@@ -235,6 +235,43 @@ a.frontdesk-priority-row:hover span { text-decoration: underline; text-underline
 a.frontdesk-priority-row:focus-visible { outline: 2px solid #c97900; outline-offset: 2px; }
 .frontdesk-priority-row strong { font-size: 1rem; font-variant-numeric: tabular-nums; color: #914507; }
 html.dark-mode .frontdesk-priority-row strong { color: #ffc16b; }
+.frontdesk-priority-list button.frontdesk-priority-row{width:100%;border:0;border-bottom:1px solid var(--frontdesk-border);background:transparent;text-align:left;font:inherit;cursor:pointer}
+.frontdesk-priority-list button.frontdesk-priority-row:hover span{text-decoration:underline;text-underline-offset:3px}
+.frontdesk-priority-list button.frontdesk-priority-row:focus-visible{outline:2px solid #c97900;outline-offset:2px}
+.frontdesk-priority-list button.frontdesk-guest-issue-row strong{background:#ffecd8;color:#934900}
+.frontdesk-guest-issues-dialog{width:min(920px,calc(100vw - 32px));max-width:920px;max-height:min(760px,calc(100vh - 32px));padding:0;border:1px solid var(--frontdesk-border);border-radius:16px;background:var(--frontdesk-surface);color:var(--frontdesk-ink);box-shadow:0 24px 70px rgba(31,20,13,.32)}
+.frontdesk-guest-issues-dialog::backdrop{background:rgba(36,24,16,.48);backdrop-filter:blur(2px)}
+.frontdesk-guest-issues-dialog .dashboard-detail-shell{padding:22px}
+.frontdesk-guest-issues-layout{display:grid;grid-template-columns:minmax(210px,.72fr) minmax(0,1.5fr);gap:16px;min-height:390px}
+.frontdesk-guest-issue-list{display:flex;flex-direction:column;gap:8px;max-height:56vh;overflow:auto;padding-right:3px}
+.frontdesk-guest-issue-thread-choice{display:grid;gap:5px;width:100%;padding:11px 12px;border:1px solid var(--frontdesk-border);border-radius:10px;background:var(--frontdesk-surface);color:var(--frontdesk-ink);text-align:left;cursor:pointer}
+.frontdesk-guest-issue-thread-choice.is-selected{border-color:#ce8b4d;background:var(--frontdesk-soft)}
+.frontdesk-guest-issue-thread-choice strong{font-size:.82rem;line-height:1.35}.frontdesk-guest-issue-thread-choice span{display:-webkit-box;overflow:hidden;color:var(--frontdesk-muted);font-size:.73rem;line-height:1.4;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.frontdesk-guest-issue-unread{justify-self:start;padding:2px 7px;border-radius:99px;background:#ffecd8;color:#934900;font-size:.68rem}
+.frontdesk-guest-issue-conversation{display:grid;grid-template-rows:auto auto minmax(160px,1fr) auto;min-width:0;overflow:hidden;border:1px solid var(--frontdesk-border);border-radius:12px;background:var(--frontdesk-surface)}
+.frontdesk-guest-issue-conversation-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;border-bottom:1px solid var(--frontdesk-border)}
+.frontdesk-guest-issue-conversation-head h3{margin:0;font-size:1rem}.frontdesk-guest-issue-conversation-head small{display:block;margin-top:4px;color:var(--frontdesk-muted);font-size:.74rem}
+.frontdesk-guest-issue-close{padding:7px 10px;border:1px solid var(--frontdesk-border);border-radius:8px;background:transparent;color:var(--frontdesk-ink);font:inherit;font-size:.72rem;font-weight:700;cursor:pointer}
+.frontdesk-guest-issue-suggestion{margin:10px 12px 0;padding:10px 12px;border:1px solid #efc794;border-radius:9px;background:#fff7ec;color:#5e3b1f;font-size:.78rem;line-height:1.45}
+.frontdesk-guest-issue-messages{display:flex;flex-direction:column;gap:9px;min-height:170px;max-height:44vh;overflow:auto;padding:14px}
+.frontdesk-guest-issue-message{max-width:88%;padding:9px 11px;border:1px solid var(--frontdesk-border);border-radius:12px;background:var(--frontdesk-surface)}
+.frontdesk-guest-issue-message.is-guest{align-self:flex-start;background:var(--frontdesk-soft)}.frontdesk-guest-issue-message.is-staff{align-self:flex-end;border-color:#efc794;background:#fff7ec}
+.frontdesk-guest-issue-message small{display:block;margin-bottom:4px;color:var(--frontdesk-muted);font-size:.68rem;font-weight:750}.frontdesk-guest-issue-message p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.82rem;line-height:1.45}.frontdesk-guest-issue-message time{display:block;margin-top:5px;color:var(--frontdesk-muted);font-size:.65rem;text-align:right}
+.frontdesk-guest-issue-reply{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px;padding:11px;border-top:1px solid var(--frontdesk-border)}.frontdesk-guest-issue-reply textarea{min-height:42px;max-height:120px;resize:vertical;padding:10px;border:1px solid var(--frontdesk-border);border-radius:9px;background:var(--frontdesk-surface);color:var(--frontdesk-ink);font:inherit;font-size:.8rem}
+.frontdesk-guest-issue-toast{position:fixed;right:22px;top:22px;z-index:160;max-width:min(420px,calc(100vw - 32px));padding:14px 17px;border:1px solid #cf8e4d;border-radius:12px;background:#fff8ef;color:#3b2616;box-shadow:0 12px 32px rgba(36,24,16,.22);font:inherit;font-size:.84rem;font-weight:750;text-align:left;cursor:pointer}
+.frontdesk-guest-issue-toast[hidden]{display:none}
+html.dark-mode .frontdesk-guest-issues-dialog{border-color:#554134;background:#28221e;color:#f6eee6}
+html.dark-mode .frontdesk-guest-issue-thread-choice{border-color:#554134;background:#28221e;color:#f6eee6}
+html.dark-mode .frontdesk-guest-issue-thread-choice.is-selected{background:#493023}
+html.dark-mode .frontdesk-guest-issue-thread-choice span,html.dark-mode .frontdesk-guest-issue-thread-choice small,html.dark-mode .frontdesk-guest-issue-conversation-head small{color:#d2c1b2}
+html.dark-mode .frontdesk-guest-issue-conversation,html.dark-mode .frontdesk-guest-issue-close{border-color:#554134;background:#28221e;color:#f6eee6}
+html.dark-mode .frontdesk-guest-issue-conversation-head,html.dark-mode .frontdesk-guest-issue-reply{border-color:#554134}
+html.dark-mode .frontdesk-guest-issue-message{border-color:#554134;background:#332a24}
+html.dark-mode .frontdesk-guest-issue-message.is-guest{background:#3a3029}
+html.dark-mode .frontdesk-guest-issue-message.is-staff,html.dark-mode .frontdesk-guest-issue-suggestion{border-color:#79512e;background:#453021;color:#ffe2c1}
+html.dark-mode .frontdesk-guest-issue-reply textarea{border-color:#675344;background:#211c19;color:#f6eee6}
+html.dark-mode .frontdesk-guest-issue-toast{border-color:#79512e;background:#33291f;color:#ffe8ce}
+@media(max-width:700px){.frontdesk-guest-issues-layout{grid-template-columns:1fr;min-height:0}.frontdesk-guest-issue-list{max-height:25vh}.frontdesk-guest-issue-messages{max-height:33vh}.frontdesk-guest-issues-dialog .dashboard-detail-shell{padding:15px}.frontdesk-guest-issue-reply{grid-template-columns:1fr}.frontdesk-guest-issue-reply button{justify-self:end}}
 .frontdesk-page :is(#shift-arrivals, #shift-in-house, #shift-departures, #shift-operations) { scroll-margin-top: 85px; }
 .shift-jump { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
 .shift-jump a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 11px; border: 1px solid var(--frontdesk-border); border-radius: 8px; background: var(--frontdesk-surface); color: var(--frontdesk-ink); text-decoration: none; font-weight: 650; }

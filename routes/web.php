@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\GuestIssueController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DecisionSupportController;
 use App\Http\Controllers\PayMongoWebhookController;
@@ -69,6 +70,8 @@ Route::get('/booking-lookup', [BookingController::class, 'lookupForm'])->name('b
 Route::get('/booking-lookup/{booking}', [BookingController::class, 'lookupResult'])->name('bookings.lookup.show');
 Route::get('/stay/{booking}', [StayController::class, 'show'])->middleware(['signed', 'throttle:60,1'])->name('stay.show');
 Route::post('/stay/{booking}/arrival', [StayController::class, 'arrival'])->middleware(['signed', 'throttle:10,1'])->name('stay.arrival');
+Route::get('/stay/{booking}/help/messages', [GuestIssueController::class, 'guestMessages'])->middleware(['signed', 'throttle:120,1'])->name('stay.issue-messages.index');
+Route::post('/stay/{booking}/help/messages', [GuestIssueController::class, 'guestMessage'])->middleware(['signed', 'throttle:10,1'])->name('stay.issue-messages.store');
 Route::post('/booking-lookup', [BookingController::class, 'lookup'])->middleware('throttle:5,1')->name('bookings.lookup.submit');
 Route::patch('/booking-lookup/{booking}/cancel', [BookingController::class, 'cancelGuest'])->middleware('throttle:5,1')->name('bookings.lookup.cancel');
 Route::patch('/booking-lookup/{booking}/reschedule', [BookingController::class, 'rescheduleGuest'])->middleware('throttle:5,1')->name('bookings.lookup.reschedule');
@@ -140,6 +143,13 @@ Route::middleware(['auth', 'admin', 'staff.mfa'])->prefix('admin')->name('admin.
     Route::patch('/stay-notices/{notice}/resolve', [StayController::class, 'resolve'])->middleware('admin.permission:frontdesk')->name('stay-notices.resolve');
     Route::get('/dashboard', [AdminController::class, 'index'])->middleware('admin.permission:dashboard')->name('dashboard');
     Route::get('/today', [AdminController::class, 'frontdesk'])->middleware('admin.permission:frontdesk')->name('frontdesk');
+    Route::prefix('today/guest-issues')->name('today.guest-issues.')->middleware('admin.permission:frontdesk')->controller(GuestIssueController::class)->group(function () {
+        Route::get('/summary', 'adminSummary')->name('summary');
+        Route::get('/', 'adminIndex')->name('index');
+        Route::post('/{thread}/read', 'markRead')->whereNumber('thread')->name('read');
+        Route::post('/{thread}/messages', 'reply')->whereNumber('thread')->name('reply');
+        Route::post('/{thread}/close', 'close')->whereNumber('thread')->name('close');
+    });
     Route::get('/today/payments-total', [AdminController::class, 'todayPayments'])->middleware('admin.permission:reports')->name('frontdesk.payments-total');
     Route::get('/rooms', [AdminController::class, 'rooms'])->middleware('admin.permission:rooms')->name('rooms');
     Route::controller(\App\Http\Controllers\InventoryOperationsController::class)->group(function () {
