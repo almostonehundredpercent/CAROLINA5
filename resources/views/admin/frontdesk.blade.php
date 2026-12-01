@@ -73,6 +73,7 @@
         .frontdesk-page .today-layout .frontdesk-attention>p{margin:7px 0}
         .frontdesk-page .today-layout .frontdesk-attention>.frontdesk-primary-link{align-self:flex-start;min-height:40px}
         @media(min-width:1350px){
+            .frontdesk-page .frontdesk-summary.today-layout{align-items:stretch}
             .frontdesk-page .today-layout-column:nth-child(2){grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr}
             .frontdesk-page .today-layout-column:nth-child(2)>:is(.frontdesk-feature,.frontdesk-recent-grid){align-self:stretch}
         }
@@ -121,10 +122,10 @@
                 <button class="frontdesk-metric" type="button" data-frontdesk-metric-panel="shift-departures" aria-haspopup="dialog" aria-controls="frontdesk-metric-dialog"><span class="frontdesk-metric-icon" aria-hidden="true">↗</span><span class="frontdesk-metric-label">Departures</span><strong>{{ $departures->count() }}</strong><small>Due today</small></button>
                 <button class="frontdesk-metric" type="button" data-frontdesk-metric-panel="ready-rooms" aria-haspopup="dialog" aria-controls="frontdesk-metric-dialog"><span class="frontdesk-metric-icon" aria-hidden="true">✓</span><span class="frontdesk-metric-label">Rooms ready</span><strong>{{ $roomStatusCounts['available'] }}</strong><small>Available right now</small></button>
             </div>
-            @if($canSeeDecisionSupport)
+            @if($canSeeDecisionSupport || ($canManageMaintenanceRecommendations ?? false))
                 <section class="frontdesk-feature frontdesk-carol">
                     <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">✦</span><div><p class="admin-kicker">CAROL · DECISION SUPPORT</p><h2>Recommendation</h2></div></div>
-                    @include('admin.partials.carol-recommendation-deck', ['signals' => $carolSignals ?? collect(), 'paymentReminderEnabled' => $carolPaymentReminderEnabled])
+                    @include('admin.partials.carol-recommendation-deck', ['signals' => $carolSignals ?? collect()])
                 </section>
             @endif
             </div>

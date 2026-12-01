@@ -325,7 +325,7 @@
                         <p class="dss-brand-expansion">Carolina Assistant for Reservations, Operations &amp; Lodging</p>
                     </div>
                 </div>
-                @include('admin.partials.carol-recommendation-deck', ['signals' => $recommendations, 'paymentReminderEnabled' => $carolPaymentReminderEnabled ?? false])
+                @include('admin.partials.carol-recommendation-deck', ['signals' => $recommendations])
             </article>
             <article class="panel">
                 <div class="panel-heading">

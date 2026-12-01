@@ -24,6 +24,15 @@
         .dss-review-copy small { color: #71645a; font-size: 11px; }
         .dss-review-banner a { flex: 0 0 auto; color: #8d4b0b; font-weight: 800; text-decoration: none; }
         .dss-review-banner a:hover { text-decoration: underline; }
+        .dss-reminder-panel { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; }
+        .dss-reminder-copy { display: grid; gap: 3px; min-width: 0; }
+        .dss-reminder-copy .admin-kicker { margin: 0; font-size: 10px; }
+        .dss-reminder-copy h2 { margin: 0; color: var(--ink); font-size: 15px; }
+        .dss-reminder-copy p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
+        .dss-reminder-status { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 0!important; border: 0!important; border-radius: 0!important; background: transparent!important; box-shadow: none!important; }
+        .dss-reminder-status > span { min-width: max-content; color: var(--muted); font-size: 12px; font-weight: 700; }
+        .dss-reminder-status form { width: auto; margin: 0; }
+        @media(max-width:600px) { .dss-reminder-panel { align-items: flex-start; flex-direction: column; gap: 10px; } .dss-reminder-status { width: 100%; justify-content: space-between; } .dss-reminder-status > span { min-width: 0; } .dss-reminder-status button { width: auto; } }
         html.dark-mode .dss-overview-item { border-color: rgba(255,220,182,.14); background: rgba(255,255,255,.035); }
         html.dark-mode .dss-overview-item strong { color: #fff4e8; }
         html.dark-mode .dss-overview-item small { color: #cdbbae; }
@@ -120,6 +129,59 @@
         .dss-how-it-works { color: var(--muted); font-size: 12px; line-height: 1.6; }
         .dss-how-it-works summary { width: fit-content; margin: 12px 0 6px; color: var(--orange-dark); font-weight: 700; cursor: pointer; }
         .dss-how-it-works p { max-width: 900px; margin: 6px 0 0; }
+        .dss-operations-deck { display: grid; gap: 10px; }
+        .dss-operations-deck .carol-recommendation-card { display: grid; gap: 9px; padding: 16px; border: 1px solid #ead3b8; border-radius: 12px; background: #fffaf4; color: #30251d; }
+        .dss-operations-deck .carol-recommendation-heading { display: flex; align-items: center; gap: 7px; color: #995006; font-size: 10px; font-weight: 800; letter-spacing: .08em; }
+        .dss-operations-deck .carol-recommendation-heading span:first-child { font-size: 15px; }
+        .dss-operations-deck .carol-recommendation-card h3 { margin: 0; color: #30251d; font-size: 17px; line-height: 1.35; }
+        .dss-operations-deck .carol-recommendation-card p { margin: 0; color: #65594f; font-size: 13px; line-height: 1.5; }
+        .dss-operations-deck .carol-maintenance-summary { display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); gap: 14px; padding-bottom: 10px; border-bottom: 1px solid #eadbca; }
+        .dss-operations-deck .carol-maintenance-summary strong { display: block; color: #30251d; font-size: 12px; }
+        .dss-operations-deck .carol-maintenance-cause span { display: inline-flex; margin-top: 7px; padding: 4px 8px; border-radius: 999px; background: #fff0d8; color: #8d4b0b; font-size: 11px; font-weight: 800; }
+        .dss-operations-deck .carol-maintenance-evidence ul,.dss-operations-deck .carol-maintenance-active-orders { display: grid; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
+        .dss-operations-deck .carol-maintenance-evidence li,.dss-operations-deck .carol-maintenance-active-orders li { display: grid; gap: 3px; color: #30251d; font-size: 12px; line-height: 1.4; }
+        .dss-operations-deck .carol-maintenance-evidence li span,.dss-operations-deck .carol-maintenance-active-orders li span,.dss-operations-deck .carol-maintenance-review-note { color: #71645a; font-size: 11px; }
+        .dss-operations-deck .carol-maintenance-active-orders li { grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 10px; }
+        .dss-operations-deck .carol-maintenance-order-copy { display: grid; gap: 3px; min-width: 0; }
+        .dss-operations-deck .carol-maintenance-active-orders form,.dss-operations-deck .carol-recommendation-actions form { margin: 0; }
+        .dss-operations-deck .carol-recommendation-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .dss-operations-deck .carol-action-button { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 8px 12px; border: 1px solid #ead2b2; border-radius: 8px; background: transparent; color: #8d4b0b; font: inherit; font-size: 12px; font-weight: 800; text-decoration: none; cursor: pointer; }
+        .dss-operations-deck .carol-action-button.is-primary { border-color: #a1500a; background: #a1500a; color: #fff; }
+        .dss-operations-deck .carol-action-button:focus-visible { outline: 3px solid #ffc16b; outline-offset: 3px; }
+        .dss-operations-deck .carol-maintenance-dialog,.dss-operations-deck .carol-confirm-dialog { width: min(560px,calc(100vw - 28px)); max-width: none; max-height: min(88dvh,780px); margin: auto; padding: 0; overflow: hidden; border: 1px solid #ead3b8; border-radius: 14px; background: #fffaf4; color: #30251d; box-shadow: 0 24px 72px rgba(30,18,8,.3); }
+        .dss-operations-deck .carol-maintenance-dialog::backdrop,.dss-operations-deck .carol-confirm-dialog::backdrop { background: rgba(28,20,15,.62); backdrop-filter: blur(2px); }
+        .dss-operations-deck .carol-maintenance-dialog form { display: grid; max-height: min(88dvh,780px); overflow: auto; }
+        .dss-operations-deck .carol-maintenance-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 17px 19px 13px; border-bottom: 1px solid #eadbca; }
+        .dss-operations-deck .carol-maintenance-dialog-head .admin-kicker { margin: 0 0 4px; color: #995006; font-size: 10px; font-weight: 800; letter-spacing: .08em; }
+        .dss-operations-deck .carol-maintenance-dialog-head h2,.dss-operations-deck .carol-confirm-dialog h2 { margin: 0; color: #30251d; font-size: 18px; line-height: 1.35; }
+        .dss-operations-deck .carol-maintenance-dialog-order { margin: 3px 0 0!important; font-size: 11px!important; }
+        .dss-operations-deck .carol-maintenance-dialog-close { display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px; border: 1px solid #e2c8ae; border-radius: 50%; background: transparent; color: #30251d; font: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
+        .dss-operations-deck .carol-maintenance-dialog-body,.dss-operations-deck .carol-confirm-dialog-content { display: grid; gap: 12px; padding: 15px 19px 18px; }
+        .dss-operations-deck .carol-maintenance-dialog-body>p,.dss-operations-deck .carol-confirm-dialog-content>p { margin: 0; color: #65594f; font-size: 13px; line-height: 1.5; }
+        .dss-operations-deck .carol-maintenance-dialog-body>label,.dss-operations-deck .carol-maintenance-cost-row label { display: grid; gap: 5px; min-width: 0; color: #30251d; font-size: 12px; font-weight: 800; }
+        .dss-operations-deck .carol-maintenance-dialog-body label span { color: #71645a; font-size: 11px; font-weight: 500; }
+        .dss-operations-deck .carol-maintenance-dialog :is(input,select,textarea) { box-sizing: border-box; width: 100%; min-width: 0; min-height: 38px; padding: 8px 9px; border: 1px solid #d9c3ad; border-radius: 7px; background: #fff; color: #382c22; font: inherit; font-size: 12px; }
+        .dss-operations-deck .carol-maintenance-dialog textarea { min-height: 64px; resize: vertical; }
+        .dss-operations-deck .carol-inspection-room-schedules,.dss-operations-deck .carol-maintenance-cost-row { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+        .dss-operations-deck .carol-inspection-room-schedules fieldset { display: grid; gap: 7px; min-width: 0; margin: 0; padding: 9px; border: 1px solid #eadbca; border-radius: 8px; }
+        .dss-operations-deck .carol-inspection-room-schedules legend { padding: 0 4px; color: #30251d; font-size: 12px; font-weight: 800; }
+        .dss-operations-deck .carol-inspection-room-schedules label { display: grid; gap: 4px; color: #71645a; font-size: 11px; font-weight: 700; }
+        .dss-operations-deck .carol-maintenance-dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+        .dss-operations-deck .carol-maintenance-dialog-error:not([hidden]) { padding: 9px 10px; border: 1px solid #e2a29a; border-radius: 7px; background: #fff0ed; color: #8f2e22; font-size: 12px; }
+        .dss-operations-deck .carol-confirm-dialog-content { padding: 20px; }
+        .dss-operations-deck .carol-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+        .dss-promo-content,.dss-promo-results { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+        .dss-promo-content>.dss-lead { margin-top: 0; }
+        html.dark-mode .dss-operations-deck .carol-recommendation-card { border-color: #715133; background: #28241f; color: #f2eee7; }
+        html.dark-mode .dss-operations-deck .carol-recommendation-card h3,html.dark-mode .dss-operations-deck .carol-maintenance-summary strong,html.dark-mode .dss-operations-deck .carol-maintenance-evidence li,html.dark-mode .dss-operations-deck .carol-maintenance-active-orders li { color: #f2eee7; }
+        html.dark-mode .dss-operations-deck .carol-recommendation-card p,html.dark-mode .dss-operations-deck .carol-maintenance-evidence li span,html.dark-mode .dss-operations-deck .carol-maintenance-active-orders li span,html.dark-mode .dss-operations-deck .carol-maintenance-review-note { color: #cdbbae; }
+        html.dark-mode .dss-operations-deck .carol-maintenance-summary { border-color: #715133; }
+        html.dark-mode .dss-operations-deck .carol-maintenance-dialog,html.dark-mode .dss-operations-deck .carol-confirm-dialog { border-color: #715133; background: #28241f; color: #f2eee7; }
+        html.dark-mode .dss-operations-deck .carol-maintenance-dialog :is(input,select,textarea) { border-color: #715133; background: #1f201d; color: #f2eee7; }
+        html.dark-mode .dss-operations-deck .carol-maintenance-dialog-head { border-color: #715133; }
+        html.dark-mode .dss-operations-deck .carol-maintenance-dialog-head h2,html.dark-mode .dss-operations-deck .carol-confirm-dialog h2 { color: #f2eee7; }
+        html.dark-mode .dss-operations-deck .carol-maintenance-dialog-body>p,html.dark-mode .dss-operations-deck .carol-confirm-dialog-content>p { color: #cdbbae; }
+        @media(max-width:700px) { .dss-operations-deck .carol-maintenance-summary,.dss-operations-deck .carol-inspection-room-schedules,.dss-operations-deck .carol-maintenance-cost-row { grid-template-columns: 1fr; } .dss-operations-deck .carol-maintenance-summary>div+div { padding-top: 9px; border-top: 1px solid #eadbca; } .dss-operations-deck .carol-maintenance-active-orders li { grid-template-columns: 1fr; justify-items: start; } }
         @media(max-width: 850px) {
             .dss-settings-grid, .dss-grid { grid-template-columns: minmax(0, 1fr); }
         }
@@ -148,11 +210,35 @@
     @include('admin.partials.sidebar')
     <main class="admin-main dss-page">
         <header class="admin-topbar">
-            <div><p class="admin-kicker">CAROL · DECISION SUPPORT</p><h1>Room suggestions</h1><p class="admin-subtitle">Carolina Assistant for Reservations, Operations &amp; Lodging helps you spot rooms that may be worth promoting.</p></div>
+            <div><p class="admin-kicker">CAROL · DECISION SUPPORT</p><h1>Operations</h1><p class="admin-subtitle">Review recurring issues, inspections, repairs, room availability, and turnover risks.</p></div>
             <div class="admin-user"><span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span><div><b>{{ auth()->user()->name }}</b><small>Organization Admin</small></div></div>
         </header>
         @include('admin.partials.flash')
-        <section class="panel">
+
+        <section class="panel dss-operations-panel" aria-labelledby="dss-operations-title">
+            <div class="panel-heading"><div><p class="admin-kicker">OPERATIONS</p><h2 id="dss-operations-title">Issues and work orders to review</h2></div></div>
+            <p class="dss-lead">CAROL puts maintenance evidence and open inspections first. Apply or dismiss suggestions here, then record inspection and repair details without leaving this page.</p>
+            <div class="dss-overview-strip" aria-label="Operations review summary">
+                <div class="dss-overview-item"><strong>{{ $pendingMaintenanceCount }}</strong><small>recurring issue{{ $pendingMaintenanceCount === 1 ? '' : 's' }} to review</small></div>
+                <div class="dss-overview-item"><strong>{{ $activeMaintenanceOrderCount }}</strong><small>open CAROL work order{{ $activeMaintenanceOrderCount === 1 ? '' : 's' }}</small></div>
+                <div class="dss-overview-item"><strong>{{ $operationalRuleCount }}</strong><small>other operation alert{{ $operationalRuleCount === 1 ? '' : 's' }}</small></div>
+            </div>
+            <div class="dss-operations-deck">
+                @include('admin.partials.carol-recommendation-deck', ['signals' => $operationSignals])
+            </div>
+        </section>
+
+        <details class="panel dss-controls dss-automation-settings">
+            <summary><span>Reservation reminder setting<small>Manage CAROL’s unpaid-hold email reminder</small></span></summary>
+            <div class="dss-controls-body">
+                @include('admin.partials.carol-payment-reminder-settings', ['paymentReminderEnabled' => $paymentReminderEnabled])
+            </div>
+        </details>
+
+        <details class="panel dss-controls dss-secondary-section" @if($errors->any()) open @endif>
+            <summary><span>Room demand and promotions<small>{{ $pendingPromoCount }} promo draft{{ $pendingPromoCount === 1 ? '' : 's' }} · {{ $opportunities->count() }} quiet-room opportunit{{ $opportunities->count() === 1 ? 'y' : 'ies' }}</small></span></summary>
+            <div class="dss-controls-body">
+        <section class="dss-promo-content">
             <div class="panel-heading"><div><p class="admin-kicker">RECOMMENDED ROOMS</p><h2>Quiet room opportunities</h2></div>@if($pendingPromoCount)<a class="dss-primary" href="#carol-promo-drafts">Review promo drafts</a>@endif</div>
             <p class="dss-lead">Showing rooms with less than {{ $threshold }}% of their weekly bookable time confirmed and at least 6 hours still open. CAROL uses confirmed bookings and planned cleaning or maintenance, then creates an inactive 10% promo draft for review. These are rules-based suggestions, not demand forecasts.</p>
             <div class="dss-overview-strip" aria-label="Suggestion overview">
@@ -207,8 +293,8 @@
             @endif
         </section>
 
-        <details class="panel dss-controls" @if($errors->any()) open @endif>
-            <summary><span>Adjust suggestions<small>Change what counts as a quiet room or add event dates</small></span></summary>
+        <details class="panel dss-controls dss-promo-rules" @if($errors->any()) open @endif>
+            <summary><span>Adjust promo rules<small>Change the quiet-room threshold or add event dates</small></span></summary>
             <div class="dss-controls-body">
                 <section class="dss-settings-grid" aria-label="Suggestion settings">
                     <article class="dss-settings-card">
@@ -252,7 +338,7 @@
             </div>
         </details>
 
-        <section class="panel">
+        <section class="dss-promo-results">
             <div class="panel-heading"><div><p class="admin-kicker">LAST 90 DAYS</p><h2>Promo code results</h2></div></div>
             <p class="dss-note">These counts show what happened to bookings that used a promo code. They do not show whether the promo caused a booking.</p>
             <div class="dss-table-wrap" role="region" aria-label="Promo results table. Swipe horizontally on small screens." tabindex="0"><table class="dss-table"><thead><tr><th>Promo code</th><th>Used</th><th>Confirmed</th><th>Paid</th><th>Completed</th><th>Cancelled</th><th>Refunded</th></tr></thead><tbody>
@@ -263,6 +349,8 @@
                 @endforelse
             </tbody></table></div>
         </section>
+            </div>
+        </details>
     </main>
 </div>
 <script src="{{ asset('js/carol-recommendations.js') }}?v={{ filemtime(public_path('js/carol-recommendations.js')) }}" defer></script>

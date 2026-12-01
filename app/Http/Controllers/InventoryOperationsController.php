@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Room;
 use App\Models\CheckoutRoomCheckup;
 use App\Models\RoomBlock;
+use App\Models\FundAccount;
+use App\Services\FundBalanceService;
 use App\Support\PropertyTime;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -35,6 +37,28 @@ class InventoryOperationsController extends Controller
                 ->leftJoin('rooms', 'rooms.id', '=', 'inventory_movements.room_id')->orderByDesc('inventory_movements.id')
                 ->leftJoin('users', 'users.id', '=', 'inventory_movements.user_id')
                 ->limit(15)->get(['inventory_movements.*', 'inventory_items.name', 'rooms.name AS room_name', 'users.name AS handler'])]);
+    }
+
+    public function funds(FundBalanceService $funds)
+    {
+        return view('admin.funds', ['section' => 'funds'] + $funds->overview());
+    }
+
+    public function updateFundAccount(Request $request, int $account)
+    {
+        $data = $request->validate([
+            'opening_balance' => 'required|numeric|min:0|max:999999999999.99',
+            'opening_date' => 'required|date_format:Y-m-d',
+        ]);
+        if ($data['opening_date'] > PropertyTime::today()) {
+            throw ValidationException::withMessages(['opening_date' => 'Choose today or an earlier date.']);
+        }
+
+        $fund = FundAccount::whereKey($account)->firstOrFail();
+        $fund->update($data + ['updated_by' => $request->user()->id]);
+        $this->audit($request, 'fund_opening_balance_updated', $fund->source.' opening balance set to ₱'.number_format((float) $fund->opening_balance, 2).' from '.$fund->opening_date->toDateString(), $fund->id);
+
+        return back()->with('success', $fund->source.' opening balance saved.');
     }
 
     public function supplyRule(Request $request)
@@ -276,6 +300,9 @@ class InventoryOperationsController extends Controller
                     ->paginate(5, ['rooms.id AS room_id', 'rooms.name AS room_name', 'inventory_items.name AS item_name', 'room_inventory.quantity', 'room_inventory.observed', 'room_inventory.notes', 'room_inventory.inspected_at'])->withQueryString(),
             ]);
         }
+        DB::table('room_work_orders')->whereIn('status', ['pending', 'in_progress'])
+            ->where('kind', 'cleaning')->whereNotNull('ends_at')->where('ends_at', '<=', PropertyTime::now())
+            ->update(['status' => 'complete', 'updated_at' => now()]);
         return view('admin.inventory-operations', ['section' => 'operations',
             'returnableSupplies' => DB::table('booking_supplies')->join('bookings', 'bookings.id', '=', 'booking_supplies.booking_id')
                 ->join('inventory_items', 'inventory_items.id', '=', 'booking_supplies.inventory_item_id')
@@ -360,10 +387,11 @@ class InventoryOperationsController extends Controller
                 if ($room->blocks()->overlapping($start, $end)->exists()) {
                     throw ValidationException::withMessages(['starts_at' => 'This work window overlaps another room block. Choose a different time.']);
                 }
-                RoomBlock::create(['room_id' => $room->id, 'status' => $data['kind'] === 'cleaning' ? 'cleaning' : 'maintenance',
+                $block = RoomBlock::create(['room_id' => $room->id, 'status' => $data['kind'] === 'cleaning' ? 'cleaning' : 'maintenance',
                     'starts_at' => $start, 'ends_at' => $end, 'notes' => \Illuminate\Support\Str::limit($data['notes'], 255, ''),
                     'created_by' => $request->user()->id]);
             DB::table('room_work_orders')->insert($data + ['starts_at' => $start, 'ends_at' => $end, 'status' => 'pending', 'updated_by' => $request->user()->id,
+                'room_block_id' => $block->id,
                 'created_at' => now(), 'updated_at' => now()]);
             $this->audit($request, 'work_order_created', $room->name.' · '.ucfirst($data['kind']).' · '.$start->format('M j, Y g:i A').' to '.$end->format('M j, Y g:i A').' · '.($data['problem'] ?? $data['notes']));
         });
@@ -391,11 +419,12 @@ class InventoryOperationsController extends Controller
             if ($data['status'] !== $next) {
                 throw ValidationException::withMessages(['status' => 'Start the work order before completing it.']);
             }
+            if ($data['status'] === 'complete' && in_array($order->kind, ['maintenance', 'repair'], true)) {
+                throw ValidationException::withMessages(['status' => 'Record the repair result and actual cost before completing this work order.']);
+            }
             if ($data['status'] === 'complete') {
                 $data['completed_at'] = now();
-                if (in_array($order->kind, ['repair', 'maintenance'], true)) {
-                    $data['repair_cost'] = $request->validate(['repair_cost' => 'required|numeric|decimal:0,2|min:0|max:9999999999.99'])['repair_cost'];
-                }
+                $data['completed_by'] = $request->user()->id;
             }
             if ($data['status'] === 'in_progress' && $order->starts_at && $order->ends_at) {
                 $start = Carbon::parse($order->starts_at, 'UTC');
@@ -428,7 +457,102 @@ class InventoryOperationsController extends Controller
             $this->audit($request, 'work_order_updated', 'Work #'.$job.' · '.$order->status.' → '.$data['status'], $job);
         });
 
-        return back()->with('success', 'Work order updated.');
+        $statusSection = $data['status'] === 'in_progress' ? 'in_progress' : 'complete';
+        $message = 'Work #'.$job.' marked as '.$data['status'].'.';
+
+        return $request->expectsJson()
+            ? response()->json(['message' => $message, 'work_order_id' => $job, 'status' => $data['status']])
+            : redirect(route('admin.room-operations').'#work-table-'.$statusSection)->with('success', 'Work order updated.');
+    }
+
+    public function closeoutJob(Request $request, int $job)
+    {
+        $data = $request->validate([
+            'verified_cause' => 'required|string|max:2000',
+            'repair_performed' => 'required|string|max:4000',
+            'actual_cost' => 'required|numeric|min:0|max:999999999999.99',
+            'purchase_source' => 'required|in:Business Funds,Personal Funds,Donation,Other',
+            'supplier' => 'nullable|string|max:160',
+            'receipt_number' => 'nullable|string|max:100',
+        ]);
+
+        DB::transaction(function () use ($request, $job, $data) {
+            $order = DB::table('room_work_orders')->where('id', $job)->lockForUpdate()->first();
+            abort_unless($order, 404);
+            abort_unless(in_array($order->kind, ['maintenance', 'repair'], true), 422, 'Closeout details are only required for maintenance and repair work.');
+
+            if ($order->status === 'complete') {
+                $existing = DB::table('fund_transactions')->where('work_order_id', $job)->first();
+                if ($existing && (float) $existing->amount === (float) $data['actual_cost'] && $existing->source === $data['purchase_source']) {
+                    return;
+                }
+                abort(409, 'This work order is already complete. Its recorded cost cannot be posted twice.');
+            }
+            abort_unless($order->status === 'in_progress', 409, 'Start this work order before recording its repair result.');
+
+            $account = FundAccount::where('source', $data['purchase_source'])->lockForUpdate()->firstOrFail();
+            $occurredOn = PropertyTime::today();
+            $cause = trim($data['verified_cause']);
+            $performed = trim($data['repair_performed']);
+            $amount = round((float) $data['actual_cost'], 2);
+            $description = 'Repair completed · '.$cause;
+
+            DB::table('room_work_orders')->where('id', $job)->update([
+                'status' => 'complete',
+                'verified_cause' => $cause,
+                'repair_performed' => $performed,
+                'actual_cost' => $amount,
+                'repair_cost' => $amount,
+                'purchase_source' => $data['purchase_source'],
+                'supplier' => $data['supplier'] ?? null,
+                'receipt_number' => $data['receipt_number'] ?? null,
+                'completed_at' => now(),
+                'completed_by' => $request->user()->id,
+                'updated_by' => $request->user()->id,
+                'updated_at' => now(),
+            ]);
+            DB::table('fund_transactions')->insert([
+                'source' => $data['purchase_source'],
+                'transaction_type' => 'repair_expense',
+                'amount' => $amount,
+                'occurred_on' => $occurredOn,
+                'room_id' => $order->room_id,
+                'work_order_id' => $job,
+                'recommendation_id' => $order->carol_maintenance_recommendation_id,
+                'user_id' => $request->user()->id,
+                'supplier' => $data['supplier'] ?? null,
+                'receipt_number' => $data['receipt_number'] ?? null,
+                'description' => $description,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            if ($order->room_block_id) {
+                RoomBlock::whereKey($order->room_block_id)->whereNull('completed_at')->update([
+                    'completed_at' => now(), 'completed_by' => $request->user()->id,
+                ]);
+            } else {
+                $matchingBlock = RoomBlock::where('room_id', $order->room_id)->where('status', 'maintenance')
+                    ->when($order->starts_at, fn ($query) => $query->where('starts_at', $order->starts_at))
+                    ->when($order->ends_at, fn ($query) => $query->where('ends_at', $order->ends_at))
+                    ->whereNull('completed_at')->latest('id')->first();
+                $matchingBlock?->update(['completed_at' => now(), 'completed_by' => $request->user()->id]);
+            }
+
+            \App\Models\ActivityLog::create([
+                'user_id' => $request->user()->id,
+                'event' => 'repair_work_order_completed',
+                'subject_type' => null,
+                'subject_id' => $job,
+                'description' => 'Work #'.$job.' completed · '.number_format($amount, 2).' from '.$account->source,
+            ]);
+        });
+
+        $message = 'Repair result recorded and the selected fund was charged once.';
+
+        return $request->expectsJson()
+            ? response()->json(['message' => $message, 'work_order_id' => $job, 'completed' => true])
+            : redirect(route('admin.room-operations').'#work-table-complete')->with('success', $message);
     }
 
     public function equipment(Request $request)

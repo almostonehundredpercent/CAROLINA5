@@ -1,26 +1,107 @@
 <div class="carol-recommendation-deck" data-carol-deck>
-    <div class="carol-reminder-status" role="status">
-        <span data-carol-reminder-copy>{{ ($paymentReminderEnabled ?? false) ? 'Payment reminders are on. CAROL sends one email five minutes before an unpaid hold expires.' : 'Payment reminders are off.' }}</span>
-        <form method="POST" action="{{ route('admin.decision-support.payment-reminder', 'disable') }}" data-carol-action data-carol-reminder-state="on" @if(!($paymentReminderEnabled ?? false)) hidden @endif>
-            @csrf
-            <button class="carol-action-button" type="submit">Turn off</button>
-        </form>
-        <form method="POST" action="{{ route('admin.decision-support.payment-reminder', 'enable') }}" data-carol-action data-carol-reminder-state="off" @if($paymentReminderEnabled ?? false) hidden @endif>
-            @csrf
-            <button class="carol-action-button is-primary" type="submit">Turn on reminders</button>
-        </form>
-    </div>
-
     @forelse($signals as $index => $signal)
         @php($kind = $signal['kind'] ?? null)
-        <section class="carol-recommendation-card" data-carol-card aria-label="CAROL recommendation" @if($index > 0) hidden @endif>
+        <section class="carol-recommendation-card @if($kind === 'carol_maintenance') carol-maintenance-draft @elseif($kind === 'carol_maintenance_active') carol-maintenance-active @endif" data-carol-card aria-label="CAROL recommendation" @if($index > 0) hidden @endif>
             <div class="carol-recommendation-heading"><span aria-hidden="true">✦</span><span>CAROL · DECISION SUPPORT</span></div>
             <h3>{{ $signal['title'] }}</h3>
             <p>{{ $signal['evidence'] }}</p>
-            @if(!empty($signal['recommendation']))<p class="carol-recommendation-copy">{{ $signal['recommendation'] }}</p>@endif
-            @if(!empty($signal['rule']))<small>{{ $signal['rule'] }}</small>@endif
-
-            @if($kind)
+            @if($kind === 'carol_maintenance')
+                <div class="carol-maintenance-summary">
+                    <div class="carol-maintenance-cause"><strong>Possible cause</strong><p>{{ $signal['possible_cause'] }}</p><span>{{ $signal['confidence'] }} confidence</span></div>
+                    <div class="carol-maintenance-evidence"><strong>Evidence from work records</strong><ul>
+                        @foreach($signal['evidence_items'] as $item)
+                            <li><b>{{ $item['room'] }} · {{ $item['date'] }}</b><span>{{ $item['note'] }}</span></li>
+                        @endforeach
+                    </ul></div>
+                </div>
+                <p class="carol-recommendation-copy"><strong>Suggested inspection:</strong> {{ $signal['inspection_step'] }}</p>
+                <small class="carol-maintenance-review-note">Review before applying · No inspection has been scheduled yet.</small>
+                @php($defaultInspectionStart = \App\Support\PropertyTime::now()->copy()->addHours(2)->startOfHour()->format('Y-m-d\\TH:i'))
+                <div class="carol-recommendation-actions" data-carol-actions>
+                    <button class="carol-action-button is-primary" type="button" data-carol-open-schedule aria-haspopup="dialog">Apply suggestion</button>
+                    <form method="POST" action="{{ route('admin.decision-support.maintenance.discard', $signal['recommendation_id']) }}" data-carol-action>
+                        @csrf
+                        <input type="hidden" name="signature" value="{{ $signal['signature'] }}">
+                        <button class="carol-action-button" type="submit">Discard</button>
+                    </form>
+                </div>
+                <div class="carol-action-result" data-carol-result role="status" aria-live="polite" hidden></div>
+                <button class="carol-action-button carol-next-button" type="button" data-carol-next hidden>Next recommendation</button>
+                <dialog class="carol-maintenance-dialog" data-carol-maintenance-dialog data-carol-schedule-dialog aria-labelledby="carol-schedule-title-{{ $signal['recommendation_id'] }}">
+                    <form method="POST" action="{{ route('admin.decision-support.maintenance.apply', $signal['recommendation_id']) }}" data-carol-action data-carol-workflow="schedule">
+                        @csrf
+                        <header class="carol-maintenance-dialog-head">
+                            <div><p class="admin-kicker">CAROL · INSPECTION</p><h2 id="carol-schedule-title-{{ $signal['recommendation_id'] }}">Schedule room inspections</h2></div>
+                            <button class="carol-maintenance-dialog-close" type="button" data-carol-dialog-close aria-label="Close inspection schedule">×</button>
+                        </header>
+                        <div class="carol-maintenance-dialog-body">
+                            <p>Choose an inspection window for each affected room. The work orders will stay open through repair.</p>
+                            <input type="hidden" name="signature" value="{{ $signal['signature'] }}">
+                            <div class="carol-inspection-room-schedules">
+                                @foreach($signal['affected_rooms'] as $room)
+                                    <fieldset><legend>{{ $room['name'] }}</legend>
+                                        <label>Inspection starts<input type="datetime-local" name="rooms[{{ $room['id'] }}][starts_at]" value="{{ $defaultInspectionStart }}" min="{{ $defaultInspectionStart }}" @if($loop->first) autofocus @endif required></label>
+                                        <label>Inspection window<select name="rooms[{{ $room['id'] }}][duration_hours]" required><option value="1">1 hour</option><option value="2" selected>2 hours</option><option value="4">4 hours</option></select></label>
+                                    </fieldset>
+                                @endforeach
+                            </div>
+                            <p class="carol-maintenance-dialog-error" data-carol-modal-error role="alert" hidden></p>
+                            <div class="carol-maintenance-dialog-actions">
+                                <button class="carol-action-button" type="button" data-carol-dialog-close>Cancel</button>
+                                <button class="carol-action-button is-primary" type="submit">Schedule inspections</button>
+                            </div>
+                        </div>
+                    </form>
+                </dialog>
+            @elseif($kind === 'carol_maintenance_active')
+                <div class="carol-maintenance-cause"><strong>Possible cause</strong><p>{{ $signal['possible_cause'] }}</p><span>{{ $signal['confidence'] }} confidence</span></div>
+                <ul class="carol-maintenance-active-orders">
+                    @foreach($signal['work_orders'] as $order)
+                        <li>
+                            <div class="carol-maintenance-order-copy"><b>{{ $order['room'] }}</b><span>Work order #{{ $order['id'] }} · {{ $order['status'] }}</span></div>
+                            @if($order['status'] === 'Pending')
+                                <form method="POST" action="{{ route('admin.room-operations.update', $order['id']) }}" data-carol-action data-carol-workflow="start">
+                                    @csrf @method('PATCH')
+                                    <input type="hidden" name="status" value="in_progress">
+                                    <button class="carol-action-button" type="submit">Start inspection</button>
+                                </form>
+                            @elseif($order['status'] === 'In progress')
+                                <button class="carol-action-button is-primary" type="button" data-carol-open-repair data-repair-url="{{ route('admin.room-operations.closeout', $order['id']) }}" data-repair-room="{{ $order['room'] }}" data-repair-order="{{ $order['id'] }}" aria-haspopup="dialog">Record repair</button>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+                <small class="carol-maintenance-review-note">Keep each order open until its inspection and any repair are complete.</small>
+                <dialog class="carol-maintenance-dialog" data-carol-maintenance-dialog data-carol-repair-dialog aria-labelledby="carol-repair-title-{{ $signal['recommendation_id'] }}">
+                    <form method="POST" action="{{ route('admin.room-operations.closeout', $signal['work_orders'][0]['id']) }}" data-carol-action data-carol-workflow="closeout" data-carol-closeout-form>
+                        @csrf
+                        <header class="carol-maintenance-dialog-head">
+                            <div><p class="admin-kicker">CAROL · REPAIR RECORD</p><h2 id="carol-repair-title-{{ $signal['recommendation_id'] }}">Record repair · <span data-carol-repair-room>{{ $signal['work_orders'][0]['room'] }}</span></h2><p class="carol-maintenance-dialog-order">Work order #<span data-carol-repair-order>{{ $signal['work_orders'][0]['id'] }}</span></p></div>
+                            <button class="carol-maintenance-dialog-close" type="button" data-carol-dialog-close aria-label="Close repair record">×</button>
+                        </header>
+                        <div class="carol-maintenance-dialog-body">
+                            <p>Record the confirmed cause, work performed, and actual cost. The selected fund is charged when you save.</p>
+                            <label>Confirmed cause<textarea name="verified_cause" rows="2" maxlength="2000" placeholder="What did the inspection confirm?" required autofocus></textarea></label>
+                            <label>Repair performed<textarea name="repair_performed" rows="3" maxlength="4000" placeholder="Describe the repair completed" required></textarea></label>
+                            <div class="carol-maintenance-cost-row">
+                                <label>Actual cost<input type="number" name="actual_cost" min="0" max="999999999999.99" step="0.01" placeholder="0.00" required></label>
+                                <label>Purchase source<select name="purchase_source" required><option value="Business Funds">Business Funds</option><option value="Personal Funds">Personal Funds</option><option value="Donation">Donation</option><option value="Other">Other</option></select></label>
+                            </div>
+                            <div class="carol-maintenance-cost-row">
+                                <label>Supplier <span>Optional</span><input type="text" name="supplier" maxlength="160"></label>
+                                <label>Receipt number <span>Optional</span><input type="text" name="receipt_number" maxlength="100"></label>
+                            </div>
+                            <p class="carol-maintenance-dialog-error" data-carol-modal-error role="alert" hidden></p>
+                            <div class="carol-maintenance-dialog-actions">
+                                <button class="carol-action-button" type="button" data-carol-dialog-close>Cancel</button>
+                                <button class="carol-action-button is-primary" type="submit">Record repair and cost</button>
+                            </div>
+                        </div>
+                    </form>
+                </dialog>
+            @elseif($kind)
+                @if(!empty($signal['recommendation']))<p class="carol-recommendation-copy">{{ $signal['recommendation'] }}</p>@endif
+                @if(!empty($signal['rule']))<small>{{ $signal['rule'] }}</small>@endif
                 <div class="carol-recommendation-actions" data-carol-actions>
                     <form method="POST" action="{{ $kind === 'unpaid_hold_payment_reminder' ? route('admin.decision-support.payment-reminder', 'apply') : route('admin.decision-support.recommendations.confirm', $kind) }}" data-carol-action data-carol-confirm-suggestion data-carol-confirm-kind="{{ $kind }}">
                         @csrf

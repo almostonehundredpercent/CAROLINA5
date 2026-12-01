@@ -1,3 +1,4 @@
+<div class="inventory-funds-link"><div><strong>Fund balances</strong><span>Track repair costs and purchases by source.</span></div><a class="ops-link" href="{{ route('admin.inventory.funds') }}">Manage funds →</a></div>
 <section class="panel ops-panel"><h2>Add Stock Item</h2>
 <form class="ops-form inventory-add" method="POST" action="{{ route('admin.inventory.store') }}">@csrf
 <label>Item Name<input name="name" placeholder="e.g., Towel" maxlength="120" required></label>

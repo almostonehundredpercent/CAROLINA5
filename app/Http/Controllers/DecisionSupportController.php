@@ -8,6 +8,7 @@ use App\Models\Booking;
 use App\Models\PromoCode;
 use App\Models\Room;
 use App\Models\RoomBlock;
+use App\Services\CarolMaintenanceRecommendationService;
 use App\Services\OperationalDecisionSupport;
 use App\Support\PropertyTime;
 use Illuminate\Http\Request;
@@ -24,6 +25,13 @@ class DecisionSupportController extends Controller
         $rooms = Room::where('is_active', true)->orderBy('id')->get();
         $opportunities = $decisionSupport->promoOpportunities($rooms, $threshold, $seasons);
         $decisionSupport->generatePromoDrafts($opportunities, $seasons, $threshold);
+        $operationRooms = app(AdminController::class)->roomsWithDisplayStatus();
+        $maintenanceCards = app(CarolMaintenanceRecommendationService::class)->dashboardCards();
+        $operationalSignals = $decisionSupport->dashboardSignals($operationRooms, session('carol.dismissed_signatures', []));
+        $operationSignals = $maintenanceCards->concat($operationalSignals);
+        $activeMaintenanceOrderCount = $maintenanceCards
+            ->where('kind', 'carol_maintenance_active')
+            ->sum(fn (array $signal) => count($signal['work_orders'] ?? []));
         $promoDrafts = PromoCode::with('rooms')->whereNotNull('carol_generation_key')
             ->where('review_status', 'pending')->latest()->get();
 
@@ -34,6 +42,11 @@ class DecisionSupportController extends Controller
             'pendingPromoCount' => $promoDrafts->count(),
             'promoDrafts' => $promoDrafts,
             'promoOutcomes' => $decisionSupport->promoOutcomes(),
+            'paymentReminderEnabled' => (bool) $setting?->unpaid_hold_reminders_enabled,
+            'operationSignals' => $operationSignals,
+            'pendingMaintenanceCount' => $maintenanceCards->where('kind', 'carol_maintenance')->count(),
+            'activeMaintenanceOrderCount' => $activeMaintenanceOrderCount,
+            'operationalRuleCount' => $operationalSignals->count(),
         ]);
     }
 

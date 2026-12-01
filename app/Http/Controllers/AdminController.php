@@ -8,7 +8,6 @@ use App\Mail\RoomPriceChangeApplied;
 use App\Models\ActivityLog;
 use App\Models\Booking;
 use App\Models\BookingTimeAdjustment;
-use App\Models\DecisionSupportSetting;
 use App\Models\GuestNote;
 use App\Models\GuestRestriction;
 use App\Models\Payment;
@@ -151,7 +150,6 @@ class AdminController extends Controller
                 'chartLabels' => $chartLabels,
                 'chartValues' => $chartValues,
                 'recommendations' => $decisionSupport->dashboardSignals($rooms, session('carol.dismissed_signatures', [])),
-                'carolPaymentReminderEnabled' => (bool) DecisionSupportSetting::find(1)?->unpaid_hold_reminders_enabled,
             ]);
         } catch (\Throwable $exception) {
             // The dashboard is an operational overview. A non-essential
@@ -205,7 +203,6 @@ class AdminController extends Controller
                     'evidence' => 'The dashboard is showing core booking data while a non-essential operational summary is restored.',
                     'rule' => 'This message appears when an operational summary query fails.',
                 ]]),
-                'carolPaymentReminderEnabled' => (bool) DecisionSupportSetting::find(1)?->unpaid_hold_reminders_enabled,
             ]);
         }
     }
@@ -864,7 +861,7 @@ class AdminController extends Controller
             'maintenance' => $rooms->where('display_status', 'maintenance')->count(),
         ];
         $canSeeDecisionSupport = AdminPermissions::allows(request()->user(), 'decision_support');
-        $decisionSupportSetting = $canSeeDecisionSupport ? DecisionSupportSetting::find(1) : null;
+        $canManageMaintenanceRecommendations = AdminPermissions::allows(request()->user(), 'room_operations');
         $pendingBookingRecords = Booking::with(['user', 'room'])->blocking()->where('status', 'pending')->where(function ($query) {
             $query->whereNull('cancellation_request_status')->orWhere('cancellation_request_status', '!=', 'requested');
         })->orderBy('created_at')->get();
@@ -889,11 +886,28 @@ class AdminController extends Controller
             'recentActivity' => $canSeeDecisionSupport ? ActivityLog::latest()->take(3)->get() : collect(),
             'todayPaymentsLabel' => $canSeeDecisionSupport ? $this->todayPaymentsLabel() : null,
             'carolSignals' => $canSeeDecisionSupport
-                ? $decisionSupport->dashboardSignals($rooms, session('carol.dismissed_signatures', []))
-                : collect(),
-            'carolPaymentReminderEnabled' => (bool) $decisionSupportSetting?->unpaid_hold_reminders_enabled,
+                ? $this->todayCarolSignals($decisionSupport, $rooms)
+                : ($canManageMaintenanceRecommendations
+                    ? app(\App\Services\CarolMaintenanceRecommendationService::class)->dashboardCards()
+                    : collect()),
             'canSeeDecisionSupport' => $canSeeDecisionSupport,
+            'canManageMaintenanceRecommendations' => $canManageMaintenanceRecommendations,
         ]);
+    }
+
+    private function todayCarolSignals(OperationalDecisionSupport $decisionSupport, $rooms)
+    {
+        $signals = $decisionSupport->dashboardSignals($rooms, session('carol.dismissed_signatures', []));
+        $maintenanceCards = app(\App\Services\CarolMaintenanceRecommendationService::class)->dashboardCards();
+        $coveredRoomIds = $maintenanceCards->flatMap(function (array $card) {
+            return collect($card['affected_rooms'] ?? [])->pluck('id')
+                ->merge(collect($card['work_orders'] ?? [])->pluck('room_id'));
+        })->map(fn ($id) => (int) $id)->unique()->all();
+
+        $signals = $signals->reject(fn (array $signal) => ($signal['kind'] ?? null) === 'repeated_maintenance'
+            && in_array((int) ($signal['room_id'] ?? 0), $coveredRoomIds, true));
+
+        return $maintenanceCards->concat($signals)->values();
     }
 
     public function storeWalkIn(Request $request)

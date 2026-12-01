@@ -195,24 +195,24 @@
                         @else — @endif
                     </td><td>
                         @if($jobStatus === 'in_progress')
-                            <button class="ops-work-action" type="button" value="complete" aria-haspopup="dialog" onclick="this.nextElementSibling.showModal()">End Work</button>
-                            <dialog class="ops-end-work-dialog" aria-labelledby="end-work-{{ $status }}-{{ $job->id }}">
-                                <h3 id="end-work-{{ $status }}-{{ $job->id }}">End Work · {{ ucfirst($job->kind) }}</h3>
-                                <dl>
-                                    <div><dt>Room</dt><dd>{{ $job->room_name }}</dd></div>
-                                    <div><dt>Description</dt><dd>{{ $job->problem ?: ($job->notes ?: 'No description') }}</dd></div>
-                                </dl>
-                                <form method="POST" action="{{ route('admin.room-operations.update', $job->id) }}">@csrf @method('PATCH')
-                                    @if(in_array($job->kind, ['repair', 'maintenance'], true))
-                                        <label>{{ ucfirst($job->kind) }} cost (₱)<input type="number" name="repair_cost" min="0" max="9999999999.99" step="0.01" placeholder="0.00" required></label>
-                                        <p>Enter 0 if there was no charge. The cost will appear in Equipment &amp; Operations.</p>
-                                    @endif
-                                    <div class="ops-end-work-actions">
-                                        <button type="button" onclick="this.closest('dialog').close()">Cancel</button>
-                                        <button class="ops-work-action" type="submit" name="status" value="complete">Complete Work</button>
-                                    </div>
-                                </form>
-                            </dialog>
+                            @if(in_array($job->kind, ['maintenance', 'repair'], true))
+                                <button class="ops-work-action" type="button" data-repair-closeout-open data-closeout-url="{{ route('admin.room-operations.closeout', $job->id) }}" data-closeout-room="{{ $job->room_name }}">Record repair</button>
+                            @else
+                                <button class="ops-work-action" type="button" value="complete" aria-haspopup="dialog" onclick="this.nextElementSibling.showModal()">End Work</button>
+                                <dialog class="ops-end-work-dialog" aria-labelledby="end-work-{{ $status }}-{{ $job->id }}">
+                                    <h3 id="end-work-{{ $status }}-{{ $job->id }}">End Work · {{ ucfirst($job->kind) }}</h3>
+                                    <dl>
+                                        <div><dt>Room</dt><dd>{{ $job->room_name }}</dd></div>
+                                        <div><dt>Description</dt><dd>{{ $job->problem ?: ($job->notes ?: 'No description') }}</dd></div>
+                                    </dl>
+                                    <form method="POST" action="{{ route('admin.room-operations.update', $job->id) }}">@csrf @method('PATCH')
+                                        <div class="ops-end-work-actions">
+                                            <button type="button" onclick="this.closest('dialog').close()">Cancel</button>
+                                            <button class="ops-work-action" type="submit" name="status" value="complete">Complete Work</button>
+                                        </div>
+                                    </form>
+                                </dialog>
+                            @endif
                         @elseif($jobStatus === 'pending')
                             <form method="POST" action="{{ route('admin.room-operations.update', $job->id) }}">@csrf @method('PATCH')
                                 <button class="ops-work-action" type="submit" name="status" value="in_progress">Start work</button>
@@ -223,9 +223,17 @@
                             </form>
                         @else — @endif
                     </td>@elseif($status === 'complete')
-                    <td><form method="POST" action="{{ route('admin.room-operations.archive', $job->id) }}">@csrf @method('PATCH')
+                    <td>
+                        @if(in_array($job->kind, ['maintenance', 'repair'], true) && $job->completed_at)
+                            <small><strong>Verified cause:</strong> {{ $job->verified_cause ?: 'Not recorded' }}</small>
+                            <small><strong>Repair:</strong> {{ $job->repair_performed ?: 'Not recorded' }}</small>
+                            @php($repairCost = $job->actual_cost ?? ($job->repair_cost ?? null))
+                            @if($repairCost !== null)<small><strong>Actual cost:</strong> ₱{{ number_format((float) $repairCost, 2) }}@if($job->purchase_source) · {{ $job->purchase_source }}@endif</small>@endif
+                        @endif
+                        <form method="POST" action="{{ route('admin.room-operations.archive', $job->id) }}">@csrf @method('PATCH')
                         <button type="submit" class="ops-link" aria-label="Archive work order {{ $job->id }}">Archive</button>
-                    </form></td>
+                        </form>
+                    </td>
                     @endif
                 </tr>
             @empty<tr><td colspan="{{ ['all' => 5, 'archived' => 2, 'complete' => 3][$status] ?? 4 }}">No work orders to show.</td></tr>@endforelse
@@ -233,6 +241,42 @@
         </table></div>@include('admin.partials.inventory-pagination', ['pages' => $group['jobs']->fragment('work-table-'.$status)])
         </section>
         @endforeach
+        <dialog class="ops-repair-closeout-dialog" data-repair-closeout-dialog aria-labelledby="repair-closeout-title">
+            <form method="POST" data-repair-closeout-form>
+                @csrf
+                <p class="admin-kicker">ROOM REPAIR · CLOSEOUT</p>
+                <h2 id="repair-closeout-title">Record repair result</h2>
+                <p data-repair-closeout-room></p>
+                <label>Confirmed cause<textarea name="verified_cause" maxlength="2000" required placeholder="What did the inspection confirm?"></textarea></label>
+                <label>Repair performed<textarea name="repair_performed" maxlength="4000" required placeholder="Describe the work completed."></textarea></label>
+                <div class="ops-closeout-grid">
+                    <label>Actual cost (₱)<input name="actual_cost" type="number" min="0" max="999999999999.99" step="0.01" required></label>
+                    <label>Purchase source<select name="purchase_source" required><option value="" selected disabled>Select a source</option><option value="Business Funds">Business Funds</option><option value="Personal Funds">Personal Funds</option><option value="Donation">Donation</option><option value="Other">Other</option></select></label>
+                </div>
+                <div class="ops-closeout-grid">
+                    <label>Supplier <span>Optional</span><input name="supplier" maxlength="160"></label>
+                    <label>Receipt number <span>Optional</span><input name="receipt_number" maxlength="100"></label>
+                </div>
+                <p>The amount is recorded against the selected source when you complete this work order.</p>
+                <div class="ops-closeout-actions"><button class="ops-link" type="button" data-repair-closeout-cancel>Cancel</button><button class="ops-work-action" type="submit">Save repair and complete</button></div>
+            </form>
+        </dialog>
+        <script>
+            (() => {
+                const dialog = document.querySelector('[data-repair-closeout-dialog]');
+                const form = dialog?.querySelector('[data-repair-closeout-form]');
+                if (!dialog || !form) return;
+                document.addEventListener('click', event => {
+                    const trigger = event.target.closest('[data-repair-closeout-open]');
+                    if (trigger) {
+                        form.action = trigger.dataset.closeoutUrl;
+                        dialog.querySelector('[data-repair-closeout-room]').textContent = `${trigger.dataset.closeoutRoom} · Work order closeout`;
+                        dialog.showModal();
+                    }
+                    if (event.target.closest('[data-repair-closeout-cancel]')) dialog.close();
+                });
+            })();
+        </script>
         <script>
             (() => {
                 const picker = document.getElementById('work-status-picker');

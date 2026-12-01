@@ -145,9 +145,11 @@ Route::middleware(['auth', 'admin', 'staff.mfa'])->prefix('admin')->name('admin.
     Route::controller(\App\Http\Controllers\InventoryOperationsController::class)->group(function () {
         Route::middleware('admin.permission:inventory')->group(function () {
             Route::get('/inventory', 'inventory')->name('inventory');
+            Route::get('/inventory/funds', 'funds')->name('inventory.funds');
             Route::post('/inventory', 'createItem')->name('inventory.store');
             Route::post('/inventory/supply-rules', 'supplyRule')->name('inventory.supply-rules');
             Route::post('/inventory/{item}/movements', 'move')->whereNumber('item')->name('inventory.move');
+            Route::patch('/inventory/funds/{account}', 'updateFundAccount')->whereNumber('account')->name('inventory.funds.update');
         });
         Route::get('/rooms/{room}/checklist', 'checklist')->middleware('admin.permission:rooms')->name('rooms.checklist');
         Route::middleware('admin.permission:room_operations')->group(function () {
@@ -158,6 +160,7 @@ Route::middleware(['auth', 'admin', 'staff.mfa'])->prefix('admin')->name('admin.
             Route::post('/room-operations/bookings/{booking}/supplies/{item}/return', 'returnBookingSupply')->whereNumber('item')->name('room-operations.supplies.return');
             Route::post('/room-operations', 'createJob')->name('room-operations.store');
             Route::patch('/room-operations/{job}', 'updateJob')->whereNumber('job')->name('room-operations.update');
+            Route::post('/room-operations/{job}/closeout', 'closeoutJob')->whereNumber('job')->name('room-operations.closeout');
             Route::patch('/room-operations/{job}/archive', 'archiveJob')->whereNumber('job')->name('room-operations.archive');
         });
         Route::get('/reports/equipment', 'equipment')->middleware('admin.permission:reports')->name('reports.equipment');
@@ -193,6 +196,8 @@ Route::middleware(['auth', 'admin', 'staff.mfa'])->prefix('admin')->name('admin.
     Route::post('/decision-support/payment-reminder/{decision}', [DecisionSupportController::class, 'resolvePaymentReminderRecommendation'])->whereIn('decision', ['apply', 'enable', 'dismiss', 'disable'])->middleware('admin.permission:decision_support')->name('decision-support.payment-reminder');
     Route::post('/decision-support/recommendations/{kind}/confirm', [DecisionSupportController::class, 'confirmSignal'])->whereIn('kind', ['elevated_cancellations', 'no_rooms_available', 'repeated_maintenance', 'high_booking_demand', 'zero_turnover_gap'])->middleware('admin.permission:decision_support')->name('decision-support.recommendations.confirm');
     Route::post('/decision-support/recommendations/{kind}/dismiss', [DecisionSupportController::class, 'dismissSignal'])->whereIn('kind', ['elevated_cancellations', 'no_rooms_available', 'repeated_maintenance', 'high_booking_demand', 'zero_turnover_gap'])->middleware('admin.permission:decision_support')->name('decision-support.recommendations.dismiss');
+    Route::post('/decision-support/maintenance/{recommendation}/apply', [\App\Http\Controllers\CarolMaintenanceRecommendationController::class, 'apply'])->middleware('admin.permission:room_operations')->name('decision-support.maintenance.apply');
+    Route::post('/decision-support/maintenance/{recommendation}/discard', [\App\Http\Controllers\CarolMaintenanceRecommendationController::class, 'discard'])->middleware('admin.permission:room_operations')->name('decision-support.maintenance.discard');
     Route::post('/decision-support/promo-drafts/{promo}/{decision}', [DecisionSupportController::class, 'reviewPromoDraft'])->whereIn('decision', ['approve', 'dismiss'])->middleware('admin.permission:decision_support')->name('decision-support.promo-drafts.review');
     Route::post('/decision-support/seasons', [DecisionSupportController::class, 'storeSeason'])->middleware('admin.permission:decision_support')->name('decision-support.seasons.store');
     Route::delete('/decision-support/seasons/{season}', [DecisionSupportController::class, 'destroySeason'])->middleware('admin.permission:decision_support')->name('decision-support.seasons.destroy');

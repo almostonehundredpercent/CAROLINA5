@@ -46,18 +46,93 @@
         container.hidden = false;
     };
 
+    const validationMessage = payload => {
+        const firstValidation = Object.values(payload?.errors || {}).flat()[0];
+        return firstValidation || payload?.message || 'CAROL could not complete this action. Please review the details and try again.';
+    };
+
+    const preserveTodayPosition = () => {
+        try {
+            sessionStorage.setItem('carol-today-scroll-y', String(window.scrollY));
+        } catch (_) {
+            // Scroll restoration is a convenience; saving the work order is still the priority.
+        }
+        window.location.reload();
+    };
+
+    try {
+        const savedScroll = sessionStorage.getItem('carol-today-scroll-y');
+        if (savedScroll !== null) {
+            sessionStorage.removeItem('carol-today-scroll-y');
+            window.addEventListener('load', () => window.scrollTo(0, Number(savedScroll) || 0), { once: true });
+        }
+    } catch (_) {
+        // The page remains usable if browser storage is unavailable.
+    }
+
     document.querySelectorAll('[data-carol-deck]').forEach(deck => {
         const confirmationDialog = deck.querySelector('[data-carol-confirm-dialog]');
         const confirmationTitle = confirmationDialog?.querySelector('[data-carol-confirm-recommendation]');
         const confirmationMessage = confirmationDialog?.querySelector('[data-carol-confirm-message]');
         let pendingSuggestionForm = null;
 
+        deck.querySelectorAll('[data-carol-maintenance-dialog]').forEach(dialog => {
+            dialog.addEventListener('close', () => dialog.__carolReturnFocus?.focus());
+        });
+
         confirmationDialog?.addEventListener('cancel', () => {
             pendingSuggestionForm = null;
         });
 
         deck.addEventListener('click', event => {
-            const cancelConfirmation = event.target.closest('[data-carol-confirm-cancel]');
+            const target = event.target instanceof Element ? event.target : null;
+            if (!target) return;
+
+            const scheduleTrigger = target.closest('[data-carol-open-schedule]');
+            if (scheduleTrigger && deck.contains(scheduleTrigger)) {
+                const card = scheduleTrigger.closest('[data-carol-card]');
+                const dialog = card?.querySelector('[data-carol-schedule-dialog]');
+                if (dialog?.showModal) {
+                    dialog.__carolReturnFocus = scheduleTrigger;
+                    dialog.showModal();
+                    dialog.querySelector('input[type="datetime-local"]')?.focus();
+                }
+                return;
+            }
+
+            const repairTrigger = target.closest('[data-carol-open-repair]');
+            if (repairTrigger && deck.contains(repairTrigger)) {
+                const card = repairTrigger.closest('[data-carol-card]');
+                const dialog = card?.querySelector('[data-carol-repair-dialog]');
+                const form = dialog?.querySelector('[data-carol-closeout-form]');
+                if (dialog?.showModal && form) {
+                    dialog.__carolReturnFocus = repairTrigger;
+                    form.action = repairTrigger.dataset.repairUrl;
+                    const room = dialog.querySelector('[data-carol-repair-room]');
+                    const order = dialog.querySelector('[data-carol-repair-order]');
+                    if (room) room.textContent = repairTrigger.dataset.repairRoom || 'Room';
+                    if (order) order.textContent = repairTrigger.dataset.repairOrder || '';
+                    form.reset();
+                    const error = dialog.querySelector('[data-carol-modal-error]');
+                    if (error) error.hidden = true;
+                    dialog.showModal();
+                    dialog.querySelector('textarea')?.focus();
+                }
+                return;
+            }
+
+            const closeDialog = target.closest('[data-carol-dialog-close]');
+            if (closeDialog && deck.contains(closeDialog)) {
+                closeDialog.closest('dialog')?.close();
+                return;
+            }
+
+            if (target.matches('dialog[data-carol-maintenance-dialog]')) {
+                target.close();
+                return;
+            }
+
+            const cancelConfirmation = target.closest('[data-carol-confirm-cancel]');
             if (cancelConfirmation && confirmationDialog) {
                 pendingSuggestionForm = null;
                 confirmationDialog.close('cancel');
@@ -114,6 +189,10 @@
             const card = form.closest('[data-carol-card]');
             const result = card?.querySelector('[data-carol-result]');
             const reminderStatus = form.closest('.carol-reminder-status');
+            const workflow = form.dataset.carolWorkflow;
+            const dialog = form.closest('[data-carol-maintenance-dialog]');
+            const dialogError = dialog?.querySelector('[data-carol-modal-error]');
+            if (dialogError) dialogError.hidden = true;
             if (submit) submit.disabled = true;
 
             try {
@@ -123,8 +202,14 @@
                     body: new FormData(form),
                     credentials: 'same-origin',
                 });
-                const payload = await response.json();
-                if (!response.ok) throw new Error(payload.message || 'CAROL could not complete this suggestion. Refresh and try again.');
+                const payload = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(validationMessage(payload));
+
+                if (['schedule', 'start', 'closeout'].includes(workflow)) {
+                    dialog?.close();
+                    preserveTodayPosition();
+                    return;
+                }
 
                 if (reminderStatus) {
                     const copy = reminderStatus.querySelector('[data-carol-reminder-copy]');
@@ -145,7 +230,11 @@
                 const next = card.querySelector('.carol-next-button');
                 if (next) next.hidden = false;
             } catch (error) {
-                if (card && result) {
+                if (dialogError) {
+                    dialogError.textContent = error.message;
+                    dialogError.hidden = false;
+                    dialogError.focus?.();
+                } else if (card && result) {
                     renderResult(result, { message: error.message });
                 } else if (reminderStatus) {
                     const errorNote = document.createElement('span');
