@@ -310,7 +310,7 @@ html.dark-mode .equipment-detail-dialog .dashboard-detail-status.is-complete { b
 }
 .ops-page .equipment-inventory-grid > .equipment-inventory-tile {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
     align-content: center;
     align-items: center;
     gap: 5px 8px;
@@ -323,8 +323,8 @@ html.dark-mode .equipment-detail-dialog .dashboard-detail-status.is-complete { b
     color: var(--ink);
     font-size: .9rem;
 }
-.equipment-inventory-tile > small { grid-row: 2; color: var(--orange-dark); font-size: .75rem; }
-.equipment-inventory-tile > strong { grid-column: 2; grid-row: 1 / span 2; font-size: clamp(1rem, 2vw, 1.5rem); font-variant-numeric: tabular-nums; }
+.equipment-inventory-tile > small { color: var(--orange-dark); font-size: .8125rem; }
+.equipment-inventory-tile > strong { font-size: clamp(1.25rem, 2.2vw, 1.75rem); line-height: 1.1; font-variant-numeric: tabular-nums; }
 .ops-page .equipment-inventory-grid > .equipment-inventory-tile:hover { background: var(--admin-card); border-color: var(--orange); }
 .equipment-inventory-tile:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 .equipment-report-summary .report-table th,
