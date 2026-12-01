@@ -56,7 +56,9 @@
                 @if($calendarView === 'year')
                     <nav class="booking-calendar-year" aria-label="Months in {{ $periodLabel }}">
                         @foreach(range(1, 12) as $monthNumber)
-                            @php($monthDate = $month->copy()->startOfYear()->addMonths($monthNumber - 1))
+                            @php
+                                $monthDate = $month->copy()->startOfYear()->addMonths($monthNumber - 1);
+                            @endphp
                             <a href="{{ route('admin.calendar', ['month' => $monthDate->format('Y-m'), 'date' => $monthDate->toDateString(), 'view' => 'month', 'room_id' => $selectedRoomId]) }}">{{ $monthDate->format('F') }}</a>
                         @endforeach
                     </nav>
