@@ -80,12 +80,26 @@
                 <section class="walkin-section walkin-time-section" id="walkin-arrival-section" hidden>
                     <div class="walkin-section-heading">
                         <span class="walkin-step">4</span>
-                        <div><h2>Select check-in date and time</h2><p>Date starts on today. Choose another future date if needed. Checkout is calculated from the selected rate.</p></div>
+                        <div><h2>Select check-in date and time</h2><p>Today is selected by default. You can choose a future date. Checkout is calculated from the selected rate.</p></div>
                     </div>
                     <div class="walkin-date-time-buttons">
                         <div class="walkin-date-time-field">
-                            <label class="walkin-field-title" for="walkin-check-in">Check-in date</label>
-                            <input type="date" class="walkin-current-date" name="check_in" id="walkin-check-in" value="{{ old('check_in', $walkInPricingData['today']) }}" min="{{ $walkInPricingData['today'] }}" required aria-label="Check-in date">
+                            <span class="walkin-field-title" id="walkin-check-in-label">Check-in date</span>
+                            <input type="hidden" name="check_in" id="walkin-check-in" value="{{ old('check_in') ?: $walkInPricingData['today'] }}">
+                            <button class="walkin-choice-trigger" id="walkin-date-trigger" type="button" aria-expanded="false" aria-controls="walkin-calendar" aria-labelledby="walkin-check-in-label walkin-date-copy">
+                                <span id="walkin-date-copy">{{ \Carbon\Carbon::parse($walkInPricingData['today'])->locale('en_PH')->isoFormat('ddd, MMM D, YYYY') }}</span>
+                                <span class="walkin-chevron" aria-hidden="true">⌄</span>
+                            </button>
+                            <div class="walkin-choice-panel walkin-calendar" id="walkin-calendar" role="group" aria-label="Choose a check-in date" hidden>
+                                <div class="walkin-calendar-heading">
+                                    <button type="button" id="walkin-calendar-prev" aria-label="Previous month">‹</button>
+                                    <strong id="walkin-calendar-month" aria-live="polite"></strong>
+                                    <button type="button" id="walkin-calendar-next" aria-label="Next month">›</button>
+                                </div>
+                                <div class="walkin-calendar-week" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
+                                <div class="walkin-calendar-days" id="walkin-calendar-days" role="group" aria-label="Days in the selected month"></div>
+                                <div class="walkin-calendar-footer"><span>Past dates are unavailable</span><button type="button" id="walkin-calendar-today">Today</button></div>
+                            </div>
                         </div>
                         <div class="walkin-date-time-field">
                             <span class="walkin-field-title">Check-in time</span>

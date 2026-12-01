@@ -23,6 +23,14 @@
     const capacityCopy = document.getElementById('walkin-capacity-copy');
     const checkInDate = document.getElementById('walkin-check-in');
     const checkInTime = document.getElementById('walkin-check-in-time');
+    const dateTrigger = document.getElementById('walkin-date-trigger');
+    const dateCopy = document.getElementById('walkin-date-copy');
+    const calendar = document.getElementById('walkin-calendar');
+    const calendarMonth = document.getElementById('walkin-calendar-month');
+    const calendarDays = document.getElementById('walkin-calendar-days');
+    const calendarPrevious = document.getElementById('walkin-calendar-prev');
+    const calendarNext = document.getElementById('walkin-calendar-next');
+    const calendarToday = document.getElementById('walkin-calendar-today');
     const timeTrigger = document.getElementById('walkin-time-trigger');
     const timeCopy = document.getElementById('walkin-time-copy');
     const timeOptions = document.getElementById('walkin-time-options');
@@ -42,6 +50,8 @@
     const propertyNow = parseDate(nowDatePart || pricingData.today);
     const [propertyNowHour, propertyNowMinute = '00'] = nowTimePart.split(':');
     propertyNow.setHours(Number(propertyNowHour) || 0, Number(propertyNowMinute) || 0, 0, 0);
+    const today = parseDate(pricingData.today);
+    let calendarCursor = new Date(today.getFullYear(), today.getMonth(), 1);
     let selectedRoom = null;
     let selectedPackage = null;
     let roomCapacity = 0;
@@ -58,8 +68,17 @@
         return new Date().getFullYear();
     }
 
+    function toIsoDate(date) {
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatLongDate(value) {
+        if (!value) return 'Choose a date';
+        return parseDate(value).toLocaleDateString('en-PH', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
     function closePanels(except = null) {
-        [[roomPanel, roomTrigger], [timeOptions, timeTrigger]].forEach(([panel, trigger]) => {
+        [[roomPanel, roomTrigger], [calendar, dateTrigger], [timeOptions, timeTrigger]].forEach(([panel, trigger]) => {
             if (panel !== except) {
                 panel.hidden = true;
                 trigger.setAttribute('aria-expanded', 'false');
@@ -289,6 +308,100 @@
         }
     }
 
+    function renderCalendar() {
+        const year = calendarCursor.getFullYear();
+        const month = calendarCursor.getMonth();
+        calendarMonth.textContent = calendarCursor.toLocaleDateString('en-PH', { month: 'long', year: 'numeric' });
+        const firstAllowedMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+        calendarPrevious.disabled = calendarCursor <= firstAllowedMonth;
+        calendarToday.disabled = checkInDate.value === pricingData.today;
+        calendarDays.replaceChildren();
+
+        const firstWeekday = new Date(year, month, 1).getDay();
+        const lastDay = new Date(year, month + 1, 0).getDate();
+        for (let blank = 0; blank < firstWeekday; blank += 1) {
+            const spacer = document.createElement('span');
+            spacer.className = 'walkin-calendar-spacer';
+            spacer.setAttribute('aria-hidden', 'true');
+            calendarDays.append(spacer);
+        }
+
+        for (let day = 1; day <= lastDay; day += 1) {
+            const date = new Date(year, month, day);
+            const value = toIsoDate(date);
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'walkin-calendar-day';
+            button.textContent = String(day);
+            button.dataset.calendarDate = value;
+            button.disabled = value < pricingData.today;
+            button.setAttribute('aria-label', date.toLocaleDateString('en-PH', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }));
+            button.setAttribute('aria-pressed', value === checkInDate.value ? 'true' : 'false');
+            if (value === checkInDate.value) button.classList.add('is-selected');
+            if (value === pricingData.today) {
+                button.classList.add('is-today');
+                button.setAttribute('aria-current', 'date');
+            }
+            button.addEventListener('click', () => selectDate(value));
+            calendarDays.append(button);
+        }
+    }
+
+    function positionCalendar() {
+        calendar.classList.remove('opens-above');
+        const fieldBounds = dateTrigger.closest('.walkin-date-time-field').getBoundingClientRect();
+        const spaceBelow = window.innerHeight - fieldBounds.bottom - 16;
+        const spaceAbove = fieldBounds.top - 16;
+        if (spaceBelow < calendar.offsetHeight && spaceAbove > spaceBelow) {
+            calendar.classList.add('opens-above');
+        }
+    }
+
+    calendarDays.addEventListener('keydown', event => {
+        const currentButton = event.target.closest('.walkin-calendar-day');
+        if (!currentButton) return;
+
+        const offsets = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+        let offset = offsets[event.key];
+        const currentDate = parseDate(currentButton.dataset.calendarDate);
+        if (event.key === 'Home') offset = -currentDate.getDay();
+        if (event.key === 'End') offset = 6 - currentDate.getDay();
+        if (offset === undefined) return;
+
+        event.preventDefault();
+        currentDate.setDate(currentDate.getDate() + offset);
+        const nextValue = toIsoDate(currentDate);
+        if (nextValue < pricingData.today) return;
+
+        if (currentDate.getMonth() !== calendarCursor.getMonth() || currentDate.getFullYear() !== calendarCursor.getFullYear()) {
+            calendarCursor = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+            renderCalendar();
+            positionCalendar();
+        }
+        calendarDays.querySelector(`[data-calendar-date="${nextValue}"]`)?.focus();
+    });
+
+    function selectDate(value) {
+        checkInDate.value = value;
+        dateCopy.textContent = formatLongDate(value);
+        calendar.hidden = true;
+        dateTrigger.setAttribute('aria-expanded', 'false');
+        timeOptions.hidden = true;
+        timeTrigger.setAttribute('aria-expanded', 'false');
+        if (value === pricingData.today && checkInTime.value) {
+            const [hour, minute] = checkInTime.value.split(':').map(Number);
+            const selectedMinutes = hour * 60 + minute;
+            const currentMinutes = propertyNow.getHours() * 60 + propertyNow.getMinutes();
+            if (selectedMinutes <= currentMinutes) {
+                checkInTime.value = '';
+                timeCopy.textContent = 'Choose a time';
+            }
+        }
+        selectionError.hidden = true;
+        updateSummary();
+        dateTrigger.focus();
+    }
+
     function selectTime(value) {
         checkInTime.value = value;
         const [hour] = value.split(':').map(Number);
@@ -316,6 +429,36 @@
         }
     });
 
+    dateTrigger.addEventListener('click', () => {
+        const opening = calendar.hidden;
+        closePanels(opening ? calendar : null);
+        const selectedDate = parseDate(checkInDate.value || pricingData.today);
+        calendarCursor = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
+        renderCalendar();
+        calendar.hidden = !opening;
+        dateTrigger.setAttribute('aria-expanded', opening ? 'true' : 'false');
+        if (opening) {
+            positionCalendar();
+            const selectedDay = calendarDays.querySelector('.walkin-calendar-day.is-selected:not(:disabled)');
+            const firstEnabledDay = calendarDays.querySelector('.walkin-calendar-day:not(:disabled)');
+            (selectedDay || firstEnabledDay)?.focus();
+        }
+    });
+
+    calendarPrevious.addEventListener('click', () => {
+        calendarCursor.setMonth(calendarCursor.getMonth() - 1);
+        renderCalendar();
+        positionCalendar();
+    });
+
+    calendarNext.addEventListener('click', () => {
+        calendarCursor.setMonth(calendarCursor.getMonth() + 1);
+        renderCalendar();
+        positionCalendar();
+    });
+
+    calendarToday.addEventListener('click', () => selectDate(pricingData.today));
+
     timeTrigger.addEventListener('click', () => {
         if (!checkInDate.value) return;
         const opening = timeOptions.hidden;
@@ -325,37 +468,24 @@
         timeTrigger.setAttribute('aria-expanded', opening ? 'true' : 'false');
     });
 
-    checkInDate.addEventListener('change', () => {
-        timeOptions.hidden = true;
-        timeTrigger.setAttribute('aria-expanded', 'false');
-        if (checkInDate.value === pricingData.today && checkInTime.value) {
-            const [hour, minute] = checkInTime.value.split(':').map(Number);
-            const selectedMinutes = hour * 60 + minute;
-            const currentMinutes = propertyNow.getHours() * 60 + propertyNow.getMinutes();
-            if (selectedMinutes <= currentMinutes) {
-                checkInTime.value = '';
-                timeCopy.textContent = 'Choose a time';
-            }
-        }
-        selectionError.hidden = true;
-        updateSummary();
-    });
-
     document.addEventListener('click', event => {
         if (!event.target.closest('.walkin-room-picker')) {
             roomPanel.hidden = true;
             roomTrigger.setAttribute('aria-expanded', 'false');
         }
         if (!event.target.closest('.walkin-date-time-field')) {
+            calendar.hidden = true;
             timeOptions.hidden = true;
+            dateTrigger.setAttribute('aria-expanded', 'false');
             timeTrigger.setAttribute('aria-expanded', 'false');
         }
     });
 
     document.addEventListener('keydown', event => {
         if (event.key !== 'Escape') return;
+        const openTrigger = !calendar.hidden ? dateTrigger : (!timeOptions.hidden ? timeTrigger : (!roomPanel.hidden ? roomTrigger : null));
         closePanels();
-        roomTrigger.focus();
+        openTrigger?.focus();
     });
 
     promoButton.addEventListener('click', applyPromo);
@@ -399,6 +529,7 @@
         }
     });
 
+    dateCopy.textContent = formatLongDate(checkInDate.value);
     if (checkInTime.value) {
         const [hour] = checkInTime.value.split(':').map(Number);
         timeCopy.textContent = new Date(2000, 0, 1, hour).toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' });
