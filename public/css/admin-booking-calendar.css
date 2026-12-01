@@ -227,9 +227,9 @@ html.dark-mode .booking-calendar-page .booking-calendar-counts .summary-canceled
 .booking-calendar-page {
     --cal-shell: var(--admin-canvas); --cal-cell: var(--admin-card); --cal-line: var(--line);
     --cal-accent: var(--orange-dark); --cal-soft: color-mix(in srgb, var(--orange) 12%, var(--admin-card)); --cal-muted: var(--muted);
-    --cal-selection: #934905; --cal-selection-text: #fff;
+    --cal-selection: #934905;
 }
-html.dark-mode .booking-calendar-page { --cal-selection: #ffc17d; --cal-selection-text: #2b1809; }
+html.dark-mode .booking-calendar-page { --cal-selection: #ffc17d; }
 .booking-calendar-year { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 125px), 1fr)); gap: 8px; overflow: auto; }
 .booking-calendar-year a { padding: 18px 8px; text-align: center; text-decoration: none; color: var(--ink); background: var(--cal-cell); border: 1px solid var(--cal-line); border-radius: 8px; }
 .booking-calendar-year a:hover { background: var(--cal-soft); }
@@ -279,7 +279,7 @@ html.dark-mode .booking-calendar-page .booking-calendar-views a.active { color: 
     background: color-mix(in srgb, var(--cal-selection) 15%, var(--cal-cell));
 }
 .booking-calendar-page .booking-calendar-day.is-selected .booking-calendar-day-number {
-    color: var(--cal-selection-text); background: var(--cal-selection);
+    color: var(--cal-selection); background: transparent;
 }
 .booking-calendar-page .booking-calendar-day.is-selected:focus-visible {
     outline: 2px dashed var(--ink); outline-offset: -5px;
