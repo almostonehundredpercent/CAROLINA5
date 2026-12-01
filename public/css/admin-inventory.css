@@ -515,6 +515,11 @@ a.ops-checklist-tile[aria-current="true"] { outline:2px solid var(--orange); out
 .ops-inspection-reveal textarea { margin-block:6px 10px; }
 .ops-inspection-reveal summary { cursor:pointer; font-weight:700; }
 .ops-inspection-reveal h3, .room-condition-history { margin-top:14px; }
+.ops-page .ops-missing-quantity-dialog { width:min(480px,calc(100% - 32px)); padding:20px; border:1px solid var(--line); border-radius:14px; color:var(--ink); background:var(--admin-card); }
+.ops-missing-quantity-dialog::backdrop { background:#211a15a6; }
+.ops-missing-quantity-dialog label[hidden] { display:none; }
+.ops-missing-quantity-dialog label:not([hidden]) { display:grid; gap:4px; margin-block:10px; }
+.ops-missing-quantity-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; margin-top:16px; }
 #room-inspection:not(:has([data-checklist-card]:not([hidden]))),
 .ops-inspection-reveal[hidden] { display:none; }
 .ops-page #room-inspection > .ops-inspection-reveal { margin:0; }

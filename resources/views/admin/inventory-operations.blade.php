@@ -85,6 +85,23 @@
                             </fieldset>
                         @endforeach
                         <button type="submit" name="mode" value="complete">Complete checkup</button>
+                        <dialog class="ops-missing-quantity-dialog" aria-labelledby="checkout-missing-title">
+                            <h2 id="checkout-missing-title">Confirm missing items</h2>
+                            <p>Choose how many of each item are missing. These counts will be added to the Missing Items Log.</p>
+                            @foreach(\App\Models\CheckoutRoomCheckup::CHECKS['Supplies'] as $key => $label)
+                                <label data-missing-item="{{ $key }}" hidden>{{ $label }}
+                                    <select name="missing_quantities[{{ $key }}]" disabled>
+                                        <option value="">Choose quantity</option>
+                                        <option value="1" @selected((string) old("missing_quantities.$key") === '1')>1</option>
+                                        <option value="2" @selected((string) old("missing_quantities.$key") === '2')>2</option>
+                                    </select>
+                                </label>
+                            @endforeach
+                            <div class="ops-missing-quantity-actions">
+                                <button type="button" data-missing-cancel>Back to checkup</button>
+                                <button type="button" data-missing-confirm>Complete checkup</button>
+                            </div>
+                        </dialog>
                     </form>
                 @else
                     @if($checkup->findings)<p>Findings: {{ $checkup->findings }}</p>@endif
@@ -135,7 +152,7 @@
         <form class="panel ops-form missing-log-filters" method="GET" action="{{ route('admin.room-operations') }}">
             <input type="hidden" name="view" value="missing-items">
             <label>Room<select name="room_id"><option value="">All rooms</option>@foreach($filterRooms as $filterRoom)<option value="{{ $filterRoom->id }}" @selected((string) ($filters['room_id'] ?? '') === (string) $filterRoom->id)>{{ $filterRoom->name }}</option>@endforeach</select></label>
-            <label>Item<select name="item_id"><option value="">All items</option>@foreach($filterItems as $filterItem)<option value="{{ $filterItem->id }}" @selected((string) ($filters['item_id'] ?? '') === (string) $filterItem->id)>{{ $filterItem->name }}</option>@endforeach</select></label>
+            <label>Item<select name="item_id"><option value="">All items</option>@foreach($filterItems as $filterItem)<option value="{{ $filterItem->id }}" @selected((string) ($filters['item_id'] ?? '') === (string) $filterItem->id)>{{ $filterItem->name }}</option>@endforeach<optgroup label="Checkout items">@foreach($checkoutSupplies as $key => $label)<option value="checkout:{{ $key }}" @selected(($filters['item_id'] ?? '') === 'checkout:'.$key)>{{ $label }}</option>@endforeach</optgroup></select></label>
             <label>From<input type="date" name="from" value="{{ $filters['from'] ?? '' }}"></label>
             <label>To<input type="date" name="to" value="{{ $filters['to'] ?? '' }}"></label>
             <button type="submit">Apply filters</button>
@@ -143,11 +160,11 @@
         </form>
         <section class="panel ops-panel">
             <div class="panel-heading"><h2>Missing Item Records</h2><small>{{ $missingItems->total() }} records</small></div>
-            <p>Shows current shortages from recorded inspections. Uninspected items are excluded.</p>
+            <p>Shows current inventory shortages and missing items reported in completed checkout checkups.</p>
             <div class="ops-work-table-scroll" role="region" aria-label="Missing items" tabindex="0">
                 <table class="ops-work-table"><thead><tr><th>No.</th><th>Room</th><th>Item</th><th>Assigned qty</th><th>Missing qty</th><th>Last inspected</th><th>Status</th><th>Notes</th><th>Action</th></tr></thead><tbody>
                     @forelse($missingItems as $item)
-                        <tr><td>{{ $missingItems->firstItem() + $loop->index }}</td><td>{{ $item->room_name }}</td><td>{{ $item->item_name }}</td><td>{{ $item->quantity }}</td><td>{{ $item->quantity - $item->observed }}</td><td>{{ \Carbon\Carbon::parse($item->inspected_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y g:i A') }}</td><td><span class="missing-log-status">Unresolved</span></td><td>{{ $item->notes ?: '—' }}</td><td><a class="ops-link" href="{{ route('admin.rooms.checklist', $item->room_id) }}">View checklist</a></td></tr>
+                        <tr><td>{{ $missingItems->firstItem() + $loop->index }}</td><td>{{ $item->room_name }}</td><td>{{ $item->checkup_id ? ($checkoutSupplies[$item->item_name] ?? $item->item_name) : $item->item_name }}</td><td>{{ $item->quantity ?? "—" }}</td><td>{{ $item->missing_quantity }}</td><td>{{ \Carbon\Carbon::parse($item->inspected_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y g:i A') }}</td><td><span class="missing-log-status">Unresolved</span></td><td>{{ $item->notes ?: '—' }}</td><td><a class="ops-link" href="{{ $item->checkup_id ? route('admin.room-operations.checkups.show', $item->checkup_id) : route('admin.rooms.checklist', $item->room_id) }}">{{ $item->checkup_id ? 'View checkup' : 'View checklist' }}</a></td></tr>
                     @empty
                         <tr><td colspan="9">No missing items match these filters.</td></tr>
                     @endforelse
@@ -602,6 +619,43 @@ document.addEventListener('change', (event) => {
     if (!input.matches('.ops-detail-row .ops-inspection-choice input') || !input.checked) return;
     input.closest('.ops-detail-row').querySelectorAll('.ops-inspection-choice input').forEach(other => {
         if (other !== input) other.checked = false;
+    });
+});
+document.querySelectorAll('.ops-checkup-form').forEach(form => {
+    const dialog = form.querySelector('.ops-missing-quantity-dialog');
+    if (!dialog) return;
+    const complete = form.querySelector('button[value="complete"]');
+    const rows = [...dialog.querySelectorAll('[data-missing-item]')];
+    let confirmed = false;
+    const reset = () => rows.forEach(row => {
+        row.hidden = true;
+        const field = row.querySelector('select');
+        field.disabled = true;
+        field.required = false;
+    });
+    form.addEventListener('submit', event => {
+        if (event.submitter !== complete || confirmed) return;
+        const missing = rows.filter(row => form.querySelector(
+            'input[name="details[' + row.dataset.missingItem + '][status]"][value="missing"]:checked'
+        ));
+        if (!missing.length) return;
+        event.preventDefault();
+        reset();
+        missing.forEach(row => {
+            row.hidden = false;
+            const field = row.querySelector('select');
+            field.disabled = false;
+            field.required = true;
+        });
+        if (!dialog.open) dialog.showModal();
+    });
+    dialog.querySelector('[data-missing-cancel]').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', reset);
+    dialog.querySelector('[data-missing-confirm]').addEventListener('click', () => {
+        if (!form.reportValidity()) return;
+        confirmed = true;
+        form.requestSubmit(complete);
+        confirmed = false;
     });
 });
 </script>

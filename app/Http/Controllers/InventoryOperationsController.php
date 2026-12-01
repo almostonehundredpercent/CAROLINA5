@@ -245,17 +245,21 @@ class InventoryOperationsController extends Controller
 
     public function saveCheckoutCheckup(Request $request, CheckoutRoomCheckup $checkup)
     {
+        $supplies = CheckoutRoomCheckup::CHECKS['Supplies'];
         $data = $request->validate(['findings' => 'nullable|array|max:6', 'findings.*' => 'string|in:AC / fan,TV and remote,Lights and outlets,Door locks,Furniture,Plumbing',
             'resupply' => 'nullable|array|max:4', 'resupply.*' => 'string|in:Towels,Hygiene kits,Bottled water,Tissue',
             'resupply_quantities' => 'nullable|array:Towels,Hygiene kits,Bottled water,Tissue', 'resupply_quantities.*' => 'required|integer|min:0|max:'.(int) $checkup->room->guests,
             'cleaned' => 'nullable|boolean', 'items_checked' => 'nullable|boolean', 'supplies_checked' => 'nullable|boolean',
             'details' => 'required|array', 'details.*.status' => 'nullable|in:checked,attention,missing,broken',
-            'details.*.notes' => 'nullable|string|max:500', 'mode' => 'required|in:save,complete']);
+            'details.*.notes' => 'nullable|string|max:500', 'mode' => 'required|in:save,complete',
+            'missing_quantities' => ['nullable', 'array:'.implode(',', array_keys($supplies))],
+            'missing_quantities.*' => 'required|integer|min:1|max:2']);
         $status = array_fill_keys(['cleaned', 'items_checked', 'supplies_checked'], false);
         foreach ($status as $key => $value) {
             $status[$key] = $request->boolean($key);
         }
         $complete = $data['mode'] === 'complete';
+        $shortages = [];
         $unresolved = [];
         $data['findings'] = implode(', ', array_unique($data['findings'] ?? []));
         $data['resupply'] = implode(', ', array_unique($data['resupply'] ?? []));
@@ -270,6 +274,15 @@ class InventoryOperationsController extends Controller
             $groupOk = true;
             foreach ($items as $key => $label) {
                 $choice = $data['details'][$key]['status'] ?? null;
+                if ($complete && $choice === 'missing' && isset($supplies[$key])) {
+                    if (!isset($data['missing_quantities'][$key])) {
+                        throw ValidationException::withMessages(['missing_quantities.'.$key => 'Choose how many '.$label.' are missing (1 or 2).']);
+                    }
+                    $shortages[] = ['checkup_id' => $checkup->id, 'item_key' => $key,
+                        'missing_quantity' => (int) $data['missing_quantities'][$key],
+                        'notes' => $data['details'][$key]['notes'] ?? null];
+                    continue;
+                }
                 if ($choice !== 'checked') {
                     $groupOk = false;
                     $unresolved[] = $label.' ('.match ($choice) { 'attention' => 'needs attention', 'missing' => 'missing', 'broken' => 'broken', default => 'not checked' }.')';
@@ -280,7 +293,7 @@ class InventoryOperationsController extends Controller
         if ($complete && in_array(false, $status, true)) {
             throw ValidationException::withMessages(['mode' => 'Resolve these items before completing: '.implode(', ', $unresolved).'.']);
         }
-        DB::transaction(function () use ($request, $checkup, $data, $status, $complete) {
+        DB::transaction(function () use ($request, $checkup, $data, $status, $complete, $shortages) {
             $locked = CheckoutRoomCheckup::whereKey($checkup->id)->lockForUpdate()->firstOrFail();
             abort_if($locked->completed_at, 422, 'This checkup is already complete.');
             if ($complete) {
@@ -305,6 +318,9 @@ class InventoryOperationsController extends Controller
             }
             $locked->update($status + ['details' => $data['details'], 'findings' => $data['findings'] ?? null, 'resupply' => $data['resupply'] ?? null]
                 + ($complete ? ['completed_at' => now(), 'completed_by' => $request->user()->id] : []));
+            if ($shortages !== []) {
+                DB::table('checkout_missing_items')->insert($shortages);
+            }
             $this->audit($request, $complete ? 'room_checkup_completed' : 'room_checkup_saved',
                 $locked->room->name.' · Checkup #'.$locked->id.' · Findings: '.($data['findings'] ?: 'None').' · Replenishment: '.($data['resupply'] ?: 'None'), $locked->id);
         });
@@ -362,26 +378,36 @@ class InventoryOperationsController extends Controller
                     : collect()]);
         }
         if ($request->query('view') === 'missing-items') {
+            $supplies = CheckoutRoomCheckup::CHECKS['Supplies'];
             $filters = $request->validate([
-                'room_id' => 'nullable|integer', 'item_id' => 'nullable|integer',
+                'room_id' => 'nullable|integer',
+                'item_id' => ['nullable', 'regex:/^(?:[0-9]+|checkout:(?:'.implode('|', array_keys($supplies)).'))$/D'],
                 'from' => 'nullable|date_format:Y-m-d', 'to' => 'nullable|date_format:Y-m-d',
             ]);
-            $query = DB::table('room_inventory')
+            $inventoryShortages = DB::table('room_inventory')
                     ->join('rooms', 'rooms.id', '=', 'room_inventory.room_id')
                     ->join('inventory_items', 'inventory_items.id', '=', 'room_inventory.inventory_item_id')
                     ->whereNotNull('room_inventory.inspected_at')
-                    ->whereColumn('room_inventory.observed', '<', 'room_inventory.quantity');
+                    ->whereColumn('room_inventory.observed', '<', 'room_inventory.quantity')
+                    ->selectRaw('rooms.id AS room_id, rooms.name AS room_name, inventory_items.id AS item_id, inventory_items.name AS item_name, room_inventory.quantity, room_inventory.quantity - room_inventory.observed AS missing_quantity, room_inventory.notes, room_inventory.inspected_at, NULL AS checkup_id, room_inventory.inventory_item_id AS record_id');
+            $checkoutShortages = DB::table('checkout_missing_items as shortages')
+                ->join('checkout_room_checkups as checkups', 'checkups.id', '=', 'shortages.checkup_id')
+                ->join('rooms', 'rooms.id', '=', 'checkups.room_id')
+                ->selectRaw('rooms.id AS room_id, rooms.name AS room_name, NULL AS item_id, shortages.item_key AS item_name, NULL AS quantity, shortages.missing_quantity, shortages.notes, checkups.completed_at AS inspected_at, checkups.id AS checkup_id, shortages.id AS record_id');
+            $query = DB::query()->fromSub($inventoryShortages->unionAll($checkoutShortages), 'records');
             $totalMissingRecords = (clone $query)->count();
-            $query->when($filters['room_id'] ?? null, fn ($q, $id) => $q->where('rooms.id', $id))
-                ->when($filters['item_id'] ?? null, fn ($q, $id) => $q->where('inventory_items.id', $id))
-                ->when($filters['from'] ?? null, fn ($q, $date) => $q->where('room_inventory.inspected_at', '>=', Carbon::parse($date, 'Asia/Manila')->startOfDay()->utc()))
-                ->when($filters['to'] ?? null, fn ($q, $date) => $q->where('room_inventory.inspected_at', '<', Carbon::parse($date, 'Asia/Manila')->startOfDay()->addDay()->utc()));
+            $query->when($filters['room_id'] ?? null, fn ($q, $id) => $q->where('room_id', $id))
+                ->when($filters['item_id'] ?? null, fn ($q, $id) => str_starts_with($id, 'checkout:')
+                    ? $q->whereNotNull('checkup_id')->where('item_name', substr($id, 9)) : $q->where('item_id', $id))
+                ->when($filters['from'] ?? null, fn ($q, $date) => $q->where('inspected_at', '>=', Carbon::parse($date, 'Asia/Manila')->startOfDay()->utc()))
+                ->when($filters['to'] ?? null, fn ($q, $date) => $q->where('inspected_at', '<', Carbon::parse($date, 'Asia/Manila')->startOfDay()->addDay()->utc()));
             return view('admin.inventory-operations', [
                 'section' => 'missing-items', 'filters' => $filters, 'totalMissingRecords' => $totalMissingRecords,
                 'filterRooms' => Room::orderBy('name')->get(['id', 'name']),
                 'filterItems' => DB::table('inventory_items')->orderBy('name')->get(['id', 'name']),
-                'missingItems' => $query->orderByDesc('room_inventory.inspected_at')->orderBy('rooms.id')->orderBy('inventory_items.id')
-                    ->paginate(5, ['rooms.id AS room_id', 'rooms.name AS room_name', 'inventory_items.name AS item_name', 'room_inventory.quantity', 'room_inventory.observed', 'room_inventory.notes', 'room_inventory.inspected_at'])->withQueryString(),
+                'checkoutSupplies' => $supplies,
+                'missingItems' => $query->orderByDesc('inspected_at')->orderBy('room_id')->orderBy('checkup_id')->orderBy('record_id')
+                    ->paginate(5)->withQueryString(),
             ]);
         }
         DB::table('room_work_orders')->whereIn('status', ['pending', 'in_progress'])

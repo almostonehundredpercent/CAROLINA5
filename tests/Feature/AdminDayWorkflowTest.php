@@ -462,6 +462,36 @@ test('room views show a live cleaning countdown based on the server time', funct
     }
 });
 
+test('checkout completion logs unassigned shortages exactly once without changing stock', function () {
+    $room = adminDayRoom('checkout-shortage-room');
+    $booking = adminDayBooking($room, User::factory()->create(), ['status' => 'cancelled']);
+    $now = PropertyTime::now();
+    $block = RoomBlock::create(['room_id' => $room->id, 'status' => 'cleaning', 'starts_at' => $now->copy()->subHour(), 'ends_at' => $now->copy()->addHour()]);
+    \App\Models\CheckoutRoomCheckup::start($booking, $block);
+    $checkup = $block->checkoutCheckup()->firstOrFail();
+    $url = route('admin.room-operations.checkups.update', $checkup);
+    $details = collect(\App\Models\CheckoutRoomCheckup::CHECKS)->collapse()->map(fn () => ['status' => 'checked'])->all();
+    $details['towels'] = ['status' => 'missing', 'notes' => 'Short after checkout'];
+    $details['tissue'] = ['status' => 'missing'];
+    $payload = ['mode' => 'complete', 'details' => $details];
+    $stockBefore = \Illuminate\Support\Facades\DB::table('inventory_items')->orderBy('id')->pluck('stock', 'id')->all();
+    $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
+    $this->get(route('admin.room-operations.checkups.show', $checkup))
+        ->assertOk()->assertSee('Confirm missing items')->assertSee('missing_quantities[towels]', false);
+    $this->patch($url, $payload + ['missing_quantities' => ['towels' => 3, 'tissue' => 1]])->assertSessionHasErrors();
+    $this->patch($url, $payload + ['missing_quantities' => ['towels' => 2]])->assertSessionHasErrors();
+    $this->patch($url, $payload + ['missing_quantities' => ['towels' => 2, 'tissue' => 1]])->assertRedirect()->assertSessionHasNoErrors();
+    $this->patch($url, $payload + ['missing_quantities' => ['towels' => 2, 'tissue' => 1]])->assertUnprocessable();
+    $this->assertDatabaseCount('checkout_missing_items', 2);
+    $this->assertDatabaseHas('checkout_missing_items', ['checkup_id' => $checkup->id, 'item_key' => 'towels', 'missing_quantity' => 2]);
+    $this->assertDatabaseMissing('room_inventory', ['room_id' => $room->id]);
+    expect(\Illuminate\Support\Facades\DB::table('inventory_items')->orderBy('id')->pluck('stock', 'id')->all())->toBe($stockBefore);
+    $this->get(route('admin.room-operations', ['view' => 'missing-items', 'room_id' => $room->id]))
+        ->assertOk()->assertSee('Short after checkout')->assertSee('Towels')->assertSee('Tissue');
+    $this->get(route('admin.room-operations', ['view' => 'missing-items', 'item_id' => 'checkout:towels']))
+        ->assertOk()->assertViewHas('missingItems', fn ($items) => $items->total() === 1);
+});
+
 test('rooms prioritize checkout checkups without hiding the inspection checklist', function () {
     $room = adminDayRoom('checkup-priority-room');
     $booking = adminDayBooking($room, User::factory()->create(), ['status' => 'cancelled']);
