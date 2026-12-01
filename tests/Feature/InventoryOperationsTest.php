@@ -41,12 +41,13 @@ test('staff can inspect an unstocked room and see the saved condition history', 
         ->assertSessionHasErrors('items.0.other');
     $this->from($page)->post($report, ['items' => [
         ['name' => '__other__', 'other' => 'Remote cover', 'quantity' => 1],
-        ['name' => '__other__', 'other' => 'Doorstop', 'quantity' => 1],
+        ['name' => 'Hygiene kit', 'quantity' => 1],
         ['name' => '__other__', 'other' => 'Coat hanger', 'quantity' => 2],
     ]])
         ->assertRedirect()->assertSessionHasNoErrors();
     $this->assertDatabaseHas('room_missing_reports', ['room_id' => $room->id, 'item_name' => 'Remote cover', 'missing_quantity' => 1]);
     $this->assertDatabaseHas('room_missing_reports', ['room_id' => $room->id, 'item_name' => 'Coat hanger', 'missing_quantity' => 2]);
+    $this->assertDatabaseHas('room_missing_reports', ['room_id' => $room->id, 'item_name' => 'Hygiene kit', 'missing_quantity' => 1]);
     $this->assertDatabaseHas('inventory_items', ['id' => $towel, 'stock' => 3]);
 });
 
