@@ -17,11 +17,13 @@ test('staff can inspect an unstocked room and see the saved condition history', 
         ->assertSee('name="check_notes[door_lock]"', false)
         ->assertDontSee('<select name="checks[door_lock]"', false);
     $this->from($page)->post(url("/admin/rooms/{$room->id}/checklist/condition"), [
-        'issues' => ['door_lock' => 'missing'], 'check_notes' => ['door_lock' => 'Latch missing'],
+        'checks' => ['door_lock' => 'broken'], 'check_notes' => ['door_lock' => 'Latch broken'],
         'replenish' => [$towel => 2],
     ])->assertRedirect()->assertSessionHasNoErrors();
-    $this->get($page)->assertOk()->assertSee('Latch missing')->assertSee('1 condition issue')
-        ->assertSee('class="missing-log-status">Missing</strong>', false);
+    $this->get($page)->assertOk()->assertSee('Latch broken')->assertSee('1 condition issue')
+        ->assertSee('name="checks[door_lock]" value="broken"', false)
+        ->assertDontSee('Missing or broken items')
+        ->assertSee('class="missing-log-status">Broken</strong>', false);
     $this->assertDatabaseHas('room_inventory', ['room_id' => $room->id, 'inventory_item_id' => $towel, 'quantity' => 2]);
     $this->assertDatabaseHas('inventory_items', ['id' => $towel, 'stock' => 3]);
 });

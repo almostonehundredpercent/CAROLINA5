@@ -511,14 +511,10 @@ a.ops-checklist-tile[aria-current="true"] { outline:2px solid var(--orange); out
 .room-condition-table .ops-inspection-choice { display:inline-flex; }
 .room-inspection-extras { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); align-items:start; gap:12px; margin-block:16px; }
 .room-inspection-extras .ops-issue-checklist { grid-column:auto; min-width:0; }
-.room-inspection-extras .room-issue-grid,
 .room-inspection-extras .room-replenishment-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:8px; }
-.room-inspection-extras:not(:has(.room-replenishment-grid)) .room-issue-grid,
 .room-replenishment-empty { grid-column:1/-1; }
 .room-replenishment-empty { margin:0; color:var(--muted); }
 .room-inspection-extras input[type="number"] { width:100%; }
-.room-issue-options { display:flex; flex-wrap:wrap; align-content:start; gap:6px; min-width:0; padding:8px; border:1px solid var(--line); border-radius:8px; }
-.room-issue-options strong { flex-basis:100%; }
 .ops-page .ops-inspection-choice input[data-condition-key] { appearance:auto; color-scheme:light; }
 html.dark-mode .ops-page .ops-inspection-choice input[data-condition-key] { color-scheme:dark; }
 .ops-inspection-reveal textarea { display:block; width:100%; }

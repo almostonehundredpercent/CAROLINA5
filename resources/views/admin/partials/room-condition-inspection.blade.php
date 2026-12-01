@@ -14,7 +14,7 @@
             @php
                 $checks = collect($conditionLabels[$room->id]);
                 $cleaning = $checks->only(['bedding', 'bathroom', 'floors_bins']);
-                $choices = ['ok' => 'Checked', 'attention' => 'Needs attention', 'na' => 'Not applicable'];
+                $choices = ['ok' => 'Checked', 'attention' => 'Needs attention', 'broken' => 'Broken', 'na' => 'Not applicable'];
             @endphp
             <p>Select one status per item. Add notes if needed.</p>
             <div class="ops-detailed-checks">
@@ -39,16 +39,6 @@
                 @endforeach
             </div>
             <div class="room-inspection-extras">
-                <fieldset class="ops-issue-checklist room-issue-grid"><legend>Missing or broken items</legend>
-                    @foreach($checks->except($cleaning->keys()->all()) as $key => $label)
-                        <div class="room-issue-options" role="group" aria-label="{{ $label }} issue">
-                            <strong>{{ $label }}</strong>
-                            @foreach(['missing' => 'Missing', 'broken' => 'Broken'] as $value => $caption)
-                                <label class="ops-inspection-choice" data-result="{{ $value }}"><input type="checkbox" data-condition-key="{{ $key }}" name="issues[{{ $key }}]" value="{{ $value }}" aria-label="{{ $label }}: {{ $caption }}">{{ $caption }}</label>
-                            @endforeach
-                        </div>
-                    @endforeach
-                </fieldset>
                 @if(\App\Support\AdminPermissions::allows(auth()->user(), 'inventory') && $suppliesByRoom[$room->id]->isNotEmpty())
                     <fieldset class="ops-issue-checklist room-replenishment-grid"><legend>Supplies to replenish</legend>
                         @foreach($suppliesByRoom[$room->id] as $supply)
