@@ -17,9 +17,29 @@ class DashboardTrends
         return ($change > 0 ? '↑ ' : ($change < 0 ? '↓ ' : '')) . number_format(abs($change), 1) . '% vs last month (same dates)';
     }
 
-    public static function build(): array
+    public static function paymentEntries($from, $to)
     {
-        $now = now('Asia/Manila');
+        return Payment::whereIn('status', ['paid', 'refunded'])
+            ->whereRaw('COALESCE(paid_at, created_at) >= ?', [$from->copy()->utc()])
+            ->whereRaw('COALESCE(paid_at, created_at) < ?', [$to->copy()->utc()]);
+    }
+
+    public static function stockExpenses($from, $to): float
+    {
+        return (float) DB::table('inventory_movements')->where('purchase_source', 'Business Funds')
+            ->where('stock_delta', '>', 0)
+            ->where(function ($query) use ($from, $to) {
+                $query->whereBetween('movement_date', [$from->toDateString(), $to->copy()->subMicrosecond()->toDateString()])
+                    ->orWhere(fn ($legacy) => $legacy->whereNull('movement_date')
+                        ->where('created_at', '>=', $from->copy()->utc())
+                        ->where('created_at', '<', $to->copy()->utc()));
+            })->selectRaw('COALESCE(SUM(COALESCE(total_cost, unit_price * stock_delta)), 0) AS expenses')
+            ->value('expenses');
+    }
+
+    public static function build($now = null): array
+    {
+        $now ??= now('Asia/Manila');
         $start = $now->copy()->startOfMonth();
         $prior = $start->copy()->subMonthNoOverflow();
         $priorEnd = $now->copy()->subMonthNoOverflow();
@@ -28,21 +48,9 @@ class DashboardTrends
                 return 0.0;
             }
 
-            $payments = Payment::whereIn('status', ['paid', 'refunded'])
-                ->whereRaw('COALESCE(paid_at, created_at) >= ?', [$from->copy()->utc()])
-                ->whereRaw('COALESCE(paid_at, created_at) < ?', [$to->copy()->utc()])->get();
+            $payments = self::paymentEntries($from, $to)->get();
             $amount = $payments->sum(fn ($payment) => (float) $payment->amount * ($payment->status === 'refunded' ? -1 : 1));
-            $expenses = DB::table('inventory_movements')->where('purchase_source', 'Business Funds')
-                ->where('stock_delta', '>', 0)
-                ->where(function ($query) use ($from, $to) {
-                    $query->whereBetween('movement_date', [$from->toDateString(), $to->copy()->subMicrosecond()->toDateString()])
-                        ->orWhere(fn ($legacy) => $legacy->whereNull('movement_date')
-                            ->where('created_at', '>=', $from->copy()->utc())
-                            ->where('created_at', '<', $to->copy()->utc()));
-                })->selectRaw('COALESCE(SUM(COALESCE(total_cost, unit_price * stock_delta)), 0) AS expenses')
-                ->value('expenses');
-
-            return $amount - (float) $expenses;
+            return $amount - self::stockExpenses($from, $to);
         };
         $count = fn ($from, $to, $confirmed) => Booking::where('created_at', '>=', $from->copy()->utc())
             ->where('created_at', '<', $to->copy()->utc())->when($confirmed, fn ($q) => $q->where('status', 'confirmed'))->count();

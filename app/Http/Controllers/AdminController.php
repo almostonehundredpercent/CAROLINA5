@@ -73,8 +73,10 @@ class AdminController extends Controller
         }
 
         $metricTrends = [];
+        $paymentAsOf = now('Asia/Manila');
+        view()->share('paymentMonth', $paymentAsOf->format('F Y'));
         try {
-            $metricTrends = \App\Support\DashboardTrends::build();
+            $metricTrends = \App\Support\DashboardTrends::build($paymentAsOf);
         } catch (\Throwable $exception) {
             Log::warning('Dashboard metric trends unavailable.', ['exception' => $exception]);
         }
@@ -98,29 +100,32 @@ class AdminController extends Controller
                 ->orderBy('check_in_at')
                 ->orderBy('check_in')
                 ->get();
-            $paymentModalTotals = ['paid' => (float) $revenue, 'refunds' => 0.0, 'net_collected' => (float) $revenue];
+            $paymentModalTotals = null;
             $paymentDetails = collect();
             try {
-                $paymentTotalsByStatus = Payment::query()
-                    ->whereIn('status', ['paid', 'refunded'])
+                $monthStart = $paymentAsOf->copy()->startOfMonth();
+                $monthlyPayments = \App\Support\DashboardTrends::paymentEntries($monthStart, $paymentAsOf);
+                $paymentTotalsByStatus = (clone $monthlyPayments)
                     ->selectRaw('status, SUM(amount) as total')
                     ->groupBy('status')
                     ->get()
                     ->keyBy('status');
                 $paidTotal = (float) ($paymentTotalsByStatus->get('paid')?->total ?? 0);
                 $refundTotal = (float) ($paymentTotalsByStatus->get('refunded')?->total ?? 0);
+                $expenses = \App\Support\DashboardTrends::stockExpenses($monthStart, $paymentAsOf);
                 $paymentModalTotals = [
                     'paid' => $paidTotal,
                     'refunds' => $refundTotal,
-                    'net_collected' => $paidTotal - $refundTotal,
+                    'expenses' => $expenses,
+                    'net_collected' => $paidTotal - $refundTotal - $expenses,
                 ];
-                $paymentDetails = Payment::with(['booking.room', 'booking.user'])
-                    ->whereIn('status', ['paid', 'refunded'])
-                    ->latest('created_at')
+                $paymentDetails = $monthlyPayments->with(['booking.user'])
+                    ->orderByRaw('COALESCE(paid_at, created_at) DESC')->orderByDesc('id')
                     ->take(12)
                     ->get();
             } catch (QueryException $exception) {
-                Log::warning('Payment detail modal unavailable; showing the legacy summary only.', [
+                $paymentModalTotals = null;
+                Log::warning('Monthly payment detail modal unavailable.', [
                     'exception' => $exception,
                 ]);
             }
@@ -180,11 +185,7 @@ class AdminController extends Controller
                 'revenue' => $fallbackRevenue,
                 'paymentPending' => Booking::where('status', '!=', 'cancelled')->where('payment_status', '!=', 'paid')->count(),
                 'paymentSourceLabel' => 'Legacy booking payment records (ledger unavailable)',
-                'paymentModalTotals' => [
-                    'paid' => $fallbackRevenue,
-                    'refunds' => 0.0,
-                    'net_collected' => $fallbackRevenue,
-                ],
+                'paymentModalTotals' => null,
                 'paymentDetails' => collect(),
                 'availableRoomDetails' => $fallbackRooms->whereIn('display_status', ['available', 'reserved'])->values(),
                 'confirmedBookings' => Booking::with(['user', 'room'])->where('status', 'confirmed')->orderBy('check_in_at')->orderBy('check_in')->get(),

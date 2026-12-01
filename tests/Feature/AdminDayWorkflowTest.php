@@ -30,6 +30,18 @@ test('today payments counts only paid entries within the Manila day and requires
     $this->get(route('admin.frontdesk'))->assertOk()->assertSee('Payments collected today')->assertSee('₱350.00');
 });
 
+test('dashboard ledger only includes payments recorded this Manila month', function () {
+    $this->travelTo(\Illuminate\Support\Carbon::parse('2026-12-01 12:00:00', 'Asia/Manila'));
+    $admin = User::factory()->create(['is_admin' => true]);
+    $booking = adminDayBooking(adminDayRoom('monthly-ledger-room'), User::factory()->create());
+    foreach ([['2026-11-30 15:59:59', 900, 'paid'], ['2026-11-30 16:00:00', 500, 'paid'], ['2026-12-01 01:00:00', 100, 'refunded']] as [$time, $amount, $status]) {
+        \App\Models\Payment::create(['booking_id' => $booking->id, 'amount' => $amount, 'method' => 'cash', 'status' => $status, 'paid_at' => $time]);
+    }
+    $response = $this->actingAsStaff($admin)->get(route('admin.dashboard'))->assertOk();
+    expect($response->viewData('paymentDetails')->pluck('amount')->all())->toBe(['100.00', '500.00']);
+    expect($response->viewData('paymentModalTotals')['net_collected'])->toBe(400.0);
+});
+
 function adminDayRoom(string $slug, int $capacity = 2): Room
 {
     return Room::create([
