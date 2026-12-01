@@ -65,8 +65,10 @@
 .booking-calendar-selected-booking > small { color: var(--muted); font-size: .68rem; line-height: 1.4; }
 .calendar-status { display: inline-flex; flex: 0 0 auto; align-items: center; padding: 3px 7px; border: 1px solid transparent; border-radius: 999px; font-size: .61rem; font-weight: 750; }
 .booking-calendar-empty { margin: 0; padding: 12px 10px; border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); font-size: .78rem; }
-.booking-calendar-legend ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.booking-calendar-legend li { display: flex; align-items: center; gap: 9px; }
+.booking-calendar-page .booking-calendar-sidebar > .booking-calendar-legend { padding-block: 10px; }
+.booking-calendar-legend .booking-calendar-panel-heading { margin-bottom: 6px; }
+.booking-calendar-legend ul { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; }
+.booking-calendar-legend li { display: flex; align-items: center; gap: 6px; }
 .booking-calendar-legend li > span:last-child { display: grid; gap: 2px; }
 .booking-calendar-legend li b { color: var(--ink); font-size: .75rem; }
 .booking-calendar-legend li small { color: var(--muted); font-size: .66rem; }
@@ -107,8 +109,7 @@ html.dark-mode .booking-calendar-page .booking-calendar-counts .summary-canceled
 
 @media (max-width: 1050px) {
     .booking-calendar-layout { grid-template-columns: minmax(0, 1fr); }
-    .booking-calendar-sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
-    .booking-calendar-sidebar > .booking-calendar-summary { grid-column: 1 / -1; }
+    .booking-calendar-sidebar { grid-template-columns: minmax(0, 1fr); align-items: start; }
 }
 @media (max-width: 700px) {
     .booking-calendar-page .admin-topbar { margin-bottom: 16px; }
