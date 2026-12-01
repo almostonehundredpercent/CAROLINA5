@@ -107,8 +107,14 @@
         .room-selection-layout .room-detail-card .room-detail-heading {
             position:absolute; inset-block-start:14px; inset-inline-end:16px; z-index:1; background:transparent; padding:0;
         }
-        .room-selection-layout .room-card-top { padding-inline-end:42px; }
-        .room-selection-layout .room-detail-close { color:var(--ink); background:var(--admin-canvas); }
+        .room-selection-layout .room-card-top { padding-inline-end:56px; }
+        .room-selection-layout .room-detail-close {
+            display:grid; place-items:center; width:44px; height:44px; padding:0;
+            border:1px solid var(--orange-dark); border-radius:10px;
+            color:var(--admin-card); background:var(--ink); font-size:26px; font-weight:700;
+        }
+        .room-selection-layout .room-detail-close:hover { background:var(--orange-dark); color:var(--admin-card); }
+        .room-selection-layout .room-detail-close:focus-visible { outline:2px solid var(--orange); outline-offset:3px; }
         .room-selection-layout .room-card-title { font-size:1.6rem; }
         .room-selection-layout .room-card-rate { margin-top:12px; font-size:1.15rem; }
         .room-selection-layout .room-card-rate small { display:block; margin-top:3px; font-size:.8rem; color:var(--muted); }
