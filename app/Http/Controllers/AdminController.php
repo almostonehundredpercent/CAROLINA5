@@ -860,7 +860,7 @@ class AdminController extends Controller
         $tomorrow = Carbon::parse($today, 'UTC')->addDay();
         $propertyNow = PropertyTime::now();
         $rooms = $this->roomsWithDisplayStatus();
-        $readyRooms = $rooms->where('display_status', 'available')->values();
+        $readyRooms = $rooms->whereIn('display_status', ['available', 'reserved'])->values();
         $roomStatusCounts = [
             'available' => $readyRooms->count(),
             'occupied' => $rooms->where('display_status', 'occupied')->count(),

@@ -151,7 +151,7 @@
                     <div class="frontdesk-status-list">
                         <div><span><i class="is-available"></i>Available</span><strong>{{ $roomStatusCounts['available'] }}</strong></div>
                         <div><span><i class="is-occupied"></i>Occupied or held now</span><strong>{{ $roomStatusCounts['occupied'] }}</strong></div>
-                        <div><span><i class="is-reserved"></i>Reserved later</span><strong>{{ $roomStatusCounts['reserved'] }}</strong></div>
+                        <div><span><i class="is-reserved"></i>Of available, reserved later</span><strong>{{ $roomStatusCounts['reserved'] }}</strong></div>
                         <div><span><i class="is-cleaning"></i>Cleaning / maintenance</span><strong>{{ $roomStatusCounts['cleaning'] + $roomStatusCounts['maintenance'] }}</strong></div>
                     </div>
                     <p class="today-panel-note">Held arrivals count here before staff records the guest’s check-in.</p>
@@ -517,7 +517,7 @@
             <div class="shift-table-scroll" role="region" aria-label="Rooms ready now" tabindex="0">
                 <table class="shift-details-table"><thead><tr><th scope="col">Room</th><th scope="col">Type</th><th scope="col">Capacity</th><th scope="col">Rate</th></tr></thead><tbody>
                 @forelse($readyRooms as $readyRoom)
-                    <tr><td><b>{{ $readyRoom->name }}</b></td><td>{{ $readyRoom->room_type ?: 'Room' }}</td><td>{{ $readyRoom->guests }} guest{{ $readyRoom->guests === 1 ? '' : 's' }}</td><td>₱{{ number_format((float) $readyRoom->price_per_night, 2) }} {{ $readyRoom->rate_label }}</td></tr>
+                    <tr><td><b>{{ $readyRoom->name }}</b>@if($readyRoom->display_status === 'reserved') <small>· Reserved later</small>@endif</td><td>{{ $readyRoom->room_type ?: 'Room' }}</td><td>{{ $readyRoom->guests }} guest{{ $readyRoom->guests === 1 ? '' : 's' }}</td><td>₱{{ number_format((float) $readyRoom->price_per_night, 2) }} {{ $readyRoom->rate_label }}</td></tr>
                 @empty
                     <tr><td colspan="4" class="empty-copy">No rooms are ready right now.</td></tr>
                 @endforelse

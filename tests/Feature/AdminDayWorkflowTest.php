@@ -287,6 +287,12 @@ test('front desk overview uses live room and booking counts in the redesigned su
         $admin = User::factory()->create(['is_admin' => true]);
         $guest = User::factory()->create(['name' => 'Today guest']);
         adminDayRoom('today-ready-room');
+        $reservedRoom = adminDayRoom('today-reserved-later');
+        adminDayBooking($reservedRoom, $guest, [
+            'status' => 'confirmed',
+            'check_in_at' => \App\Support\PropertyTime::now()->addHours(2),
+            'check_out_at' => \App\Support\PropertyTime::now()->addHours(5),
+        ]);
         $occupiedRoom = adminDayRoom('today-occupied-room');
         adminDayBooking($occupiedRoom, $guest, [
             'status' => 'confirmed',
@@ -300,11 +306,11 @@ test('front desk overview uses live room and booking counts in the redesigned su
 
         $response = $this->actingAsStaff($admin)->get(route('admin.frontdesk'))->assertOk();
         $response->assertViewHas('pendingRequests', 1)
-            ->assertViewHas('roomStatusCounts', fn ($counts) => $counts['available'] === 1 && $counts['occupied'] === 2)
-            ->assertViewHas('readyRooms', fn ($rooms) => $rooms->count() === 1 && $rooms->first()->name === 'Today ready room')
+            ->assertViewHas('roomStatusCounts', fn ($counts) => $counts['available'] === 2 && $counts['reserved'] === 1 && $counts['occupied'] === 2)
+            ->assertViewHas('readyRooms', fn ($rooms) => $rooms->count() === 2 && $rooms->contains('id', $reservedRoom->id))
             ->assertSee('data-frontdesk-metric-panel="ready-rooms"', false)
             ->assertSee('Needs attention')
-            ->assertSee('Review bookings')
+            ->assertSee('Bookings waiting for confirmation')
             ->assertSee('Room status')
             ->assertSee('Shift details');
     } finally {
