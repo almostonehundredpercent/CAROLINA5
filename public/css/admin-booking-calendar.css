@@ -228,15 +228,14 @@ html.dark-mode .booking-calendar-page .booking-calendar-counts .summary-canceled
     }
 }
 
-/* Reference calendar treatment, scoped to the calendar and its controls. */
+/* Reference layout with Carolina's shared admin palette. */
 .booking-calendar-page {
-    --cal-shell: #eff1fa; --cal-cell: #fff; --cal-line: #e9e8f1;
-    --cal-accent: #7916db; --cal-soft: #ece5fa; --cal-muted: #686477;
+    --cal-shell: var(--admin-canvas); --cal-cell: var(--admin-card); --cal-line: var(--line);
+    --cal-accent: var(--orange-dark); --cal-soft: color-mix(in srgb, var(--orange) 12%, var(--admin-card)); --cal-muted: var(--muted);
 }
-html.dark-mode .booking-calendar-page {
-    --cal-shell: #231e34; --cal-cell: #2c263c; --cal-line: #453b58;
-    --cal-accent: #d3a4ff; --cal-soft: #403054; --cal-muted: #bcb2cc;
-}
+.booking-calendar-year { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 125px), 1fr)); gap: 8px; overflow: auto; }
+.booking-calendar-year a { padding: 18px 8px; text-align: center; text-decoration: none; color: var(--ink); background: var(--cal-cell); border: 1px solid var(--cal-line); border-radius: 8px; }
+.booking-calendar-year a:hover { background: var(--cal-soft); }
 .booking-calendar-page .booking-calendar-toolbar {
     grid-template-columns: minmax(0, 1fr) auto;
     background: var(--cal-shell) !important; border-color: var(--cal-line) !important;
@@ -284,6 +283,7 @@ html.dark-mode .booking-calendar-page .booking-calendar-day .booking-calendar-ev
     .booking-calendar-page .booking-calendar-grid { grid-auto-rows: minmax(92px, 1fr); overflow-y: auto; }
 }
 @media (max-width: 600px) {
+    .booking-calendar-page .booking-calendar-views { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .booking-calendar-toolbar > .booking-calendar-views { grid-column: 1 / -1; justify-self: end; }
     .booking-calendar-toolbar > .booking-calendar-period-nav { grid-row: 3; }
     .booking-calendar-page .booking-calendar-day { padding-inline: 2px; }

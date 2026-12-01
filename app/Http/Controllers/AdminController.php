@@ -1224,7 +1224,7 @@ class AdminController extends Controller
         $filters = $request->validate([
             'month' => ['nullable', 'date_format:Y-m'],
             'date' => ['nullable', 'date_format:Y-m-d'],
-            'view' => ['nullable', Rule::in(['month', 'week', 'day'])],
+            'view' => ['nullable', Rule::in(['month', 'week', 'day', 'year'])],
             'room_id' => ['nullable', 'integer', 'exists:rooms,id'],
         ]);
 
@@ -1239,7 +1239,10 @@ class AdminController extends Controller
         $monthStart = $month->copy()->startOfMonth();
         $monthEnd = $month->copy()->endOfMonth();
 
-        if ($calendarView === 'week') {
+        if ($calendarView === 'year') {
+            $rangeStart = $summaryStart = $month->copy()->startOfYear();
+            $rangeEnd = $summaryEnd = $month->copy()->endOfYear();
+        } elseif ($calendarView === 'week') {
             $rangeStart = $selectedDate->copy()->startOfWeek(Carbon::SUNDAY);
             $rangeEnd = $selectedDate->copy()->endOfWeek(Carbon::SATURDAY);
             $summaryStart = $rangeStart->copy();
@@ -1315,7 +1318,10 @@ class AdminController extends Controller
             ->sortBy(fn (Booking $booking) => $booking->room?->name ?? '')
             ->values();
 
-        if ($calendarView === 'week') {
+        if ($calendarView === 'year') {
+            $previousDate = $selectedDate->copy()->subYearNoOverflow();
+            $nextDate = $selectedDate->copy()->addYearNoOverflow();
+        } elseif ($calendarView === 'week') {
             $previousDate = $selectedDate->copy()->subWeek();
             $nextDate = $selectedDate->copy()->addWeek();
         } elseif ($calendarView === 'day') {
@@ -1330,6 +1336,7 @@ class AdminController extends Controller
         $previousMonth = $previousDate->copy()->startOfMonth();
         $nextMonth = $nextDate->copy()->startOfMonth();
         $periodLabel = match ($calendarView) {
+            'year' => $month->format('Y'),
             'week' => $rangeStart->format('M j').' – '.$rangeEnd->format('M j, Y'),
             'day' => $selectedDate->format('l, F j, Y'),
             default => $month->format('F Y'),
