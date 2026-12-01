@@ -84,7 +84,9 @@
         .room-selection-checklist a.room-inspection-link:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
         .room-selection-checklist a.room-inspection-link.is-secondary { background:var(--admin-card); color:var(--ink); border:1px solid var(--line); }
         .room-selection-checklist a.room-inspection-link.is-secondary:hover { background:var(--admin-canvas); }
-        .room-checkout-priority { padding:14px; border:1px solid var(--line); border-inline-start:4px solid var(--orange); border-radius:10px; background:color-mix(in srgb,var(--orange) 9%,var(--admin-card)); }
+        .room-checkout-priority { padding:12px; border:1px solid var(--line); border-radius:12px; background:color-mix(in srgb,var(--orange) 9%,var(--admin-card)); }
+        .room-checkout-priority + .room-checklist-header { margin-block-start:12px; }
+        .room-selection-checklist :is(.room-checkout-priority,.room-checklist-header) a.room-inspection-link { box-sizing:border-box; min-inline-size:min(210px,100%); justify-content:center; text-align:center; white-space:normal; }
         .room-checkout-priority h2 { margin:0 0 8px; }
         .room-checkout-priority ul { margin:0; padding:0; list-style:none; display:grid; gap:8px; }
         .room-checkout-priority li { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; }
