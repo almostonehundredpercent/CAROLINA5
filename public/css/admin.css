@@ -6651,3 +6651,26 @@ html.dark-mode .room-detail-card .room-task-countdown.is-overdue{background:#452
 .reports-page .admin-main,.reports-page .admin-main :is(h1,h2,h3,p,a,span,b,strong,small,em,label,input,select,button,th,td){font-family:var(--admin-font)!important}
 .reports-page .admin-topbar h1{font-size:36px!important;font-weight:750!important;letter-spacing:-.035em}
 .reports-page .admin-main .panel h2{font-size:18px;font-weight:700;letter-spacing:-.02em}
+
+.dss-promo-review .dss-promo-stay-dates {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 3px 10px;
+    box-sizing: border-box;
+    width: fit-content;
+    max-width: 100%;
+    padding: 6px 10px;
+    border: 1px solid #dfbc90;
+    border-radius: 8px;
+    background: #fff1dd;
+    color: #673405;
+    line-height: 1.35;
+}
+.dss-promo-stay-dates span { font-size: .72rem; font-weight: 700; }
+.dss-promo-stay-dates strong { font-size: 1.125rem; font-weight: 800; }
+html.dark-mode .dss-promo-review .dss-promo-stay-dates {
+    border-color: #85613c;
+    background: #3d2b1c;
+    color: #ffe3bd;
+}

@@ -268,11 +268,19 @@
                             $discount = $promo->discount_type === 'percentage'
                                 ? rtrim(rtrim($promo->discount_value, '0'), '.').'% off'
                                 : '₱'.number_format((float) $promo->discount_value, 2).($promo->discount_type === 'fixed_total' ? ' total' : ' off');
-                            $stayDates = $promo->stay_start_date && $promo->stay_end_date
-                                ? $promo->stay_start_date->format('M j').'–'.$promo->stay_end_date->format('M j, Y') : 'Any stay dates';
+                            $stayStarts = $promo->stay_start_date;
+                            $stayEnds = $promo->stay_end_date;
+                            $stayDates = $stayStarts && $stayEnds
+                                ? $stayStarts->format($stayStarts->year === $stayEnds->year ? 'M j' : 'M j, Y').' – '.$stayEnds->format('M j, Y')
+                                : 'Any date';
                         @endphp
                         <article class="dss-promo-review" data-carol-promo>
-                            <div class="dss-card-top"><div><h3>{{ $promo->name }}</h3><small>{{ $stayDates }} · {{ $discount }} · {{ $promo->rooms->count() }} {{ Str::plural('room', $promo->rooms->count()) }}</small></div><span class="dss-tag">Inactive draft</span></div>
+                            <div class="dss-card-top"><h3>{{ $promo->name }}</h3><span class="dss-tag">Inactive draft</span></div>
+                            <div class="dss-promo-stay-dates">
+                                <span>Stay dates</span>
+                                <strong>{{ $stayDates }}</strong>
+                            </div>
+                            <small>{{ $discount }} · {{ $promo->rooms->count() }} {{ Str::plural('room', $promo->rooms->count()) }}</small>
                             <p>{{ $promo->code }}@if($promo->stay_day_type) · {{ $promo->stay_day_type === 'weekday' ? 'Weekday check-in' : 'Weekend check-in' }}@endif</p>
                             @if($promo->description)<p>{{ $promo->description }}</p>@endif
                             <details class="dss-promo-room-details">
