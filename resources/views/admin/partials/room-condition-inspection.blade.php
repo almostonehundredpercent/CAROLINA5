@@ -39,7 +39,7 @@
                 @endforeach
             </div>
             <div class="room-inspection-extras">
-                <fieldset class="ops-issue-checklist"><legend>Missing or broken items</legend>
+                <fieldset class="ops-issue-checklist room-issue-grid"><legend>Missing or broken items</legend>
                     @foreach($checks->except($cleaning->keys()->all()) as $key => $label)
                         <div class="room-issue-options" role="group" aria-label="{{ $label }} issue">
                             <strong>{{ $label }}</strong>
@@ -49,16 +49,16 @@
                         </div>
                     @endforeach
                 </fieldset>
-                @if(\App\Support\AdminPermissions::allows(auth()->user(), 'inventory'))
-                    <fieldset class="ops-issue-checklist"><legend>Supplies to replenish</legend>
-                        @forelse($suppliesByRoom[$room->id] as $supply)
+                @if(\App\Support\AdminPermissions::allows(auth()->user(), 'inventory') && $suppliesByRoom[$room->id]->isNotEmpty())
+                    <fieldset class="ops-issue-checklist room-replenishment-grid"><legend>Supplies to replenish</legend>
+                        @foreach($suppliesByRoom[$room->id] as $supply)
                             <label>{{ $supply->name }} <small>({{ $supply->stock }} in stockroom)</small>
                                 <input type="number" name="replenish[{{ $supply->id }}]" min="0" max="{{ min(1000000, $supply->stock) }}" value="0">
                             </label>
-                        @empty
-                            <p>No stockroom supplies are listed or assigned to this room.</p>
-                        @endforelse
+                        @endforeach
                     </fieldset>
+                @elseif(\App\Support\AdminPermissions::allows(auth()->user(), 'inventory'))
+                    <p class="room-replenishment-empty"><strong>Supplies to replenish:</strong> No stockroom supplies are listed or assigned to this room.</p>
                 @endif
             </div>
             <label>Inspection notes<textarea name="notes" maxlength="1000" rows="2"></textarea></label>
