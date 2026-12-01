@@ -13,7 +13,7 @@ test('staff can inspect an unstocked room and see the saved condition history', 
     DB::table('inventory_items')->where('id', $towel)->update(['stock' => 5]);
     $page = route('admin.room-operations', ['view' => 'checklists', 'room_id' => $room->id]);
     $this->get($page)->assertOk()->assertSee('Room condition checks')->assertSee('Electric fan')
-        ->assertSee('No items assigned yet')->assertSee('Supplies to replenish')->assertSee('ops-detail-table', false)
+        ->assertDontSee('Items and quantities')->assertSee('Recent inspection history')->assertSee('Supplies to replenish')->assertSee('ops-detail-table', false)
         ->assertSee('name="check_notes[door_lock]"', false)
         ->assertDontSee('<select name="checks[door_lock]"', false);
     $this->from($page)->post(url("/admin/rooms/{$room->id}/checklist/condition"), [
