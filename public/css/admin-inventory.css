@@ -508,6 +508,11 @@ a.ops-checklist-tile:hover { box-shadow:0 0 0 1px var(--orange); }
 a.ops-checklist-tile:focus-visible { outline:2px solid var(--orange); outline-offset:2px; }
 a.ops-checklist-tile[aria-current="true"] { outline:2px solid var(--orange); outline-offset:2px; }
 #room-inspection { scroll-margin-top:16px; }
+.room-condition-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 170px),1fr)); gap:10px; margin-block:10px; }
+.room-condition-grid select, .ops-inspection-reveal textarea { display:block; width:100%; }
+.ops-inspection-reveal textarea { margin-block:6px 10px; }
+.ops-inspection-reveal summary { cursor:pointer; font-weight:700; }
+.ops-inspection-reveal h3, .room-condition-history { margin-top:14px; }
 #room-inspection:not(:has([data-checklist-card]:not([hidden]))),
 .ops-inspection-reveal[hidden] { display:none; }
 .ops-page #room-inspection > .ops-inspection-reveal { margin:0; }

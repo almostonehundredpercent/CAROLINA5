@@ -164,6 +164,7 @@ Route::middleware(['auth', 'admin', 'staff.mfa'])->prefix('admin')->name('admin.
         });
         Route::get('/rooms/{room}/checklist', 'checklist')->middleware('admin.permission:rooms')->name('rooms.checklist');
         Route::middleware('admin.permission:room_operations')->group(function () {
+            Route::post('/rooms/{room}/checklist/condition', 'saveConditionInspection')->name('rooms.checklist.condition');
             Route::patch('/rooms/{room}/checklist/{item}', 'inspect')->whereNumber('item')->name('rooms.inspect');
             Route::get('/room-operations', 'operations')->name('room-operations');
             Route::get('/room-operations/checkups/{checkup}', 'checkoutCheckup')->name('room-operations.checkups.show');

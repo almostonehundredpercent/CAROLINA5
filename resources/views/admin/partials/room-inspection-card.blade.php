@@ -1,5 +1,14 @@
-<section class="panel ops-panel {{ ($embedded ?? false) ? 'ops-inspection-reveal' : '' }}" @if($embedded ?? false) id="room-inspection-{{ $room->id }}" data-checklist-card="{{ $room->id }}" @if(!$selected) hidden @endif @endif><h2>{{ ($embedded ?? false) ? $room->name.' inspection checklist' : 'Room inspection' }}</h2><p>Count every item physically present, including broken items. Missing quantities are calculated from the assigned count.</p><div class="ops-list">
+<section class="panel ops-panel {{ ($embedded ?? false) ? 'ops-inspection-reveal' : '' }}" @if($embedded ?? false) id="room-inspection-{{ $room->id }}" data-checklist-card="{{ $room->id }}" @if(!$selected) hidden @endif @endif><h2>{{ ($embedded ?? false) ? $room->name.' inspection checklist' : 'Room inspection' }}</h2>
+        @if($embedded ?? false)
+            @php
+                $history = $conditionHistory->get($room->id, collect());
+                $inspectionDate = fn ($entry) => \Carbon\Carbon::parse($entry->created_at, 'UTC')->timezone('Asia/Manila')->format('M j, Y · g:i A');
+            @endphp
+            @include('admin.partials.room-condition-inspection')
+        @endif
+        <h3>Items and quantities</h3><p>Count every item physically present, including broken items. Missing quantities are calculated from the assigned count.</p><div class="ops-list">
             @if($room->is_active && \App\Support\AdminPermissions::allows(auth()->user(), 'inventory'))
+                <details><summary>Assign from stockroom</summary>
                 <form class="ops-form" method="POST" action="{{ route('admin.rooms.checklist.assign', $room) }}">
                     @csrf
                     <label>Item to assign<select name="item_id" required><option value="">Choose stock item</option>
@@ -10,6 +19,7 @@
                     <label>Quantity<input type="number" name="amount" min="1" max="1000000" value="1" required></label>
                     <button type="submit">Assign from stockroom</button>
                 </form>
+                </details>
             @endif
             @forelse($rows as $row)
                 <article class="ops-row"><h3>{{ $row->name }}</h3>
@@ -31,4 +41,19 @@
                     @endif
                 </article>
             @empty<p>No items assigned yet. Assign an item before recording a shortage.</p>@endforelse
-        </div></section>
+        </div>
+        @if($embedded ?? false)
+            <details class="room-condition-history">
+                <summary>Recent inspection history</summary>
+                @forelse($history as $entry)
+                    <article class="ops-row">
+                        <strong>{{ $inspectionDate($entry) }} · {{ $entry->inspector ?? 'Former staff' }}</strong>
+                        <ul>@foreach(json_decode($entry->checks, true) as $check)
+                            <li>{{ $check['label'] }}: {{ ['ok' => 'OK', 'attention' => 'Needs attention', 'na' => 'Not applicable'][$check['status']] }}</li>
+                        @endforeach</ul>
+                        @if($entry->notes)<p>{{ $entry->notes }}</p>@endif
+                    </article>
+                @empty<p>No condition inspections recorded yet.</p>@endforelse
+            </details>
+        @endif
+        </section>

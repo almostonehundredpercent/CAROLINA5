@@ -185,6 +185,43 @@ class InventoryOperationsController extends Controller
         return view('admin.inventory-operations', ['section' => 'checklist', 'room' => $room, 'rows' => $rows, 'checkup' => $checkup]);
     }
 
+    private function conditionChecks(Room $room): array
+    {
+        $checks = [
+            'bedding' => 'Bedding', 'bathroom' => 'Bathroom', 'floors_bins' => 'Floors and bins',
+            'lights_outlets' => 'Lights and outlets', 'door_lock' => 'Door lock', 'plumbing' => 'Plumbing',
+        ];
+        foreach ($room->listingInclusions() as $item) {
+            if (in_array(mb_strtolower($item), ['air conditioner', 'electric fan', 'fan', 'tv', 'refrigerator'], true)) {
+                $checks['equipment_'.sha1(mb_strtolower($item))] = $item;
+            }
+        }
+
+        return $checks;
+    }
+
+    public function saveConditionInspection(Request $request, Room $room)
+    {
+        abort_unless($room->is_active, 404);
+        $labels = $this->conditionChecks($room);
+        $data = $request->validate([
+            'checks' => ['required', 'array:'.implode(',', array_keys($labels))],
+            'checks.*' => 'nullable|in:ok,attention,na',
+            'notes' => 'nullable|string|max:1000',
+        ]);
+        $checks = array_filter($data['checks']);
+        if ($checks === []) {
+            throw ValidationException::withMessages(['checks' => 'Mark at least one condition before saving.']);
+        }
+        DB::table('room_condition_inspections')->insert([
+            'room_id' => $room->id, 'user_id' => $request->user()->id,
+            'checks' => json_encode(array_map(fn ($key) => ['label' => $labels[$key], 'status' => $checks[$key]], array_keys($checks)), JSON_THROW_ON_ERROR),
+            'notes' => $data['notes'] ?? null, 'created_at' => now(),
+        ]);
+
+        return back()->with('success', 'Room inspection saved.');
+    }
+
     private function inspectionRows(array $roomIds)
     {
         return DB::table('room_inventory')->join('inventory_items', 'inventory_items.id', '=', 'room_inventory.inventory_item_id')
@@ -298,8 +335,17 @@ class InventoryOperationsController extends Controller
             $roomId = $request->validate(['room_id' => 'nullable|integer'])['room_id'] ?? null;
             $room = $roomId === null ? null : $rooms->firstWhere('id', (int) $roomId);
             abort_if($roomId !== null && !$room, 404);
+            $history = DB::table('room_condition_inspections as inspections')
+                ->leftJoin('users', 'users.id', '=', 'inspections.user_id')
+                ->whereIn('inspections.room_id', $rooms->pluck('id'))
+                ->select('inspections.*', 'users.name as inspector')
+                ->selectRaw('ROW_NUMBER() OVER (PARTITION BY inspections.room_id ORDER BY inspections.id DESC) as room_rank');
+            $conditionHistory = DB::query()->fromSub($history, 'recent')->where('room_rank', '<=', 5)
+                ->orderBy('room_rank')->get()->groupBy('room_id');
             return view('admin.inventory-operations', ['section' => 'checklists', 'rooms' => $rooms,
                 'room' => $room,
+                'conditionHistory' => $conditionHistory,
+                'conditionLabels' => $rooms->mapWithKeys(fn ($room) => [$room->id => $this->conditionChecks($room)]),
                 'rowsByRoom' => $this->inspectionRows($rooms->pluck('id')->all())->groupBy('room_id'),
                 'stockChoices' => \App\Support\AdminPermissions::allows($request->user(), 'inventory')
                     ? DB::table('inventory_items')->where('stock', '>', 0)->orderBy('name')->get(['id', 'name', 'stock'])
