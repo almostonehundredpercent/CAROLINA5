@@ -15,6 +15,9 @@
         .dss-lead { max-width: 850px; color: var(--muted); line-height: 1.6; }
         .dss-overview-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 16px 0; }
         .dss-overview-item { display: flex; min-width: 0; align-items: center; gap: 10px; padding: 11px 13px; border: 1px solid #eadbca; border-radius: 11px; background: #faf5ef; }
+        button.dss-overview-item { width: 100%; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease; }
+        button.dss-overview-item:hover, button.dss-overview-item[aria-pressed="true"] { border-color: #d69b5d; box-shadow: 0 3px 12px rgba(122, 69, 19, .09); }
+        button.dss-overview-item:focus-visible { outline: 3px solid color-mix(in srgb, var(--orange) 35%, transparent); outline-offset: 2px; }
         .dss-overview-item strong { color: #30251d; font-size: 16px; line-height: 1.1; }
         .dss-overview-item small { color: #71645a; font-size: 11px; line-height: 1.35; }
         .dss-review-banner { display: flex; align-items: center; gap: 12px; margin: 0 0 17px; padding: 13px 14px; border: 1px solid #e8c995; border-radius: 12px; background: #fff6e8; color: #533a1e; font-size: 13px; line-height: 1.45; }
@@ -228,15 +231,15 @@
         </header>
         @include('admin.partials.flash')
 
-        <section class="panel dss-operations-panel" aria-labelledby="dss-operations-title">
+        <section class="panel dss-operations-panel" aria-labelledby="dss-operations-title" data-carol-operations>
             <div class="panel-heading"><div><p class="admin-kicker">OPERATIONS</p><h2 id="dss-operations-title">Issues and work orders to review</h2></div></div>
             <p class="dss-lead">CAROL puts maintenance evidence and open inspections first. Apply or dismiss suggestions here, then record inspection and repair details without leaving this page.</p>
             <div class="dss-overview-strip" aria-label="Operations review summary">
-                <div class="dss-overview-item"><strong>{{ $pendingMaintenanceCount }}</strong><small>recurring issue{{ $pendingMaintenanceCount === 1 ? '' : 's' }} to review</small></div>
-                <div class="dss-overview-item"><strong>{{ $activeMaintenanceOrderCount }}</strong><small>open CAROL work order{{ $activeMaintenanceOrderCount === 1 ? '' : 's' }}</small></div>
-                <div class="dss-overview-item"><strong>{{ $operationalRuleCount }}</strong><small>other operation alert{{ $operationalRuleCount === 1 ? '' : 's' }}</small></div>
+                <button class="dss-overview-item" type="button" data-carol-summary-filter="recurring" aria-pressed="false" aria-controls="carol-operations-deck"><strong>{{ $pendingMaintenanceCount }}</strong><small>recurring issue{{ $pendingMaintenanceCount === 1 ? '' : 's' }} to review</small></button>
+                <button class="dss-overview-item" type="button" data-carol-summary-filter="work-orders" aria-pressed="false" aria-controls="carol-operations-deck"><strong>{{ $activeMaintenanceOrderCount }}</strong><small>open CAROL work order{{ $activeMaintenanceOrderCount === 1 ? '' : 's' }}</small></button>
+                <button class="dss-overview-item" type="button" data-carol-summary-filter="alerts" aria-pressed="false" aria-controls="carol-operations-deck"><strong>{{ $operationalRuleCount }}</strong><small>other operation alert{{ $operationalRuleCount === 1 ? '' : 's' }}</small></button>
             </div>
-            <div class="dss-operations-deck">
+            <div class="dss-operations-deck" id="carol-operations-deck">
                 @include('admin.partials.carol-recommendation-deck', ['signals' => $operationSignals])
             </div>
         </section>

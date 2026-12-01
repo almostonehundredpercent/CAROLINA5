@@ -8,20 +8,79 @@
         zero_turnover_gap: 'CAROL will show both bookings for review here. It will not change their check-out or check-in times.',
     };
 
+    const categoryLabels = {
+        recurring: 'recurring issues',
+        'work-orders': 'open CAROL work orders',
+        alerts: 'other operation alerts',
+    };
+
     const showNext = (deck, card) => {
         const cards = Array.from(deck.querySelectorAll('[data-carol-card]'));
         const currentIndex = cards.indexOf(card);
         card.hidden = true;
+        card.dataset.carolProgressed = 'true';
 
-        const next = cards.slice(currentIndex + 1).find(candidate => candidate.hidden);
+        const activeCategory = deck.dataset.carolCategoryFilter;
+        const next = cards.slice(currentIndex + 1).find(candidate =>
+            candidate.hidden
+            && candidate.dataset.carolProgressed !== 'true'
+            && (!activeCategory || candidate.dataset.carolCategory === activeCategory)
+        );
         if (next) {
             next.hidden = false;
+            const caughtUp = deck.querySelector('[data-carol-caught-up]');
+            const filterEmpty = deck.querySelector('[data-carol-filter-empty]');
+            if (caughtUp) caughtUp.hidden = true;
+            if (filterEmpty) filterEmpty.hidden = true;
             return;
         }
 
         const caughtUp = deck.querySelector('[data-carol-caught-up]');
-        if (caughtUp) caughtUp.hidden = false;
+        const filterEmpty = deck.querySelector('[data-carol-filter-empty]');
+        if (caughtUp) {
+            caughtUp.textContent = activeCategory
+                ? `You have reviewed all ${categoryLabels[activeCategory]}.`
+                : 'No more CAROL recommendations need review.';
+            caughtUp.hidden = false;
+        }
+        if (filterEmpty) filterEmpty.hidden = true;
     };
+
+    document.querySelectorAll('[data-carol-summary-filter]').forEach(button => {
+        button.addEventListener('click', () => {
+            const operations = button.closest('[data-carol-operations]');
+            const deck = operations?.querySelector('[data-carol-deck]');
+            if (!deck) return;
+
+            const category = button.dataset.carolSummaryFilter;
+            const cards = Array.from(deck.querySelectorAll('[data-carol-card]'));
+            const next = cards.find(card => card.dataset.carolCategory === category && card.dataset.carolProgressed !== 'true');
+            cards.forEach(card => { card.hidden = true; });
+            deck.dataset.carolCategoryFilter = category;
+            operations.querySelectorAll('[data-carol-summary-filter]').forEach(filterButton => {
+                filterButton.setAttribute('aria-pressed', filterButton === button ? 'true' : 'false');
+            });
+
+            const caughtUp = deck.querySelector('[data-carol-caught-up]');
+            const filterEmpty = deck.querySelector('[data-carol-filter-empty]');
+            const noRecommendations = deck.querySelector('[data-carol-no-recommendations]');
+            if (caughtUp) {
+                caughtUp.hidden = true;
+                caughtUp.textContent = 'No more CAROL recommendations need review.';
+            }
+            if (noRecommendations) noRecommendations.hidden = true;
+
+            if (next) {
+                next.hidden = false;
+                if (filterEmpty) filterEmpty.hidden = true;
+            } else if (filterEmpty) {
+                filterEmpty.textContent = `No ${categoryLabels[category]} to review right now.`;
+                filterEmpty.hidden = false;
+            }
+
+            deck.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+    });
 
     const renderResult = (container, payload) => {
         container.replaceChildren();

@@ -1,7 +1,8 @@
 <div class="carol-recommendation-deck" data-carol-deck>
     @forelse($signals as $index => $signal)
         @php($kind = $signal['kind'] ?? null)
-        <section class="carol-recommendation-card @if($kind === 'carol_maintenance') carol-maintenance-draft @elseif($kind === 'carol_maintenance_active') carol-maintenance-active @endif" data-carol-card aria-label="CAROL recommendation" @if($index > 0) hidden @endif>
+        @php($category = $kind === 'carol_maintenance' ? 'recurring' : ($kind === 'carol_maintenance_active' ? 'work-orders' : 'alerts'))
+        <section class="carol-recommendation-card @if($kind === 'carol_maintenance') carol-maintenance-draft @elseif($kind === 'carol_maintenance_active') carol-maintenance-active @endif" data-carol-card data-carol-category="{{ $category }}" aria-label="CAROL recommendation" @if($index > 0) hidden @endif>
             <div class="carol-recommendation-heading"><span aria-hidden="true">✦</span><span>CAROL · DECISION SUPPORT</span></div>
             <h3>{{ $signal['title'] }}</h3>
             <p>{{ $signal['evidence'] }}</p>
@@ -133,6 +134,8 @@
     @empty
         <p class="empty-copy" data-carol-no-recommendations>No operational rules were triggered by the current data.</p>
     @endforelse
+
+    <p class="empty-copy" data-carol-filter-empty hidden></p>
 
     @if($signals->isNotEmpty())
         <p class="empty-copy" data-carol-caught-up hidden>No more CAROL recommendations need review.</p>
