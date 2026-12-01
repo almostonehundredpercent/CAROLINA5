@@ -24,13 +24,25 @@ class DashboardTrends
         $prior = $start->copy()->subMonthNoOverflow();
         $priorEnd = $now->copy()->subMonthNoOverflow();
         $net = function ($from, $to) {
+            if ($to->lessThanOrEqualTo($from)) {
+                return 0.0;
+            }
+
             $payments = Payment::whereIn('status', ['paid', 'refunded'])
                 ->whereRaw('COALESCE(paid_at, created_at) >= ?', [$from->copy()->utc()])
                 ->whereRaw('COALESCE(paid_at, created_at) < ?', [$to->copy()->utc()])->get();
             $amount = $payments->sum(fn ($payment) => (float) $payment->amount * ($payment->status === 'refunded' ? -1 : 1));
-            return $amount - DB::table('inventory_movements')->where('purchase_source', 'Business Funds')
-                ->where('stock_delta', '!=', 0)->where('created_at', '>=', $from->copy()->utc())
-                ->where('created_at', '<', $to->copy()->utc())->sum('total_cost');
+            $expenses = DB::table('inventory_movements')->where('purchase_source', 'Business Funds')
+                ->where('stock_delta', '>', 0)
+                ->where(function ($query) use ($from, $to) {
+                    $query->whereBetween('movement_date', [$from->toDateString(), $to->copy()->subMicrosecond()->toDateString()])
+                        ->orWhere(fn ($legacy) => $legacy->whereNull('movement_date')
+                            ->where('created_at', '>=', $from->copy()->utc())
+                            ->where('created_at', '<', $to->copy()->utc()));
+                })->selectRaw('COALESCE(SUM(COALESCE(total_cost, unit_price * stock_delta)), 0) AS expenses')
+                ->value('expenses');
+
+            return $amount - (float) $expenses;
         };
         $count = fn ($from, $to, $confirmed) => Booking::where('created_at', '>=', $from->copy()->utc())
             ->where('created_at', '<', $to->copy()->utc())->when($confirmed, fn ($q) => $q->where('status', 'confirmed'))->count();
