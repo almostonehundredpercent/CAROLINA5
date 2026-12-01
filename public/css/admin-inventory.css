@@ -496,9 +496,18 @@ html.dark-mode .ops-page .ops-end-work-actions button[value="complete"]:hover { 
 .ops-page[data-section="checklists"] { align-content:start; gap:14px; }
 .ops-page[data-section="checklists"] > :is(.admin-topbar, .ops-panel) { margin:0; }
 .ops-checklist-picker-note { margin:0 0 14px; color:var(--muted); }
-.ops-checklist-picker { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,125px),1fr)); gap:8px; }
-.ops-page .ops-checklist-picker > .ops-link { justify-content:center; background:var(--admin-canvas); color:var(--ink); border:1px solid var(--line); }
-.ops-page .ops-checklist-picker > .ops-link:hover { border-color:var(--orange); background:var(--admin-card); }
+.ops-checklist-picker { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px; }
+.ops-checklist-tile { display:grid; position:relative; grid-template-columns:auto minmax(0,1fr); align-items:start; gap:6px; min-height:104px; padding:16px 12px 12px; border:1px solid var(--line); border-top:5px solid var(--tile-accent); border-radius:16px; background:var(--admin-card); color:var(--ink); text-decoration:none; box-shadow:0 8px 20px #2b211b10; }
+.ops-checklist-tile > strong { font-size:1.85rem; line-height:1; }
+.ops-checklist-tile.is-available { --tile-accent:#3f8f5b; --badge-bg:#e4f2e8; --badge-ink:#26623d; }
+.ops-checklist-tile.is-blocked { --tile-accent:#c94b3c; --badge-bg:#fbe2de; --badge-ink:#9f332a; }
+.ops-checklist-tile.is-empty { --tile-accent:#a99b8f; --badge-bg:var(--admin-card); --badge-ink:var(--muted); border-style:dashed; border-top-style:solid; background:var(--admin-canvas); color:var(--muted); box-shadow:none; }
+.ops-checklist-state { justify-self:end; padding:4px 6px; border-radius:999px; background:var(--badge-bg); color:var(--badge-ink); font-size:.6rem; font-weight:750; text-transform:uppercase; overflow-wrap:anywhere; }
+.ops-checklist-name { grid-column:1/-1; align-self:end; font-size:.8rem; font-weight:700; }
+a.ops-checklist-tile:hover { box-shadow:0 0 0 1px var(--orange); }
+a.ops-checklist-tile:focus-visible { outline:2px solid var(--orange); outline-offset:2px; }
+@media(max-width:1200px) { .ops-checklist-picker { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media(max-width:700px) { .ops-checklist-picker { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 
 /* CAROL repair closeout modal: isolated to the existing room-operations page. */
 .ops-page .ops-repair-closeout-dialog{width:min(640px,calc(100% - 28px));max-height:min(88vh,900px);padding:0;border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);box-shadow:0 24px 80px #0005}

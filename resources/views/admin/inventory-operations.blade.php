@@ -113,11 +113,23 @@
             <h2>Choose a room</h2>
             <p class="ops-checklist-picker-note">Select a room to open its inspection checklist.</p>
             <div class="ops-checklist-picker">
-                @forelse($rooms as $checklistRoom)
-                    <a class="ops-link" href="{{ route('admin.rooms.checklist', $checklistRoom) }}">{{ $checklistRoom->name }}</a>
-                @empty
-                    <p>No active rooms.</p>
-                @endforelse
+                @foreach(range(1, max(18, $rooms->count())) as $slot)
+                    @php
+                        $checklistRoom = $rooms->get($slot - 1);
+                        $state = !$checklistRoom ? 'empty' : (in_array($checklistRoom->display_status, ['available', 'reserved'], true) ? 'available' : 'blocked');
+                    @endphp
+                    @if($checklistRoom)
+                        <a class="ops-checklist-tile is-{{ $state }}" href="{{ route('admin.rooms.checklist', $checklistRoom) }}">
+                            <strong aria-hidden="true">{{ preg_match('/^Room (\d+)$/i', $checklistRoom->name, $match) ? $match[1] : $slot }}</strong>
+                            <span class="ops-checklist-state">{{ $state === 'available' ? 'Available' : ucfirst($checklistRoom->display_status) }}</span>
+                            <span class="ops-checklist-name">{{ $checklistRoom->name }}</span>
+                        </a>
+                    @else
+                        <div class="ops-checklist-tile is-empty">
+                            <strong>{{ $slot }}</strong><span class="ops-checklist-state">Empty</span><span class="ops-checklist-name">No room assigned</span>
+                        </div>
+                    @endif
+                @endforeach
             </div>
         </section>
     @elseif($section === 'missing-items')
