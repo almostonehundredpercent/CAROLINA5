@@ -23,7 +23,8 @@
         });
     });
     document.querySelectorAll('.ops-missing-quantity-dialog').forEach(dialog => {
-        dialog.querySelector('[data-report-cancel]')?.addEventListener('click', () => dialog.close());
+        dialog.querySelectorAll('[data-report-cancel]').forEach(button =>
+            button.addEventListener('click', () => dialog.close()));
         dialog.querySelector('[data-report-count]')?.addEventListener('change', event => {
             dialog.querySelectorAll('[data-report-row]').forEach((row, index) => {
                 row.hidden = row.disabled = index >= Number(event.target.value);

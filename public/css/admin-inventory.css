@@ -535,6 +535,31 @@ html.dark-mode .ops-page .ops-inspection-choice input[data-condition-key] { colo
 .ops-missing-quantity-dialog label[hidden] { display:none; }
 .ops-missing-quantity-dialog label:not([hidden]) { display:grid; gap:4px; margin-block:10px; }
 .ops-missing-quantity-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; margin-top:16px; }
+.ops-page .room-missing-report-dialog { box-sizing:border-box; width:min(540px,calc(100% - 24px)); padding:16px 22px; }
+.room-report-heading { display:flex; align-items:center; gap:12px; }
+.room-report-heading h2 { flex:1; margin:0; font-size:20px; }
+.room-report-heading svg { width:27px; height:27px; color:var(--orange-dark); }
+.ops-page .room-report-heading .room-report-close { min-width:32px; min-height:32px; padding:0; background:none; border:0; color:var(--ink); font-size:24px; }
+.room-report-count { display:grid; grid-template-columns:minmax(0, .9fr) minmax(0, 1.1fr); gap:16px; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--line); }
+.room-report-hint { display:flex; gap:8px; padding:10px 12px; border-radius:6px; background:color-mix(in srgb,var(--orange) 12%,var(--admin-card)); font-size:.8rem; }
+.room-report-hint span, .room-report-subtitle { color:var(--orange-dark); }
+.room-missing-report-dialog .room-report-subtitle { margin:10px 0 2px; font-size:.95rem; }
+.room-missing-report-dialog [data-report-row] { min-width:0; margin:0; padding:0; border:0; display:grid; grid-template-columns:36px minmax(0,2fr) minmax(70px,1fr); gap:12px; align-items:center; }
+.room-missing-report-dialog [data-report-row][hidden] { display:none; }
+.room-report-number { display:grid; place-items:center; height:36px; border-radius:50%; background:color-mix(in srgb,var(--orange) 12%,var(--admin-card)); color:var(--orange-dark); font-weight:800; }
+.ops-page .room-missing-report-dialog label { min-width:0; margin-block:5px; }
+.room-missing-report-dialog label b { color:#bd3326; }
+.ops-page .room-missing-report-dialog :is(select,input,textarea) { box-sizing:border-box; width:100%; min-width:0; min-height:34px; padding:5px 8px; border:1px solid var(--line); border-radius:6px; color:var(--ink); background:var(--admin-card); }
+.room-missing-report-dialog .ops-missing-quantity-actions { border-top:1px solid var(--line); padding-top:12px; }
+.ops-page .room-missing-report-dialog .ops-missing-quantity-actions button { display:inline-flex; align-items:center; gap:8px; min-height:34px; }
+.ops-page .room-missing-report-dialog .ops-missing-quantity-actions [data-report-cancel] { background:var(--admin-card); color:var(--ink); border:1px solid var(--line); }
+.room-missing-report-dialog .ops-missing-quantity-actions svg { width:16px; height:16px; }
+@media(max-width:420px) {
+    .ops-page .room-missing-report-dialog { padding-inline:14px; }
+    .room-report-count, .room-missing-report-dialog [data-report-row] { gap:8px; }
+    .room-missing-report-dialog [data-report-row] { grid-template-columns:28px minmax(0,1fr) minmax(65px,.5fr); }
+    .room-report-number { height:28px; }
+}
 #room-inspection:not(:has([data-checklist-card]:not([hidden]))),
 .ops-inspection-reveal[hidden] { display:none; }
 .ops-page #room-inspection > .ops-inspection-reveal { margin:0; }
