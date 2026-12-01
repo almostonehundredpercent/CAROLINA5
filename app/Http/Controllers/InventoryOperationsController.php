@@ -438,18 +438,19 @@ class InventoryOperationsController extends Controller
         $periodStartUtc = $periodStart->copy()->setTimezone('UTC');
         $periodEndUtc = $periodEnd->copy()->setTimezone('UTC');
 
-        $inventoryExpenseDetails = DB::table('inventory_movements')
+        $periodMovements = DB::table('inventory_movements')
             ->join('inventory_items', 'inventory_items.id', '=', 'inventory_movements.inventory_item_id')
             ->leftJoin('users', 'users.id', '=', 'inventory_movements.user_id')
-            ->where('inventory_movements.purchase_source', 'Business Funds')
-            ->where('inventory_movements.stock_delta', '>', 0)
             ->where(function ($query) use ($periodStart, $periodEnd, $periodStartUtc, $periodEndUtc) {
                 $query->whereBetween('inventory_movements.movement_date', [$periodStart->toDateString(), $periodEnd->toDateString()])
                     ->orWhere(function ($legacyQuery) use ($periodStartUtc, $periodEndUtc) {
                         $legacyQuery->whereNull('inventory_movements.movement_date')
                             ->whereBetween('inventory_movements.created_at', [$periodStartUtc, $periodEndUtc]);
                     });
-            })
+            });
+        $inventoryExpenseDetails = (clone $periodMovements)
+            ->where('inventory_movements.purchase_source', 'Business Funds')
+            ->where('inventory_movements.stock_delta', '>', 0)
             ->orderByDesc('inventory_movements.movement_date')
             ->orderByDesc('inventory_movements.created_at')
             ->get([
@@ -616,6 +617,10 @@ class InventoryOperationsController extends Controller
             'lowStockDetails' => $lowStockDetails,
             'inventoryExpenses' => $inventoryExpenses,
             'inventoryExpenseDetails' => $inventoryExpenseDetails,
+            'reportMovements' => $periodMovements->leftJoin('rooms', 'rooms.id', '=', 'inventory_movements.room_id')
+                ->orderByDesc('inventory_movements.id')
+                ->paginate(25, ['inventory_movements.*', 'inventory_items.name AS item_name', 'rooms.name AS room_name', 'users.name AS handler'], 'stock_movements_page')
+                ->withQueryString()->fragment('report-stock-movements'),
             'recentActivities' => $recentActivities,
         ]);
     }

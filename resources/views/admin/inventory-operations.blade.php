@@ -395,6 +395,30 @@
                 </tbody></table></div>
             </article>
         </section>
+        <section class="panel equipment-report-activities" id="report-stock-movements">
+            <div class="panel-heading"><div><p class="admin-kicker">INVENTORY · SELECTED PERIOD</p><h2>Stock movements</h2></div></div>
+            <div class="report-table-wrap" role="region" aria-label="Stock movements in the selected period" tabindex="0"><table class="report-table">
+                <thead><tr><th>Date</th><th>Item</th><th>Action</th><th>Quantity</th><th>Unit price</th><th>Total cost</th><th>Funding source</th><th>Room</th><th>Handled by</th></tr></thead>
+                <tbody>
+                @forelse($reportMovements as $movement)
+                    <tr>
+                        <td>{{ $movement->movement_date ?? \Carbon\Carbon::parse($movement->created_at, 'UTC')->setTimezone('Asia/Manila')->toDateString() }}</td>
+                        <td>{{ $movement->item_name }}</td>
+                        <td>{{ $movement->reason }}</td>
+                        <td>{{ $movement->stock_delta > 0 ? '+' : '' }}{{ $movement->stock_delta }}</td>
+                        <td>{{ $movement->unit_price !== null ? '₱'.number_format((float) $movement->unit_price, 2) : '—' }}</td>
+                        <td>{{ $movement->total_cost !== null ? '₱'.number_format((float) $movement->total_cost, 2) : '—' }}</td>
+                        <td>{{ $movement->purchase_source ?: '—' }}</td>
+                        <td>{{ $movement->room_name ?? '—' }}</td>
+                        <td>{{ $movement->handler ?? 'System' }}</td>
+                    </tr>
+                @empty
+                    <tr><td colspan="9">No stock movements in this period.</td></tr>
+                @endforelse
+                </tbody>
+            </table></div>
+            @include('admin.partials.inventory-pagination', ['pages' => $reportMovements])
+        </section>
         <section class="panel equipment-report-activities">
             <div class="panel-heading"><div><p class="admin-kicker">LATEST WORK ORDERS · SELECTED PERIOD</p><h2>Recent Operational Activities</h2></div></div>
             <div class="report-table-wrap"><table class="report-table"><thead><tr><th>Date</th><th>Room / Item</th><th>Activity</th><th>Status</th></tr></thead><tbody>
