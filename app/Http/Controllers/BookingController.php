@@ -7,6 +7,7 @@ use App\Mail\BookingUpdate;
 use App\Mail\NewBookingRequest;
 use App\Models\ActivityLog;
 use App\Models\Booking;
+use App\Models\GuestIssueThread;
 use App\Models\GuestRestriction;
 use App\Models\Payment;
 use App\Models\Review;
@@ -28,6 +29,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -939,10 +941,26 @@ class BookingController extends Controller
         $this->authorizeBookingAccess($request, $booking);
         $booking->loadMissing(['room', 'payments', 'user']);
 
-        return view('bookings.lookup-result', [
+        $guestIssueChatEnabled = $booking->checked_in_at !== null && $booking->checked_out_at === null;
+        $guestIssueThread = $guestIssueChatEnabled
+            ? GuestIssueThread::with(['messages' => fn ($query) => $query->orderByDesc('id')->limit(100)])->where('booking_id', $booking->id)->first()
+            : null;
+        $guestIssueMessages = $guestIssueThread?->messages?->sortBy('id')->values() ?? collect();
+        $guestIssueSendUrl = $guestIssueChatEnabled
+            ? URL::temporarySignedRoute('stay.issue-messages.store', now()->addDays(7), ['booking' => $booking->id])
+            : null;
+        $guestIssuePollUrl = $guestIssueChatEnabled
+            ? URL::temporarySignedRoute('stay.issue-messages.index', now()->addDays(7), ['booking' => $booking->id])
+            : null;
+
+        return response()->view('bookings.lookup-result', [
             'booking' => $booking,
             'lookupEmail' => $request->session()->get('booking_lookup_email', $booking->guest_email ?? $booking->user?->email),
-        ]);
+            'guestIssueChatEnabled' => $guestIssueChatEnabled,
+            'guestIssueMessages' => $guestIssueMessages,
+            'guestIssueSendUrl' => $guestIssueSendUrl,
+            'guestIssuePollUrl' => $guestIssuePollUrl,
+        ])->header('Cache-Control', 'private, no-store')->header('Referrer-Policy', 'no-referrer')->header('X-Robots-Tag', 'noindex, nofollow');
     }
 
     public function lookup(Request $request)

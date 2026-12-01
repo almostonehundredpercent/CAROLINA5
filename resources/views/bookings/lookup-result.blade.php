@@ -1,5 +1,9 @@
 @extends('layouts.app')
 
+@push('late-styles')
+<link rel="stylesheet" href="{{ asset('css/stay.css') }}?v={{ filemtime(public_path('css/stay.css')) }}">
+@endpush
+
 @section('content')
 @php
     $expiredHold = $booking->hasExpiredHold() || $booking->isExpiredHoldRecord();
@@ -395,5 +399,6 @@
         }
     })();
 </script>
+@include('bookings.partials.guest-issue-chat')
 @include('bookings.cancel-dialog')
 @endsection
