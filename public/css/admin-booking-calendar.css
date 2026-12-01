@@ -242,12 +242,13 @@ html.dark-mode .booking-calendar-page .booking-calendar-counts .summary-canceled
     background: var(--cal-shell) !important; border: 0 !important;
     box-shadow: none !important;
 }
-.booking-calendar-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .booking-calendar-toolbar > .booking-calendar-period-nav {
     grid-column: 1 / -1; grid-row: 1; width: 100%; box-sizing: border-box;
     background: var(--cal-cell); border-radius: 5px; padding: 2px 8px; gap: 4px; flex-wrap: nowrap;
 }
-.booking-calendar-period-nav h2 { margin-inline-end: 8px; font-size: .82rem; text-align: start; }
+.booking-calendar-period-nav h2 { margin-inline: 6px; font-size: .82rem; text-align: center; }
+.booking-calendar-page .booking-calendar-period-nav .booking-calendar-today { margin-inline-start: 6px; }
+.booking-calendar-page .booking-calendar-period-nav .booking-calendar-today:hover { background: var(--cal-soft); border-color: var(--cal-accent); }
 .booking-calendar-page .booking-calendar-period-nav a:not(.booking-calendar-today) {
     box-sizing: border-box; width: 44px; height: 44px; font-size: 1.65rem; font-weight: 700;
     background: var(--cal-soft); border-color: var(--cal-line); color: var(--cal-accent);
