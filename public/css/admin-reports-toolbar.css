@@ -163,7 +163,7 @@ html.dark-mode .admin-main .report-breakdown-card > .report-period-change[data-d
     background: var(--admin-card);
     box-shadow: 0 8px 22px rgba(44, 31, 20, .06);
 }
-.equipment-report-period { display: grid; grid-template-columns: minmax(220px, 420px) max-content; align-items: end; gap: 10px; min-width: 0; }
+.equipment-report-period { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; min-width: 0; }
 .equipment-report-period label { display: grid; gap: 5px; min-width: 0; color: var(--muted); font-size: 11px; font-weight: 700; }
 .equipment-report-period select {
     box-sizing: border-box;
@@ -178,7 +178,7 @@ html.dark-mode .admin-main .report-breakdown-card > .report-period-change[data-d
     font: inherit;
     font-size: 12px;
 }
-.equipment-report-period > span { align-self: end; display: inline-flex; min-height: 38px; align-items: center; color: var(--ink); font-size: .9375rem; font-weight: 600; line-height: 1.4; }
+.equipment-report-period > span { display: inline-flex; align-items: center; padding-inline: 10px; border-inline-start: 2px solid var(--line); color: var(--ink); font-size: .9375rem; font-weight: 600; line-height: 1.4; }
 .equipment-report-period button {
     min-height: 38px;
     padding: 0 14px;
@@ -192,8 +192,8 @@ html.dark-mode .admin-main .report-breakdown-card > .report-period-change[data-d
     cursor: pointer;
 }
 .equipment-report-period .equipment-period-options {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 5px;
     min-inline-size: 0;
     margin: 0;
@@ -212,8 +212,10 @@ html.dark-mode .admin-main .report-breakdown-card > .report-period-change[data-d
     color: var(--ink);
     font-size: .8rem;
 }
-.equipment-report-period .equipment-period-options button[aria-current="true"],
-.equipment-report-period .equipment-period-options button:hover {
+.equipment-report-period .equipment-period-options button:not([aria-current]):hover {
+    border-color: var(--muted);
+}
+.equipment-report-period .equipment-period-options button[aria-current="true"] {
     border-color: var(--orange);
     background: color-mix(in srgb, var(--orange) 14%, var(--admin-card));
     color: var(--orange-dark);
@@ -336,9 +338,7 @@ html.dark-mode .equipment-report-status.is-pending { background: #49371e; color:
 }
 @media (max-width: 900px) {
     .admin-main .equipment-report-toolbar { align-items: stretch; flex-direction: column; }
-    .equipment-report-period { width: 100%; grid-template-columns: minmax(0, 1fr) max-content; }
-    .equipment-period-options { grid-column: 1 / -1; }
-    .equipment-report-period > span { align-self: center; }
+    .equipment-report-period { width: 100%; }
     .admin-main .equipment-report-toolbar > .report-export { align-self: flex-end; }
 }
 @media (max-width: 700px) {
@@ -348,6 +348,7 @@ html.dark-mode .equipment-report-status.is-pending { background: #49371e; color:
 }
 @media (max-width: 480px) {
     .equipment-report-period { gap: 8px; }
+    .equipment-report-period .equipment-period-options { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
     .equipment-report-period > span { font-size: .875rem; }
     .equipment-report-activities .report-table { min-width: 610px; }
 }
