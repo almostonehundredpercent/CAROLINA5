@@ -21,22 +21,25 @@
                 <h1>Booking Calendar</h1>
                 <p class="admin-subtitle">Overview of room bookings and availability.</p>
             </div>
+            <div class="booking-calendar-header-actions">
+                <form method="GET" action="{{ route('admin.calendar') }}" class="booking-calendar-room-filter">
+                    <input type="hidden" name="month" value="{{ $month->format('Y-m') }}">
+                    <input type="hidden" name="date" value="{{ $selectedDate->toDateString() }}">
+                    <input type="hidden" name="view" value="{{ $calendarView }}">
+                    <label for="booking-calendar-room">Room</label>
+                    <select id="booking-calendar-room" name="room_id">
+                        <option value="">All Rooms</option>
+                        @foreach($rooms as $room)
+                            <option value="{{ $room->id }}" @selected($selectedRoomId === $room->id)>{{ $room->name }}</option>
+                        @endforeach
+                    </select>
+                    <button type="submit" class="booking-calendar-filter-button">Apply</button>
+                </form>
+                <a class="booking-calendar-today" href="{{ route('admin.calendar', ['month' => substr($today, 0, 7), 'date' => $today, 'view' => $calendarView, 'room_id' => $selectedRoomId]) }}">Today</a>
+            </div>
         </header>
 
         <section class="booking-calendar-toolbar panel" aria-label="Calendar controls">
-            <form method="GET" action="{{ route('admin.calendar') }}" class="booking-calendar-room-filter">
-                <input type="hidden" name="month" value="{{ $month->format('Y-m') }}">
-                <input type="hidden" name="date" value="{{ $selectedDate->toDateString() }}">
-                <input type="hidden" name="view" value="{{ $calendarView }}">
-                <label for="booking-calendar-room">Room</label>
-                <select id="booking-calendar-room" name="room_id">
-                    <option value="">All Rooms</option>
-                    @foreach($rooms as $room)
-                        <option value="{{ $room->id }}" @selected($selectedRoomId === $room->id)>{{ $room->name }}</option>
-                    @endforeach
-                </select>
-                <button type="submit" class="booking-calendar-filter-button">Apply</button>
-            </form>
             <nav class="booking-calendar-views" aria-label="Calendar view">
                 @foreach(['day' => 'Day', 'week' => 'Week', 'month' => 'Month', 'year' => 'Year'] as $viewKey => $viewLabel)
                     <a class="{{ $calendarView === $viewKey ? 'active' : '' }}" href="{{ route('admin.calendar', ['month' => $month->format('Y-m'), 'date' => $selectedDate->toDateString(), 'view' => $viewKey, 'room_id' => $selectedRoomId]) }}" @if($calendarView === $viewKey) aria-current="page" @endif>{{ $viewLabel }}</a>
@@ -44,8 +47,7 @@
             </nav>
 
             <div class="booking-calendar-period-nav" aria-label="Calendar date navigation">
-                <h2>{{ $periodLabel }}</h2>
-                <a class="booking-calendar-today" href="{{ route('admin.calendar', ['month' => substr($today, 0, 7), 'date' => $today, 'view' => $calendarView, 'room_id' => $selectedRoomId]) }}">Today</a>
+                <h2>{{ $calendarView === 'month' ? $selectedDate->format('F j, Y') : $periodLabel }}</h2>
                 <a href="{{ route('admin.calendar', ['month' => $previousMonth->format('Y-m'), 'date' => $previousDate->toDateString(), 'view' => $calendarView, 'room_id' => $selectedRoomId]) }}" aria-label="Previous {{ $calendarView }}">‹</a>
                 <a href="{{ route('admin.calendar', ['month' => $nextMonth->format('Y-m'), 'date' => $nextDate->toDateString(), 'view' => $calendarView, 'room_id' => $selectedRoomId]) }}" aria-label="Next {{ $calendarView }}">›</a>
             </div>
