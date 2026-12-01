@@ -353,6 +353,9 @@ html.dark-mode .ops-validation-alert{background:#40251f;border-color:#985849;col
 .inventory-item-row[hidden]{display:none}
 .inventory-item-row small{display:block;font-size:.75rem;font-weight:500;margin-bottom:4px}
 .inventory-item-row strong{display:block;font-size:1rem}
+.ops-page .inventory-item-row .inventory-item-name { font-family: var(--admin-font); }
+.ops-page .inventory-item-row .inventory-item-name strong { font-size: .9375rem; font-weight: 600; line-height: 1.35; }
+.ops-page .inventory-item-row .inventory-item-name small { font-size: .8125rem; line-height: 1.4; }
 .inventory-stock-label{padding:5px 7px;border-radius:6px;background:#e2f4e6;color:#246438;font-size:.75rem}
 .inventory-stock-label.is-low{background:#fff0d1;color:#885006}
 .inventory-movement-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px;align-items:end}
