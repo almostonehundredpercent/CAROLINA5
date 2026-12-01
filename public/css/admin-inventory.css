@@ -458,3 +458,12 @@ html.dark-mode .ops-page button.inventory-restock-item:hover,html.dark-mode .ops
     box-sizing: content-box;
     overflow: auto;
 }
+[class="inventory-movement-date"] {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--orange) 14%, var(--admin-card));
+    color: var(--ink);
+    font-weight: 700;
+    white-space: nowrap;
+}
