@@ -397,7 +397,7 @@
         </section>
         <section class="panel equipment-report-activities" id="report-stock-movements">
             <div class="panel-heading"><div><p class="admin-kicker">INVENTORY · SELECTED PERIOD</p><h2>Stock movements</h2></div></div>
-            <div class="report-table-wrap" role="region" aria-label="Stock movements in the selected period" tabindex="0"><table class="report-table">
+            <div class="report-table-wrap" @if($reportMovements->count() > 10) data-completed-work-scroll="10" @endif role="region" aria-label="Stock movements in the selected period" tabindex="0"><table class="report-table">
                 <thead><tr><th>Date</th><th>Item</th><th>Action</th><th>Quantity</th><th>Unit price</th><th>Total cost</th><th>Funding source</th><th>Room</th><th>Handled by</th></tr></thead>
                 <tbody>
                 @forelse($reportMovements as $movement)
@@ -421,7 +421,7 @@
         </section>
         <section class="panel equipment-report-activities">
             <div class="panel-heading"><div><p class="admin-kicker">LATEST WORK ORDERS · SELECTED PERIOD</p><h2>Recent Operational Activities</h2></div></div>
-            <div class="report-table-wrap"><table class="report-table"><thead><tr><th>Date</th><th>Room / Item</th><th>Activity</th><th>Status</th></tr></thead><tbody>
+            <div class="report-table-wrap" @if($recentActivities->count() > 10) data-completed-work-scroll="10" @endif role="region" aria-label="Recent operational activities" tabindex="0"><table class="report-table"><thead><tr><th>Date</th><th>Room / Item</th><th>Activity</th><th>Status</th></tr></thead><tbody>
                 @forelse($recentActivities as $activity)
                     @php($activityLabel = $activity->kind === 'repair' ? ($activity->problem ?: $activity->notes) : ($activity->notes ?: ucfirst($activity->kind)))
                     <tr>
