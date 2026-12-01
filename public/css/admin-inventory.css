@@ -506,6 +506,12 @@ html.dark-mode .ops-page .ops-end-work-actions button[value="complete"]:hover { 
 .ops-checklist-name { grid-column:1/-1; align-self:end; font-size:.8rem; font-weight:700; }
 a.ops-checklist-tile:hover { box-shadow:0 0 0 1px var(--orange); }
 a.ops-checklist-tile:focus-visible { outline:2px solid var(--orange); outline-offset:2px; }
+a.ops-checklist-tile[aria-current="true"] { outline:2px solid var(--orange); outline-offset:2px; }
+.ops-inspection-reveal { scroll-margin-top:16px; }
+@media (prefers-reduced-motion: no-preference) {
+    .ops-inspection-reveal { animation:ops-inspection-slide .25s ease-out; }
+    @keyframes ops-inspection-slide { from { opacity:0; transform:translateY(-12px); } to { opacity:1; transform:translateY(0); } }
+}
 @media(max-width:1200px) { .ops-checklist-picker { grid-template-columns:repeat(4,minmax(0,1fr)); } }
 @media(max-width:700px) { .ops-checklist-picker { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 

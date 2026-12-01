@@ -96,22 +96,7 @@
                 <p>Unselected supplies remain in the room. Selected quantities are transferred from stockroom inventory when this checkup is completed.</p>
             </section>
         @endif
-        <section class="panel ops-panel"><h2>Room inspection</h2><p>Count every item physically present, including broken items. Missing quantities are calculated from the assigned count.</p><div class="ops-list">
-            @forelse($rows as $row)
-                <article class="ops-row"><h3>{{ $row->name }}</h3>
-                    <p>Expected: {{ $row->quantity }} · Present: {{ $row->observed ?? 'Not counted' }} @if($row->observed !== null) · Missing: {{ max(0, $row->quantity - $row->observed) }} · Broken: {{ $row->broken }} @endif</p>
-                    @if($row->inspected_at)<p>Last checked {{ $row->inspected_at }}{{ $row->notes ? ' · '.$row->notes : '' }}</p>@endif
-                    @if(\App\Support\AdminPermissions::allows(auth()->user(), 'room_operations'))
-                        <form class="ops-form" method="POST" action="{{ route('admin.rooms.inspect', [$room, $row->inventory_item_id]) }}">@csrf @method('PATCH')
-                            <label>Present<input type="number" name="observed" min="0" max="1000000" value="{{ $row->observed }}" required></label>
-                            <label>Broken<input type="number" name="broken" min="0" value="{{ $row->broken ?? 0 }}" required></label>
-                            <label>Notes<input name="notes" maxlength="500" value="{{ $row->notes }}"></label>
-                            <button type="submit">Save check</button>
-                        </form>
-                    @endif
-                </article>
-            @empty<p>No items assigned yet. An admin can assign them from Inventory.</p>@endforelse
-        </div></section>
+        @include('admin.partials.room-inspection-card')
     @elseif($section === 'checklists')
         <section class="panel ops-panel">
             <h2>Choose a room</h2>
@@ -123,7 +108,7 @@
                         $state = !$checklistRoom ? 'empty' : (in_array($checklistRoom->display_status, ['available', 'reserved'], true) ? 'available' : 'blocked');
                     @endphp
                     @if($checklistRoom)
-                        <a class="ops-checklist-tile is-{{ $state }}" href="{{ route('admin.rooms.checklist', $checklistRoom) }}">
+                        <a class="ops-checklist-tile is-{{ $state }}" @if($room?->id === $checklistRoom->id) aria-current="true" @endif href="{{ route('admin.room-operations', ['view' => 'checklists', 'room_id' => $checklistRoom->id]) }}#room-inspection">
                             <strong aria-hidden="true">{{ preg_match('/^Room (\d+)$/i', $checklistRoom->name, $match) ? $match[1] : $slot }}</strong>
                             <span class="ops-checklist-state">{{ $state === 'available' ? 'Available' : ucfirst($checklistRoom->display_status) }}</span>
                             <span class="ops-checklist-name">{{ $checklistRoom->name }}</span>
@@ -136,6 +121,9 @@
                 @endforeach
             </div>
         </section>
+        @if($room)
+            @include('admin.partials.room-inspection-card', ['embedded' => true])
+        @endif
     @elseif($section === 'missing-items')
         <div class="missing-log-summary" aria-label="Missing item totals">
             <div class="panel"><svg class="missing-log-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6m-6 4h4"/></svg><strong>{{ $totalMissingRecords }}</strong><span>Total records</span></div>

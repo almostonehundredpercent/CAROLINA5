@@ -180,10 +180,15 @@ class InventoryOperationsController extends Controller
 
     public function checklist(Room $room, ?CheckoutRoomCheckup $checkup = null)
     {
-        $rows = DB::table('room_inventory')->join('inventory_items', 'inventory_items.id', '=', 'room_inventory.inventory_item_id')
-            ->where('room_id', $room->id)->where('quantity', '>', 0)->orderBy('name')->get(['room_inventory.*', 'inventory_items.name', 'inventory_items.category']);
+        $rows = $this->inspectionRows($room);
 
         return view('admin.inventory-operations', ['section' => 'checklist', 'room' => $room, 'rows' => $rows, 'checkup' => $checkup]);
+    }
+
+    private function inspectionRows(Room $room)
+    {
+        return DB::table('room_inventory')->join('inventory_items', 'inventory_items.id', '=', 'room_inventory.inventory_item_id')
+            ->where('room_id', $room->id)->where('quantity', '>', 0)->orderBy('name')->get(['room_inventory.*', 'inventory_items.name', 'inventory_items.category']);
     }
 
     public function checkoutCheckup(CheckoutRoomCheckup $checkup)
@@ -274,8 +279,12 @@ class InventoryOperationsController extends Controller
     public function operations(Request $request, AdminController $admin)
     {
         if ($request->query('view') === 'checklists') {
-            return view('admin.inventory-operations', ['section' => 'checklists',
-                'rooms' => $admin->roomsWithDisplayStatus()->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)->values()]);
+            $rooms = $admin->roomsWithDisplayStatus()->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)->values();
+            $roomId = $request->validate(['room_id' => 'nullable|integer'])['room_id'] ?? null;
+            $room = $roomId === null ? null : $rooms->firstWhere('id', (int) $roomId);
+            abort_if($roomId !== null && !$room, 404);
+            return view('admin.inventory-operations', ['section' => 'checklists', 'rooms' => $rooms,
+                'room' => $room, 'rows' => $room ? $this->inspectionRows($room) : collect()]);
         }
         if ($request->query('view') === 'missing-items') {
             $filters = $request->validate([
