@@ -1,8 +1,8 @@
 <div class="carol-recommendation-deck" data-carol-deck>
     @forelse($signals as $index => $signal)
         @php($kind = $signal['kind'] ?? null)
-        @php($category = $kind === 'carol_maintenance' ? 'recurring' : ($kind === 'carol_maintenance_active' ? 'work-orders' : 'alerts'))
-        <section class="carol-recommendation-card @if($kind === 'carol_maintenance') carol-maintenance-draft @elseif($kind === 'carol_maintenance_active') carol-maintenance-active @endif" data-carol-card data-carol-category="{{ $category }}" aria-label="CAROL recommendation" @if($index > 0) hidden @endif>
+        @php($category = in_array($kind, ['carol_maintenance', 'carol_repair_cost_review'], true) ? 'recurring' : (in_array($kind, ['carol_maintenance_active', 'carol_quote_followup_active'], true) ? 'work-orders' : 'alerts'))
+        <section class="carol-recommendation-card @if(in_array($kind, ['carol_maintenance', 'carol_repair_cost_review'], true)) carol-maintenance-draft @elseif(in_array($kind, ['carol_maintenance_active', 'carol_quote_followup_active'], true)) carol-maintenance-active @endif" data-carol-card data-carol-category="{{ $category }}" aria-label="CAROL recommendation" @if($index > 0) hidden @endif>
             <div class="carol-recommendation-heading"><span aria-hidden="true">✦</span><span>CAROL · DECISION SUPPORT</span></div>
             <h3>{{ $signal['title'] }}</h3>
             <p>{{ $signal['evidence'] }}</p>
@@ -54,6 +54,31 @@
                         </div>
                     </form>
                 </dialog>
+            @elseif($kind === 'carol_repair_cost_review')
+                <div class="carol-maintenance-summary">
+                    <div class="carol-maintenance-cause"><strong>Recorded repair costs</strong><p>₱{{ $signal['recorded_total'] }} across {{ $signal['costed_count'] }} costed repairs</p><span>{{ $signal['repair_count'] }} completed records · 12 months</span></div>
+                    <div class="carol-maintenance-evidence"><strong>Evidence from completed work orders</strong><ul>
+                        @foreach($signal['evidence_items'] as $item)
+                            <li><b>{{ $item['room'] }} · {{ $item['date'] }}@if($item['cost'] !== null) · ₱{{ $item['cost'] }}@endif</b><span>{{ $item['note'] }}</span></li>
+                        @endforeach
+                    </ul></div>
+                </div>
+                <p class="carol-recommendation-copy"><strong>Suggested next step:</strong> {{ $signal['inspection_step'] }}</p>
+                <small class="carol-maintenance-review-note">Review only · CAROL has not decided that replacement is cheaper. Applying creates a quote follow-up; it does not spend or deduct funds.</small>
+                <div class="carol-recommendation-actions" data-carol-actions>
+                    <form method="POST" action="{{ route('admin.decision-support.maintenance.quote-review', $signal['recommendation_id']) }}" data-carol-action>
+                        @csrf
+                        <input type="hidden" name="signature" value="{{ $signal['signature'] }}">
+                        <button class="carol-action-button is-primary" type="submit">Apply suggestion</button>
+                    </form>
+                    <form method="POST" action="{{ route('admin.decision-support.maintenance.discard', $signal['recommendation_id']) }}" data-carol-action>
+                        @csrf
+                        <input type="hidden" name="signature" value="{{ $signal['signature'] }}">
+                        <button class="carol-action-button" type="submit">Discard</button>
+                    </form>
+                </div>
+                <div class="carol-action-result" data-carol-result role="status" aria-live="polite" hidden></div>
+                <button class="carol-action-button carol-next-button" type="button" data-carol-next hidden>Next recommendation</button>
             @elseif($kind === 'carol_maintenance_active')
                 <div class="carol-maintenance-cause"><strong>Possible cause</strong><p>{{ $signal['possible_cause'] }}</p><span>{{ $signal['confidence'] }} confidence</span></div>
                 <ul class="carol-maintenance-active-orders">
@@ -100,6 +125,22 @@
                         </div>
                     </form>
                 </dialog>
+            @elseif($kind === 'carol_quote_followup_active')
+                <ul class="carol-maintenance-active-orders">
+                    @foreach($signal['work_orders'] as $order)
+                        <li>
+                            <div class="carol-maintenance-order-copy"><b>{{ $order['room'] }}</b><span>Work order #{{ $order['id'] }} · {{ $order['status'] }} · {{ $order['kind'] }}</span></div>
+                            <form method="POST" action="{{ route('admin.room-operations.update', $order['id']) }}" data-carol-action data-carol-workflow="start">
+                                @csrf @method('PATCH')
+                                <input type="hidden" name="status" value="{{ $order['status'] === 'Pending' ? 'in_progress' : 'complete' }}">
+                                <button class="carol-action-button{{ $order['status'] === 'Pending' ? '' : ' is-primary' }}" type="submit">{{ $order['status'] === 'Pending' ? 'Start follow-up' : 'Complete follow-up' }}</button>
+                            </form>
+                        </li>
+                    @endforeach
+                </ul>
+                <small class="carol-maintenance-review-note">Keep this follow-up open while you gather and review a vendor quote. Completing it does not post a purchase or fund deduction.</small>
+                <div class="carol-action-result" data-carol-result role="status" aria-live="polite" hidden></div>
+                <button class="carol-action-button carol-next-button" type="button" data-carol-next hidden>Next recommendation</button>
             @elseif($kind)
                 @if(!empty($signal['recommendation']))<p class="carol-recommendation-copy">{{ $signal['recommendation'] }}</p>@endif
                 @if(!empty($signal['rule']))<small>{{ $signal['rule'] }}</small>@endif

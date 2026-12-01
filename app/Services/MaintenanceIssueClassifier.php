@@ -32,6 +32,17 @@ class MaintenanceIssueClassifier
             ];
         }
 
+        if (preg_match('/\b(aircon|air con|air conditioner|a\/c|ac unit)\b/u', $normalized)
+            && preg_match('/\b(not cooling|not cold|not working|broken|fault|repair|malfunction|noise|weak cooling|compressor|capacitor|refrigerant)\b/u', $normalized)) {
+            return [
+                'key' => 'air_conditioner_fault',
+                'label' => 'air-conditioner fault',
+                'title' => 'Recurring air-conditioner issue',
+                'cause' => 'The unit may have a recurring mechanical, electrical, or refrigerant fault that needs diagnosis.',
+                'inspection' => 'Inspect the air-conditioner unit and its electrical and refrigerant connections. Record the confirmed fault before repairing or requesting replacement options.',
+            ];
+        }
+
         if (preg_match('/\b(leak|leaking|drip|dripping|water under|water near|damp|wet floor|moisture|pipe|sink|faucet|tap|toilet|shower|drain)\b/u', $normalized)) {
             return [
                 'key' => 'plumbing_leak',

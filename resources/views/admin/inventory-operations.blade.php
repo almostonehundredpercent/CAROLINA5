@@ -217,7 +217,7 @@
             <thead><tr><th scope="col">Room &amp; work</th><th scope="col">Schedule</th>@if($status === 'all')<th scope="col">Status</th>@endif @if(in_array($status, ['all', 'pending', 'in_progress'], true))<th scope="col">Countdown</th>@endif @if($status !== 'archived')<th scope="col">Action</th>@endif</tr></thead>
             <tbody>
             @forelse($group['jobs'] as $job)
-                <tr><th scope="row">{{ $job->room_name }} · {{ ucfirst($job->kind) }}
+                <tr><th scope="row">{{ $job->room_name }} · {{ $job->kind === 'quote_review' ? 'Quote follow-up' : ucfirst($job->kind) }}
                     @if($job->kind === 'repair' && $job->priority)<small><strong>{{ ucfirst($job->priority) }} priority</strong></small>@endif
                     @if($job->problem)<small>{{ $job->problem }}</small>@endif
                     <small>{{ $job->notes }}</small></th>
@@ -257,7 +257,7 @@
                             @else
                                 <button class="ops-work-action" type="button" value="complete" aria-haspopup="dialog" onclick="this.nextElementSibling.showModal()">End Work</button>
                                 <dialog class="ops-end-work-dialog" aria-labelledby="end-work-{{ $status }}-{{ $job->id }}">
-                                    <h3 id="end-work-{{ $status }}-{{ $job->id }}">End Work · {{ ucfirst($job->kind) }}</h3>
+                                    <h3 id="end-work-{{ $status }}-{{ $job->id }}">End Work · {{ $job->kind === 'quote_review' ? 'Quote follow-up' : ucfirst($job->kind) }}</h3>
                                     <dl>
                                         <div><dt>Room</dt><dd>{{ $job->room_name }}</dd></div>
                                         <div><dt>Description</dt><dd>{{ $job->problem ?: ($job->notes ?: 'No description') }}</dd></div>
@@ -613,7 +613,7 @@
             <div class="report-table-wrap" @if($recentActivities->count() > 10) data-completed-work-scroll="10" @endif role="region" aria-label="Recent operational activities" tabindex="0"><table class="report-table"><thead><tr><th>Date</th><th>Room / Item</th><th>Activity</th><th>Status</th></tr></thead><tbody>
                 @forelse($recentActivities as $activity)
                     @php
-                        $activityLabel = $activity->kind === 'repair' ? ($activity->problem ?: $activity->notes) : ($activity->notes ?: ucfirst($activity->kind));
+                        $activityLabel = $activity->kind === 'repair' ? ($activity->problem ?: $activity->notes) : ($activity->notes ?: ucfirst(str_replace('_', ' ', $activity->kind)));
                     @endphp
                     <tr>
                         <td>{{ \Carbon\Carbon::parse($activity->created_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y g:i A') }}</td>

@@ -869,7 +869,7 @@ class InventoryOperationsController extends Controller
                 : 0;
         });
 
-        $operationKinds = ['cleaning' => 'Cleaning', 'maintenance' => 'Maintenance', 'repair' => 'Repair'];
+        $operationKinds = ['cleaning' => 'Cleaning', 'maintenance' => 'Maintenance', 'repair' => 'Repair', 'quote_review' => 'Quote follow-ups'];
         $operationsSummary = DB::table('room_work_orders')
             ->whereBetween('created_at', [$periodStartUtc, $periodEndUtc])
             ->select('kind')
@@ -991,7 +991,7 @@ class InventoryOperationsController extends Controller
                 fputcsv($out, ['Recent Operational Activities']);
                 fputcsv($out, ['Date', 'Room', 'Activity', 'Status']);
                 foreach ($recentActivities as $activity) {
-                    $activityLabel = $activity->kind === 'repair' ? ($activity->problem ?: $activity->notes) : ($activity->notes ?: ucfirst($activity->kind));
+                    $activityLabel = $activity->kind === 'repair' ? ($activity->problem ?: $activity->notes) : ($activity->notes ?: ucfirst(str_replace('_', ' ', $activity->kind)));
                     fputcsv($out, array_map($csvValue, [
                         Carbon::parse($activity->created_at, 'UTC')->setTimezone('Asia/Manila')->format('Y-m-d H:i'),
                         $activity->room_name,

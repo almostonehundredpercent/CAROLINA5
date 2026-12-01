@@ -33,7 +33,7 @@ class DecisionSupportController extends Controller
         $operationalSignals = $decisionSupport->dashboardSignals($operationRooms, session('carol.dismissed_signatures', []));
         $operationSignals = $maintenanceCards->concat($operationalSignals);
         $activeMaintenanceOrderCount = $maintenanceCards
-            ->where('kind', 'carol_maintenance_active')
+            ->whereIn('kind', ['carol_maintenance_active', 'carol_quote_followup_active'])
             ->sum(fn (array $signal) => count($signal['work_orders'] ?? []));
         $editorId = (int) request()->old('carol_editor_id', session('edited_carol_promo_id'));
         $promoDrafts = PromoCode::with(['rooms' => fn ($query) => $query->orderBy('rooms.id')])->whereNotNull('carol_generation_key')
@@ -53,7 +53,7 @@ class DecisionSupportController extends Controller
             'promoOutcomes' => $decisionSupport->promoOutcomes(),
             'paymentReminderEnabled' => (bool) $setting?->unpaid_hold_reminders_enabled,
             'operationSignals' => $operationSignals,
-            'pendingMaintenanceCount' => $maintenanceCards->where('kind', 'carol_maintenance')->count(),
+            'pendingMaintenanceCount' => $maintenanceCards->whereIn('kind', ['carol_maintenance', 'carol_repair_cost_review'])->count(),
             'activeMaintenanceOrderCount' => $activeMaintenanceOrderCount,
             'operationalRuleCount' => $operationalSignals->count(),
         ]);

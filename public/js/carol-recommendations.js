@@ -97,6 +97,19 @@
                 const detail = document.createElement('span');
                 detail.textContent = row.detail || '';
                 item.append(label, detail);
+                if (row.url) {
+                    try {
+                        const url = new URL(row.url, window.location.href);
+                        if (url.origin === window.location.origin) {
+                            const link = document.createElement('a');
+                            link.href = url.href;
+                            link.textContent = 'Open Room Operations';
+                            item.append(link);
+                        }
+                    } catch (_) {
+                        // Ignore malformed result links; the action itself remains recorded.
+                    }
+                }
                 list.append(item);
             });
             container.append(list);
