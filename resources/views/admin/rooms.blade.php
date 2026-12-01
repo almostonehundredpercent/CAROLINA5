@@ -89,6 +89,41 @@
         .room-selection-checklist .room-listing-options label { min-width:0; padding:6px 8px; overflow-wrap:anywhere; }
         .room-selection-checklist .room-listing-checklist button[type=submit] { padding:8px 12px; border:1px solid var(--line); border-radius:8px; background:var(--paper); color:var(--ink); font:inherit; font-weight:700; cursor:pointer; }
         @media(max-width:1000px) { .room-selection-layout { grid-template-columns:minmax(0, 1fr); } }
+        .room-selection-layout {
+            gap:0; align-items:stretch; border:1px solid var(--line); border-radius:20px;
+            background:var(--admin-card); overflow:hidden;
+        }
+        .room-selection-layout .room-detail-card { border:0; border-radius:0; box-shadow:none; background:transparent; }
+        .room-selection-layout .room-detail-card .room-detail-heading {
+            background:transparent; color:var(--orange-dark); border-bottom:1px solid var(--line); padding:10px 20px;
+        }
+        .room-selection-layout .room-detail-close { color:var(--ink); background:var(--admin-canvas); }
+        .room-selection-layout .room-card-title { font-size:1.6rem; }
+        .room-selection-layout .room-card-rate { margin-top:12px; font-size:1.15rem; }
+        .room-selection-layout .room-card-rate small { display:block; margin-top:3px; font-size:.8rem; color:var(--muted); }
+        .room-selection-layout .room-card-schedule { grid-template-columns:minmax(0,1fr); gap:8px; }
+        .room-selection-layout .schedule-item { background:var(--admin-canvas); }
+        .room-selection-layout .room-selection-checklist {
+            margin:0; border:0; border-inline-start:1px solid var(--line); border-radius:0; box-shadow:none;
+            background:transparent; padding:20px;
+        }
+        .room-checklist-header {
+            display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;
+            padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--admin-canvas);
+        }
+        .room-checklist-header p { margin:3px 0 0; color:var(--muted); }
+        .room-selection-checklist .room-listing-checklist { border:0; margin-top:16px; padding:0; }
+        .room-selection-checklist .room-listing-groups { gap:10px; }
+        .room-selection-checklist .room-listing-groups fieldset {
+            border:1px solid var(--line); border-radius:10px; margin:0; padding:10px;
+        }
+        .room-selection-checklist .room-listing-groups legend { padding-inline:5px; margin:0; }
+        .room-selection-checklist .room-listing-options label { min-height:42px; font-size:.85rem; }
+        .room-selection-checklist .room-listing-options label:has(input:focus-visible) { outline:2px solid var(--orange); outline-offset:2px; }
+        .room-selection-checklist .room-listing-checklist button[type=submit] { min-height:44px; background:#8e4308; color:#fff; }
+        @media(max-width:1000px) {
+            .room-selection-layout .room-selection-checklist { border-inline-start:0; border-top:1px solid var(--line); }
+        }
         .room-detail-heading { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; color:#fff; }
         .room-detail-card .room-detail-heading { background:#c65d00; }
         .room-detail-number { font:800 14px var(--admin-font); }
@@ -183,9 +218,11 @@
                         <div class="room-selection-layout" data-room-detail="{{ $slot }}" hidden>
                             @include('admin.partials.room-detail-card', ['room' => $room, 'slot' => $slot, 'sideChecklist' => true])
                             <section class="panel room-selection-checklist">
-                                <h2>Room checklist</h2>
-                                <p>Amenities counted: {{ $room->counted_amenities ?? 'Not counted' }}</p>
+                                <header class="room-checklist-header">
+                                <div><h2>Room checklist</h2>
+                                <p>Amenities counted: {{ $room->counted_amenities ?? 'Not counted' }}</p></div>
                                 <a class="room-inspection-link" href="{{ route('admin.rooms.checklist', $room) }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="m8 13 3 3 5-6"/></svg>Open inspection checklist <span aria-hidden="true">→</span></a>
+                                </header>
                                 @include('admin.partials.room-checkout-checkups')
                                 @if(auth()->user()->isAdmin())
                                     @include('admin.partials.room-inclusions-checklist')
