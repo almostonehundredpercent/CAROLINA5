@@ -24,7 +24,7 @@
                         <div class="ops-detail-scroll" role="region" aria-label="{{ $group }} inspection" tabindex="0">
                             <table class="ops-detail-table room-condition-table"><thead><tr><th scope="col">Item</th>@foreach($choices as $caption)<th scope="col">{{ $caption }}</th>@endforeach<th scope="col">Notes</th></tr></thead><tbody>
                             @foreach($items as $key => $label)
-                                <tr class="ops-detail-row"><th scope="row">{{ $label }}</th>
+                                <tr class="ops-detail-row"><th scope="row"><span class="room-condition-item-label">{{ $label }}</span></th>
                                     @foreach($choices as $value => $caption)
                                         <td><label class="ops-inspection-choice" data-result="{{ $value }}"><input type="checkbox" data-condition-key="{{ $key }}" name="checks[{{ $key }}]" value="{{ $value }}" aria-label="{{ $label }}: {{ $caption }}"></label></td>
                                     @endforeach
