@@ -462,6 +462,16 @@ test('room views show a live cleaning countdown based on the server time', funct
     }
 });
 
+test('rooms prioritize checkout checkups without hiding the inspection checklist', function () {
+    $room = adminDayRoom('checkup-priority-room');
+    $booking = adminDayBooking($room, User::factory()->create(), ['status' => 'cancelled']);
+    $now = PropertyTime::now();
+    $block = RoomBlock::create(['room_id' => $room->id, 'status' => 'cleaning', 'starts_at' => $now->copy()->subHours(3), 'ends_at' => $now->copy()->subHour()]);
+    \App\Models\CheckoutRoomCheckup::start($booking, $block);
+    $this->actingAsStaff(User::factory()->create(['is_admin' => true]))->get(route('admin.rooms'))->assertOk()
+        ->assertSeeInOrder(['aria-label="Checkout room checkups"', 'Overdue since', 'Open checkout checkup', 'room-inspection-link is-secondary', 'Open inspection checklist'], false);
+});
+
 test('scheduled cleaning and maintenance blocks do not show a live cleaning countdown', function () {
     Carbon::setTestNow('2026-10-24 12:00:00');
 
