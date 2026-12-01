@@ -254,14 +254,27 @@ class InventoryOperationsController extends Controller
                 'rooms' => Room::where('is_active', true)->orderBy('name')->get()]);
         }
         if ($request->query('view') === 'missing-items') {
-            return view('admin.inventory-operations', ['section' => 'missing-items',
-                'missingItems' => DB::table('room_inventory')
+            $filters = $request->validate([
+                'room_id' => 'nullable|integer', 'item_id' => 'nullable|integer',
+                'from' => 'nullable|date_format:Y-m-d', 'to' => 'nullable|date_format:Y-m-d',
+            ]);
+            $query = DB::table('room_inventory')
                     ->join('rooms', 'rooms.id', '=', 'room_inventory.room_id')
                     ->join('inventory_items', 'inventory_items.id', '=', 'room_inventory.inventory_item_id')
                     ->whereNotNull('room_inventory.inspected_at')
-                    ->whereColumn('room_inventory.observed', '<', 'room_inventory.quantity')
-                    ->orderByDesc('room_inventory.inspected_at')->orderBy('rooms.id')->orderBy('inventory_items.id')
-                    ->paginate(25, ['rooms.name AS room_name', 'inventory_items.name AS item_name', 'room_inventory.quantity', 'room_inventory.observed', 'room_inventory.notes', 'room_inventory.inspected_at'])->withQueryString()]);
+                    ->whereColumn('room_inventory.observed', '<', 'room_inventory.quantity');
+            $totalMissingRecords = (clone $query)->count();
+            $query->when($filters['room_id'] ?? null, fn ($q, $id) => $q->where('rooms.id', $id))
+                ->when($filters['item_id'] ?? null, fn ($q, $id) => $q->where('inventory_items.id', $id))
+                ->when($filters['from'] ?? null, fn ($q, $date) => $q->where('room_inventory.inspected_at', '>=', Carbon::parse($date, 'Asia/Manila')->startOfDay()->utc()))
+                ->when($filters['to'] ?? null, fn ($q, $date) => $q->where('room_inventory.inspected_at', '<', Carbon::parse($date, 'Asia/Manila')->startOfDay()->addDay()->utc()));
+            return view('admin.inventory-operations', [
+                'section' => 'missing-items', 'filters' => $filters, 'totalMissingRecords' => $totalMissingRecords,
+                'filterRooms' => Room::orderBy('name')->get(['id', 'name']),
+                'filterItems' => DB::table('inventory_items')->orderBy('name')->get(['id', 'name']),
+                'missingItems' => $query->orderByDesc('room_inventory.inspected_at')->orderBy('rooms.id')->orderBy('inventory_items.id')
+                    ->paginate(5, ['rooms.id AS room_id', 'rooms.name AS room_name', 'inventory_items.name AS item_name', 'room_inventory.quantity', 'room_inventory.observed', 'room_inventory.notes', 'room_inventory.inspected_at'])->withQueryString(),
+            ]);
         }
         return view('admin.inventory-operations', ['section' => 'operations',
             'returnableSupplies' => DB::table('booking_supplies')->join('bookings', 'bookings.id', '=', 'booking_supplies.booking_id')

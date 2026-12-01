@@ -120,15 +120,29 @@
             </div>
         </section>
     @elseif($section === 'missing-items')
+        <div class="missing-log-summary" aria-label="Missing item totals">
+            <div class="panel"><strong>{{ $totalMissingRecords }}</strong><span>Total records</span></div>
+            <div class="panel missing-log-unresolved"><strong>{{ $totalMissingRecords }}</strong><span>Unresolved</span></div>
+            <div class="panel"><strong>—</strong><span>Resolved · history not tracked</span></div>
+        </div>
+        <form class="panel ops-form missing-log-filters" method="GET" action="{{ route('admin.room-operations') }}">
+            <input type="hidden" name="view" value="missing-items">
+            <label>Room<select name="room_id"><option value="">All rooms</option>@foreach($filterRooms as $filterRoom)<option value="{{ $filterRoom->id }}" @selected((string) ($filters['room_id'] ?? '') === (string) $filterRoom->id)>{{ $filterRoom->name }}</option>@endforeach</select></label>
+            <label>Item<select name="item_id"><option value="">All items</option>@foreach($filterItems as $filterItem)<option value="{{ $filterItem->id }}" @selected((string) ($filters['item_id'] ?? '') === (string) $filterItem->id)>{{ $filterItem->name }}</option>@endforeach</select></label>
+            <label>From<input type="date" name="from" value="{{ $filters['from'] ?? '' }}"></label>
+            <label>To<input type="date" name="to" value="{{ $filters['to'] ?? '' }}"></label>
+            <button type="submit">Apply filters</button>
+            <a class="ops-link" href="{{ route('admin.room-operations', ['view' => 'missing-items']) }}">Reset</a>
+        </form>
         <section class="panel ops-panel">
-            <h2>Current missing items</h2>
-            <p>Based on the latest recorded inspection counts. Uninspected items are not included.</p>
+            <div class="panel-heading"><h2>Missing Item Records</h2><small>{{ $missingItems->total() }} records</small></div>
+            <p>Shows current shortages from recorded inspections. Uninspected items are excluded.</p>
             <div class="ops-work-table-scroll" role="region" aria-label="Missing items" tabindex="0">
-                <table class="ops-work-table"><thead><tr><th>Room</th><th>Item</th><th>Missing</th><th>Last inspected</th><th>Notes</th></tr></thead><tbody>
+                <table class="ops-work-table"><thead><tr><th>No.</th><th>Room</th><th>Item</th><th>Assigned qty</th><th>Missing qty</th><th>Last inspected</th><th>Status</th><th>Notes</th><th>Action</th></tr></thead><tbody>
                     @forelse($missingItems as $item)
-                        <tr><td>{{ $item->room_name }}</td><td>{{ $item->item_name }}</td><td>{{ $item->quantity - $item->observed }}</td><td>{{ \Carbon\Carbon::parse($item->inspected_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y g:i A') }}</td><td>{{ $item->notes ?: '—' }}</td></tr>
+                        <tr><td>{{ $missingItems->firstItem() + $loop->index }}</td><td>{{ $item->room_name }}</td><td>{{ $item->item_name }}</td><td>{{ $item->quantity }}</td><td>{{ $item->quantity - $item->observed }}</td><td>{{ \Carbon\Carbon::parse($item->inspected_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y g:i A') }}</td><td><span class="missing-log-status">Unresolved</span></td><td>{{ $item->notes ?: '—' }}</td><td><a class="ops-link" href="{{ route('admin.rooms.checklist', $item->room_id) }}">View checklist</a></td></tr>
                     @empty
-                        <tr><td colspan="5">No missing items recorded.</td></tr>
+                        <tr><td colspan="9">No missing items match these filters.</td></tr>
                     @endforelse
                 </tbody></table>
             </div>

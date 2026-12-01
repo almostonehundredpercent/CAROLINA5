@@ -479,3 +479,10 @@ html.dark-mode .ops-page button.inventory-restock-item:hover,html.dark-mode .ops
 .ops-page .ops-end-work-actions button[value="complete"]:hover { background:#1d5632; }
 html.dark-mode .ops-page .ops-end-work-actions button[value="complete"] { background:#a3dcb4; color:#153721; }
 html.dark-mode .ops-page .ops-end-work-actions button[value="complete"]:hover { background:#c1edcd; }
+.missing-log-summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr)); gap:12px; margin-bottom:14px; }
+.missing-log-summary > .panel { display:grid; gap:4px; margin:0; padding:14px 18px; }
+.missing-log-summary strong { font-size:1.65rem; line-height:1; }
+.missing-log-summary span { color:var(--muted); }
+.missing-log-summary > .missing-log-unresolved { background:color-mix(in srgb,var(--orange) 12%,var(--admin-card)) !important; }
+.missing-log-status { display:inline-block; border-radius:999px; padding:4px 8px; font-weight:700; color:var(--orange-dark); background:color-mix(in srgb,var(--orange) 12%,var(--admin-card)); }
+.ops-page .missing-log-filters { margin:0 0 14px; }
