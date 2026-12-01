@@ -956,9 +956,9 @@ class AdminController extends Controller
             'booking_type' => 'required|in:hourly',
             'hours' => 'required|integer|min:3|max:720',
             'cooling_type' => 'required|in:fan,aircon',
-            'check_in' => ['required', 'date_format:Y-m-d', Rule::in([PropertyTime::today()])],
+            'check_in' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.PropertyTime::today()],
             'check_in_time' => ['required', 'date_format:H:i', 'regex:/^\d{2}:00$/'],
-        ], ['check_in.in' => 'Walk-in check-in must be today. Refresh the form and try again.']);
+        ], ['check_in.after_or_equal' => 'Walk-in check-in must be today or a future date. Refresh the form and try again.']);
 
         $room = Room::whereKey($data['room_id'])->firstOrFail();
         abort_unless($room->is_active, 422, 'This room is unavailable.');

@@ -23,7 +23,6 @@
     const capacityCopy = document.getElementById('walkin-capacity-copy');
     const checkInDate = document.getElementById('walkin-check-in');
     const checkInTime = document.getElementById('walkin-check-in-time');
-    const dateCopy = document.getElementById('walkin-date-copy');
     const timeTrigger = document.getElementById('walkin-time-trigger');
     const timeCopy = document.getElementById('walkin-time-copy');
     const timeOptions = document.getElementById('walkin-time-options');
@@ -57,12 +56,6 @@
 
     function todayYearFallback() {
         return new Date().getFullYear();
-    }
-
-    function formatLongDate(value) {
-        if (!value) return 'Choose a date';
-        const date = parseDate(value);
-        return date.toLocaleDateString('en-PH', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
     }
 
     function closePanels(except = null) {
@@ -332,6 +325,22 @@
         timeTrigger.setAttribute('aria-expanded', opening ? 'true' : 'false');
     });
 
+    checkInDate.addEventListener('change', () => {
+        timeOptions.hidden = true;
+        timeTrigger.setAttribute('aria-expanded', 'false');
+        if (checkInDate.value === pricingData.today && checkInTime.value) {
+            const [hour, minute] = checkInTime.value.split(':').map(Number);
+            const selectedMinutes = hour * 60 + minute;
+            const currentMinutes = propertyNow.getHours() * 60 + propertyNow.getMinutes();
+            if (selectedMinutes <= currentMinutes) {
+                checkInTime.value = '';
+                timeCopy.textContent = 'Choose a time';
+            }
+        }
+        selectionError.hidden = true;
+        updateSummary();
+    });
+
     document.addEventListener('click', event => {
         if (!event.target.closest('.walkin-room-picker')) {
             roomPanel.hidden = true;
@@ -370,6 +379,12 @@
         } else if (!guestsInput.value) {
             message = 'Select the number of guests.';
             target = guestOptions.querySelector('button');
+        } else if (!checkInDate.value) {
+            message = 'Choose a check-in date.';
+            target = checkInDate;
+        } else if (checkInDate.value < pricingData.today) {
+            message = 'Choose today or a future check-in date.';
+            target = checkInDate;
         } else if (!checkInTime.value) {
             message = 'Choose a check-in time.';
             target = timeTrigger;
@@ -384,7 +399,6 @@
         }
     });
 
-    dateCopy.textContent = formatLongDate(checkInDate.value);
     if (checkInTime.value) {
         const [hour] = checkInTime.value.split(':').map(Number);
         timeCopy.textContent = new Date(2000, 0, 1, hour).toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' });

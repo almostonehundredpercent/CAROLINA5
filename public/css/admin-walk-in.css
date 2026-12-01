@@ -146,15 +146,24 @@
 }
 
 .walkin-current-date {
-    display: flex;
+    display: block;
+    width: 100%;
     min-height: 48px;
-    align-items: center;
     padding: 11px 14px;
     border: 1px solid var(--line);
     border-radius: 10px;
     background: var(--admin-card);
     color: var(--ink);
+    font: inherit;
     font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.walkin-current-date:focus-visible {
+    border-color: var(--orange);
+    outline: 3px solid color-mix(in srgb, var(--orange) 25%, transparent);
+    outline-offset: 2px;
 }
 
 .walkin-choice-trigger:hover:not(:disabled),

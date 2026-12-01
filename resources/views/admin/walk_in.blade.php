@@ -34,7 +34,6 @@
                 <input type="hidden" name="hours" id="walkin-hours" value="{{ old('hours') }}">
                 <input type="hidden" name="cooling_type" id="walkin-cooling" value="{{ old('cooling_type') }}">
                 <input type="hidden" name="guests" id="walkin-guests" value="{{ old('guests') }}">
-                <input type="hidden" name="check_in" id="walkin-check-in" value="{{ $walkInPricingData['today'] }}">
                 <input type="hidden" name="check_in_time" id="walkin-check-in-time" value="{{ old('check_in_time') }}">
 
                 <section class="walkin-section">
@@ -81,12 +80,12 @@
                 <section class="walkin-section walkin-time-section" id="walkin-arrival-section" hidden>
                     <div class="walkin-section-heading">
                         <span class="walkin-step">4</span>
-                        <div><h2>Select check-in time</h2><p>Walk-ins use today's date. Checkout is calculated from the selected rate.</p></div>
+                        <div><h2>Select check-in date and time</h2><p>Date starts on today. Choose another future date if needed. Checkout is calculated from the selected rate.</p></div>
                     </div>
                     <div class="walkin-date-time-buttons">
                         <div class="walkin-date-time-field">
-                            <span class="walkin-field-title">Check-in date</span>
-                            <strong class="walkin-current-date" id="walkin-date-copy">{{ \Carbon\Carbon::parse($walkInPricingData['today'])->locale('en_PH')->isoFormat('ddd, MMM D, YYYY') }}</strong>
+                            <label class="walkin-field-title" for="walkin-check-in">Check-in date</label>
+                            <input type="date" class="walkin-current-date" name="check_in" id="walkin-check-in" value="{{ old('check_in', $walkInPricingData['today']) }}" min="{{ $walkInPricingData['today'] }}" required aria-label="Check-in date">
                         </div>
                         <div class="walkin-date-time-field">
                             <span class="walkin-field-title">Check-in time</span>
