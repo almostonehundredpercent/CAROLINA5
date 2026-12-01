@@ -11,7 +11,9 @@ test('staff can inspect an unstocked room and see the saved condition history', 
         'price_per_night' => 450, 'is_active' => true, 'amenities' => ['Electric fan']]);
     $page = route('admin.room-operations', ['view' => 'checklists', 'room_id' => $room->id]);
     $this->get($page)->assertOk()->assertSee('Room condition checks')->assertSee('Electric fan')
-        ->assertSee('No items assigned yet');
+        ->assertSee('No items assigned yet')
+        ->assertSee('type="radio" name="checks[door_lock]"', false)
+        ->assertDontSee('<select name="checks[door_lock]"', false);
     $this->from($page)->post(url("/admin/rooms/{$room->id}/checklist/condition"), [
         'checks' => ['door_lock' => 'attention'], 'notes' => 'Latch sticks',
     ])->assertRedirect()->assertSessionHasNoErrors();
