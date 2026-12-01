@@ -300,12 +300,17 @@ class InventoryOperationsController extends Controller
         $allowed = $this->missingReportItems($room, $this->inspectionRows([$room->id]));
         $data = $request->validate([
             'items' => 'required|array|min:1|max:2',
-            'items.*.name' => ['required', 'string', 'distinct', \Illuminate\Validation\Rule::in($allowed->all())],
+            'items.*.name' => ['required', 'string', \Illuminate\Validation\Rule::in($allowed->concat(['__other__'])->all())],
+            'items.*.other' => 'nullable|required_if:items.*.name,__other__|string|max:255',
             'items.*.quantity' => 'required|integer|min:1|max:1000000',
             'notes' => 'nullable|string|max:1000',
         ]);
+        $names = collect($data['items'])->map(fn ($item) => mb_strtolower($item['name'] === '__other__' ? $item['other'] : $item['name']));
+        if ($names->duplicates()->isNotEmpty()) {
+            throw ValidationException::withMessages(['items' => 'Choose different items, or combine their quantities.']);
+        }
         DB::table('room_missing_reports')->insert(array_map(fn ($item) => [
-            'room_id' => $room->id, 'user_id' => $request->user()->id, 'item_name' => $item['name'],
+            'room_id' => $room->id, 'user_id' => $request->user()->id, 'item_name' => $item['name'] === '__other__' ? $item['other'] : $item['name'],
             'missing_quantity' => $item['quantity'], 'notes' => $data['notes'] ?? null, 'created_at' => now(),
         ], $data['items']));
 

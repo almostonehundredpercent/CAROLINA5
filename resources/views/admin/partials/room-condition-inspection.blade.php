@@ -67,28 +67,26 @@
                     <button type="button" data-report-cancel class="room-report-close" aria-label="Close report">×</button>
                 </header>
                 <p>First, let's record how many specific items are missing and their details.</p>
-                @if($reportItemsByRoom[$room->id]->isNotEmpty())
                     <div class="room-report-count">
-                        <label><span>Number of Missing Items <b>*</b></span><select data-report-count><option value="1">1</option>@if($reportItemsByRoom[$room->id]->count() > 1)<option value="2">2</option>@endif</select></label>
+                        <label><span>Number of Missing Items <b>*</b></span><select data-report-count><option value="1">1</option><option value="2">2</option></select></label>
                         <div class="room-report-hint"><span aria-hidden="true">ⓘ</span> Select how many different items are missing (maximum of 2).</div>
                     </div>
                     <h3 class="room-report-subtitle">Missing Item Details</h3>
                     @for($i = 0; $i < 2; $i++)
                         <fieldset data-report-row @if($i) hidden disabled @endif>
                             <span class="room-report-number" aria-hidden="true">{{ $i + 1 }}</span>
-                            <label><span>Item <b>*</b></span><select required name="items[{{ $i }}][name]"><option value="">Choose item</option>
+                            <label><span>Item <b>*</b></span><select data-report-item required name="items[{{ $i }}][name]"><option value="" disabled selected>Choose item</option>
                                 @foreach($reportItemsByRoom[$room->id] as $item)<option value="{{ $item }}">{{ $item }}</option>@endforeach
+                                <option value="__other__">Other</option>
                             </select></label>
                             <label><span>Quantity <b>*</b></span><input required type="number" name="items[{{ $i }}][quantity]" value="1" min="1" max="1000000"></label>
+                            <label class="room-report-other" hidden><span>Specify item <b>*</b></span><input disabled name="items[{{ $i }}][other]" maxlength="255" placeholder="Enter item name"></label>
                         </fieldset>
                     @endfor
                     <label>Notes (optional)<textarea name="notes" maxlength="1000" rows="3"></textarea></label>
-                @else
-                    <p>No reportable items are listed or assigned to this room.</p>
-                @endif
                 <div class="ops-missing-quantity-actions">
                     <button type="button" data-report-cancel>Cancel</button>
-                    @if($reportItemsByRoom[$room->id]->isNotEmpty())<button type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 4h13l3 3v13H4zM8 4v6h8V4M8 20v-6h8v6"/></svg>Save Report</button>@endif
+                    <button type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 4h13l3 3v13H4zM8 4v6h8V4M8 20v-6h8v6"/></svg>Save Report</button>
                 </div>
             </form>
         </dialog>

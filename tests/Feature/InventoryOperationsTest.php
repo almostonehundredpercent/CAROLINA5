@@ -37,6 +37,11 @@ test('staff can inspect an unstocked room and see the saved condition history', 
     $this->get(route('admin.room-operations', ['view' => 'missing-items', 'room_id' => $room->id]))
         ->assertOk()->assertSee('Missing after inspection');
     $this->assertDatabaseHas('room_missing_reports', ['room_id' => $room->id, 'item_name' => 'Towel', 'missing_quantity' => 2]);
+    $this->from($page)->post($report, ['items' => [['name' => '__other__', 'quantity' => 1]]])
+        ->assertSessionHasErrors('items.0.other');
+    $this->from($page)->post($report, ['items' => [['name' => '__other__', 'other' => 'Remote cover', 'quantity' => 1]]])
+        ->assertRedirect()->assertSessionHasNoErrors();
+    $this->assertDatabaseHas('room_missing_reports', ['room_id' => $room->id, 'item_name' => 'Remote cover', 'missing_quantity' => 1]);
     $this->assertDatabaseHas('inventory_items', ['id' => $towel, 'stock' => 3]);
 });
 

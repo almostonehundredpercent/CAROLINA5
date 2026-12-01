@@ -17,12 +17,22 @@
                 panel.showModal();
             } else {
                 panel.querySelector('form').reset();
+                panel.querySelectorAll('[data-report-item]').forEach(item => item.dispatchEvent(new Event('change')));
                 panel.querySelector('[data-report-count]')?.dispatchEvent(new Event('change'));
                 button.setAttribute('aria-pressed', 'true');
             }
         });
     });
     document.querySelectorAll('.ops-missing-quantity-dialog').forEach(dialog => {
+        dialog.querySelectorAll('[data-report-item]').forEach(item => {
+            item.addEventListener('change', () => {
+                const label = item.closest('[data-report-row]').querySelector('.room-report-other');
+                const field = label.querySelector('input');
+                const isOther = item.value === '__other__';
+                label.hidden = field.disabled = !isOther;
+                field.required = isOther;
+            });
+        });
         dialog.querySelectorAll('[data-report-cancel]').forEach(button =>
             button.addEventListener('click', () => dialog.close()));
         dialog.querySelector('[data-report-count]')?.addEventListener('change', event => {

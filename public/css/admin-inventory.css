@@ -546,6 +546,8 @@ html.dark-mode .ops-page .ops-inspection-choice input[data-condition-key] { colo
 .room-missing-report-dialog .room-report-subtitle { margin:10px 0 2px; font-size:.95rem; }
 .room-missing-report-dialog [data-report-row] { min-width:0; margin:0; padding:0; border:0; display:grid; grid-template-columns:36px minmax(0,2fr) minmax(70px,1fr); gap:12px; align-items:center; }
 .room-missing-report-dialog [data-report-row][hidden] { display:none; }
+.room-missing-report-dialog .room-report-other { grid-column:2/-1; }
+.ops-page .room-missing-report-dialog select { text-overflow:ellipsis; padding-inline:10px; }
 .room-report-number { display:grid; place-items:center; height:36px; border-radius:50%; background:color-mix(in srgb,var(--orange) 12%,var(--admin-card)); color:var(--orange-dark); font-weight:800; }
 .ops-page .room-missing-report-dialog label { min-width:0; margin-block:5px; }
 .room-missing-report-dialog label b { color:#bd3326; }
