@@ -11,6 +11,16 @@ class MaintenanceIssueClassifier
             return null;
         }
 
+        if (preg_match('/\b(cockroach(?:es)?|roach(?:es)?|bed[-\s]?bugs?|ants?|termites?|mosquito(?:es|s)?|rodents?|rats?|mice|mouse|fleas?|ticks?|spiders?|flies|fly|pests?|infestations?|insects?)\b/u', $normalized)) {
+            return [
+                'key' => 'pest_activity',
+                'label' => 'pest activity',
+                'title' => 'Recurring pest activity',
+                'cause' => 'Pests may be entering or nesting through gaps around doors, windows, pipes, or drains, or finding food and moisture nearby.',
+                'inspection' => 'Inspect affected rooms and nearby common areas for pests, droppings, egg cases, food or moisture sources, and gaps around doors, windows, pipes, and drains. Record what is found; if activity is confirmed, arrange appropriate pest control.',
+            ];
+        }
+
         if (preg_match('/\b(aircon|air con|air conditioner|a\/c|ac unit|condens)\b/u', $normalized)
             && preg_match('/\b(leak|leaking|drip|dripping|water|damp|wet)\b/u', $normalized)) {
             return [
