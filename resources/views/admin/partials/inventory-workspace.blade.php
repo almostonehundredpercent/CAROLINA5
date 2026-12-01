@@ -8,7 +8,7 @@
 </form></section>
 <div class="inventory-workspace">
 <section class="panel ops-panel"><h2>Stockroom</h2>
-<nav class="inventory-tabs" aria-label="Stock categories">@foreach(['amenities'=>'Amenities','equipment'=>'Equipment','furniture'=>'Furniture','cleaning'=>'Cleaning'] as $value=>$label)<button type="button" data-inventory-tab="{{ $value }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">{{ $label }}</button>@endforeach</nav>
+<nav class="inventory-tabs" aria-label="Stock categories">@foreach(['amenities'=>'Amenities','equipment'=>'Equipment','furniture'=>'Furniture','cleaning'=>'Cleaning'] as $value=>$label)<button type="button" data-inventory-tab="{{ $value }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">{{ $label }} ({{ $categoryCounts[$value] ?? 0 }})</button>@endforeach</nav>
 <div class="inventory-item-list">
 @foreach($items as $item)
 <button type="button" class="inventory-item-row" data-item="{{ $item->id }}" data-category="{{ $item->category }}" @if($item->category !== 'amenities') hidden @endif>

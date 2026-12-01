@@ -22,12 +22,13 @@ class InventoryOperationsController extends Controller
         $classify = "CASE WHEN reason LIKE 'Delivery received%' THEN 'restock' WHEN reason LIKE 'Moved to room%' OR reason LIKE 'Returned to stockroom%' THEN 'transfers' WHEN reason LIKE 'Check-in %' OR reason LIKE 'Checkup %' OR reason LIKE '%booking%' THEN 'booking' WHEN reason LIKE 'Opening %' THEN 'opening' ELSE 'other' END";
         if ($movementType !== 'all') $movementQuery->whereRaw("($classify) = ?", [$movementType]);
         $items = DB::table('inventory_items')->orderBy('category')->orderBy('name')->paginate(100);
+        $categoryCounts = DB::table('inventory_items')->selectRaw('category, COUNT(*) AS item_count')->groupBy('category')->pluck('item_count', 'category');
         $assigned = DB::table('room_inventory')->selectRaw('inventory_item_id, SUM(quantity) AS total')
             ->whereIn('inventory_item_id', collect($items->items())->pluck('id'))->groupBy('inventory_item_id')->pluck('total', 'inventory_item_id');
 
         $reserved = DB::table('booking_supplies')->whereNull('deducted')->groupBy('inventory_item_id')
             ->selectRaw('inventory_item_id, SUM(quantity) AS total')->pluck('total', 'inventory_item_id');
-        return view('admin.inventory-operations', ['section' => 'inventory', 'items' => $items, 'assigned' => $assigned, 'reserved' => $reserved,
+        return view('admin.inventory-operations', ['section' => 'inventory', 'items' => $items, 'assigned' => $assigned, 'reserved' => $reserved, 'categoryCounts' => $categoryCounts,
             'rooms' => Room::where('is_active', true)->orderBy('name')->get(),
             'movementType' => $movementType, 'movementGroups' => $movementGroups,
             'movements' => $movementQuery->join('inventory_items', 'inventory_items.id', '=', 'inventory_movements.inventory_item_id')
