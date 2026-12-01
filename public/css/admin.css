@@ -4359,6 +4359,9 @@ html:not(.dark-mode) .room-operations-note {
     background: #fff5e7 !important;
     color: #6f431a !important;
 }
+html:not(.dark-mode) .room-operations-note b {
+    color: inherit !important;
+}
 html:not(.dark-mode) .room-manage,
 html:not(.dark-mode) .room-manage[open] {
     background: #fffaf4 !important;
