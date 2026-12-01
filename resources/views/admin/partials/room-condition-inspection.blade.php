@@ -11,14 +11,31 @@
         <h3 id="condition-heading-{{ $room->id }}">Room condition checks</h3>
         <form method="POST" action="{{ route('admin.rooms.checklist.condition', $room) }}">
             @csrf
-            <div class="room-condition-grid">
-                @foreach($conditionLabels[$room->id] as $key => $label)
-                    <label>{{ $label }}
-                        <select name="checks[{{ $key }}]">
-                            <option value="">Not checked</option><option value="ok">OK</option>
-                            <option value="attention">Needs attention</option><option value="na">Not applicable</option>
-                        </select>
-                    </label>
+            @php
+                $checks = collect($conditionLabels[$room->id]);
+                $cleaning = $checks->only(['bedding', 'bathroom', 'floors_bins']);
+                $choices = ['ok' => 'Checked', 'attention' => 'Needs attention', 'na' => 'Not applicable'];
+            @endphp
+            <p>Select one status per item. Add notes if needed.</p>
+            <div class="ops-detailed-checks">
+                @foreach(['Cleaning' => $cleaning, 'Equipment and fixtures' => $checks->except($cleaning->keys()->all())] as $group => $items)
+                    <fieldset class="ops-detail-group"><legend>{{ $group }}</legend>
+                        <p class="ops-detail-scroll-hint">Scroll sideways to see every status and notes.</p>
+                        <div class="ops-detail-scroll" role="region" aria-label="{{ $group }} inspection" tabindex="0">
+                            <table class="ops-detail-table room-condition-table"><thead><tr><th scope="col">Item</th>@foreach($choices as $caption)<th scope="col">{{ $caption }}</th>@endforeach<th scope="col">Notes</th></tr></thead><tbody>
+                            @foreach($items as $key => $label)
+                                <tr class="ops-detail-row"><th scope="row">{{ $label }}</th>
+                                    @foreach($choices as $value => $caption)
+                                        <td><label class="ops-inspection-choice" data-result="{{ $value }}"><input type="radio" name="checks[{{ $key }}]" value="{{ $value }}" aria-label="{{ $label }}: {{ $caption }}"></label></td>
+                                    @endforeach
+                                    <td><details class="ops-item-notes"><summary>Add notes (optional)</summary>
+                                        <input name="check_notes[{{ $key }}]" aria-label="{{ $label }} notes" maxlength="500" placeholder="Describe the issue or comment">
+                                    </details></td>
+                                </tr>
+                            @endforeach
+                            </tbody></table>
+                        </div>
+                    </fieldset>
                 @endforeach
             </div>
             <label>Inspection notes<textarea name="notes" maxlength="1000" rows="2"></textarea></label>

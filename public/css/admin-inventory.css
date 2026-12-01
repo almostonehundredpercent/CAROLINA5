@@ -508,8 +508,10 @@ a.ops-checklist-tile:hover { box-shadow:0 0 0 1px var(--orange); }
 a.ops-checklist-tile:focus-visible { outline:2px solid var(--orange); outline-offset:2px; }
 a.ops-checklist-tile[aria-current="true"] { outline:2px solid var(--orange); outline-offset:2px; }
 #room-inspection { scroll-margin-top:16px; }
-.room-condition-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 170px),1fr)); gap:10px; margin-block:10px; }
-.room-condition-grid select, .ops-inspection-reveal textarea { display:block; width:100%; }
+.room-condition-table .ops-inspection-choice { display:inline-flex; }
+.room-condition-table input[type="radio"] { appearance:none; border:1px solid var(--muted); border-radius:3px; background:var(--admin-card); }
+.room-condition-table input[type="radio"]:checked { background:currentColor; box-shadow:inset 0 0 0 3px var(--admin-card); }
+.ops-inspection-reveal textarea { display:block; width:100%; }
 .ops-inspection-reveal textarea { margin-block:6px 10px; }
 .ops-inspection-reveal summary { cursor:pointer; font-weight:700; }
 .ops-inspection-reveal h3, .room-condition-history { margin-top:14px; }

@@ -207,15 +207,25 @@ class InventoryOperationsController extends Controller
         $data = $request->validate([
             'checks' => ['required', 'array:'.implode(',', array_keys($labels))],
             'checks.*' => 'nullable|in:ok,attention,na',
+            'check_notes' => ['nullable', 'array:'.implode(',', array_keys($labels))],
+            'check_notes.*' => 'nullable|string|max:500',
             'notes' => 'nullable|string|max:1000',
         ]);
         $checks = array_filter($data['checks']);
+        foreach (array_filter($data['check_notes'] ?? []) as $key => $note) {
+            if (!isset($checks[$key])) {
+                throw ValidationException::withMessages(['checks' => 'Select a status for '.$labels[$key].' before saving its note.']);
+            }
+        }
         if ($checks === []) {
             throw ValidationException::withMessages(['checks' => 'Mark at least one condition before saving.']);
         }
         DB::table('room_condition_inspections')->insert([
             'room_id' => $room->id, 'user_id' => $request->user()->id,
-            'checks' => json_encode(array_map(fn ($key) => ['label' => $labels[$key], 'status' => $checks[$key]], array_keys($checks)), JSON_THROW_ON_ERROR),
+            'checks' => json_encode(array_map(fn ($key) => [
+                'label' => $labels[$key], 'status' => $checks[$key],
+                'notes' => $data['check_notes'][$key] ?? null,
+            ], array_keys($checks)), JSON_THROW_ON_ERROR),
             'notes' => $data['notes'] ?? null, 'created_at' => now(),
         ]);
 

@@ -49,7 +49,7 @@
                     <article class="ops-row">
                         <strong>{{ $inspectionDate($entry) }} · {{ $entry->inspector ?? 'Former staff' }}</strong>
                         <ul>@foreach(json_decode($entry->checks, true) as $check)
-                            <li>{{ $check['label'] }}: {{ ['ok' => 'OK', 'attention' => 'Needs attention', 'na' => 'Not applicable'][$check['status']] }}</li>
+                            <li>{{ $check['label'] }}: {{ ['ok' => 'OK', 'attention' => 'Needs attention', 'na' => 'Not applicable'][$check['status']] }}@if(!empty($check['notes'])) · {{ $check['notes'] }}@endif</li>
                         @endforeach</ul>
                         @if($entry->notes)<p>{{ $entry->notes }}</p>@endif
                     </article>
