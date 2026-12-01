@@ -1,4 +1,13 @@
 (() => {
+    document.querySelectorAll('[data-condition-key]').forEach(input => {
+        input.addEventListener('change', () => {
+            if (!input.checked) return;
+            input.form.querySelectorAll('[data-condition-key]').forEach(other => {
+                if (other !== input && other.dataset.conditionKey === input.dataset.conditionKey) other.checked = false;
+            });
+        });
+    });
+
     const tiles = Array.from(document.querySelectorAll('[data-checklist-room]'));
     const cards = Array.from(document.querySelectorAll('[data-checklist-card]'));
 

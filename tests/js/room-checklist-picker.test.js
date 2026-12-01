@@ -16,7 +16,7 @@ test('switches room in place and updates the URL for subsequent saves', () => {
     let scrolled = false;
     vm.runInNewContext(fs.readFileSync(new URL('../../public/js/room-checklist-picker.js', import.meta.url), 'utf8'), {
         document: {
-            querySelectorAll: (selector) => selector === '[data-checklist-room]' ? tiles : cards,
+            querySelectorAll: (selector) => selector === '[data-checklist-room]' ? tiles : selector === '[data-checklist-card]' ? cards : [],
             getElementById: () => ({ scrollIntoView: () => { scrolled = true; } }),
         },
         history: { replaceState(_, __, url) { selectedUrl = url; } },
@@ -29,4 +29,20 @@ test('switches room in place and updates the URL for subsequent saves', () => {
     assert.equal(tiles[1]['aria-current'], 'true');
     assert.equal(selectedUrl, tiles[1].href);
     assert.equal(scrolled, true);
+});
+
+test('choosing a status clears competing choices, and the last choice can be unticked', () => {
+    const inputs = ['tv', 'tv', 'lock'].map(conditionKey => ({
+        dataset: { conditionKey }, checked: true,
+        addEventListener(_, callback) { this.change = callback; },
+    }));
+    inputs.forEach(input => { input.form = { querySelectorAll: () => inputs }; });
+    vm.runInNewContext(fs.readFileSync(new URL('../../public/js/room-checklist-picker.js', import.meta.url), 'utf8'), {
+        document: { querySelectorAll: selector => selector === '[data-condition-key]' ? inputs : [] },
+    });
+    inputs[1].change();
+    assert.deepEqual(inputs.map(input => input.checked), [false, true, true]);
+    inputs[1].checked = false;
+    inputs[1].change();
+    assert.deepEqual(inputs.map(input => input.checked), [false, false, true]);
 });

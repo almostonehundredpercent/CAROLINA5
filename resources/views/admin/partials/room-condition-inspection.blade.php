@@ -26,7 +26,7 @@
                             @foreach($items as $key => $label)
                                 <tr class="ops-detail-row"><th scope="row">{{ $label }}</th>
                                     @foreach($choices as $value => $caption)
-                                        <td><label class="ops-inspection-choice" data-result="{{ $value }}"><input type="radio" name="checks[{{ $key }}]" value="{{ $value }}" aria-label="{{ $label }}: {{ $caption }}"></label></td>
+                                        <td><label class="ops-inspection-choice" data-result="{{ $value }}"><input type="checkbox" data-condition-key="{{ $key }}" name="checks[{{ $key }}]" value="{{ $value }}" aria-label="{{ $label }}: {{ $caption }}"></label></td>
                                     @endforeach
                                     <td><details class="ops-item-notes"><summary>Add notes (optional)</summary>
                                         <input name="check_notes[{{ $key }}]" aria-label="{{ $label }} notes" maxlength="500" placeholder="Describe the issue or comment">
@@ -41,11 +41,12 @@
             <div class="room-inspection-extras">
                 <fieldset class="ops-issue-checklist"><legend>Missing or broken items</legend>
                     @foreach($checks->except($cleaning->keys()->all()) as $key => $label)
-                        <label>{{ $label }}
-                            <select name="issues[{{ $key }}]" aria-label="{{ $label }} issue">
-                                <option value="">No issue marked</option><option value="missing">Missing</option><option value="broken">Broken</option>
-                            </select>
-                        </label>
+                        <div class="room-issue-options" role="group" aria-label="{{ $label }} issue">
+                            <strong>{{ $label }}</strong>
+                            @foreach(['missing' => 'Missing', 'broken' => 'Broken'] as $value => $caption)
+                                <label class="ops-inspection-choice" data-result="{{ $value }}"><input type="checkbox" data-condition-key="{{ $key }}" name="issues[{{ $key }}]" value="{{ $value }}" aria-label="{{ $label }}: {{ $caption }}">{{ $caption }}</label>
+                            @endforeach
+                        </div>
                     @endforeach
                 </fieldset>
                 @if(\App\Support\AdminPermissions::allows(auth()->user(), 'inventory'))
