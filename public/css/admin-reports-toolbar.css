@@ -214,11 +214,13 @@ html.dark-mode .admin-main .report-breakdown-card > .report-period-change[data-d
 }
 .equipment-report-period .equipment-period-options button:not([aria-current]):hover {
     border-color: var(--muted);
+    background: color-mix(in srgb, var(--ink) 7%, var(--admin-card));
+    color: var(--ink);
 }
 .equipment-report-period .equipment-period-options button[aria-current="true"] {
     border-color: var(--orange);
     background: color-mix(in srgb, var(--orange) 14%, var(--admin-card));
-    color: var(--orange-dark);
+    color: var(--ink);
 }
 .equipment-period-options button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 .equipment-report-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin: 0 0 20px; }
