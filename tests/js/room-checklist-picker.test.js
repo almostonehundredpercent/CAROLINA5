@@ -1,0 +1,32 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+test('switches room in place and updates the URL for subsequent saves', () => {
+    const cards = ['2', '3'].map((id) => ({ dataset: { checklistCard: id }, hidden: id !== '2' }));
+    const tiles = ['2', '3'].map((id) => ({
+        dataset: { checklistRoom: id },
+        href: 'https://example.test/admin/room-operations?view=checklists&room_id=' + id + '#room-inspection',
+        setAttribute(key, value) { this[key] = value; },
+        removeAttribute(key) { delete this[key]; },
+        addEventListener(_, callback) { this.click = callback; },
+    }));
+    let selectedUrl;
+    let scrolled = false;
+    vm.runInNewContext(fs.readFileSync(new URL('../../public/js/room-checklist-picker.js', import.meta.url), 'utf8'), {
+        document: {
+            querySelectorAll: (selector) => selector === '[data-checklist-room]' ? tiles : cards,
+            getElementById: () => ({ scrollIntoView: () => { scrolled = true; } }),
+        },
+        history: { replaceState(_, __, url) { selectedUrl = url; } },
+    });
+    let prevented = false;
+    tiles[1].click({ button: 0, preventDefault() { prevented = true; } });
+    assert.equal(prevented, true);
+    assert.equal(cards[0].hidden, true);
+    assert.equal(cards[1].hidden, false);
+    assert.equal(tiles[1]['aria-current'], 'true');
+    assert.equal(selectedUrl, tiles[1].href);
+    assert.equal(scrolled, true);
+});

@@ -4,6 +4,25 @@ use App\Models\Room;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
+test('room checklist picker renders each active room and only opens the selected one', function () {
+    $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
+    $rooms = collect(['First checklist room', 'Second checklist room'])->map(fn ($name) => Room::create([
+        'name' => $name, 'slug' => str_replace(' ', '-', strtolower($name)), 'room_type' => 'Fan room',
+        'description' => 'Test', 'beds' => 1, 'guests' => 2, 'price_per_night' => 450,
+        'rate_label' => 'per stay', 'is_active' => true,
+    ]));
+    [$first, $second] = $rooms->all();
+    $response = $this->get(route('admin.room-operations', ['view' => 'checklists', 'room_id' => $second->id]))
+        ->assertOk()->assertSee('room-checklist-picker.js');
+    $document = new DOMDocument;
+    @$document->loadHTML($response->getContent());
+    $xpath = new DOMXPath($document);
+
+    expect($xpath->query('//section[@id="room-inspection-'.$first->id.'" and @hidden]')->length)->toBe(1);
+    expect($xpath->query('//section[@id="room-inspection-'.$second->id.'" and not(@hidden)]')->length)->toBe(1);
+    expect($xpath->query('//a[@aria-controls="room-inspection-'.$second->id.'" and @aria-current="true"]')->length)->toBe(1);
+});
+
 test('restock history opens recorded purchase details and preserves missing legacy prices', function () {
     $admin = User::factory()->create(['is_admin' => true]);
     $this->actingAsStaff($admin);

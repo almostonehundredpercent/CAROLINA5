@@ -1,9 +1,9 @@
-<section class="panel ops-panel {{ ($embedded ?? false) ? 'ops-inspection-reveal' : '' }}" @if($embedded ?? false) id="room-inspection" @endif><h2>{{ ($embedded ?? false) ? $room->name.' inspection checklist' : 'Room inspection' }}</h2><p>Count every item physically present, including broken items. Missing quantities are calculated from the assigned count.</p><div class="ops-list">
+<section class="panel ops-panel {{ ($embedded ?? false) ? 'ops-inspection-reveal' : '' }}" @if($embedded ?? false) id="room-inspection-{{ $room->id }}" data-checklist-card="{{ $room->id }}" @if(!$selected) hidden @endif @endif><h2>{{ ($embedded ?? false) ? $room->name.' inspection checklist' : 'Room inspection' }}</h2><p>Count every item physically present, including broken items. Missing quantities are calculated from the assigned count.</p><div class="ops-list">
             @if($room->is_active && \App\Support\AdminPermissions::allows(auth()->user(), 'inventory'))
                 <form class="ops-form" method="POST" action="{{ route('admin.rooms.checklist.assign', $room) }}">
                     @csrf
                     <label>Item to assign<select name="item_id" required><option value="">Choose stock item</option>
-                        @foreach(\Illuminate\Support\Facades\DB::table('inventory_items')->where('stock', '>', 0)->orderBy('name')->get(['id', 'name', 'stock']) as $item)
+                        @foreach(($stockChoices ?? \Illuminate\Support\Facades\DB::table('inventory_items')->where('stock', '>', 0)->orderBy('name')->get(['id', 'name', 'stock'])) as $item)
                             <option value="{{ $item->id }}">{{ $item->name }} · {{ $item->stock }} in stock</option>
                         @endforeach
                     </select></label>

@@ -108,7 +108,7 @@
                         $state = !$checklistRoom ? 'empty' : (in_array($checklistRoom->display_status, ['available', 'reserved'], true) ? 'available' : 'blocked');
                     @endphp
                     @if($checklistRoom)
-                        <a class="ops-checklist-tile is-{{ $state }}" @if($room?->id === $checklistRoom->id) aria-current="true" @endif href="{{ route('admin.room-operations', ['view' => 'checklists', 'room_id' => $checklistRoom->id]) }}#room-inspection">
+                        <a class="ops-checklist-tile is-{{ $state }}" data-checklist-room="{{ $checklistRoom->id }}" aria-controls="room-inspection-{{ $checklistRoom->id }}" @if($room?->id === $checklistRoom->id) aria-current="true" @endif href="{{ route('admin.room-operations', ['view' => 'checklists', 'room_id' => $checklistRoom->id]) }}#room-inspection">
                             <strong aria-hidden="true">{{ preg_match('/^Room (\d+)$/i', $checklistRoom->name, $match) ? $match[1] : $slot }}</strong>
                             <span class="ops-checklist-state">{{ $state === 'available' ? 'Available' : ucfirst($checklistRoom->display_status) }}</span>
                             <span class="ops-checklist-name">{{ $checklistRoom->name }}</span>
@@ -121,9 +121,11 @@
                 @endforeach
             </div>
         </section>
-        @if($room)
-            @include('admin.partials.room-inspection-card', ['embedded' => true])
-        @endif
+        <div id="room-inspection">
+            @foreach($rooms as $checklistRoom)
+                @include('admin.partials.room-inspection-card', ['embedded' => true, 'room' => $checklistRoom, 'rows' => $rowsByRoom->get($checklistRoom->id, []), 'selected' => $room?->id === $checklistRoom->id])
+            @endforeach
+        </div>
     @elseif($section === 'missing-items')
         <div class="missing-log-summary" aria-label="Missing item totals">
             <div class="panel"><svg class="missing-log-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6m-6 4h4"/></svg><strong>{{ $totalMissingRecords }}</strong><span>Total records</span></div>
@@ -649,6 +651,9 @@ document.addEventListener('change', (event) => {
     dialog.addEventListener('close', () => lastTrigger?.focus());
 })();
 </script>
+@endif
+@if($section === 'checklists')
+<script src="{{ asset('js/room-checklist-picker.js') }}?v={{ filemtime(public_path('js/room-checklist-picker.js')) }}" defer></script>
 @endif
 <script src="{{ asset('js/completed-work-scroll.js') }}?v={{ filemtime(public_path('js/completed-work-scroll.js')) }}" defer></script>
 </body></html>

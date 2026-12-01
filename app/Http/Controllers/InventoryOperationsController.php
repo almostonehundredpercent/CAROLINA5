@@ -180,15 +180,15 @@ class InventoryOperationsController extends Controller
 
     public function checklist(Room $room, ?CheckoutRoomCheckup $checkup = null)
     {
-        $rows = $this->inspectionRows($room);
+        $rows = $this->inspectionRows([$room->id]);
 
         return view('admin.inventory-operations', ['section' => 'checklist', 'room' => $room, 'rows' => $rows, 'checkup' => $checkup]);
     }
 
-    private function inspectionRows(Room $room)
+    private function inspectionRows(array $roomIds)
     {
         return DB::table('room_inventory')->join('inventory_items', 'inventory_items.id', '=', 'room_inventory.inventory_item_id')
-            ->where('room_id', $room->id)->where('quantity', '>', 0)->orderBy('name')->get(['room_inventory.*', 'inventory_items.name', 'inventory_items.category']);
+            ->whereIn('room_id', $roomIds)->where('quantity', '>', 0)->orderBy('name')->get(['room_inventory.*', 'inventory_items.name', 'inventory_items.category']);
     }
 
     public function checkoutCheckup(CheckoutRoomCheckup $checkup)
@@ -299,7 +299,11 @@ class InventoryOperationsController extends Controller
             $room = $roomId === null ? null : $rooms->firstWhere('id', (int) $roomId);
             abort_if($roomId !== null && !$room, 404);
             return view('admin.inventory-operations', ['section' => 'checklists', 'rooms' => $rooms,
-                'room' => $room, 'rows' => $room ? $this->inspectionRows($room) : collect()]);
+                'room' => $room,
+                'rowsByRoom' => $this->inspectionRows($rooms->pluck('id')->all())->groupBy('room_id'),
+                'stockChoices' => \App\Support\AdminPermissions::allows($request->user(), 'inventory')
+                    ? DB::table('inventory_items')->where('stock', '>', 0)->orderBy('name')->get(['id', 'name', 'stock'])
+                    : collect()]);
         }
         if ($request->query('view') === 'missing-items') {
             $filters = $request->validate([
