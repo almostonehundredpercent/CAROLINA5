@@ -492,14 +492,15 @@ test('checkout completion logs unassigned shortages exactly once without changin
         ->assertOk()->assertViewHas('missingItems', fn ($items) => $items->total() === 1);
 });
 
-test('rooms prioritize checkout checkups without hiding the inspection checklist', function () {
+test('rooms show checkout checkups without the redundant inspection checklist card', function () {
     $room = adminDayRoom('checkup-priority-room');
     $booking = adminDayBooking($room, User::factory()->create(), ['status' => 'cancelled']);
     $now = PropertyTime::now();
     $block = RoomBlock::create(['room_id' => $room->id, 'status' => 'cleaning', 'starts_at' => $now->copy()->subHours(3), 'ends_at' => $now->copy()->subHour()]);
     \App\Models\CheckoutRoomCheckup::start($booking, $block);
     $this->actingAsStaff(User::factory()->create(['is_admin' => true]))->get(route('admin.rooms'))->assertOk()
-        ->assertSeeInOrder(['aria-label="Checkout room checkups"', 'Overdue since', 'Open checkout checkup', 'room-inspection-link is-secondary', 'Open inspection checklist'], false);
+        ->assertSeeInOrder(['aria-label="Checkout room checkups"', 'Overdue since', 'Open checkout checkup'], false)
+        ->assertSee('Equipment & amenities')->assertDontSee('Open inspection checklist');
 });
 
 test('scheduled cleaning and maintenance blocks do not show a live cleaning countdown', function () {

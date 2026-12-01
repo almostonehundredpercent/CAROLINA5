@@ -82,11 +82,8 @@
         .room-selection-checklist a.room-inspection-link { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:8px 13px; border-radius:9px; background:#8e4308; color:#fff; font-size:13px; font-weight:700; text-decoration:none; }
         .room-selection-checklist a.room-inspection-link:hover { background:#713405; color:#fff; }
         .room-selection-checklist a.room-inspection-link:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
-        .room-selection-checklist a.room-inspection-link.is-secondary { background:var(--admin-card); color:var(--ink); border:1px solid var(--line); }
-        .room-selection-checklist a.room-inspection-link.is-secondary:hover { background:var(--admin-canvas); }
         .room-checkout-priority { padding:12px; border:1px solid var(--line); border-radius:12px; background:color-mix(in srgb,var(--orange) 9%,var(--admin-card)); }
-        .room-checkout-priority + .room-checklist-header { margin-block-start:12px; }
-        .room-selection-checklist :is(.room-checkout-priority,.room-checklist-header) a.room-inspection-link { box-sizing:border-box; min-inline-size:min(210px,100%); justify-content:center; text-align:center; white-space:normal; }
+        .room-selection-checklist .room-checkout-priority a.room-inspection-link { box-sizing:border-box; min-inline-size:min(210px,100%); justify-content:center; text-align:center; white-space:normal; }
         .room-checkout-priority h2 { margin:0 0 8px; }
         .room-checkout-priority ul { margin:0; padding:0; list-style:none; display:grid; gap:8px; }
         .room-checkout-priority li { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; }
@@ -132,11 +129,6 @@
             margin:0; border:0; border-inline-start:1px solid var(--line); border-radius:0; box-shadow:none;
             background:transparent; padding:20px;
         }
-        .room-checklist-header {
-            display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;
-            padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--admin-canvas);
-        }
-        .room-checklist-header p { margin:3px 0 0; color:var(--muted); }
         .room-selection-checklist .room-listing-checklist { border:0; margin-top:16px; padding:0; }
         .room-selection-checklist .room-listing-groups { gap:10px; }
         .room-selection-checklist .room-listing-groups fieldset {
@@ -256,17 +248,14 @@
                     @if($room)
                         <div class="room-selection-layout" data-room-detail="{{ $slot }}" hidden>
                             @include('admin.partials.room-detail-card', ['room' => $room, 'slot' => $slot, 'sideChecklist' => true])
+                            @if(auth()->user()->isAdmin() || $room->pending_room_checkups?->isNotEmpty())
                             <section class="panel room-selection-checklist">
                                 @include('admin.partials.room-checkout-checkups', ['priority' => true])
-                                <header class="room-checklist-header">
-                                <div><h2>Room checklist</h2>
-                                <p>Amenities counted: {{ $room->counted_amenities ?? 'Not counted' }}</p></div>
-                                <a class="room-inspection-link is-secondary" href="{{ route('admin.rooms.checklist', $room) }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="m8 13 3 3 5-6"/></svg>Open inspection checklist <span aria-hidden="true">→</span></a>
-                                </header>
                                 @if(auth()->user()->isAdmin())
                                     @include('admin.partials.room-inclusions-checklist')
                                 @endif
                             </section>
+                            @endif
                         </div>
                     @endif
                 @endforeach
