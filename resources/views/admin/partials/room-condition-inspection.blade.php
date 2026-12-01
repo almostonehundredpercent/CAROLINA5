@@ -13,14 +13,12 @@
             @csrf
             <div class="room-condition-grid">
                 @foreach($conditionLabels[$room->id] as $key => $label)
-                    <fieldset class="room-condition-row">
-                        <legend>{{ $label }}</legend>
-                        <div class="room-condition-options">
-                            @foreach(['' => 'Not checked', 'ok' => 'OK', 'attention' => 'Needs attention', 'na' => 'Not applicable'] as $value => $status)
-                                <label><input type="radio" name="checks[{{ $key }}]" value="{{ $value }}" @checked($value === '')> {{ $status }}</label>
-                            @endforeach
-                        </div>
-                    </fieldset>
+                    <label>{{ $label }}
+                        <select name="checks[{{ $key }}]">
+                            <option value="">Not checked</option><option value="ok">OK</option>
+                            <option value="attention">Needs attention</option><option value="na">Not applicable</option>
+                        </select>
+                    </label>
                 @endforeach
             </div>
             <label>Inspection notes<textarea name="notes" maxlength="1000" rows="2"></textarea></label>
