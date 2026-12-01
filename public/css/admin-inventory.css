@@ -493,6 +493,12 @@ html.dark-mode .ops-page .ops-end-work-actions button[value="complete"]:hover { 
 .ops-page[data-section="missing-items"] > .ops-panel { padding:16px 18px; }
 .ops-page[data-section="missing-items"] .panel-heading { margin-bottom:8px; }
 .ops-page[data-section="missing-items"] .panel-heading h2 { margin:0; }
+.ops-page[data-section="checklists"] { align-content:start; gap:14px; }
+.ops-page[data-section="checklists"] > :is(.admin-topbar, .ops-panel) { margin:0; }
+.ops-checklist-picker-note { margin:0 0 14px; color:var(--muted); }
+.ops-checklist-picker { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,125px),1fr)); gap:8px; }
+.ops-page .ops-checklist-picker > .ops-link { justify-content:center; background:var(--admin-canvas); color:var(--ink); border:1px solid var(--line); }
+.ops-page .ops-checklist-picker > .ops-link:hover { border-color:var(--orange); background:var(--admin-card); }
 
 /* CAROL repair closeout modal: isolated to the existing room-operations page. */
 .ops-page .ops-repair-closeout-dialog{width:min(640px,calc(100% - 28px));max-height:min(88vh,900px);padding:0;border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);box-shadow:0 24px 80px #0005}

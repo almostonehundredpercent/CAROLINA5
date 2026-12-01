@@ -275,7 +275,7 @@ class InventoryOperationsController extends Controller
     {
         if ($request->query('view') === 'checklists') {
             return view('admin.inventory-operations', ['section' => 'checklists',
-                'rooms' => Room::where('is_active', true)->orderBy('name')->get()]);
+                'rooms' => Room::where('is_active', true)->get()->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)->values()]);
         }
         if ($request->query('view') === 'missing-items') {
             $filters = $request->validate([
