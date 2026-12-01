@@ -121,7 +121,18 @@
             border:1px solid var(--line); border-radius:10px; margin:0; padding:10px;
         }
         .room-selection-checklist .room-listing-groups legend { padding-inline:5px; margin:0; }
-        .room-selection-checklist .room-listing-options label { min-height:42px; font-size:.85rem; }
+        .room-selection-checklist .room-listing-options label {
+            position:relative; align-items:flex-end; min-height:66px; padding:10px 12px;
+            background:var(--admin-card); border-radius:9px; font-size:.875rem; font-weight:600;
+        }
+        .room-selection-checklist .room-listing-options label:hover { border-color:var(--orange); }
+        .room-selection-checklist .room-listing-options input[type=checkbox] {
+            position:absolute; inset:0; width:100% !important; height:100%; margin:0; opacity:0; cursor:pointer;
+        }
+        .room-selection-checklist .room-listing-options label:has(input:checked) {
+            background:color-mix(in srgb,var(--orange) 10%,var(--admin-card));
+            border-color:var(--orange); box-shadow:inset 0 0 0 1px var(--orange);
+        }
         .room-selection-checklist .room-listing-options label:has(input:focus-visible) { outline:2px solid var(--orange); outline-offset:2px; }
         .room-selection-checklist .room-listing-checklist button[type=submit] { min-height:44px; background:#8e4308; color:#fff; }
         @media(max-width:1000px) {
