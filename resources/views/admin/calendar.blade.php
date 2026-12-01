@@ -40,17 +40,17 @@
         </header>
 
         <section class="booking-calendar-toolbar panel" aria-label="Calendar controls">
-            <nav class="booking-calendar-views" aria-label="Calendar view">
-                @foreach(['day' => 'Day', 'week' => 'Week', 'month' => 'Month', 'year' => 'Year'] as $viewKey => $viewLabel)
-                    <a class="{{ $calendarView === $viewKey ? 'active' : '' }}" href="{{ route('admin.calendar', ['month' => $month->format('Y-m'), 'date' => $selectedDate->toDateString(), 'view' => $viewKey, 'room_id' => $selectedRoomId]) }}" @if($calendarView === $viewKey) aria-current="page" @endif>{{ $viewLabel }}</a>
-                @endforeach
-            </nav>
-
             <div class="booking-calendar-period-nav" aria-label="Calendar date navigation">
                 <h2>{{ $calendarView === 'month' ? $selectedDate->format('F j, Y') : $periodLabel }}</h2>
                 <a href="{{ route('admin.calendar', ['month' => $previousMonth->format('Y-m'), 'date' => $previousDate->toDateString(), 'view' => $calendarView, 'room_id' => $selectedRoomId]) }}" aria-label="Previous {{ $calendarView }}">‹</a>
                 <a href="{{ route('admin.calendar', ['month' => $nextMonth->format('Y-m'), 'date' => $nextDate->toDateString(), 'view' => $calendarView, 'room_id' => $selectedRoomId]) }}" aria-label="Next {{ $calendarView }}">›</a>
             </div>
+
+            <nav class="booking-calendar-views" aria-label="Calendar view">
+                @foreach(['day' => 'Day', 'week' => 'Week', 'month' => 'Month', 'year' => 'Year'] as $viewKey => $viewLabel)
+                    <a class="{{ $calendarView === $viewKey ? 'active' : '' }}" href="{{ route('admin.calendar', ['month' => $month->format('Y-m'), 'date' => $selectedDate->toDateString(), 'view' => $viewKey, 'room_id' => $selectedRoomId]) }}" @if($calendarView === $viewKey) aria-current="page" @endif>{{ $viewLabel }}</a>
+                @endforeach
+            </nav>
         </section>
 
         <div class="booking-calendar-layout">
