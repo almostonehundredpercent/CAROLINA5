@@ -249,9 +249,6 @@ class InventoryOperationsController extends Controller
 
     public function operations(AdminController $admin)
     {
-        DB::table('room_work_orders')->whereIn('status', ['pending', 'in_progress'])
-            ->whereNotNull('ends_at')->where('ends_at', '<=', PropertyTime::now())
-            ->update(['status' => 'complete', 'updated_at' => now()]);
         return view('admin.inventory-operations', ['section' => 'operations',
             'returnableSupplies' => DB::table('booking_supplies')->join('bookings', 'bookings.id', '=', 'booking_supplies.booking_id')
                 ->join('inventory_items', 'inventory_items.id', '=', 'booking_supplies.inventory_item_id')
@@ -366,6 +363,12 @@ class InventoryOperationsController extends Controller
             $next = ['pending' => 'in_progress', 'in_progress' => 'complete'][$order->status] ?? null;
             if ($data['status'] !== $next) {
                 throw ValidationException::withMessages(['status' => 'Start the work order before completing it.']);
+            }
+            if ($data['status'] === 'complete') {
+                $data['completed_at'] = now();
+                if ($order->kind === 'repair') {
+                    $data['repair_cost'] = $request->validate(['repair_cost' => 'required|numeric|decimal:0,2|min:0|max:9999999999.99'])['repair_cost'];
+                }
             }
             if ($data['status'] === 'in_progress' && $order->starts_at && $order->ends_at) {
                 $start = Carbon::parse($order->starts_at, 'UTC');
@@ -543,10 +546,16 @@ class InventoryOperationsController extends Controller
             ->limit(12)
             ->get(['room_work_orders.id', 'room_work_orders.kind', 'room_work_orders.status', 'room_work_orders.notes', 'room_work_orders.problem', 'room_work_orders.created_at', 'rooms.name AS room_name']);
 
+        $repairExpenses = DB::table('room_work_orders')
+            ->join('rooms', 'rooms.id', '=', 'room_work_orders.room_id')
+            ->where('room_work_orders.kind', 'repair')->where('room_work_orders.status', 'complete')
+            ->whereNotNull('repair_cost')->whereBetween('room_work_orders.completed_at', [$periodStartUtc, $periodEndUtc])
+            ->orderByDesc('room_work_orders.completed_at')
+            ->get(['rooms.name AS room_name', 'room_work_orders.problem', 'room_work_orders.notes', 'room_work_orders.completed_at', 'room_work_orders.repair_cost']);
         if ($request->query('export') === 'csv') {
             $filename = 'carolina-equipment-operations-'.$period.'-'.PropertyTime::today().'.csv';
 
-            return response()->streamDownload(function () use ($operationKinds, $operationsSummary, $periodLabel, $totalInventoryItems, $availableStock, $assignedItems, $lowStockItems, $inventoryExpenses, $inventoryExpenseDetails, $recentActivities) {
+            return response()->streamDownload(function () use ($operationKinds, $operationsSummary, $periodLabel, $totalInventoryItems, $availableStock, $assignedItems, $lowStockItems, $inventoryExpenses, $inventoryExpenseDetails, $recentActivities, $repairExpenses) {
                 $out = fopen('php://output', 'w');
                 $csvValue = fn ($value) => preg_match('/^[=+\-@]/', (string) $value) ? "'".$value : (string) $value;
                 fputcsv($out, ['Equipment & Operations Report', $periodLabel]);
@@ -578,6 +587,15 @@ class InventoryOperationsController extends Controller
                         $movement->receipt_number ?: 'Not recorded',
                         $movementTotal !== null ? number_format((float) $movementTotal, 2, '.', '') : 'Not recorded',
                         $movement->handler ?: '—',
+                    ]));
+                }
+                fputcsv($out, []);
+                fputcsv($out, ['Repair expenses', number_format((float) $repairExpenses->sum('repair_cost'), 2, '.', '')]);
+                fputcsv($out, ['Completed (Manila)', 'Room', 'Repair', 'Cost']);
+                foreach ($repairExpenses as $repair) {
+                    fputcsv($out, array_map($csvValue, [
+                        Carbon::parse($repair->completed_at, 'UTC')->setTimezone('Asia/Manila')->format('Y-m-d H:i'),
+                        $repair->room_name, $repair->problem ?: $repair->notes, $repair->repair_cost,
                     ]));
                 }
                 fputcsv($out, []);
@@ -617,6 +635,7 @@ class InventoryOperationsController extends Controller
             'lowStockItems' => $lowStockItems,
             'lowStockDetails' => $lowStockDetails,
             'inventoryExpenses' => $inventoryExpenses,
+            'repairExpenses' => $repairExpenses,
             'inventoryExpenseDetails' => $inventoryExpenseDetails,
             'reportMovements' => $periodMovements->leftJoin('rooms', 'rooms.id', '=', 'inventory_movements.room_id')
                 ->orderByDesc('inventory_movements.id')

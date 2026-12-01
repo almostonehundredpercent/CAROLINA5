@@ -152,9 +152,28 @@
                             @endif
                         @else — @endif
                     </td><td>
-                        @if(in_array($job->status, ['pending', 'in_progress'], true))
+                        @if($jobStatus === 'in_progress')
+                            <button class="ops-work-action" type="button" value="complete" aria-haspopup="dialog" onclick="this.nextElementSibling.showModal()">End Work</button>
+                            <dialog class="ops-end-work-dialog" aria-labelledby="end-work-{{ $status }}-{{ $job->id }}">
+                                <h3 id="end-work-{{ $status }}-{{ $job->id }}">End Work · {{ ucfirst($job->kind) }}</h3>
+                                <dl>
+                                    <div><dt>Room</dt><dd>{{ $job->room_name }}</dd></div>
+                                    <div><dt>Description</dt><dd>{{ $job->problem ?: ($job->notes ?: 'No description') }}</dd></div>
+                                </dl>
+                                <form method="POST" action="{{ route('admin.room-operations.update', $job->id) }}">@csrf @method('PATCH')
+                                    @if($job->kind === 'repair')
+                                        <label>Repair cost (₱)<input type="number" name="repair_cost" min="0" max="9999999999.99" step="0.01" placeholder="0.00" required></label>
+                                        <p>Enter 0 if there was no charge. The cost will appear in Equipment &amp; Operations.</p>
+                                    @endif
+                                    <div class="ops-end-work-actions">
+                                        <button type="button" onclick="this.closest('dialog').close()">Cancel</button>
+                                        <button class="ops-work-action" type="submit" name="status" value="complete">Complete Work</button>
+                                    </div>
+                                </form>
+                            </dialog>
+                        @elseif($jobStatus === 'pending')
                             <form method="POST" action="{{ route('admin.room-operations.update', $job->id) }}">@csrf @method('PATCH')
-                                <button class="ops-work-action" type="submit" name="status" value="{{ $job->status === 'pending' ? 'in_progress' : 'complete' }}">{{ $job->status === 'pending' ? 'Start work' : 'End Work' }}</button>
+                                <button class="ops-work-action" type="submit" name="status" value="in_progress">Start work</button>
                             </form>
                         @elseif($jobStatus === 'complete')
                             <form method="POST" action="{{ route('admin.room-operations.archive', $job->id) }}">@csrf @method('PATCH')
@@ -394,6 +413,18 @@
                     <button type="button" class="equipment-inventory-tile" data-equipment-detail-open="low-stock" data-equipment-detail-title="Low-stock items" aria-haspopup="dialog" aria-controls="equipment-operations-details"><span>Low-stock items</span><strong>{{ $lowStockItems }}</strong><small>View details →</small></button>
                 </div>
             </article>
+        </section>
+        <section class="panel equipment-report-activities" aria-labelledby="repair-expenses-title">
+            <div class="panel-heading"><div><p class="admin-kicker">COMPLETED WORK · SELECTED PERIOD</p><h2 id="repair-expenses-title">Repair expenses</h2></div><strong>₱{{ number_format($repairExpenses->sum('repair_cost'), 2) }}</strong></div>
+            <div class="report-table-wrap" @if($repairExpenses->count() > 10) data-completed-work-scroll="10" @endif role="region" aria-labelledby="repair-expenses-title" tabindex="0">
+                <table class="report-table"><thead><tr><th>Completed</th><th>Room</th><th>Repair</th><th>Cost</th></tr></thead><tbody>
+                    @forelse($repairExpenses as $repair)
+                        <tr><td>{{ \Carbon\Carbon::parse($repair->completed_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y g:i A') }}</td><td>{{ $repair->room_name }}</td><td>{{ $repair->problem ?: $repair->notes }}</td><td>₱{{ number_format($repair->repair_cost, 2) }}</td></tr>
+                    @empty
+                        <tr><td colspan="4">No repair costs recorded in this period.</td></tr>
+                    @endforelse
+                </tbody></table>
+            </div>
         </section>
         <section class="panel equipment-report-activities" id="report-stock-movements">
             <div class="panel-heading"><div><p class="admin-kicker">INVENTORY · SELECTED PERIOD</p><h2>Stock movements</h2></div></div>

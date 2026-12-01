@@ -466,3 +466,12 @@ html.dark-mode .ops-page button.inventory-restock-item:hover,html.dark-mode .ops
     font-weight: 700;
     white-space: nowrap;
 }
+.ops-end-work-dialog { width: min(440px, calc(100% - 32px)); padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--admin-card); color: var(--ink); }
+.ops-end-work-dialog::backdrop { background: #0007; }
+.ops-end-work-dialog h3 { margin: 0; }
+.ops-end-work-dialog dl { display: grid; gap: 6px; padding: 12px; border-radius: 8px; background: var(--admin-canvas); }
+.ops-end-work-dialog dt { font-weight: 700; }
+.ops-end-work-dialog dd { margin: 0; overflow-wrap: anywhere; }
+.ops-end-work-dialog label { display: grid; gap: 6px; font-weight: 700; }
+.ops-end-work-dialog input { width: 100%; min-height: 40px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--admin-canvas); color: var(--ink); }
+.ops-end-work-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
