@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    @php($title = match($section) { 'inventory' => 'Inventory', 'operations' => 'Cleaning, maintenance & repairs', 'equipment' => 'Equipment & operations', 'checklist' => $room->name.' checklist' })
+    @php
+        $title = match($section) { 'inventory' => 'Inventory', 'operations' => 'Cleaning, maintenance & repairs', 'equipment' => 'Equipment & operations', 'checklist' => $room->name.' checklist', 'checklists' => 'Room checklist', 'missing-items' => 'Missing items log' };
+    @endphp
     <title>{{ $title }} - Carolina Admin</title>
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/admin-inventory.css') }}?v={{ filemtime(public_path('css/admin-inventory.css')) }}">
@@ -106,6 +108,32 @@
                 </article>
             @empty<p>No items assigned yet. An admin can assign them from Inventory.</p>@endforelse
         </div></section>
+    @elseif($section === 'checklists')
+        <section class="panel ops-panel">
+            <h2>Choose a room</h2>
+            <div class="ops-work-types">
+                @forelse($rooms as $checklistRoom)
+                    <a class="ops-link" href="{{ route('admin.rooms.checklist', $checklistRoom) }}">{{ $checklistRoom->name }}</a>
+                @empty
+                    <p>No active rooms.</p>
+                @endforelse
+            </div>
+        </section>
+    @elseif($section === 'missing-items')
+        <section class="panel ops-panel">
+            <h2>Current missing items</h2>
+            <p>Based on the latest recorded inspection counts. Uninspected items are not included.</p>
+            <div class="ops-work-table-scroll" role="region" aria-label="Missing items" tabindex="0">
+                <table class="ops-work-table"><thead><tr><th>Room</th><th>Item</th><th>Missing</th><th>Last inspected</th><th>Notes</th></tr></thead><tbody>
+                    @forelse($missingItems as $item)
+                        <tr><td>{{ $item->room_name }}</td><td>{{ $item->item_name }}</td><td>{{ $item->quantity - $item->observed }}</td><td>{{ \Carbon\Carbon::parse($item->inspected_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y g:i A') }}</td><td>{{ $item->notes ?: '—' }}</td></tr>
+                    @empty
+                        <tr><td colspan="5">No missing items recorded.</td></tr>
+                    @endforelse
+                </tbody></table>
+            </div>
+            @include('admin.partials.inventory-pagination', ['pages' => $missingItems])
+        </section>
     @elseif($section === 'operations')
         <div>
         <section class="panel ops-panel ops-top-work-queue"><h2 id="work-queue-title">Work queue ({{ $openWorkOrderCount }} open)</h2>

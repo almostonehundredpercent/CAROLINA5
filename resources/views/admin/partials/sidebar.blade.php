@@ -22,11 +22,29 @@
         height: 18px;
         fill: none;
     }
+    .admin-nav .admin-ops-menu summary { display:flex; align-items:center; gap:10px; padding:10px 12px; cursor:pointer; border-radius:8px; color:var(--ink); font-weight:700; font-size:.875rem; }
+    .admin-nav .admin-ops-menu summary::after { content:'▾'; margin-inline-start:auto; }
+    .admin-nav .admin-ops-menu[open] summary::after { transform:rotate(180deg); }
+    .admin-nav .admin-ops-menu summary:focus-visible { outline:2px solid var(--orange); }
+    .admin-nav .admin-ops-menu > a { margin-inline-start:16px; }
 </style>
 <aside class="admin-sidebar">
     <a class="admin-brand" href="{{ route('home') }}"><img src="{{ asset('images/carolina-logo.jpg') }}" alt="Carolina logo"><b>Carolina</b><small>TRANSIENT HOUSE</small></a>
     <nav class="admin-nav" aria-label="Staff navigation">
         @foreach($adminNavigation as $item)
+            @if($item['route'] === 'admin.room-operations')
+                <details class="admin-ops-menu" @if(request()->routeIs('admin.room-operations', 'admin.room-operations.*', 'admin.rooms.checklist')) open @endif>
+                    <summary>@include('admin.partials.sidebar-icon', ['route' => $item['route']]) Room operations</summary>
+                    @foreach(['queue' => 'Work queue', 'checklists' => 'Room checklist', 'missing-items' => 'Missing items log'] as $view => $label)
+                        @php
+                            $active = (request()->routeIs('admin.room-operations') && request()->query('view', 'queue') === $view)
+                                || ($view === 'checklists' && request()->routeIs('admin.rooms.checklist', 'admin.room-operations.checkups.show'));
+                        @endphp
+                        <a @if($active) class="active" aria-current="page" @endif href="{{ route('admin.room-operations', $view === 'queue' ? [] : ['view' => $view]) }}">{{ $label }}</a>
+                    @endforeach
+                </details>
+                @continue
+            @endif
             <a class="{{ request()->routeIs($item['route'], $item['route'].'.*') ? 'active' : '' }}" href="{{ route($item['route']) }}">@include('admin.partials.sidebar-icon', ['route' => $item['route']]){{ $item['label'] }}</a>
         @endforeach
     </nav>

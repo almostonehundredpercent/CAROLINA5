@@ -475,3 +475,7 @@ html.dark-mode .ops-page button.inventory-restock-item:hover,html.dark-mode .ops
 .ops-end-work-dialog label { display: grid; gap: 6px; font-weight: 700; }
 .ops-end-work-dialog input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 40px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--admin-canvas); color: var(--ink); }
 .ops-end-work-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.ops-page .ops-end-work-actions button[value="complete"] { background:#287043; color:#fff; }
+.ops-page .ops-end-work-actions button[value="complete"]:hover { background:#1d5632; }
+html.dark-mode .ops-page .ops-end-work-actions button[value="complete"] { background:#a3dcb4; color:#153721; }
+html.dark-mode .ops-page .ops-end-work-actions button[value="complete"]:hover { background:#c1edcd; }

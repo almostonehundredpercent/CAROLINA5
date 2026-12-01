@@ -247,8 +247,22 @@ class InventoryOperationsController extends Controller
         return back()->with('success', 'Inspection saved.');
     }
 
-    public function operations(AdminController $admin)
+    public function operations(Request $request, AdminController $admin)
     {
+        if ($request->query('view') === 'checklists') {
+            return view('admin.inventory-operations', ['section' => 'checklists',
+                'rooms' => Room::where('is_active', true)->orderBy('name')->get()]);
+        }
+        if ($request->query('view') === 'missing-items') {
+            return view('admin.inventory-operations', ['section' => 'missing-items',
+                'missingItems' => DB::table('room_inventory')
+                    ->join('rooms', 'rooms.id', '=', 'room_inventory.room_id')
+                    ->join('inventory_items', 'inventory_items.id', '=', 'room_inventory.inventory_item_id')
+                    ->whereNotNull('room_inventory.inspected_at')
+                    ->whereColumn('room_inventory.observed', '<', 'room_inventory.quantity')
+                    ->orderByDesc('room_inventory.inspected_at')->orderBy('rooms.id')->orderBy('inventory_items.id')
+                    ->paginate(25, ['rooms.name AS room_name', 'inventory_items.name AS item_name', 'room_inventory.quantity', 'room_inventory.observed', 'room_inventory.notes', 'room_inventory.inspected_at'])->withQueryString()]);
+        }
         return view('admin.inventory-operations', ['section' => 'operations',
             'returnableSupplies' => DB::table('booking_supplies')->join('bookings', 'bookings.id', '=', 'booking_supplies.booking_id')
                 ->join('inventory_items', 'inventory_items.id', '=', 'booking_supplies.inventory_item_id')
