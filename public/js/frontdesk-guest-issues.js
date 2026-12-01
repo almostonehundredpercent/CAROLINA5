@@ -14,6 +14,7 @@
     const toast = document.querySelector('[data-guest-issue-toast]');
     const openButtons = document.querySelectorAll('[data-guest-issues-open]');
     const csrf = dialog.querySelector('input[name="_token"]')?.value || '';
+    const canCreateWorkOrders = config.dataset.canCreateWorkOrders === 'true';
     let threads = [];
     let selectedId = null;
     let latestId = Number(config.dataset.initialLatestId || 0);
@@ -80,6 +81,40 @@
             const time = document.createElement('time');
             time.textContent = message.created_at || '';
             item.append(sender, body, time);
+            if (message.sender_type === 'guest' && message.work_order_id) {
+                const orderLink = document.createElement('a');
+                orderLink.className = 'frontdesk-guest-issue-work-order-link';
+                orderLink.href = config.dataset.workOrdersUrl;
+                orderLink.textContent = `Work order #${message.work_order_id} · Open Room Operations`;
+                item.append(orderLink);
+            } else if (message.sender_type === 'guest' && canCreateWorkOrders) {
+                const orderForm = document.createElement('form');
+                orderForm.className = 'frontdesk-guest-issue-work-order-form';
+                orderForm.dataset.guestWorkOrder = '';
+                const priority = document.createElement('select');
+                priority.name = 'priority';
+                priority.setAttribute('aria-label', 'Work order priority');
+                [['normal', 'Normal'], ['high', 'High'], ['urgent', 'Urgent'], ['low', 'Low']].forEach(([value, label]) => {
+                    const option = document.createElement('option');
+                    option.value = value;
+                    option.textContent = label;
+                    priority.append(option);
+                });
+                const messageId = document.createElement('input');
+                messageId.type = 'hidden';
+                messageId.name = 'message_id';
+                messageId.value = String(message.id);
+                const create = document.createElement('button');
+                create.type = 'submit';
+                create.className = 'frontdesk-carol-button';
+                create.textContent = 'Create work order';
+                const status = document.createElement('span');
+                status.className = 'frontdesk-guest-issue-work-order-status';
+                status.dataset.workOrderStatus = '';
+                status.setAttribute('role', 'status');
+                orderForm.append(priority, messageId, create, status);
+                item.append(orderForm);
+            }
             messages.append(item);
         });
         messages.scrollTop = messages.scrollHeight;
@@ -165,6 +200,31 @@
         } catch (error) {
             window.alert(error.message);
         } finally {
+            submit.disabled = false;
+        }
+    });
+
+    messages.addEventListener('submit', async event => {
+        const form = event.target.closest('form[data-guest-work-order]');
+        if (!form) return;
+        event.preventDefault();
+        const thread = selectedThread();
+        const submit = form.querySelector('button[type="submit"]');
+        const status = form.querySelector('[data-work-order-status]');
+        const messageId = Number(form.querySelector('[name="message_id"]')?.value);
+        if (!thread || !messageId || !submit) return;
+        submit.disabled = true;
+        if (status) status.textContent = 'Creating…';
+        try {
+            const data = await request(`${config.dataset.indexUrl}/${thread.id}/work-orders`, {
+                method: 'POST',
+                body: new FormData(form),
+            });
+            const message = thread.messages.find(item => Number(item.id) === messageId);
+            if (message) message.work_order_id = data.work_order_id;
+            renderMessages(thread);
+        } catch (error) {
+            if (status) status.textContent = error.message;
             submit.disabled = false;
         }
     });

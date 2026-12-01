@@ -6,6 +6,7 @@ use App\Models\ActivityLog;
 use App\Models\Booking;
 use App\Models\GuestIssueMessage;
 use App\Models\GuestIssueThread;
+use App\Models\Room;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -100,7 +101,7 @@ class GuestIssueController extends Controller
                     'reference' => $thread->booking?->reference,
                     'unread_count' => $unreadCount,
                     'suggestion' => $this->carolSuggestion($guestText),
-                    'messages' => $messages->map(fn (GuestIssueMessage $message) => $this->messagePayload($message))->all(),
+                    'messages' => $this->messagesWithWorkOrders($messages),
                 ];
             })->values();
 
@@ -147,6 +148,67 @@ class GuestIssueController extends Controller
             ->header('Cache-Control', 'private, no-store');
     }
 
+    public function createWorkOrder(Request $request, GuestIssueThread $thread)
+    {
+        $data = $request->validate([
+            'message_id' => 'required|integer|min:1',
+            'priority' => 'required|in:low,normal,high,urgent',
+        ]);
+
+        $result = DB::transaction(function () use ($request, $thread, $data) {
+            $lockedThread = GuestIssueThread::whereKey($thread->id)->lockForUpdate()->firstOrFail();
+            abort_unless($lockedThread->status === 'open', 409, 'This guest chat is closed. Reopen it before creating a work order.');
+            $message = GuestIssueMessage::whereKey($data['message_id'])
+                ->where('thread_id', $lockedThread->id)->where('sender_type', 'guest')->firstOrFail();
+
+            $existing = DB::table('room_work_orders')->where('guest_issue_message_id', $message->id)->first();
+            if ($existing) {
+                return ['id' => (int) $existing->id, 'room' => $lockedThread->room?->name ?? 'Room', 'created' => false];
+            }
+
+            $room = Room::whereKey($lockedThread->room_id)->where('is_active', true)->lockForUpdate()->firstOrFail();
+            $booking = Booking::whereKey($lockedThread->booking_id)->firstOrFail();
+            $suggestion = $this->carolSuggestion($message->message);
+            $notes = Str::limit('Guest chat · '.$booking->reference.'. CAROL inspection suggestion (unverified): '.$suggestion, 500, '');
+            $orderId = DB::table('room_work_orders')->insertGetId([
+                'room_id' => $room->id,
+                'kind' => 'repair',
+                'status' => 'pending',
+                'notes' => $notes,
+                'problem' => trim($message->message),
+                'priority' => $data['priority'],
+                'updated_by' => $request->user()->id,
+                'guest_issue_message_id' => $message->id,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            ActivityLog::create([
+                'booking_id' => $booking->id,
+                'user_id' => $request->user()->id,
+                'event' => 'guest_issue_work_order_created',
+                'subject_type' => null,
+                'subject_id' => $orderId,
+                'description' => 'Repair work order created from a guest report · '.$room->name,
+            ]);
+
+            return ['id' => (int) $orderId, 'room' => $room->name, 'created' => true];
+        });
+
+        $operationUrl = route('admin.room-operations').'#work-table-all';
+        $payload = [
+            'message' => $result['created'] ? 'A pending repair work order was added. The guest’s room remains open and no room block or fund deduction was made.' : 'This guest report already has a work order.',
+            'work_order_id' => $result['id'],
+            'room' => $result['room'],
+            'created' => $result['created'],
+            'operation_url' => $operationUrl,
+        ];
+
+        return $request->expectsJson()
+            ? response()->json($payload, $result['created'] ? 201 : 200)
+            : back()->with('success', $payload['message']);
+    }
+
     public function close(GuestIssueThread $thread)
     {
         if ($thread->status !== 'closed') {
@@ -169,6 +231,18 @@ class GuestIssueController extends Controller
     private function unreadCount(): int
     {
         return GuestIssueThread::where('status', 'open')->whereHas('messages', fn ($query) => $query->where('sender_type', 'guest')->whereNull('read_by_staff_at'))->count();
+    }
+
+    private function messagesWithWorkOrders($messages): array
+    {
+        $orderIds = DB::table('room_work_orders')->whereIn('guest_issue_message_id', $messages->pluck('id'))
+            ->pluck('id', 'guest_issue_message_id');
+
+        return $messages->map(function (GuestIssueMessage $message) use ($orderIds) {
+            return $this->messagePayload($message) + [
+                'work_order_id' => $orderIds->get($message->id) ? (int) $orderIds->get($message->id) : null,
+            ];
+        })->all();
     }
 
     private function requireActiveStay(Booking $booking): void

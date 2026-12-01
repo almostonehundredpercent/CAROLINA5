@@ -148,6 +148,7 @@ Route::middleware(['auth', 'admin', 'staff.mfa'])->prefix('admin')->name('admin.
         Route::get('/', 'adminIndex')->name('index');
         Route::post('/{thread}/read', 'markRead')->whereNumber('thread')->name('read');
         Route::post('/{thread}/messages', 'reply')->whereNumber('thread')->name('reply');
+        Route::post('/{thread}/work-orders', 'createWorkOrder')->whereNumber('thread')->middleware('admin.permission:room_operations')->name('work-orders.store');
         Route::post('/{thread}/close', 'close')->whereNumber('thread')->name('close');
     });
     Route::get('/today/payments-total', [AdminController::class, 'todayPayments'])->middleware('admin.permission:reports')->name('frontdesk.payments-total');
