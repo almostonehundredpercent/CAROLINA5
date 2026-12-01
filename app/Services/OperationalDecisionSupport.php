@@ -9,6 +9,7 @@ use App\Models\PromoCode;
 use App\Models\RoomBlock;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class OperationalDecisionSupport
 {
@@ -308,7 +309,7 @@ class OperationalDecisionSupport
         PromoCode::where('review_status', 'pending')->whereNotNull('ends_at')->where('ends_at', '<=', now())
             ->update(['review_status' => 'expired', 'is_active' => false]);
 
-        $created = 0;
+        $groups = [];
 
         foreach ($opportunities as $opportunity) {
             $windowStart = $opportunity['starts_at']->copy()->startOfDay();
@@ -345,52 +346,119 @@ class OperationalDecisionSupport
             }
 
             foreach ($segments as $segment) {
-                $created += $this->createPromoDraft(
-                    $opportunity,
-                    $segment['category'],
-                    $segment['starts_on'],
-                    $segment['ends_on'],
-                    $threshold,
-                    $segment['event_name'],
-                ) ? 1 : 0;
+                $key = $this->promoGroupKey($segment['category'], $segment['starts_on'], $segment['ends_on']);
+                $groups[$key] ??= $segment + ['room_ids' => []];
+                $groups[$key]['room_ids'][] = $opportunity['room']->id;
             }
+        }
+
+        // Include outstanding single-room suggestions from before shared drafts were introduced.
+        $legacyPending = PromoCode::with('rooms')->where('review_status', 'pending')
+            ->where('carol_generation_key', 'like', 'room:%')->get();
+        foreach ($legacyPending as $legacy) {
+            $parts = explode(':', $legacy->carol_generation_key);
+            if (count($parts) !== 5 || ! $this->canMergeLegacyDraft($legacy, (int) $parts[1])) {
+                continue;
+            }
+            [, $roomId, $category, $startDate, $endDate] = $parts;
+            $startsOn = $legacy->stay_start_date;
+            $endsOn = $legacy->stay_end_date;
+            if ($startsOn?->toDateString() !== $startDate || $endsOn?->toDateString() !== $endDate || $endsOn->isBefore(today())) {
+                continue;
+            }
+            $key = $this->promoGroupKey($category, $startsOn, $endsOn);
+            if (! isset($groups[$key])) {
+                $kind = $category === 'seasonal' ? 'season' : $category;
+                $event = $seasons->first(fn (DecisionSupportSeason $season) => $season->kind === $kind
+                    && $season->starts_on->lte($startsOn) && $season->ends_on->gte($startsOn));
+                $groups[$key] = [
+                    'category' => $category,
+                    'starts_on' => $startsOn,
+                    'ends_on' => $endsOn,
+                    'event_name' => $event?->name,
+                    'room_ids' => [],
+                ];
+            }
+            $groups[$key]['room_ids'][] = (int) $roomId;
+        }
+
+        $created = 0;
+        foreach ($groups as $key => $group) {
+            $created += $this->savePromoGroup($key, $group, $threshold) ? 1 : 0;
         }
 
         return $created;
     }
 
-    private function createPromoDraft(array $opportunity, string $category, $startsOn, $endsOn, int $threshold, ?string $eventName = null): bool
+    private function promoGroupKey(string $category, Carbon $startsOn, Carbon $endsOn): string
     {
-        $room = $opportunity['room'];
+        return implode(':', ['rooms', $category, $startsOn->toDateString(), $endsOn->toDateString()]);
+    }
+
+    private function canMergeLegacyDraft(PromoCode $promo, int $roomId): bool
+    {
+        $startCode = $promo->stay_start_date?->format('ymd');
+        $endCode = $promo->stay_end_date?->format('ymd');
+        $category = $promo->carol_category ?? '';
+        $categoryCode = $this->promoCategoryCode($category);
+        $dayType = in_array($category, ['weekday', 'weekend'], true) ? $category : null;
+
+        return $promo->review_status === 'pending'
+            && $promo->carol_draft_edited_at === null
+            && $promo->created_at?->equalTo($promo->updated_at)
+            && $promo->code === "CAROL-{$categoryCode}-R{$roomId}-{$startCode}-{$endCode}"
+            && $promo->rooms->count() === 1
+            && $promo->rooms->first()->id === $roomId
+            && $promo->rooms->first()->is_active
+            && $promo->discount_type === 'percentage'
+            && (float) $promo->discount_value === 10.0
+            && $promo->stay_day_type === $dayType
+            && $promo->minimum_hours === null
+            && $promo->maximum_hours === null
+            && $promo->usage_limit === null;
+    }
+
+    private function savePromoGroup(string $generationKey, array $group, int $threshold): bool
+    {
+        ['category' => $category, 'starts_on' => $startsOn, 'ends_on' => $endsOn, 'event_name' => $eventName] = $group;
         $startDate = $startsOn->toDateString();
         $endDate = $endsOn->toDateString();
-        $categoryCode = match ($category) {
-            'weekday' => 'WD',
-            'weekend' => 'WE',
-            'holiday' => 'HO',
-            default => 'SE',
-        };
-        $generationKey = implode(':', ['room', $room->id, $category, $startDate, $endDate]);
-        $code = 'CAROL-'.$categoryCode.'-R'.$room->id.'-'.$startsOn->format('ymd').'-'.$endsOn->format('ymd');
-        $categoryLabel = match ($category) {
-            'weekday' => 'weekday',
-            'weekend' => 'weekend',
-            'holiday' => 'holiday',
-            default => 'seasonal',
-        };
-        $dateLabel = $startsOn->format('M j').'–'.$endsOn->format('M j, Y');
+        $code = 'CAROL-'.$this->promoCategoryCode($category).'-'.$startsOn->format('ymd').'-'.$endsOn->format('ymd');
         $stayDayType = in_array($category, ['weekday', 'weekend'], true) ? $category : null;
-        $name = 'CAROL '.ucfirst($categoryLabel).' offer — '.$room->name;
-        $description = match ($category) {
-            'weekday' => '10% off stays checking in Monday through Friday, '.$dateLabel.'.',
-            'weekend' => '10% off stays checking in Saturday or Sunday, '.$dateLabel.'.',
-            default => '10% off stays during '.($eventName ?: $categoryLabel).' dates, '.$dateLabel.'.',
-        };
-        $notes = 'CAROL found '.$opportunity['utilization'].'% weekly confirmed occupancy, below the '.$threshold.'% rule, with '.number_format((float) $opportunity['available_hours'], 1).' hours still open. Suggested discount: 10%. Review this inactive draft before activation.';
+        $name = 'CAROL '.($eventName ?? ucfirst($category)).' offer';
+        $description = 'Offer for selected rooms during the eligible dates.';
+        $notes = 'CAROL suggested this offer for rooms below the '.$threshold.'% weekly occupancy threshold.';
 
-        $promo = PromoCode::firstOrCreate(
-            ['carol_generation_key' => $generationKey],
-            [
+        return DB::transaction(function () use ($group, $generationKey, $category, $startDate, $endDate, $code, $name, $description, $endsOn, $notes, $stayDayType): bool {
+            $legacyKeys = [];
+            foreach (array_unique($group['room_ids']) as $roomId) {
+                $legacyKeys[$roomId] = implode(':', ['room', $roomId, $category, $startDate, $endDate]);
+            }
+            $legacyDrafts = PromoCode::with('rooms')->whereIn('carol_generation_key', array_values($legacyKeys))
+                ->orderBy('id')->lockForUpdate()->get()->keyBy('carol_generation_key');
+            $eligible = [];
+            $superseded = [];
+            foreach ($legacyKeys as $roomId => $legacyKey) {
+                $legacy = $legacyDrafts->get($legacyKey);
+                if (! $legacy || $legacy->review_status === 'superseded') {
+                    $eligible[] = $roomId;
+                } elseif ($this->canMergeLegacyDraft($legacy, $roomId)) {
+                    $eligible[] = $roomId;
+                    $superseded[] = $legacy->id;
+                }
+            }
+            if ($eligible === []) {
+                return false;
+            }
+
+            $baseCode = $code;
+            for ($suffix = 2; PromoCode::where('code', $code)->where(function ($query) use ($generationKey) {
+                $query->whereNull('carol_generation_key')->orWhere('carol_generation_key', '!=', $generationKey);
+            })->exists(); $suffix++) {
+                $code = $baseCode.'-'.$suffix;
+            }
+
+            $promo = PromoCode::firstOrCreate(['carol_generation_key' => $generationKey], [
                 'code' => $code,
                 'name' => $name,
                 'description' => $description,
@@ -405,14 +473,28 @@ class OperationalDecisionSupport
                 'stay_start_date' => $startDate,
                 'stay_end_date' => $endDate,
                 'stay_day_type' => $stayDayType,
-            ]
-        );
+            ]);
+            $created = $promo->wasRecentlyCreated;
+            $lockedPromo = PromoCode::whereKey($promo->id)->lockForUpdate()->firstOrFail();
+            if ($lockedPromo->review_status === 'pending' && $lockedPromo->carol_draft_edited_at === null) {
+                $lockedPromo->rooms()->syncWithoutDetaching($eligible);
+                if ($superseded !== []) {
+                    PromoCode::whereKey($superseded)->update(['review_status' => 'superseded', 'is_active' => false]);
+                }
+            }
 
-        if ($promo->wasRecentlyCreated) {
-            $promo->rooms()->sync([$room->id]);
-        }
+            return $created;
+        }, 3);
+    }
 
-        return $promo->wasRecentlyCreated;
+    private function promoCategoryCode(string $category): string
+    {
+        return match ($category) {
+            'weekday' => 'WD',
+            'weekend' => 'WE',
+            'holiday' => 'HO',
+            default => 'SE',
+        };
     }
 
     /**

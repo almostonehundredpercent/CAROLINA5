@@ -24,6 +24,9 @@ class DecisionSupportController extends Controller
             ->orderBy('starts_on')->get();
         $rooms = Room::where('is_active', true)->orderBy('id')->get();
         $opportunities = $decisionSupport->promoOpportunities($rooms, $threshold, $seasons);
+        $opportunityGroups = $opportunities->groupBy(fn (array $opportunity) =>
+            $opportunity['starts_at']->toDateString().'|'.$opportunity['ends_at']->toDateString()
+        );
         $decisionSupport->generatePromoDrafts($opportunities, $seasons, $threshold);
         $operationRooms = app(AdminController::class)->roomsWithDisplayStatus();
         $maintenanceCards = app(CarolMaintenanceRecommendationService::class)->dashboardCards();
@@ -32,13 +35,19 @@ class DecisionSupportController extends Controller
         $activeMaintenanceOrderCount = $maintenanceCards
             ->where('kind', 'carol_maintenance_active')
             ->sum(fn (array $signal) => count($signal['work_orders'] ?? []));
-        $promoDrafts = PromoCode::with('rooms')->whereNotNull('carol_generation_key')
+        $editorId = (int) request()->old('carol_editor_id', session('edited_carol_promo_id'));
+        $promoDrafts = PromoCode::with(['rooms' => fn ($query) => $query->orderBy('rooms.id')])->whereNotNull('carol_generation_key')
             ->where('review_status', 'pending')->latest()->get();
+        if ($editorId) {
+            $promoDrafts = $promoDrafts->sortByDesc(fn (PromoCode $promo) => $promo->id === $editorId)->values();
+        }
 
         return view('admin.decision-support', [
             'threshold' => $threshold,
             'seasons' => $seasons,
             'opportunities' => $opportunities,
+            'opportunityGroups' => $opportunityGroups,
+            'promoEditorRooms' => $rooms,
             'pendingPromoCount' => $promoDrafts->count(),
             'promoDrafts' => $promoDrafts,
             'promoOutcomes' => $decisionSupport->promoOutcomes(),

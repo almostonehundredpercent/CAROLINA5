@@ -249,31 +249,16 @@
     });
 
     document.querySelectorAll('[data-carol-promo]').forEach(card => {
-        card.addEventListener('click', event => {
-            const nextButton = event.target.closest('[data-carol-promo-next]');
-            if (!nextButton || !card.contains(nextButton)) return;
-            const deck = card.closest('[data-carol-promo-deck]');
-            if (!deck) return;
-            const cards = Array.from(deck.querySelectorAll('[data-carol-promo]'));
-            const currentIndex = cards.indexOf(card);
-            card.hidden = true;
-            const next = cards.slice(currentIndex + 1).find(candidate => candidate.hidden);
-            if (next) next.hidden = false;
-            else {
-                const caughtUp = deck.querySelector('[data-carol-promo-caught-up]');
-                if (caughtUp) caughtUp.hidden = false;
-            }
-        });
-
         card.addEventListener('submit', async event => {
             const form = event.target.closest('form[data-carol-promo-action]');
             if (!form || !card.contains(form)) return;
             event.preventDefault();
 
-            const submit = form.querySelector('button[type="submit"]');
             const actions = card.querySelector('[data-carol-promo-actions]');
+            const buttons = actions?.querySelectorAll('button[type="submit"]');
+            const editor = card.querySelector('[data-carol-promo-editor]');
             const result = card.querySelector('[data-carol-promo-result]');
-            if (submit) submit.disabled = true;
+            buttons?.forEach(button => { button.disabled = true; });
 
             try {
                 const response = await fetch(form.action, {
@@ -289,8 +274,7 @@
                     result.hidden = false;
                 }
                 if (actions) actions.hidden = true;
-                const next = card.querySelector('[data-carol-promo-next]');
-                if (next) next.hidden = false;
+                if (editor) editor.hidden = true;
                 const count = document.querySelector('[data-carol-promo-count]');
                 if (count) {
                     const remaining = Math.max(0, Number.parseInt(count.textContent || '0', 10) - 1);
@@ -299,8 +283,10 @@
                         const heading = document.querySelector('[data-carol-promo-heading]');
                         const copy = document.querySelector('[data-carol-promo-copy]');
                         const link = document.querySelector('[data-carol-promo-link]');
+                        const caughtUp = card.closest('[data-carol-promo-deck]')?.querySelector('[data-carol-promo-caught-up]');
                         if (heading) heading.textContent = 'You are all caught up';
                         if (copy) copy.textContent = 'No CAROL promo drafts are waiting for review.';
+                        if (caughtUp) caughtUp.hidden = false;
                         link?.remove();
                     }
                 }
@@ -309,7 +295,7 @@
                     result.textContent = error.message;
                     result.hidden = false;
                 }
-                if (submit) submit.disabled = false;
+                buttons?.forEach(button => { button.disabled = false; });
             }
         });
     });

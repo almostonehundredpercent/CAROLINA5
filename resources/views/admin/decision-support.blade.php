@@ -64,8 +64,21 @@
         .dss-promo-review p,.dss-promo-review small { color: var(--muted); line-height: 1.45; }
         .dss-promo-review-actions { display: flex; flex-wrap: wrap; gap: 8px; }
         .dss-promo-review-actions form { margin: 0; }
+        .dss-promo-room-details, .dss-promo-edit { margin-top: 8px; }
+        .dss-promo-room-details summary, .dss-promo-edit summary { width: fit-content; padding: 5px 0; color: var(--orange-dark); font-weight: 700; cursor: pointer; }
+        .dss-promo-edit[open] ~ .dss-promo-review-actions { display: none; }
+        .dss-promo-editor { display: grid; gap: 12px; margin: 8px 0; }
+        .dss-promo-editor .promo-form-section, .dss-promo-editor .room-fieldset { display: grid; gap: 9px; min-width: 0; padding: 12px; margin: 0; border: 1px solid var(--line); border-radius: 8px; }
+        .dss-promo-editor .promo-form-section-heading :is(.promo-step, p), .dss-promo-editor .room-fieldset > p { display: none; }
+        .dss-promo-editor :is(.promo-grid, .room-checks) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 9px; }
+        .dss-promo-editor .room-checks label { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+        .dss-promo-editor input[type="checkbox"] { width: 17px; min-height: 17px; margin: 0; accent-color: var(--orange); }
+        .dss-promo-editor textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; }
+        .dss-promo-room-table { overflow-x: auto; }
+        .dss-promo-room-table table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        .dss-promo-room-table :is(th, td) { padding: 7px 6px; border-bottom: 1px solid var(--line); text-align: start; }
         .dss-promo-result { margin: 0; color: var(--orange-dark); font-size: 12px; font-weight: 700; }
-        .dss-promo-review[hidden], .dss-promo-review-actions[hidden], .dss-promo-result[hidden], .dss-promo-next[hidden], [data-carol-promo-caught-up][hidden] { display: none !important; }
+        .dss-promo-edit[hidden], .dss-promo-review-actions[hidden], .dss-promo-result[hidden], [data-carol-promo-caught-up][hidden] { display: none !important; }
         .dss-primary:focus-visible, .dss-secondary:focus-visible, .dss-review-banner a:focus-visible, .dss-card .dss-action:focus-visible { outline: 3px solid #ffc16b; outline-offset: 3px; }
         .dss-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 13px; }
         .dss-card { display: flex; min-width: 0; flex-direction: column; padding: 16px; border: 1px solid #eadbca; border-radius: 14px; background: #fffdf9; color: #30251d; box-shadow: 0 5px 16px rgba(48,31,14,.05); }
@@ -235,12 +248,12 @@
             </div>
         </details>
 
-        <details class="panel dss-controls dss-secondary-section" @if($errors->any()) open @endif>
+        <details class="panel dss-controls dss-secondary-section" @if($errors->any() || session('edited_carol_promo_id')) open @endif>
             <summary><span>Room demand and promotions<small>{{ $pendingPromoCount }} promo draft{{ $pendingPromoCount === 1 ? '' : 's' }} · {{ $opportunities->count() }} quiet-room opportunit{{ $opportunities->count() === 1 ? 'y' : 'ies' }}</small></span></summary>
             <div class="dss-controls-body">
         <section class="dss-promo-content">
             <div class="panel-heading"><div><p class="admin-kicker">RECOMMENDED ROOMS</p><h2>Quiet room opportunities</h2></div>@if($pendingPromoCount)<a class="dss-primary" href="#carol-promo-drafts">Review promo drafts</a>@endif</div>
-            <p class="dss-lead">Showing rooms with less than {{ $threshold }}% of their weekly bookable time confirmed and at least 6 hours still open. CAROL uses confirmed bookings and planned cleaning or maintenance, then creates an inactive 10% promo draft for review. These are rules-based suggestions, not demand forecasts.</p>
+            <p class="dss-lead">Rooms below {{ $threshold }}% weekly occupancy with at least 6 hours open can share a 10% draft when their offer dates and check-in rules match.</p>
             <div class="dss-overview-strip" aria-label="Suggestion overview">
                 <div class="dss-overview-item"><strong>{{ $opportunities->count() }}</strong><small>room{{ $opportunities->count() === 1 ? '' : 's' }} meet the rule</small></div>
                 <div class="dss-overview-item"><strong>&lt; {{ $threshold }}%</strong><small>weekly occupancy threshold</small></div>
@@ -249,16 +262,38 @@
             <div class="dss-review-banner" role="status"><span class="dss-review-count" data-carol-promo-count>{{ $pendingPromoCount }}</span><span class="dss-review-copy"><strong data-carol-promo-heading>{{ $pendingPromoCount ? 'Promo drafts need your confirmation' : 'You are all caught up' }}</strong><small data-carol-promo-copy>{{ $pendingPromoCount ? 'Confirm here to activate a draft; no other page is needed.' : 'No CAROL promo drafts are waiting for review.' }}</small></span>@if($pendingPromoCount)<a href="#carol-promo-drafts" data-carol-promo-link>Review here →</a>@endif</div>
             @if($promoDrafts->isNotEmpty())
                 <section id="carol-promo-drafts" class="dss-promo-drafts" data-carol-promo-deck aria-label="CAROL promo drafts awaiting confirmation">
-                    @foreach($promoDrafts as $index => $promo)
-                        <article class="dss-promo-review" data-carol-promo @if($index > 0) hidden @endif>
-                            <div class="dss-card-top"><div><h3>{{ $promo->name }}</h3><small>{{ $promo->code }} · {{ $promo->rooms->pluck('name')->join(', ') }}</small></div><span class="dss-tag">Inactive draft</span></div>
-                            <p>{{ $promo->carol_notes ?: $promo->description }}</p>
+                    @foreach($promoDrafts as $promo)
+                        @php
+                            $editingPromo = (int) old('carol_editor_id') === $promo->id;
+                            $discount = $promo->discount_type === 'percentage'
+                                ? rtrim(rtrim($promo->discount_value, '0'), '.').'% off'
+                                : '₱'.number_format((float) $promo->discount_value, 2).($promo->discount_type === 'fixed_total' ? ' total' : ' off');
+                            $stayDates = $promo->stay_start_date && $promo->stay_end_date
+                                ? $promo->stay_start_date->format('M j').'–'.$promo->stay_end_date->format('M j, Y') : 'Any stay dates';
+                        @endphp
+                        <article class="dss-promo-review" data-carol-promo>
+                            <div class="dss-card-top"><div><h3>{{ $promo->name }}</h3><small>{{ $stayDates }} · {{ $discount }} · {{ $promo->rooms->count() }} {{ Str::plural('room', $promo->rooms->count()) }}</small></div><span class="dss-tag">Inactive draft</span></div>
+                            <p>{{ $promo->code }}@if($promo->stay_day_type) · {{ $promo->stay_day_type === 'weekday' ? 'Weekday check-in' : 'Weekend check-in' }}@endif</p>
+                            @if($promo->description)<p>{{ $promo->description }}</p>@endif
+                            <details class="dss-promo-room-details">
+                                <summary>Eligible rooms</summary>
+                                <p>{{ $promo->rooms->pluck('name')->join(', ') }}</p>
+                            </details>
+                            <details class="dss-promo-edit" data-carol-promo-editor @if($editingPromo) open @endif>
+                                <summary>Edit draft</summary>
+                                <form class="dss-form dss-promo-editor" method="POST" action="{{ route('admin.promos.update', $promo) }}">
+                                    @csrf
+                                    @method('PATCH')
+                                    <input type="hidden" name="carol_editor_id" value="{{ $promo->id }}">
+                                    @include('admin.partials.promo-fields', ['promo' => $promo, 'rooms' => $promoEditorRooms, 'useOldPromoInput' => $editingPromo])
+                                    <button class="dss-primary" type="submit">Save draft changes</button>
+                                </form>
+                            </details>
                             <div class="dss-promo-review-actions" data-carol-promo-actions>
                                 <form method="POST" action="{{ route('admin.decision-support.promo-drafts.review', ['promo' => $promo, 'decision' => 'approve']) }}" data-carol-promo-action>@csrf<button class="dss-primary" type="submit">Confirm &amp; activate</button></form>
                                 <form method="POST" action="{{ route('admin.decision-support.promo-drafts.review', ['promo' => $promo, 'decision' => 'dismiss']) }}" data-carol-promo-action>@csrf<button class="dss-secondary" type="submit">Dismiss draft</button></form>
                             </div>
                             <p class="dss-promo-result" data-carol-promo-result role="status" aria-live="polite" hidden></p>
-                            <button class="dss-secondary dss-promo-next" type="button" data-carol-promo-next hidden>Next recommendation</button>
                         </article>
                     @endforeach
                     <p class="empty-copy" data-carol-promo-caught-up hidden>No more CAROL promo drafts need review.</p>
@@ -266,25 +301,26 @@
             @endif
             @if($opportunities->isNotEmpty())
                 <div class="dss-grid">
-                    @foreach($opportunities as $opportunity)
-                        @php($utilizationPercent = max(0, min(100, (int) $opportunity['utilization'])))
-                        <article class="dss-card">
+                    @foreach($opportunityGroups as $roomGroup)
+                        @php($opportunity = $roomGroup->first())
+                        <article class="dss-card" data-carol-room-window>
                             <div class="dss-card-top">
-                                <div><h3>{{ $opportunity['room']->name }}</h3><p class="dss-card-date">{{ $opportunity['starts_at']->format('M j') }}–{{ $opportunity['ends_at']->format('M j, Y') }}</p></div>
-                                <span class="dss-tag">Low occupancy</span>
+                                <div><h3>{{ $opportunity['starts_at']->format('M j') }}–{{ $opportunity['ends_at']->format('M j, Y') }}</h3><p class="dss-card-date">{{ $roomGroup->count() }} {{ Str::plural('room', $roomGroup->count()) }} with low occupancy</p></div>
                             </div>
                             @if($opportunity['season_names']->isNotEmpty())<p class="dss-season-context">Dates overlap: {{ $opportunity['season_names']->join(', ') }}</p>@endif
-                            <div class="dss-utilization">
-                                <div class="dss-utilization-head"><span>Weekly occupancy</span><strong>{{ $utilizationPercent }}%</strong></div>
-                                <div class="dss-utilization-track" role="progressbar" aria-label="Weekly occupancy for {{ $opportunity['room']->name }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $utilizationPercent }}" aria-valuetext="{{ $utilizationPercent }}% booked; promo review threshold {{ $threshold }}%" style="--dss-threshold: {{ $threshold }}%"><span style="width: {{ $utilizationPercent }}%"></span></div>
-                                <small class="dss-utilization-note">Promo review threshold: {{ $threshold }}%</small>
-                            </div>
-                            <div class="dss-metrics">
-                                <div><small>Confirmed booking time</small><strong>{{ number_format($opportunity['confirmed_hours'], 1) }} h</strong></div>
-                                <div><small>Still available to book</small><strong>{{ number_format($opportunity['available_hours'], 1) }} h</strong></div>
-                            </div>
-                            <small>{{ number_format($opportunity['sellable_hours'], 1) }} h bookable this week after cleaning and maintenance.</small>
-                            <div class="dss-card-footer"><span class="dss-draft-label">Suggested discount · 10%</span><span class="dss-note">Review and confirm the draft above.</span></div>
+                            <details class="dss-promo-room-details">
+                                <summary>Room details</summary>
+                                <div class="dss-promo-room-table">
+                                    <table>
+                                        <thead><tr><th scope="col">Room</th><th scope="col">Occupancy</th><th scope="col">Confirmed</th><th scope="col">Available</th><th scope="col">Bookable</th></tr></thead>
+                                        <tbody>
+                                            @foreach($roomGroup->sortBy('room.id') as $roomOpportunity)
+                                                <tr><th scope="row">{{ $roomOpportunity['room']->name }}</th><td>{{ $roomOpportunity['utilization'] }}%</td><td>{{ number_format($roomOpportunity['confirmed_hours'], 1) }} h</td><td>{{ number_format($roomOpportunity['available_hours'], 1) }} h</td><td>{{ number_format($roomOpportunity['sellable_hours'], 1) }} h</td></tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </details>
                         </article>
                     @endforeach
                 </div>
@@ -334,7 +370,7 @@
                         </div>
                     </article>
                 </section>
-                <details class="dss-how-it-works"><summary>How are suggestions chosen?</summary><p>Each room is checked week by week for the next 90 days. The system compares confirmed booking time with the room time available after scheduled cleaning and maintenance. It also sets aside pending bookings and other blocked time before showing how much remains open. A suggestion appears only when the booked share is below the rule above and at least 6 hours remain open. Weekday and weekend dates get separate draft codes. Saved holiday or seasonal dates receive a matching date-limited draft. CAROL suggests 10% off, which you can edit; no draft becomes redeemable until an admin approves it.</p></details>
+                <details class="dss-how-it-works"><summary>How are suggestions chosen?</summary><p>CAROL checks each room weekly for the next 90 days. Rooms below the occupancy threshold with at least 6 hours open share one draft when their offer dates and check-in rules match. Weekday, weekend, holiday, and seasonal offers stay separate. You can edit the offer and its rooms before activating it.</p></details>
             </div>
         </details>
 

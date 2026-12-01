@@ -31,13 +31,25 @@ class PromoCodeController extends Controller
     public function update(Request $request, PromoCode $promo)
     {
         $data = $this->validated($request, $promo);
-        if ($promo->review_status === 'pending') {
-            $data['is_active'] = false;
-        }
-        $promo->update($data);
-        $promo->rooms()->sync($request->input('room_ids', []));
+        $roomIds = $data['room_ids'];
+        unset($data['room_ids']);
+        $editingDraft = $request->boolean('carol_draft_edit') || $promo->review_status === 'pending';
 
-        return back()->with('success', 'Promo code '.$promo->code.' updated.');
+        DB::transaction(function () use ($promo, $data, $roomIds, $editingDraft): void {
+            $lockedPromo = PromoCode::whereKey($promo->id)->lockForUpdate()->firstOrFail();
+            abort_if($editingDraft && $lockedPromo->review_status !== 'pending', 409, 'This draft has already been reviewed. Reload the page to see the current offer.');
+
+            if ($lockedPromo->review_status === 'pending') {
+                $data['is_active'] = false;
+                $lockedPromo->carol_draft_edited_at = now();
+            }
+
+            $lockedPromo->fill($data)->save();
+            $lockedPromo->rooms()->sync($roomIds);
+        });
+
+        return back()->with('success', 'Promo code '.$data['code'].' updated.')
+            ->with('edited_carol_promo_id', $editingDraft ? $promo->id : null);
     }
 
     public function destroy(PromoCode $promo)
