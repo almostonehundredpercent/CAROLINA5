@@ -218,17 +218,34 @@
         </section>
     @elseif($section === 'operations')
         <div>
-        <section class="panel ops-panel ops-top-work-queue"><h2 id="work-queue-title">Work queue ({{ $openWorkOrderCount }} open)</h2>
+        <section class="panel ops-panel ops-top-work-queue">
+        <div class="ops-queue-heading"><h2 id="work-queue-title">Work Queue</h2><a class="ops-link" href="#new-work-order">+ New work order</a></div>
+        <div class="ops-queue-metrics" aria-label="Work order totals">
+            @foreach(['Open' => $jobsByStatus['pending']['jobs']->total() + $jobsByStatus['in_progress']['jobs']->total(), 'In progress' => $jobsByStatus['in_progress']['jobs']->total(), 'Pending' => $jobsByStatus['pending']['jobs']->total(), 'Completed' => $jobsByStatus['complete']['jobs']->total()] as $label => $count)
+                <div><strong>{{ number_format($count) }}</strong> {{ $label }}</div>
+            @endforeach
+        </div>
+        <form class="ops-queue-room" method="GET" action="{{ route('admin.room-operations') }}">
+            <label for="queue-room">Room</label>
+            <select id="queue-room" name="queue_room"><option value="">All rooms</option>
+                @foreach($rooms as $queueRoom)
+                    <option value="{{ $queueRoom->id }}" @selected((int) $queueRoomId === $queueRoom->id)>{{ $queueRoom->name }}</option>
+                @endforeach
+            </select>
+            <button type="submit">Apply</button>
+        </form>
         <fieldset class="ops-room-picker" id="work-status-picker" hidden>
             <legend>Status</legend>
             <div class="ops-work-types ops-job-type-tabs">
+                <label class="ops-work-type"><input type="radio" name="work_queue_status" value="board" aria-controls="ops-queue-board"> <span>Board</span></label>
                 @foreach($jobsByStatus as $status => $group)
                     <label class="ops-work-type"><input type="radio" name="work_queue_status" value="{{ $status }}" aria-controls="work-table-{{ $status }}"> <span>{{ $group['label'] }} ({{ $group['jobs']->total() }})</span></label>
                 @endforeach
             </div>
         </fieldset>
-        @foreach($jobsByStatus as $status => $group)
-        <section id="work-table-{{ $status }}" data-work-status="{{ $status }}" style="margin-top:16px">
+        <div id="ops-queue-board" class="ops-queue-board">
+        @foreach($jobsByStatus->sortBy(fn ($group, $status) => array_search($status, ['in_progress', 'pending', 'complete', 'archived', 'all'], true)) as $status => $group)
+        <section id="work-table-{{ $status }}" data-work-status="{{ $status }}">
         <h3 id="work-status-{{ $status }}">{{ $group['label'] }} ({{ $group['jobs']->total() }})</h3>
         @php
             $visibleRows = ['complete' => 4, 'all' => 5][$status] ?? null;
@@ -274,7 +291,7 @@
                     </td><td>
                         @if($jobStatus === 'in_progress')
                             @if(in_array($job->kind, ['maintenance', 'repair'], true))
-                                <button class="ops-work-action" type="button" data-repair-closeout-open data-closeout-url="{{ route('admin.room-operations.closeout', $job->id) }}" data-closeout-room="{{ $job->room_name }}">Record repair</button>
+                                <button class="ops-work-action" type="button" aria-haspopup="dialog" data-repair-closeout-open data-closeout-url="{{ route('admin.room-operations.closeout', $job->id) }}" data-closeout-room="{{ $job->room_name }}">End Work</button>
                             @else
                                 <button class="ops-work-action" type="button" value="complete" aria-haspopup="dialog" onclick="this.nextElementSibling.showModal()">End Work</button>
                                 <dialog class="ops-end-work-dialog" aria-labelledby="end-work-{{ $status }}-{{ $job->id }}">
@@ -321,6 +338,7 @@
         </table></div>@include('admin.partials.inventory-pagination', ['pages' => $group['jobs']->fragment('work-table-'.$status)])
         </section>
         @endforeach
+        </div>
         <dialog class="ops-repair-closeout-dialog" data-repair-closeout-dialog aria-labelledby="repair-closeout-title">
             <form method="POST" data-repair-closeout-form>
                 @csrf
@@ -363,13 +381,17 @@
                 const choices = [...picker.querySelectorAll('input')];
                 const tables = [...document.querySelectorAll('[data-work-status]')];
                 const hashChoice = choices.find(choice => location.hash === '#work-table-' + choice.value);
-                const defaultStatus = @json($jobsByStatus['in_progress']['jobs']->total() && !$jobsByStatus['pending']['jobs']->total() ? 'in_progress' : 'pending');
+                const board = document.getElementById('ops-queue-board');
                 const show = choice => {
                     choice.checked = true;
-                    tables.forEach(table => { table.hidden = table.dataset.workStatus !== choice.value; });
+                    const overview = choice.value === 'board';
+                    board.classList.toggle('is-overview', overview);
+                    tables.forEach(table => { table.hidden = overview
+                        ? !['in_progress', 'pending', 'complete'].includes(table.dataset.workStatus)
+                        : table.dataset.workStatus !== choice.value; });
                 };
                 choices.forEach(choice => choice.addEventListener('change', () => show(choice)));
-                show(hashChoice ?? choices.find(choice => choice.value === defaultStatus));
+                show(hashChoice ?? choices.find(choice => choice.value === 'board'));
                 picker.hidden = false;
             })();
         </script>

@@ -215,6 +215,26 @@ test('confirmed bookings reserve supplies, cancellations release them and check-
     $this->assertDatabaseCount('inventory_movements', 2);
 });
 
+test('work queue counts follow the room filter and expired cleaning stays in progress', function () {
+    $staff = User::factory()->create(['is_admin' => true]);
+    $rooms = collect(['North', 'South'])->map(fn ($name) => Room::create([
+        'name' => $name, 'slug' => strtolower($name).'-queue-test', 'room_type' => 'Fan room',
+        'description' => 'Test', 'beds' => 1, 'guests' => 2, 'price_per_night' => 450, 'is_active' => true,
+    ]));
+    foreach ($rooms as $room) {
+        DB::table('room_work_orders')->insert(['room_id' => $room->id, 'kind' => 'cleaning', 'status' => 'in_progress',
+            'notes' => 'Turnover',
+            'starts_at' => \App\Support\PropertyTime::now()->subHours(2),
+            'ends_at' => \App\Support\PropertyTime::now()->subHour(),
+            'updated_by' => $staff->id, 'created_at' => now(), 'updated_at' => now()]);
+    }
+    $this->actingAsStaff($staff)->get(route('admin.room-operations', ['queue_room' => $rooms->first()->id]))->assertOk()
+        ->assertViewHas('jobsByStatus', fn ($groups) => $groups['in_progress']['jobs']->total() === 1
+            && $groups['complete']['jobs']->total() === 0 && $groups['all']['jobs']->total() === 1)
+        ->assertSee('Work window ended')->assertSee('End Work');
+    $this->assertDatabaseHas('room_work_orders', ['room_id' => $rooms->first()->id, 'status' => 'in_progress']);
+});
+
 test('room operations shows side-by-side checkup and work queue cards with the unfinished count', function () {
     $staff = User::factory()->create(['staff_role' => 'housekeeping']);
     $room = Room::create(['name' => 'Work count room', 'slug' => 'work-count-room-test', 'room_type' => 'Fan room',

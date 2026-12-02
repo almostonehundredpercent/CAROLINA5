@@ -633,9 +633,7 @@ class InventoryOperationsController extends Controller
                     ->paginate(5)->withQueryString(),
             ]);
         }
-        DB::table('room_work_orders')->whereIn('status', ['pending', 'in_progress'])
-            ->where('kind', 'cleaning')->whereNotNull('ends_at')->where('ends_at', '<=', PropertyTime::now())
-            ->update(['status' => 'complete', 'updated_at' => now()]);
+        $queueRoomId = $request->validate(['queue_room' => 'nullable|integer|exists:rooms,id'])['queue_room'] ?? null;
         return view('admin.inventory-operations', ['section' => 'operations',
             'returnableSupplies' => DB::table('booking_supplies')->join('bookings', 'bookings.id', '=', 'booking_supplies.booking_id')
                 ->join('inventory_items', 'inventory_items.id', '=', 'booking_supplies.inventory_item_id')
@@ -647,10 +645,11 @@ class InventoryOperationsController extends Controller
             'carolRecentRepairs' => DB::table('room_work_orders')->where('kind', 'repair')->where('status', 'complete')
                 ->whereNotNull('completed_at')->where('completed_at', '>=', now()->subDays(30))
                 ->orderByDesc('completed_at')->get(['room_id', 'problem']),
-            'openWorkOrderCount' => DB::table('room_work_orders')->whereIn('status', ['pending', 'in_progress'])->count(),
+            'queueRoomId' => $queueRoomId,
             'jobsByStatus' => collect(['pending' => 'Pending', 'in_progress' => 'In progress', 'complete' => 'Complete', 'archived' => 'Archived', 'all' => 'All'])
                 ->map(fn ($label, $status) => ['label' => $label, 'jobs' => DB::table('room_work_orders')
                     ->join('rooms', 'rooms.id', '=', 'room_work_orders.room_id')
+                    ->when($queueRoomId, fn ($query) => $query->where('room_work_orders.room_id', $queueRoomId))
                     ->when($status !== 'all', fn ($query) => $query
                         ->where('room_work_orders.status', $status === 'archived' ? 'complete' : $status)
                         ->when($status === 'archived', fn ($query) => $query->whereNotNull('archived_at'), fn ($query) => $query->whereNull('archived_at')))
