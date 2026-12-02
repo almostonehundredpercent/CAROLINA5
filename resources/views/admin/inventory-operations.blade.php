@@ -246,7 +246,11 @@
         <div id="ops-queue-board" class="ops-queue-board">
         @foreach($jobsByStatus->sortBy(fn ($group, $status) => array_search($status, ['in_progress', 'pending', 'complete', 'archived', 'all'], true)) as $status => $group)
         <section id="work-table-{{ $status }}" data-work-status="{{ $status }}">
-        <h3 id="work-status-{{ $status }}">{{ $group['label'] }} ({{ $group['jobs']->total() }})</h3>
+        <h3 class="ops-queue-lane-title" id="work-status-{{ $status }}">
+            <span aria-hidden="true">{{ ['in_progress' => '◐', 'pending' => '◷', 'complete' => '✓'][$status] ?? '' }}</span>
+            {{ $status === 'complete' ? 'Completed' : $group['label'] }}
+            <span class="ops-queue-lane-count">({{ $group['jobs']->total() }})</span>
+        </h3>
         @php
             $cards = in_array($status, ['pending', 'in_progress', 'complete'], true);
             $visibleRows = $status === 'all' ? 5 : null;
@@ -262,7 +266,7 @@
             <tbody>
         @endif
             @forelse($group['jobs'] as $job)
-                <{{ $rowTag }}>
+                <{{ $rowTag }} @if($cards && $loop->index >= ($status === 'in_progress' ? 5 : 3)) class="ops-queue-overview-extra" @endif>
                     @if($cards)
                     <header class="ops-queue-card-title">
                         <span class="ops-queue-room-label">{{ $job->room_name }}</span>
@@ -359,7 +363,11 @@
             </tbody>
         </table>
         @endif
-        </div>@include('admin.partials.inventory-pagination', ['pages' => $group['jobs']->fragment('work-table-'.$status)])
+        </div>
+        @if($cards && $group['jobs']->total() > ($status === 'in_progress' ? 5 : 3))
+            <button class="ops-queue-view-all" type="button" data-queue-view-all="{{ $status }}">View all {{ $group['jobs']->total() }} {{ strtolower($status === 'complete' ? 'completed' : $group['label']) }} work orders →</button>
+        @endif
+        <div class="ops-queue-pagination">@include('admin.partials.inventory-pagination', ['pages' => $group['jobs']->fragment('work-table-'.$status)])</div>
         </section>
         @endforeach
         </div>
@@ -415,6 +423,10 @@
                         : table.dataset.workStatus !== choice.value; });
                 };
                 choices.forEach(choice => choice.addEventListener('change', () => show(choice)));
+                board.querySelectorAll('[data-queue-view-all]').forEach(button => button.addEventListener('click', () => {
+                    const choice = choices.find(input => input.value === button.dataset.queueViewAll);
+                    if (choice) { show(choice); choice.focus(); }
+                }));
                 show(hashChoice ?? choices.find(choice => choice.value === 'board'));
                 picker.hidden = false;
             })();
