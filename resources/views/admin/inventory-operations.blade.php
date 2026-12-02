@@ -25,11 +25,16 @@
 <main class="admin-main ops-page" data-section="{{ $section }}">
     @if($section === 'equipment')
     <header class="admin-topbar"><div><p class="admin-kicker">ANALYTICS</p><h1>Equipment &amp; Operations Report</h1><p class="admin-subtitle">Track stock levels, room operations, cleaning, and repair work.</p></div><div class="admin-user"><span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span><div><b>{{ auth()->user()->name }}</b><small>Organization Admin</small></div></div></header>
+    @elseif($section === 'inventory')
+    <header class="admin-topbar inventory-page-header">
+        <div><p class="admin-kicker">CAROLINA / OPERATIONS</p><h1>Inventory</h1><p class="admin-subtitle">Track stock levels, room assignments, and recent movements.</p></div>
+        <div class="inventory-header-actions"><a class="ops-link inventory-secondary-link" href="{{ route('admin.inventory.funds') }}">Fund balances</a><a class="ops-link" href="#add-stock-item">+ Add stock item</a></div>
+    </header>
     @else
     <header class="admin-topbar"><div><p class="admin-kicker">PROPERTY OPERATIONS</p><h1>{{ $title }}</h1></div></header>
     @endif
     @if(session('success'))<div class="admin-flash" role="status">{{ session('success') }}</div>@endif
-    @if($errors->any())<section class="ops-validation-alert" role="alert"><strong>Checkup could not be completed</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></section>@endif
+    @if($errors->any())<section class="ops-validation-alert" role="alert"><strong>{{ $section === 'inventory' ? 'Inventory change could not be saved' : 'Checkup could not be completed' }}</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></section>@endif
     @if($section === 'inventory')
         @include('admin.partials.inventory-workspace')
     @elseif($section === 'checklist')

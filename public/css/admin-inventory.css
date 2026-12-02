@@ -344,6 +344,24 @@ html.dark-mode .ops-quantity-options label:hover span,html.dark-mode .ops-quanti
 html.dark-mode .ops-validation-alert{background:#40251f;border-color:#985849;color:#ffd2c5}
 .ops-work-table .ops-job-timer{min-height:40px;box-sizing:border-box;padding:8px 12px;border-radius:8px;line-height:1.4}
 .inventory-workspace{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.ops-page[data-section="inventory"] .inventory-page-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line);background:transparent}
+.inventory-header-actions,.inventory-quick-actions{display:flex;flex-wrap:wrap;gap:8px}
+.ops-page .inventory-header-actions .inventory-secondary-link,.ops-page .inventory-quick-actions button:not(:first-child){background:var(--admin-card);color:var(--ink);border-color:var(--line)}
+.inventory-overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.ops-page .inventory-overview-grid>.panel{display:grid;align-content:start;gap:3px;margin:0;padding:13px;min-width:0;min-height:0;border-top:3px solid var(--orange-dark)}
+.inventory-overview-grid strong{font-size:clamp(1.25rem,3vw,1.8rem);line-height:1.15}
+.inventory-overview-grid small,.inventory-search-result,.inventory-movement-preview small{color:var(--muted)}
+.ops-page .inventory-add-panel{padding:12px 15px;scroll-margin-top:16px}
+.inventory-add-panel summary{cursor:pointer;font-weight:700;min-height:24px}
+.inventory-add-panel[open] summary{margin-bottom:12px}
+.ops-page[data-section="inventory"] .inventory-workspace{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:12px}
+.inventory-workspace-side{display:grid;min-width:0;gap:12px}
+.inventory-workspace-side>.panel{margin:0;min-width:0}
+.inventory-search-label{display:grid;gap:3px;margin-top:10px}
+.inventory-quick-actions{margin:8px 0}
+.inventory-movement-preview>div{display:grid;gap:2px;padding:8px 0;border-bottom:1px solid var(--line)}
+.inventory-movement-preview>a{display:inline-flex;margin-top:8px;color:var(--orange-dark)}
+@media(max-width:1100px){.ops-page[data-section="inventory"] .inventory-workspace{grid-template-columns:minmax(0,1fr)}}
 .ops-page .inventory-add{grid-template-columns:1.3fr 1.1fr .8fr .85fr .85fr 1fr}
 .inventory-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 .ops-page .inventory-tabs button{background:transparent;color:inherit;border-color:var(--line);min-height:38px}

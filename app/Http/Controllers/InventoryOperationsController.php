@@ -66,6 +66,7 @@ class InventoryOperationsController extends Controller
         $reserved = DB::table('booking_supplies')->whereNull('deducted')->groupBy('inventory_item_id')
             ->selectRaw('inventory_item_id, SUM(quantity) AS total')->pluck('total', 'inventory_item_id');
         return view('admin.inventory-operations', ['section' => 'inventory', 'items' => $items, 'assigned' => $assigned, 'roomAssignments' => $roomAssignments, 'reserved' => $reserved, 'categoryCounts' => $categoryCounts,
+            'lowStockCount' => DB::table('inventory_items')->whereColumn('stock', '<=', 'minimum')->count(),
             'rooms' => Room::where('is_active', true)->orderBy('name')->get(),
             'movementType' => $movementType, 'movementGroups' => $movementGroups,
             'movements' => $movementQuery->join('inventory_items', 'inventory_items.id', '=', 'inventory_movements.inventory_item_id')

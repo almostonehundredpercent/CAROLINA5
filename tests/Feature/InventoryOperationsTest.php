@@ -25,7 +25,9 @@ test('stockroom shows room assignment details in every category', function () {
         DB::table('inventory_movements')->insert(['inventory_item_id' => $ids[0], 'room_id' => $room->id,
             'user_id' => $staff->id, 'reason' => $reason, 'stock_delta' => $delta, 'created_at' => $time]);
     }
-    $response = $this->get(route('admin.inventory'))->assertOk();
+    $response = $this->get(route('admin.inventory'))->assertOk()
+        ->assertSee('inventory-page-header', false)->assertSee('data-stockroom-search', false)
+        ->assertSee('data-stock-action="assign"', false)->assertSee('Fund balances');
     foreach ($ids as $id) {
         $response->assertSee('data-assignment-details="inventory-assigned-'.$id.'"', false);
     }
