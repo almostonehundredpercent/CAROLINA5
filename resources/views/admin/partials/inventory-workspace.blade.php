@@ -15,7 +15,7 @@
 <div class="inventory-item-row" data-category="{{ $item->category }}" @if($item->category !== 'amenities') hidden @endif>
 <button type="button" class="inventory-item-name" data-item="{{ $item->id }}" aria-pressed="false"><span><strong>{{ $item->name }}</strong><small>Unit: {{ $item->unit }} · Threshold: {{ $item->minimum }}</small>@if($reserved[$item->id] ?? 0)<small>{{ $reserved[$item->id] }} reserved · {{ max(0, $item->stock - $reserved[$item->id]) }} unreserved</small>@endif</span></button>
 <span><small>In Stock</small><strong>{{ $item->stock }}</strong></span>
-<button type="button" class="inventory-assigned-button" data-assignment-details="inventory-assigned-{{ $item->id }}" aria-haspopup="dialog" aria-controls="inventory-assigned-{{ $item->id }}" aria-label="View room assignments for {{ $item->name }} ({{ $assigned[$item->id] ?? 0 }} assigned)"><span><small>Assigned</small><strong>{{ $assigned[$item->id] ?? 0 }}</strong></span></button>
+<button type="button" class="inventory-assigned-button" data-assignment-details="inventory-assigned-{{ $item->id }}" aria-haspopup="dialog" aria-controls="inventory-assigned-{{ $item->id }}" aria-label="View room assignments for {{ $item->name }} ({{ $assigned[$item->id] ?? 0 }} assigned)"><span><small>Assigned</small><strong>{{ $assigned[$item->id] ?? 0 }}</strong></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></button>
 <span class="inventory-stock-label {{ $item->stock <= $item->minimum ? 'is-low' : '' }}">{{ $item->stock <= $item->minimum ? 'Low Stock' : 'Available' }}</span><span aria-hidden="true">›</span>
 </div>
 @endforeach
