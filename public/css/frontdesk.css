@@ -274,6 +274,12 @@ html.dark-mode .frontdesk-guest-issue-work-order-form select{border-color:#79512
 html.dark-mode .frontdesk-guest-issue-reply textarea{border-color:#675344;background:#211c19;color:#f6eee6}
 html.dark-mode .frontdesk-guest-issue-toast{border-color:#79512e;background:#33291f;color:#ffe8ce}
 @media(max-width:700px){.frontdesk-guest-issues-layout{grid-template-columns:1fr;min-height:0}.frontdesk-guest-issue-list{max-height:25vh}.frontdesk-guest-issue-messages{max-height:33vh}.frontdesk-guest-issues-dialog .dashboard-detail-shell{padding:15px}.frontdesk-guest-issue-reply{grid-template-columns:1fr}.frontdesk-guest-issue-reply button{justify-self:end}}
+.frontdesk-guest-issue-reply[hidden]{display:none}
+.frontdesk-guest-issue-reply textarea{box-sizing:border-box;width:100%;min-width:0;min-height:74px}
+.frontdesk-guest-issue-reply-actions{display:grid;gap:5px;min-width:9rem}
+.frontdesk-guest-issue-reply-actions label{font-size:.82rem;color:var(--frontdesk-ink)}
+.frontdesk-guest-issue-reply-actions button{justify-self:stretch}
+@media(max-width:420px){.frontdesk-guest-issue-reply-actions{justify-self:end}}
 .frontdesk-page :is(#shift-arrivals, #shift-in-house, #shift-departures, #shift-operations) { scroll-margin-top: 85px; }
 .shift-jump { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
 .shift-jump a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 11px; border: 1px solid var(--frontdesk-border); border-radius: 8px; background: var(--frontdesk-surface); color: var(--frontdesk-ink); text-decoration: none; font-weight: 650; }

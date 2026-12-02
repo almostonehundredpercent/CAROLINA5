@@ -205,9 +205,11 @@
                         <div class="frontdesk-guest-issue-messages" data-guest-issue-messages aria-live="polite" aria-relevant="additions text"><p class="frontdesk-empty">Choose a guest chat to review its messages.</p></div>
                         <form class="frontdesk-guest-issue-reply" data-guest-issue-reply hidden>
                             @csrf
-                            <label class="sr-only" for="frontdesk-guest-issue-reply-message">Reply to the guest</label>
                             <textarea id="frontdesk-guest-issue-reply-message" name="message" rows="2" maxlength="1500" placeholder="Reply to the guest…" required></textarea>
-                            <button class="frontdesk-carol-button is-primary" type="submit">Send reply</button>
+                            <div class="frontdesk-guest-issue-reply-actions">
+                                <label for="frontdesk-guest-issue-reply-message">Reply to the guest</label>
+                                <button class="frontdesk-carol-button is-primary" type="submit">Send reply</button>
+                            </div>
                         </form>
                     </section>
                 </div>
