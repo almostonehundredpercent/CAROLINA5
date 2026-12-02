@@ -311,13 +311,15 @@
                 if (repeatedLeak) reasons.push('The description says this refrigerant or coil leak has returned.');
                 if (multipleMajorParts) reasons.push('More than one major component is listed, so repair costs can add up quickly.');
             } else {
-                if (componentTypes.includes('screen/panel damage')) reasons.push('Screen or panel replacement can be a major expense; confirm the display itself is faulty and compare the quote with a replacement TV.');
-                if (componentTypes.includes('backlight')) reasons.push('Backlight repair may be possible, but parts and labor can be poor value on an older TV.');
-                if (componentTypes.includes('major board')) reasons.push('Main, power, or T-Con board work can add up; compare the technician quote with replacement value.');
-                if (componentTypes.includes('liquid damage')) reasons.push('Moisture or corrosion can affect multiple components and cause repeat faults; get a technician diagnosis before approving repair.');
-                if (multipleMajorParts) reasons.push('More than one major TV component is listed, so parts and labor may add up quickly.');
+                if (componentTypes.includes('screen/panel damage')) reasons.push('Screen or panel replacement is technically possible, but can be poor value. Samsung PH examples for certain 43–65-inch TVs list panel parts around ₱11,500–₱40,000; labor or extra damage can raise the total.');
+                if (componentTypes.includes('backlight')) reasons.push('Backlight LED strips can often be replaced. One Philippine repair listing is ₱3,500; size, model, parts, and service charges can change the total.');
+                if (componentTypes.includes('major board')) reasons.push('Board replacement may fix the TV. Skyworth PH references ₱1,500–₱20,000 for power boards and ₱2,500–₱30,000 for mainboards; labor may be extra, and T-Con pricing needs a model-specific quote.');
+                if (componentTypes.includes('liquid damage')) reasons.push('Limited corrosion can sometimes be repaired, but spread damage may be poor value or fail again. One Skyworth PH reference lists ₱800–₱1,000 for diagnostics before parts and labor; the full cost needs inspection.');
+                if (multipleMajorParts) reasons.push('Costs stack when several major components fail; compare the full parts, labor, and service quote with a replacement TV.');
             }
-            if (previous) reasons.push('A similar completed ' + deviceType + ' repair was recorded for ' + roomName + ' within the last 30 days.');
+            if (previous) reasons.push(deviceType === 'TV'
+                ? 'A similar completed TV repair was recorded for ' + roomName + ' within 30 days. Add its invoice to the new quote when comparing repair against replacement.'
+                : 'A similar completed AC repair was recorded for ' + roomName + ' within the last 30 days.');
 
             let message;
             if (deviceType === 'AC') {
@@ -328,8 +330,8 @@
                         : 'This issue may be repairable. Consider getting a replacement quote and comparing the total cost before approving the repair.';
             } else {
                 message = previous
-                    ? 'This TV issue may be repairable, but a similar completed TV repair happened within 30 days. Compare the repair quote with a replacement quote before approving repeat work.'
-                    : 'This TV issue may be repairable. Ask for a written diagnosis and compare the repair quote with a replacement TV, especially if the unit is older or out of warranty.';
+                    ? 'This TV repair may be fixable, but a similar repair was completed within 30 days. Compare the combined repeat-repair cost with replacement before approving more work.'
+                    : 'This TV repair may be fixable, but may not be worth fixing if parts and labor approach replacement cost. Compare a written quote with a similar replacement TV before approving.';
             }
 
             const reason = reasons.join(' ');
