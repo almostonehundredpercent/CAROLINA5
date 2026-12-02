@@ -280,6 +280,19 @@ test('dashboard shift alerts and live inventory count the same current operation
     }
 });
 
+test('admin calendar preserves period navigation and booking details across its views', function () {
+    $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
+
+    foreach (['day', 'week', 'month', 'year'] as $view) {
+        $response = $this->get(route('admin.calendar', ['view' => $view, 'date' => '2026-12-02', 'month' => '2026-12']))
+            ->assertOk()->assertSee('Previous '.$view)->assertSee('Next '.$view)
+            ->assertSee('Booking Summary')->assertSee('Booking status')->assertSee('All Rooms');
+        if ($view !== 'day') {
+            $response->assertSee('Bookings on Dec 2, 2026');
+        }
+    }
+});
+
 test('front desk overview uses live room and booking counts in the redesigned summary', function () {
     Carbon::setTestNow('2026-10-23 12:00:00');
 

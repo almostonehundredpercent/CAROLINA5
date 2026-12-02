@@ -25,8 +25,8 @@
 
         <section class="booking-calendar-toolbar panel" aria-label="Calendar controls">
             <div class="booking-calendar-period-nav" aria-label="Calendar date navigation">
+                <h2>{{ $periodLabel }}</h2>
                 <a href="{{ route('admin.calendar', ['month' => $previousMonth->format('Y-m'), 'date' => $previousDate->toDateString(), 'view' => $calendarView, 'room_id' => $selectedRoomId]) }}" aria-label="Previous {{ $calendarView }}">‹</a>
-                <h2>{{ $calendarView === 'month' ? $selectedDate->format('F j, Y') : $periodLabel }}</h2>
                 <a href="{{ route('admin.calendar', ['month' => $nextMonth->format('Y-m'), 'date' => $nextDate->toDateString(), 'view' => $calendarView, 'room_id' => $selectedRoomId]) }}" aria-label="Next {{ $calendarView }}">›</a>
                 <a class="booking-calendar-today" href="{{ route('admin.calendar', ['month' => substr($today, 0, 7), 'date' => $today, 'view' => $calendarView, 'room_id' => $selectedRoomId]) }}">Today</a>
             </div>
