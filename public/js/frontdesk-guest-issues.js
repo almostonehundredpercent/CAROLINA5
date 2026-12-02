@@ -40,11 +40,16 @@
     const selectedThread = () => threads.find(thread => Number(thread.id) === Number(selectedId));
 
     const renderList = () => {
+        dialog.dataset.chatLayout = threads.length ? 'active' : 'compact';
         list.replaceChildren();
         if (!threads.length) {
             const empty = document.createElement('p');
             empty.className = 'frontdesk-empty';
-            empty.textContent = 'There are no open guest chats.';
+            const heading = document.createElement('strong');
+            heading.textContent = 'No open guest chats';
+            const description = document.createElement('span');
+            description.textContent = 'New messages from active stays will appear here.';
+            empty.append(heading, description);
             list.append(empty);
             return;
         }
@@ -144,6 +149,7 @@
     };
 
     const loadThreads = async (targetId = null) => {
+        if (!threads.length) dialog.dataset.chatLayout = 'compact';
         list.innerHTML = '<p class="frontdesk-empty">Loading guest chats…</p>';
         try {
             const data = await request(config.dataset.indexUrl);
@@ -163,6 +169,7 @@
                 closeThread.hidden = true;
             }
         } catch (error) {
+            dialog.dataset.chatLayout = 'compact';
             list.innerHTML = '';
             const failure = document.createElement('p');
             failure.className = 'frontdesk-empty';

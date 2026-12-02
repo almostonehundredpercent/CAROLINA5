@@ -275,6 +275,16 @@ html.dark-mode .frontdesk-guest-issue-reply textarea{border-color:#675344;backgr
 html.dark-mode .frontdesk-guest-issue-toast{border-color:#79512e;background:#33291f;color:#ffe8ce}
 @media(max-width:700px){.frontdesk-guest-issues-layout{grid-template-columns:1fr;min-height:0}.frontdesk-guest-issue-list{max-height:25vh}.frontdesk-guest-issue-messages{max-height:33vh}.frontdesk-guest-issues-dialog .dashboard-detail-shell{padding:15px}.frontdesk-guest-issue-reply{grid-template-columns:1fr}.frontdesk-guest-issue-reply button{justify-self:end}}
 .frontdesk-guest-issue-reply[hidden]{display:none}
+.frontdesk-guest-issues-dialog .dashboard-detail-shell{padding:16px}
+.frontdesk-guest-issues-dialog .dashboard-detail-header{padding:8px 8px 14px;margin-bottom:12px}
+.frontdesk-guest-issues-dialog .frontdesk-guest-issues-layout{min-height:0;grid-template-columns:minmax(150px,.65fr) minmax(0,1.65fr);gap:12px}
+.frontdesk-guest-issues-dialog[data-chat-layout="compact"]{width:min(460px,calc(100vw - 32px))}
+.frontdesk-guest-issues-dialog[data-chat-layout="compact"] .frontdesk-guest-issues-layout{grid-template-columns:1fr}
+.frontdesk-guest-issues-dialog[data-chat-layout="compact"] .frontdesk-guest-issue-conversation{display:none}
+.frontdesk-guest-issues-dialog[data-chat-layout="compact"] .frontdesk-guest-issue-list{padding:0}
+.frontdesk-guest-issues-dialog[data-chat-layout="compact"] .frontdesk-empty{display:grid;gap:5px;margin:0;padding:14px 16px;border:1px solid var(--frontdesk-border);border-radius:10px;background:var(--frontdesk-soft)}
+.frontdesk-guest-issues-dialog .frontdesk-empty strong{color:var(--frontdesk-ink);font-size:.95rem}
+@media(max-width:700px){.frontdesk-guest-issues-dialog .frontdesk-guest-issues-layout{grid-template-columns:1fr}}
 .frontdesk-guest-issue-reply textarea{box-sizing:border-box;width:100%;min-width:0;min-height:74px}
 .frontdesk-guest-issue-reply-actions{display:grid;gap:5px;min-width:9rem}
 .frontdesk-guest-issue-reply-actions label{font-size:.82rem;color:var(--frontdesk-ink)}
