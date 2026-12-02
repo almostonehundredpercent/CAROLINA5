@@ -573,8 +573,10 @@ html.dark-mode .ops-page .ops-inspection-choice input[data-condition-key] { colo
 .ops-page .missing-record-table :is(th,td) { padding:8px 12px; vertical-align:middle; }
 .missing-record-table :is(th,td):nth-child(-n+7) { white-space:nowrap; }
 .missing-record-table td:nth-child(8) { min-width:115px; overflow-wrap:anywhere; }
-.ops-page .missing-record-table button.missing-record-details { display:inline-flex; align-items:center; gap:6px; min-height:32px; padding:4px 9px; border:1px solid var(--orange-dark); border-radius:6px; color:var(--orange-dark); background:var(--admin-card); font-size:12px; white-space:nowrap; }
-.ops-page .missing-record-table button.missing-record-details:hover { background:color-mix(in srgb,var(--orange) 12%,var(--admin-card)); }
+.ops-page .missing-record-table button.missing-record-details { display:inline-flex; align-items:center; gap:6px; min-height:32px; padding:4px 9px; border:1px solid var(--line); border-radius:6px; color:var(--ink); background:var(--admin-card); font-size:12px; white-space:nowrap; }
+.ops-page .missing-record-table button.missing-record-details:hover { background:var(--admin-canvas); }
+.ops-page .missing-record-table button.missing-record-details.is-resolve { border-color:#964700; background:#964700; color:#fff; }
+.ops-page .missing-record-table button.missing-record-details.is-resolve:hover { border-color:#783800; background:#783800; }
 .missing-record-readonly { display:grid; gap:8px; overflow-wrap:anywhere; }
 .missing-record-readonly p { margin:0; }
 .ops-missing-quantity-dialog label[hidden] { display:none; }
