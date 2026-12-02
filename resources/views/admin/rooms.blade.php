@@ -220,6 +220,20 @@
         .rooms-workspace .rooms-detail-photo { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
         .rooms-workspace .room-selection-layout .room-card-schedule { grid-template-columns:repeat(2,minmax(0,1fr)); }
         .rooms-workspace .room-selection-layout .schedule-item b { white-space:normal; overflow-wrap:anywhere; }
+        .rooms-workspace .room-detail-card .room-card-main { padding:14px 16px; }
+        .rooms-workspace .room-selection-layout .room-card-rate { margin-top:7px; }
+        .rooms-workspace .room-selection-layout .room-card-schedule { align-items:stretch; margin-top:10px; }
+        .rooms-workspace .room-selection-layout .schedule-item { padding:8px 10px; }
+        .rooms-workspace .room-selection-layout .schedule-item small { margin-bottom:4px; }
+        .rooms-workspace .room-detail-card .room-card-actions { margin-top:10px; }
+        .rooms-workspace .room-selection-layout > .room-selection-checklist { padding:12px 16px 14px; }
+        .rooms-workspace .room-selection-checklist .room-listing-checklist:first-child { margin-top:0; }
+        .rooms-workspace .room-selection-checklist .room-listing-checklist form { margin-top:6px; }
+        .rooms-workspace .room-selection-checklist .room-listing-checklist p { margin:0; }
+        .rooms-workspace .room-selection-checklist .room-listing-groups { align-items:start; gap:8px; margin:8px 0 10px; }
+        .rooms-workspace .room-selection-checklist .room-listing-groups fieldset { padding:6px 8px 8px; }
+        .rooms-workspace .room-selection-checklist .room-listing-options { gap:8px; }
+        .rooms-workspace .room-selection-checklist .room-listing-options label { min-height:44px; padding-block:5px; }
         .rooms-workspace .room-board-legend button:focus-visible,.rooms-workspace .room-slot:focus-visible { outline:2px solid var(--orange-dark); outline-offset:3px; }
         @media(max-width:1050px){ .rooms-workspace .room-board-shell { grid-template-columns:minmax(0,1fr); } }
         @media(prefers-reduced-motion:reduce){ .rooms-workspace .room-slot { transition:none; } }
