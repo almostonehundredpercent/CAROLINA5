@@ -335,17 +335,27 @@ class InventoryOperationsController extends Controller
             || in_array($item->id, $assigned));
     }
 
-    private function missingReportItems(Room $room, $rows)
+    private function reportableRoomSupplies(array $roomIds)
+    {
+        return DB::table('room_supply_rules')
+            ->join('inventory_items', 'inventory_items.id', '=', 'room_supply_rules.inventory_item_id')
+            ->whereIn('room_supply_rules.room_id', $roomIds)
+            ->where('room_supply_rules.per_guest', '>', 0)
+            ->get(['room_supply_rules.room_id', 'inventory_items.name'])->groupBy('room_id');
+    }
+
+    private function missingReportItems(Room $room, $rows, $supplies)
     {
         return collect($room->listingInclusions())->reject(fn ($name) => in_array(strtolower($name), ['free wi-fi', 'common cr', 'private cr', 'netflix', 'parking'], true))
-            ->merge(collect($rows)->pluck('name'))
+            ->merge(collect($rows)->pluck('name'))->merge(collect($supplies)->pluck('name'))
             ->unique(fn ($name) => mb_strtolower($name))->sort(SORT_NATURAL | SORT_FLAG_CASE)->values();
     }
 
     public function saveRoomMissingReport(Request $request, Room $room)
     {
         abort_unless($room->is_active, 404);
-        $allowed = $this->missingReportItems($room, $this->inspectionRows([$room->id]));
+        $allowed = $this->missingReportItems($room, $this->inspectionRows([$room->id]),
+            $this->reportableRoomSupplies([$room->id])->get($room->id, []));
         $data = $request->validate([
             'items' => 'required|array|min:1',
             'items.*.name' => ['required', 'string', \Illuminate\Validation\Rule::in($allowed->concat(['__other__'])->all())],
@@ -542,6 +552,7 @@ class InventoryOperationsController extends Controller
             $conditionHistory = DB::query()->fromSub($history, 'recent')->where('room_rank', '<=', 5)
                 ->orderBy('room_rank')->get()->groupBy('room_id');
             $rowsByRoom = $this->inspectionRows($rooms->pluck('id')->all())->groupBy('room_id');
+            $reportSupplies = $this->reportableRoomSupplies($rooms->modelKeys());
             $supplyCatalog = \App\Support\AdminPermissions::allows($request->user(), 'inventory')
                 ? DB::table('inventory_items')->where('category', 'amenities')->orderBy('name')->get() : collect();
             return view('admin.inventory-operations', ['section' => 'checklists', 'rooms' => $rooms,
@@ -549,7 +560,7 @@ class InventoryOperationsController extends Controller
                 'conditionHistory' => $conditionHistory,
                 'conditionLabels' => $rooms->mapWithKeys(fn ($room) => [$room->id => $this->conditionChecks($room)]),
                 'rowsByRoom' => $rowsByRoom,
-                'reportItemsByRoom' => $rooms->mapWithKeys(fn ($room) => [$room->id => $this->missingReportItems($room, $rowsByRoom->get($room->id, []))]),
+                'reportItemsByRoom' => $rooms->mapWithKeys(fn ($room) => [$room->id => $this->missingReportItems($room, $rowsByRoom->get($room->id, []), $reportSupplies->get($room->id, []))]),
                 'suppliesByRoom' => $rooms->mapWithKeys(fn ($room) => [$room->id => $this->conditionSupplies($room, $supplyCatalog, $rowsByRoom->get($room->id, []))]),
                 'stockChoices' => \App\Support\AdminPermissions::allows($request->user(), 'inventory')
                     ? DB::table('inventory_items')->where('stock', '>', 0)->orderBy('name')->get(['id', 'name', 'stock'])

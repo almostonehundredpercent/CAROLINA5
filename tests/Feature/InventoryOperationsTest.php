@@ -88,7 +88,7 @@ test('staff can inspect an unstocked room and see the saved condition history', 
     $this->from($page)->post($report, ['items' => [['name' => '__other__', 'quantity' => 1]]])
         ->assertSessionHasErrors('items.0.other');
     $hygieneKit = DB::table('inventory_items')->where('name', 'Hygiene kit')->value('id');
-    DB::table('room_inventory')->insert(['room_id' => $room->id, 'inventory_item_id' => $hygieneKit, 'quantity' => 1]);
+    DB::table('room_supply_rules')->insert(['room_id' => $room->id, 'inventory_item_id' => $hygieneKit, 'per_guest' => 1]);
     $this->get($page)->assertOk()->assertSee('<option value="Hygiene kit">Hygiene kit</option>', false);
     $this->from($page)->post($report, ['items' => [
         ['name' => '__other__', 'other' => 'Remote cover', 'quantity' => 1],
