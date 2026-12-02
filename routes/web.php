@@ -70,7 +70,7 @@ Route::get('/booking-lookup', [BookingController::class, 'lookupForm'])->name('b
 Route::get('/booking-lookup/{booking}', [BookingController::class, 'lookupResult'])->name('bookings.lookup.show');
 Route::get('/stay/{booking}', [StayController::class, 'show'])->middleware(['signed', 'throttle:60,1'])->name('stay.show');
 Route::post('/stay/{booking}/arrival', [StayController::class, 'arrival'])->middleware(['signed', 'throttle:10,1'])->name('stay.arrival');
-Route::get('/stay/{booking}/help/messages', [GuestIssueController::class, 'guestMessages'])->middleware(['signed', 'throttle:120,1'])->name('stay.issue-messages.index');
+Route::get('/stay/{booking}/help/messages', [GuestIssueController::class, 'guestMessages'])->middleware(['signed:after_id', 'throttle:120,1'])->name('stay.issue-messages.index');
 Route::post('/stay/{booking}/help/messages', [GuestIssueController::class, 'guestMessage'])->middleware(['signed', 'throttle:10,1'])->name('stay.issue-messages.store');
 Route::post('/booking-lookup', [BookingController::class, 'lookup'])->middleware('throttle:5,1')->name('bookings.lookup.submit');
 Route::patch('/booking-lookup/{booking}/cancel', [BookingController::class, 'cancelGuest'])->middleware('throttle:5,1')->name('bookings.lookup.cancel');

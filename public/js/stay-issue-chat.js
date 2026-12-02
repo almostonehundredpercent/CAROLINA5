@@ -87,10 +87,13 @@
             url.searchParams.set('after_id', String(lastId));
             const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'application/json' } });
             if (response.status === 403) {
-                disableChat('This chat is available only during an active checked-in stay.');
+                status.textContent = 'Chat updates could not be refreshed. Your draft is safe; you can still send a message.';
                 return;
             }
-            if (!response.ok) return;
+            if (!response.ok) {
+                status.textContent = 'Messages could not be refreshed. Your draft is safe; you can still send a message.';
+                return;
+            }
             const data = await response.json();
             (data.messages || []).forEach(appendMessage);
         } catch (_) {
