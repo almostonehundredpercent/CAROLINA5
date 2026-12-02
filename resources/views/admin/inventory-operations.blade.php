@@ -248,18 +248,34 @@
         <section id="work-table-{{ $status }}" data-work-status="{{ $status }}">
         <h3 id="work-status-{{ $status }}">{{ $group['label'] }} ({{ $group['jobs']->total() }})</h3>
         @php
-            $visibleRows = ['complete' => 4, 'all' => 5][$status] ?? null;
+            $cards = in_array($status, ['pending', 'in_progress', 'complete'], true);
+            $visibleRows = $status === 'all' ? 5 : null;
+            $rowTag = $cards ? 'article' : 'tr';
+            $cellTag = $cards ? 'div' : 'td';
         @endphp
         <div class="ops-work-table-scroll" @if($visibleRows !== null && $group['jobs']->count() > $visibleRows) data-completed-work-scroll="{{ $visibleRows }}" @endif role="region" aria-labelledby="work-status-{{ $status }}" tabindex="0">
+        @if($cards)
+        <div class="ops-queue-cards">
+        @else
         <table class="ops-work-table" aria-labelledby="work-status-{{ $status }}">
             <thead><tr><th scope="col">Room &amp; work</th><th scope="col">Schedule</th>@if($status === 'all')<th scope="col">Status</th>@endif @if(in_array($status, ['all', 'pending', 'in_progress'], true))<th scope="col">Countdown</th>@endif @if($status !== 'archived')<th scope="col">Action</th>@endif</tr></thead>
             <tbody>
+        @endif
             @forelse($group['jobs'] as $job)
-                <tr><th scope="row">{{ $job->room_name }} · {{ $job->kind === 'quote_review' ? 'Quote follow-up' : ucfirst($job->kind) }}
-                    @if($job->kind === 'repair' && $job->priority)<small><strong>{{ ucfirst($job->priority) }} priority</strong></small>@endif
+                <{{ $rowTag }}>
+                    @if($cards)
+                    <header class="ops-queue-card-title">
+                        <span class="ops-queue-room-label">{{ $job->room_name }}</span>
+                        <span>{{ $job->kind === 'quote_review' ? 'Quote follow-up' : ucfirst($job->kind) }}</span>
+                        @if($job->problem)<strong>{{ $job->problem }}</strong>@endif
+                    @else
+                    <th scope="row">{{ $job->room_name }} · {{ $job->kind === 'quote_review' ? 'Quote follow-up' : ucfirst($job->kind) }}
                     @if($job->problem)<small>{{ $job->problem }}</small>@endif
-                    <small>{{ $job->notes }}</small></th>
-                    <td>
+                    @endif
+                    @if($job->kind === 'repair' && $job->priority)<small><strong>{{ ucfirst($job->priority) }} priority</strong></small>@endif
+                    @if($job->notes)<small>{{ $job->notes }}</small>@endif
+                    @if($cards)</header>@else</th>@endif
+                    <{{ $cellTag }} class="ops-queue-schedule">
                     @if($job->starts_at && $job->ends_at)
                         @php
                             $start = \Carbon\Carbon::parse($job->starts_at, 'UTC');
@@ -275,20 +291,20 @@
                     @else
                         No work time scheduled.
                     @endif
-                    </td>
+                    </{{ $cellTag }}>
                     @php
                         $jobStatus = $job->archived_at ? 'archived' : $job->status;
                     @endphp
                     @if($status === 'all')<td>{{ $jobsByStatus[$jobStatus]['label'] ?? ucfirst($jobStatus) }}</td>@endif
-                    @if(in_array($status, ['all', 'pending', 'in_progress'], true))<td>
+                    @if(in_array($status, ['all', 'pending', 'in_progress'], true))<{{ $cellTag }} class="ops-queue-timing">
                         @if($job->starts_at && $job->ends_at)
                             @if($job->status !== 'complete')
                                 <strong class="ops-job-timer" role="timer" data-work-window data-start="{{ $start->timestamp - $clock }}" data-end="{{ $end->timestamp - $clock }}">{{ $clock < $start->timestamp ? 'Scheduled' : ($clock < $end->timestamp ? 'Work window active' : 'Work window ended') }}</strong>
                             @else
                                 <strong>Complete</strong>
                             @endif
-                        @else — @endif
-                    </td><td>
+                        @elseif(!$cards) — @endif
+                    </{{ $cellTag }}><{{ $cellTag }} class="ops-queue-actions">
                         @if($jobStatus === 'in_progress')
                             @if(in_array($job->kind, ['maintenance', 'repair'], true))
                                 <button class="ops-work-action" type="button" aria-haspopup="dialog" data-repair-closeout-open data-closeout-url="{{ route('admin.room-operations.closeout', $job->id) }}" data-closeout-room="{{ $job->room_name }}">End Work</button>
@@ -317,8 +333,8 @@
                                 <button type="submit" class="ops-link" aria-label="Archive work order {{ $job->id }}">Archive</button>
                             </form>
                         @else — @endif
-                    </td>@elseif($status === 'complete')
-                    <td>
+                    </{{ $cellTag }}>@elseif($status === 'complete')
+                    <{{ $cellTag }} class="ops-queue-actions">
                         @if(in_array($job->kind, ['maintenance', 'repair'], true) && $job->completed_at)
                             <small><strong>Verified cause:</strong> {{ $job->verified_cause ?: 'Not recorded' }}</small>
                             <small><strong>Repair:</strong> {{ $job->repair_performed ?: 'Not recorded' }}</small>
@@ -330,12 +346,20 @@
                         <form method="POST" action="{{ route('admin.room-operations.archive', $job->id) }}">@csrf @method('PATCH')
                         <button type="submit" class="ops-link" aria-label="Archive work order {{ $job->id }}">Archive</button>
                         </form>
-                    </td>
+                    </{{ $cellTag }}>
                     @endif
-                </tr>
-            @empty<tr><td colspan="{{ ['all' => 5, 'archived' => 2, 'complete' => 3][$status] ?? 4 }}">No work orders to show.</td></tr>@endforelse
+                </{{ $rowTag }}>
+            @empty
+                @if($cards)<p class="ops-queue-empty">No {{ strtolower($group['label']) }} work orders.</p>
+                @else<tr><td colspan="{{ $status === 'all' ? 5 : 2 }}">No work orders to show.</td></tr>@endif
+            @endforelse
+        @if($cards)
+        </div>
+        @else
             </tbody>
-        </table></div>@include('admin.partials.inventory-pagination', ['pages' => $group['jobs']->fragment('work-table-'.$status)])
+        </table>
+        @endif
+        </div>@include('admin.partials.inventory-pagination', ['pages' => $group['jobs']->fragment('work-table-'.$status)])
         </section>
         @endforeach
         </div>
