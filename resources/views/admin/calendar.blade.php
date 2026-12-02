@@ -72,7 +72,7 @@
                             <article class="booking-calendar-agenda-row">
                                 <strong>{{ $booking->room?->name ?? 'Room unavailable' }}</strong>
                                 <div><b>{{ $booking->guest_name ?? $booking->user?->name ?? 'Guest' }}</b><span class="calendar-status calendar-status-{{ $bookingStatus }}">{{ ucfirst($bookingStatus) }}</span></div>
-                                <span>{{ $booking->check_in->format('M j') }}{{ $booking->check_in_at ? ' · '.$booking->check_in_at->format('g:i A') : '' }} – {{ $booking->check_out->format('M j, Y') }}{{ $booking->check_out_at ? ' · '.$booking->check_out_at->format('g:i A') : '' }}</span>
+                                <span>{{ $booking->check_in->format('M j') }}{{ $booking->check_in_at ? ' · '.$booking->check_in_at->format('g:i A') : '' }} – {{ ($booking->checked_out_at ?? $booking->check_out_at ?? $booking->check_out)->format('M j, Y') }}{{ ($checkoutTime = $booking->checked_out_at ?? $booking->check_out_at) ? ' · '.$checkoutTime->format('g:i A') : '' }}{{ $booking->checked_out_at ? ' (checked out)' : '' }}</span>
                             </article>
                         @empty
                             <p class="booking-calendar-empty">No bookings scheduled for this day.</p>
@@ -125,7 +125,7 @@
                                 <article class="booking-calendar-selected-booking">
                                     <div class="booking-calendar-selected-top"><strong>{{ $booking->room?->name ?? 'Room unavailable' }}</strong><span class="calendar-status calendar-status-{{ $bookingStatus }}">{{ ucfirst($bookingStatus) }}</span></div>
                                     <b>{{ $booking->guest_name ?? $booking->user?->name ?? 'Guest' }}</b>
-                                    <small>{{ $booking->check_in->format('M j') }}{{ $booking->check_in_at ? ' · '.$booking->check_in_at->format('g:i A') : '' }} – {{ $booking->check_out->format('M j, Y') }}{{ $booking->check_out_at ? ' · '.$booking->check_out_at->format('g:i A') : '' }}</small>
+                                    <small>{{ $booking->check_in->format('M j') }}{{ $booking->check_in_at ? ' · '.$booking->check_in_at->format('g:i A') : '' }} – {{ ($booking->checked_out_at ?? $booking->check_out_at ?? $booking->check_out)->format('M j, Y') }}{{ ($checkoutTime = $booking->checked_out_at ?? $booking->check_out_at) ? ' · '.$checkoutTime->format('g:i A') : '' }}{{ $booking->checked_out_at ? ' (checked out)' : '' }}</small>
                                 </article>
                             @empty
                                 <p class="booking-calendar-empty">No bookings on this date.</p>

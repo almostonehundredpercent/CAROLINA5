@@ -1290,14 +1290,11 @@ class AdminController extends Controller
             ->with(['room:id,name', 'user:id,name'])
             ->where(function ($query) use ($rangeStart, $rangeEnd) {
                 $query->where(function ($active) use ($rangeStart, $rangeEnd) {
-                    $active->whereIn('status', ['pending', 'confirmed'])
-                        ->where(function ($overlap) use ($rangeStart, $rangeEnd) {
-                            $overlap->whereBetween('check_in', [$rangeStart->toDateString(), $rangeEnd->toDateString()])
-                                ->orWhere(function ($spanning) use ($rangeStart) {
-                                    $spanning->where('check_in', '<', $rangeStart->toDateString())
-                                        ->where('check_out', '>=', $rangeStart->toDateString());
-                                });
-                        });
+                    $active->where(fn ($status) => $status->where('status', 'confirmed')
+                        ->orWhere(fn ($pending) => $pending->where('status', 'pending')->blocking()))
+                        ->where('check_in', '<=', $rangeEnd->toDateString())
+                        ->where(fn ($overlap) => $overlap->where('check_out', '>=', $rangeStart->toDateString())
+                            ->orWhere('checked_out_at', '>', $rangeStart));
                 })->orWhere(function ($cancelled) use ($rangeStart, $rangeEnd) {
                     $cancelled->where('status', 'cancelled')
                         ->whereBetween('check_in', [$rangeStart->toDateString(), $rangeEnd->toDateString()]);
@@ -1311,12 +1308,13 @@ class AdminController extends Controller
         $eventsByDate = [];
         foreach ($bookings as $booking) {
             $checkIn = $booking->check_in->copy()->startOfDay();
-            $checkOut = $booking->check_out->copy()->startOfDay();
+            $endTime = $booking->checked_out_at ?? $booking->check_out_at;
+            $checkOut = ($endTime ?? $booking->check_out)->copy()->startOfDay();
             // Date-only stays end at the start of checkout day. A timed stay
             // that ends after midnight still occupies part of that day.
             $lastBookedDay = match (true) {
                 $booking->status === 'cancelled', $checkOut->lte($checkIn) => $checkIn->copy(),
-                $booking->check_out_at?->gt($checkOut) === true => $checkOut->copy(),
+                $endTime?->gt($checkOut) === true => $checkOut->copy(),
                 default => $checkOut->copy()->subDay(),
             };
             $eventStart = $checkIn->lt($rangeStart) ? $rangeStart->copy() : $checkIn->copy();

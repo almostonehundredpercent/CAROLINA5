@@ -297,6 +297,26 @@ test('admin calendar includes timed checkout days and counts overlapping stays o
         ->assertViewHas('bookingSummary', ['confirmed' => 2, 'pending' => 0, 'cancelled' => 0]);
 });
 
+test('admin calendar stops showing checked-out stays and expired unpaid holds on later days', function () {
+    $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
+    $guest = User::factory()->create();
+    $stay = adminDayBooking(adminDayRoom('calendar-early-checkout'), $guest, [
+        'status' => 'confirmed', 'check_in' => '2026-12-01', 'check_out' => '2026-12-31',
+        'check_in_at' => '2026-12-01 20:00:00', 'check_out_at' => '2026-12-31 06:00:00',
+        'checked_out_at' => '2026-12-02 09:00:00',
+    ]);
+    adminDayBooking(adminDayRoom('calendar-expired-hold'), $guest, [
+        'check_in' => '2026-12-03', 'check_out' => '2026-12-04',
+        'check_in_at' => '2026-12-03 20:00:00', 'check_out_at' => '2026-12-04 06:00:00',
+        'hold_expires_at' => now()->subMinute(),
+    ]);
+    $this->get(route('admin.calendar', ['date' => '2026-12-03', 'view' => 'day']))->assertOk()
+        ->assertViewHas('selectedBookings', fn ($bookings) => $bookings->isEmpty());
+    $this->get(route('admin.calendar', ['date' => '2026-12-02', 'view' => 'day']))->assertOk()
+        ->assertViewHas('selectedBookings', fn ($bookings) => $bookings->pluck('id')->all() === [$stay->id])
+        ->assertSee('9:00 AM (checked out)');
+});
+
 test('admin calendar preserves period navigation and booking details across its views', function () {
     $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
 
