@@ -47,7 +47,7 @@
     </dialog>
 @endforeach
 </section>
-<div class="inventory-workspace-side"><section class="panel ops-panel"><h2>Manage Stock</h2>
+<section class="panel ops-panel"><h2>Manage Stock</h2>
 <div class="inventory-quick-actions" aria-label="Quick stock actions">
     <button type="button" data-stock-action="receive">Restock</button>
     <button type="button" data-stock-action="assign">Move to room</button>
@@ -68,14 +68,7 @@
 </div>
 <label data-movement-room hidden>Room<select name="room_id" disabled><option value="">Select room</option>@foreach($rooms as $room)<option value="{{ $room->id }}">{{ $room->name }}</option>@endforeach</select></label>
 <div class="inventory-form-actions"><button type="reset" class="inventory-clear">Clear</button><button type="submit">Save</button></div></form></section>
-<section class="panel ops-panel inventory-movement-preview"><h2>Recent stock movements</h2>
-    @forelse($movements->take(3) as $movement)
-        <div><strong>{{ $movement->name }}</strong><small>{{ $movement->reason }} · {{ $movement->stock_delta > 0 ? '+' : '' }}{{ $movement->stock_delta }}</small></div>
-    @empty
-        <p>No stock movements yet.</p>
-    @endforelse
-    <a href="#stock-movements">View movement history →</a>
-</section></div></div>
+</div>
 <section class="panel ops-panel"><h2>Recent Stock Movements</h2><nav class="inventory-movement-tabs" aria-label="Movement tables">@foreach($movementGroups as $value => $caption)<a href="{{ route('admin.inventory', ['movement_type' => $value]) }}#stock-movements" @if($movementType === $value) aria-current="page" @endif>{{ $caption }}</a>@endforeach</nav><h3 class="inventory-movement-heading" id="stock-movements">{{ $movementGroups[$movementType] }}</h3><div class="ops-work-table-scroll" @if($movementType === 'all' && $movements->count() > 10) data-completed-work-scroll="10" @endif role="region" aria-labelledby="stock-movements" tabindex="0"><table class="ops-work-table"><thead><tr><th>Date &amp; Time</th><th>Item</th><th>Action</th><th>Quantity</th><th>Unit price</th><th>Total cost</th><th>Room</th><th>Handled By</th></tr></thead><tbody>
 @forelse($movements as $movement)
 <tr>
