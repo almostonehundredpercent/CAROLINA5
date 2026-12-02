@@ -187,6 +187,14 @@ test('room operations keeps its two summary cards side by side at tablet widths'
         ->not->toContain('@media (max-width: 760px)');
 });
 
+test('repair and maintenance expenses open in the report details dialog', function () {
+    $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
+    $this->get(route('admin.reports.equipment'))->assertOk()
+        ->assertSee('data-equipment-detail-open="repair-expenses"', false)
+        ->assertSee('data-equipment-detail-panel="repair-expenses" hidden', false)
+        ->assertSee('No repair or maintenance costs recorded in this period.');
+});
+
 test('stock moves atomically and inspection issues appear in reports', function () {
     $admin = User::factory()->create(['is_admin' => true]);
     $room = Room::create(['name' => 'Inventory test room', 'slug' => 'inventory-test-room', 'room_type' => 'Fan room',
