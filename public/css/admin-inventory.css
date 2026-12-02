@@ -480,12 +480,15 @@ html.dark-mode .ops-page button.inventory-restock-item:hover,html.dark-mode .ops
 html.dark-mode .ops-page .ops-end-work-actions button[value="complete"] { background:#a3dcb4; color:#153721; }
 html.dark-mode .ops-page .ops-end-work-actions button[value="complete"]:hover { background:#c1edcd; }
 .missing-log-summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr)); gap:12px; margin-bottom:14px; }
-.ops-page .missing-log-summary > .panel { display:grid; grid-template-columns:32px minmax(0,1fr); grid-template-rows:auto auto; align-content:center; align-items:center; min-height:0; height:auto; gap:4px 10px; margin:0; padding:12px 16px; }
-.missing-log-icon { grid-row:span 2; width:28px; height:28px; justify-self:center; color:var(--muted); }
-.missing-log-unresolved .missing-log-icon { color:var(--orange-dark); }
+.ops-page .missing-log-summary > .panel { --summary-accent:#225ba5; --summary-ink:#fff; display:grid; grid-template-columns:44px minmax(0,1fr); grid-template-rows:auto auto; align-content:center; align-items:center; min-height:0; height:auto; gap:4px 12px; margin:0; padding:12px 16px; background:color-mix(in srgb,var(--summary-accent) 8%,var(--admin-card)) !important; }
+.ops-page .missing-log-summary > .missing-log-unresolved { --summary-accent:#a65307; }
+.ops-page .missing-log-summary > .missing-log-resolved { --summary-accent:#247047; }
+html.dark-mode .ops-page .missing-log-summary > .panel { --summary-accent:#8bbcff; --summary-ink:#172333; }
+html.dark-mode .ops-page .missing-log-summary > .missing-log-unresolved { --summary-accent:#ffc075; }
+html.dark-mode .ops-page .missing-log-summary > .missing-log-resolved { --summary-accent:#86dbab; }
+.missing-log-icon { grid-row:span 2; box-sizing:border-box; width:44px; height:44px; padding:9px; border-radius:12px; background:var(--summary-accent); color:var(--summary-ink); stroke-width:2; }
 .missing-log-summary strong { font-size:1.65rem; line-height:1; }
 .missing-log-summary span { color:var(--muted); }
-.missing-log-summary > .missing-log-unresolved { background:color-mix(in srgb,var(--orange) 12%,var(--admin-card)) !important; }
 .missing-log-status { display:inline-block; border-radius:999px; padding:4px 8px; font-weight:700; color:var(--orange-dark); background:color-mix(in srgb,var(--orange) 12%,var(--admin-card)); }
 .ops-page[data-section="missing-items"] { align-content:start; gap:14px; }
 .ops-page[data-section="missing-items"] > :is(.admin-topbar, .missing-log-summary, .missing-log-filters, .ops-panel) { margin:0; }
