@@ -123,7 +123,7 @@ class CarolMaintenanceRecommendationService
             ->whereIn('room_work_orders.kind', ['maintenance', 'repair'])
             ->where('room_work_orders.status', 'complete')
             ->whereNotNull('room_work_orders.completed_at')
-            ->whereBetween('room_work_orders.completed_at', [now()->subYear(), now()])
+            ->whereBetween('room_work_orders.completed_at', [now()->subDays(30), now()])
             ->orderBy('room_work_orders.completed_at')
             ->get([
                 'room_work_orders.id', 'room_work_orders.room_id', 'room_work_orders.problem',
@@ -170,7 +170,7 @@ class CarolMaintenanceRecommendationService
                 .hash('sha256', $match['text'].'|'.($match['order']->recorded_cost ?? 'unrecorded')))->sort()->implode('|');
             $signature = hash('sha256', $activeKey.':'.$signatureParts);
             $costSummary = '₱'.number_format($costTotal, 2).' recorded across '.$costed->count().' of '.$matches->count()
-                .' completed '.$issue['label'].' records in the last 12 months.';
+                .' completed '.$issue['label'].' records in the last 30 days.';
             $evidenceItems = $matches->sortByDesc(fn (array $match) => $match['order']->completed_at)
                 ->take(4)->map(fn (array $match) => [
                     'work_order_id' => (int) $match['order']->id,

@@ -56,7 +56,7 @@
                 </dialog>
             @elseif($kind === 'carol_repair_cost_review')
                 <div class="carol-maintenance-summary">
-                    <div class="carol-maintenance-cause"><strong>Recorded repair costs</strong><p>₱{{ $signal['recorded_total'] }} across {{ $signal['costed_count'] }} costed repairs</p><span>{{ $signal['repair_count'] }} completed records · 12 months</span></div>
+                    <div class="carol-maintenance-cause"><strong>Recorded repair costs</strong><p>₱{{ $signal['recorded_total'] }} across {{ $signal['costed_count'] }} costed repairs</p><span>{{ $signal['repair_count'] }} completed records · last 30 days</span></div>
                     <div class="carol-maintenance-evidence"><strong>Evidence from completed work orders</strong><ul>
                         @foreach($signal['evidence_items'] as $item)
                             <li><b>{{ $item['room'] }} · {{ $item['date'] }}@if($item['cost'] !== null) · ₱{{ $item['cost'] }}@endif</b><span>{{ $item['note'] }}</span></li>
