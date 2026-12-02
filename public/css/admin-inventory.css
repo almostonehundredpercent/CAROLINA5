@@ -311,8 +311,8 @@ html.dark-mode .ops-inspection-choice[data-result="na"]:has(input:checked){backg
 .ops-queue-board.is-overview .ops-queue-cards>.ops-queue-overview-extra,.ops-queue-board.is-overview .ops-queue-pagination,.ops-queue-board:not(.is-overview) .ops-queue-view-all{display:none}
 .ops-page .ops-queue-view-all{margin-top:8px;background:var(--admin-card);color:var(--ink);border-color:var(--line);text-align:start}
 .ops-page .ops-queue-view-all:is(:hover,:focus-visible){background:color-mix(in srgb,var(--lane-accent,var(--orange)) 13%,var(--admin-card));color:var(--ink);border-color:var(--lane-accent,var(--line))}
-.ops-page .ops-queue-actions button:is([data-repair-closeout-open],[value="complete"]){background:#a6372b;color:#fff;border-color:#a6372b}
-.ops-page .ops-queue-actions button:is([data-repair-closeout-open],[value="complete"]):is(:hover,:focus-visible){background:#842a21;color:#fff;border-color:#842a21}
+.ops-page .ops-queue-actions > button:is([data-repair-closeout-open],[value="complete"]){background:#a6372b;color:#fff;border-color:#a6372b}
+.ops-page .ops-queue-actions > button:is([data-repair-closeout-open],[value="complete"]):is(:hover,:focus-visible){background:#842a21;color:#fff;border-color:#842a21}
 [data-work-status="complete"] .ops-queue-actions form{margin-top:4px}
 .ops-page [data-work-status="complete"] .ops-queue-actions .ops-link{background:var(--admin-card);color:var(--ink);border-color:var(--line)}
 .ops-queue-board.is-overview .ops-work-table-scroll{border:0}
