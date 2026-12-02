@@ -569,6 +569,24 @@ html.dark-mode .ops-page .ops-inspection-choice input[data-condition-key] { colo
 .missing-log-status.is-resolved { color:#205b3b; background:#e4f2e8; }
 .missing-log-status.is-lost { color:#8e3028; background:#fbe6e2; }
 .missing-resolution-dialog .missing-filter-picker { margin-top:4px; }
+.ops-page .missing-resolution-dialog .missing-filter-picker > button:hover,
+.ops-page .missing-resolution-dialog .missing-filter-picker > button[aria-expanded="true"] {
+    background:var(--admin-card);
+    border-color:var(--orange);
+}
+.ops-page .missing-resolution-dialog .missing-filter-menu button {
+    justify-content:space-between;
+    gap:8px;
+    min-height:38px;
+    padding-inline:10px;
+}
+.ops-page .missing-resolution-dialog .missing-filter-menu button[aria-selected="true"]::after {
+    content:"✓" / "";
+    color:inherit;
+}
+.ops-page .missing-resolution-dialog .missing-filter-menu button:focus-visible {
+    outline-offset:-2px;
+}
 .missing-log-status.missing-log-badge { display:inline-flex; align-items:center; gap:5px; padding:3px 8px; font-size:12px; line-height:1.35; white-space:nowrap; }
 .missing-log-badge svg { width:13px; height:13px; flex:none; }
 .ops-page .missing-record-table { min-width:880px; font-size:13px; }
