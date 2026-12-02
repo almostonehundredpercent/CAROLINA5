@@ -36,7 +36,8 @@
     "must": [],
     "avoid": []
   },
-  "decisions": ["Today uses an action-first layout: compact shift metrics, then Needs attention beside Room status, then supporting recommendations, activity and payments."],
+  "decisions": ["Today uses an action-first layout: compact shift metrics, then Needs attention beside Room status, then supporting recommendations, activity and payments.",
+    "Booking Calendar leads with a wide calendar and dedicated selected-day agenda, preceded by a compact summary and status key. Small screens show daily counts and stack the agenda below."],
   "evidence": [
     {
       "fact": "project.stack:tailwind-v4",

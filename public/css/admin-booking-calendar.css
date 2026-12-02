@@ -347,3 +347,28 @@ html.dark-mode .booking-calendar-page .booking-calendar-views a.active { color: 
     .booking-calendar-page .booking-calendar-toolbar { grid-template-columns: minmax(0, 1fr); }
     .booking-calendar-page .booking-calendar-toolbar > .booking-calendar-room-filter { grid-column: 1; }
 }
+
+.booking-calendar-overview { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 12px; margin-bottom: 12px; }
+.booking-calendar-overview > .panel { margin: 0; min-width: 0; padding: 12px 15px; }
+.booking-calendar-overview .booking-calendar-counts > div { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px 8px; }
+.booking-calendar-overview .booking-calendar-legend ul { gap: 8px 14px; }
+.booking-calendar-page .booking-calendar-layout[data-calendar-agenda-only] { grid-template-columns: minmax(0, 1fr); }
+.booking-calendar-page .booking-calendar-sidebar:has(.booking-calendar-day-panel) { grid-template-rows: minmax(0, 1fr); }
+.booking-calendar-mobile-count { display: none; }
+.booking-calendar-page .booking-calendar-day-number { align-self: flex-start; border-radius: 0; }
+.booking-calendar-page .booking-calendar-grid .booking-calendar-day { min-height: 94px; border: 0; }
+.booking-calendar-page .booking-calendar-grid .booking-calendar-event { align-self: stretch; text-align: start; }
+.booking-calendar-page .booking-calendar-day:focus-visible { outline: 2px dashed var(--ink); outline-offset: -5px; }
+@media (min-width: 1051px) and (min-height: 640px) {
+    .booking-calendar-page .booking-calendar-overview { flex: 0 0 auto; }
+    .booking-calendar-page .booking-calendar-grid { grid-auto-rows: minmax(101px, 1fr); }
+}
+@media (max-width: 700px) {
+    .booking-calendar-overview { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+    .booking-calendar-page .booking-calendar-grid .booking-calendar-day { min-height: 54px; align-items: center; }
+    .booking-calendar-page .booking-calendar-day-number { align-self: center; }
+    .booking-calendar-page .booking-calendar-grid :is(.booking-calendar-event,.booking-calendar-more) { display: none; }
+    .booking-calendar-mobile-count { display: block; padding: 1px 5px; border-radius: 4px; background: var(--cal-soft); color: var(--ink); font-size: .7rem; font-weight: 700; }
+}
