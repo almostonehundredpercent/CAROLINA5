@@ -198,12 +198,38 @@
     </style>
     <style>
         .admin-main > .admin-topbar.room-operations-header { margin-bottom:16px; padding-bottom:0; }
+        .rooms-workspace .rooms-breadcrumb { color:var(--muted); font-size:.8rem; margin:0 0 14px; padding-bottom:10px; border-bottom:1px solid var(--line); }
+        .rooms-workspace .room-summary { margin-bottom:14px; }
+        .rooms-workspace .room-board-shell { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); align-items:start; gap:16px; }
+        .rooms-workspace .rooms-board-panel { margin:0; padding:16px; min-width:0; }
+        .rooms-workspace .rooms-board-panel h2 { margin:0 0 10px; font-size:1.2rem; }
+        .rooms-workspace .room-board-legend { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 12px; }
+        .rooms-workspace .room-board-legend button { min-height:44px; padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:var(--admin-card); color:var(--ink); cursor:pointer; }
+        .rooms-workspace .room-board-legend button[aria-pressed="true"] { border-color:var(--orange-dark); box-shadow:inset 0 0 0 1px var(--orange-dark); }
+        .rooms-workspace .room-selector-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr)); gap:9px; }
+        .rooms-workspace .room-slot { grid-template-columns:minmax(0,1fr); min-height:90px; padding:11px; box-shadow:none; }
+        .rooms-workspace .room-slot[hidden] { display:none; }
+        .rooms-workspace .room-slot-state { position:static; justify-self:start; grid-row:3; margin-top:5px; white-space:normal; }
+        .rooms-workspace .room-slot-name { margin-top:5px; }
+        .rooms-workspace .room-detail-stage { margin:0; min-width:0; }
+        .rooms-workspace .room-selection-layout { grid-template-columns:minmax(0,1fr); gap:0; }
+        .rooms-workspace .room-selection-layout .room-selection-checklist { border-inline-start:0; border-top:1px solid var(--line); }
+        .rooms-workspace .room-selection-layout .room-detail-card .room-detail-heading:has(.rooms-detail-photo) { display:flex; justify-content:flex-end; align-items:flex-start; min-height:150px; position:relative; inset:auto; overflow:hidden; padding:12px; background:var(--admin-canvas); }
+        .rooms-workspace .room-detail-heading:has(.rooms-detail-photo) .room-detail-close { position:relative; }
+        .rooms-workspace .room-detail-card:has(.rooms-detail-photo) .room-card-top { padding-inline-end:0; }
+        .rooms-workspace .rooms-detail-photo { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+        .rooms-workspace .room-selection-layout .room-card-schedule { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        .rooms-workspace .room-selection-layout .schedule-item b { white-space:normal; overflow-wrap:anywhere; }
+        .rooms-workspace .room-board-legend button:focus-visible,.rooms-workspace .room-slot:focus-visible { outline:2px solid var(--orange-dark); outline-offset:3px; }
+        @media(max-width:1050px){ .rooms-workspace .room-board-shell { grid-template-columns:minmax(0,1fr); } }
+        @media(prefers-reduced-motion:reduce){ .rooms-workspace .room-slot { transition:none; } }
     </style>
 </head>
 <body>
 <div class="admin-shell">
     @include('admin.partials.sidebar')
-    <main class="admin-main">
+    <main class="admin-main rooms-workspace">
+        <p class="rooms-breadcrumb">Workspace / Rooms</p>
         <header class="admin-topbar room-operations-header"><div><p class="admin-kicker">PROPERTY MANAGEMENT</p><h1>Rooms</h1><p class="admin-subtitle">A live view of every room, stay, and task.</p></div>@if(auth()->user()->isAdmin())<div class="room-operations-actions"><a class="room-create-button" href="{{ route('admin.rooms.create') }}">Add room</a></div>@endif</header>
         @if(session('success'))<div class="admin-flash">{{ session('success') }}</div>@endif
         @if($errors->any())<div class="admin-flash" style="background:#fbe3e0;color:#a84336">{{ $errors->first() }}</div>@endif
@@ -217,14 +243,23 @@
         <section class="room-summary" aria-label="Room status summary"><article class="room-summary-card available"><span class="room-summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="8 12 11 15 16 9"/></svg></span><small>Available now</small><strong>{{ $availableRoomCount }}</strong></article><article class="room-summary-card reserved"><span class="room-summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M15.5 14v2.5l1.7 1"/></svg></span><small>Booked soon</small><strong>{{ $arrivingRoomCount }}</strong></article><article class="room-summary-card not-available"><span class="room-summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg></span><small>Occupied / blocked</small><strong>{{ $occupiedOrBlockedRoomCount }}</strong></article></section>
         <p class="room-operations-note"><span aria-hidden="true">i</span><span><b>Availability is protected.</b> Cleaning and maintenance blocks stop online bookings while the work is scheduled.</span></p>
         <section class="room-board-shell" aria-label="Room operations">
-            <div class="room-board-legend" aria-label="Room color guide"><span><i class="available"></i>Available now · upcoming reservations appear in room details</span><span><i class="not-available"></i>Occupied, cleaning or maintenance</span></div>
+            <div class="panel rooms-board-panel">
+            <h2>Room status board</h2>
+            <div class="room-board-legend" role="group" aria-label="Filter rooms">
+                @foreach(['all' => 'All rooms', 'available' => 'Available now', 'reserved' => 'Booked soon', 'blocked' => 'Occupied / blocked'] as $filter => $label)
+                    <button type="button" data-room-filter="{{ $filter }}" aria-pressed="{{ $filter === 'all' ? 'true' : 'false' }}">{{ $label }}</button>
+                @endforeach
+            </div>
             <div class="room-selector-grid" id="room-selector-grid">
                 @foreach(range(1, $boardSlotCount) as $slot)
                     @php
                         $room = $roomSlots->get($slot - 1);
                         $boardStatus = 'unassigned';
                         $boardLabel = 'Empty';
-                        if ($room && in_array($room->display_status, ['available', 'reserved'], true)) {
+                        if ($room?->display_status === 'reserved') {
+                            $boardStatus = 'arriving';
+                            $boardLabel = 'Booked soon';
+                        } elseif ($room?->display_status === 'available') {
                             $boardStatus = 'available';
                             $boardLabel = 'Available';
                         } elseif ($room) {
@@ -232,15 +267,17 @@
                             $boardLabel = ucfirst($room->display_status);
                         }
                     @endphp
-                    <button class="room-slot {{ $boardStatus }}" type="button" @if($room)data-room-target="{{ $slot }}" aria-controls="room-detail-{{ $slot }}" aria-pressed="false"@else disabled aria-label="Room {{ $slot }} is not assigned"@endif>
+                    <button class="room-slot {{ $boardStatus }}" data-room-state="{{ $room?->display_status ?? 'empty' }}" type="button" @if($room)data-room-target="{{ $slot }}" aria-controls="room-detail-{{ $slot }}" aria-pressed="false"@else disabled aria-label="Room {{ $slot }} is not assigned"@endif>
                         <span class="room-slot-number">{{ $slot }}</span>
                         <span class="room-slot-state">{{ $boardLabel }}</span>
                         <span class="room-slot-name">{{ $room ? $room->name : 'No room assigned' }}</span>
                     </button>
                 @endforeach
             </div>
+            <p data-room-filter-empty hidden>No rooms match this filter.</p>
+            </div>
             <div class="room-detail-stage" id="room-detail-stage">
-                <div class="room-detail-placeholder"><strong>Select a room</strong><span>Click a numbered room above to view its stay, status, and management controls.</span></div>
+                <div class="room-detail-placeholder"><strong>Select a room</strong><span>Choose a numbered room to view its stay, status, and management controls.</span></div>
                 @foreach(range(1, $boardSlotCount) as $slot)
                     @php
                         $room = $roomSlots->get($slot - 1);
@@ -269,19 +306,34 @@
         const roomDetails = [...document.querySelectorAll('[data-room-detail]')];
         const detailStage = document.getElementById('room-detail-stage');
         const detailPlaceholder = detailStage?.querySelector('.room-detail-placeholder');
-        const closeDetails = () => {
+        const closeDetails = (restoreFocus = false) => {
+            const selected = roomButtons.find(button => button.getAttribute('aria-pressed') === 'true');
             roomButtons.forEach((button) => button.setAttribute('aria-pressed', 'false'));
             roomDetails.forEach((detail) => detail.hidden = true);
             if (detailPlaceholder) detailPlaceholder.hidden = false;
+            if (restoreFocus && !selected?.hidden) selected?.focus();
         };
         roomButtons.forEach((button) => button.addEventListener('click', () => {
             const target = button.dataset.roomTarget;
             roomButtons.forEach((candidate) => candidate.setAttribute('aria-pressed', String(candidate === button)));
             roomDetails.forEach((detail) => detail.hidden = detail.dataset.roomDetail !== target);
             if (detailPlaceholder) detailPlaceholder.hidden = true;
-            if (window.matchMedia('(max-width: 700px)').matches) detailStage?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (window.matchMedia('(max-width: 1050px)').matches) detailStage?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
         }));
-        document.querySelectorAll('.room-detail-close').forEach((button) => button.addEventListener('click', closeDetails));
+        document.querySelectorAll('.room-detail-close').forEach((button) => button.addEventListener('click', () => closeDetails(true)));
+        const filterButtons = [...document.querySelectorAll('[data-room-filter]')];
+        const slots = [...document.querySelectorAll('[data-room-state]')];
+        filterButtons.forEach(button => button.addEventListener('click', () => {
+            const filter = button.dataset.roomFilter;
+            filterButtons.forEach(candidate => candidate.setAttribute('aria-pressed', String(candidate === button)));
+            slots.forEach(slot => {
+                const state = slot.dataset.roomState;
+                slot.hidden = !(filter === 'all' || state === filter || (filter === 'available' && state === 'reserved')
+                    || (filter === 'blocked' && ['occupied','cleaning','maintenance'].includes(state)));
+            });
+            document.querySelector('[data-room-filter-empty]').hidden = slots.some(slot => !slot.hidden);
+            if (roomButtons.some(slot => slot.hidden && slot.getAttribute('aria-pressed') === 'true')) closeDetails();
+        }));
 
     })();
 </script>

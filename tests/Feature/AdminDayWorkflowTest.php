@@ -515,6 +515,7 @@ test('rooms show checkout checkups without the redundant inspection checklist ca
     \App\Models\CheckoutRoomCheckup::start($booking, $block);
     $this->actingAsStaff(User::factory()->create(['is_admin' => true]))->get(route('admin.rooms'))->assertOk()
         ->assertSeeInOrder(['aria-label="Checkout room checkups"', 'Overdue since', 'Open checkout checkup'], false)
+        ->assertSee('data-room-filter="reserved"', false)->assertSee('Close room details')
         ->assertSee('Equipment & amenities')->assertDontSee('Open inspection checklist');
 });
 
