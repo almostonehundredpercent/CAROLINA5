@@ -312,7 +312,9 @@ test('front desk overview uses live room and booking counts in the redesigned su
             ->assertSee('Needs attention')
             ->assertSee('Bookings waiting for confirmation')
             ->assertSee('Room status')
-            ->assertSee('Shift details');
+            ->assertSee('Shift details')
+            ->assertSeeInOrder(['data-frontdesk-metric-panel="ready-rooms"', '<h2>Needs attention</h2>',
+                '<h2>Room status</h2>', '<h2>Recommendation</h2>', '<h2>Recent activity</h2>'], false);
     } finally {
         Carbon::setTestNow();
     }

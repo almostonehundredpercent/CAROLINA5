@@ -51,13 +51,17 @@
         html.dark-mode .frontdesk-carol-button.is-primary{border-color:#a1500a;background:#a1500a}
         @media(max-width:1250px){.today-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
         @media(max-width:700px){.today-grid{grid-template-columns:1fr;gap:12px}.today-schedule{gap:6px}.today-schedule>div{padding:8px}}
-        .frontdesk-page .frontdesk-summary.today-layout{grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:start;gap:18px}
-        .today-layout-column{display:grid;gap:18px;min-width:0}
-        .frontdesk-page .today-layout .today-layout-column{grid-template-columns:minmax(0,1fr)}
+        .frontdesk-page .frontdesk-summary.today-layout{grid-template-columns:minmax(0,1fr);gap:16px}
+        .today-layout-column{display:grid;gap:16px;min-width:0;align-items:start}
+        .frontdesk-page .today-layout .today-layout-priorities{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+        .frontdesk-page .today-layout .today-layout-secondary{grid-template-columns:minmax(0,1fr)}
         .frontdesk-page .today-layout .today-layout-column > *{grid-area:auto;order:0;min-width:0}
-        .frontdesk-page .today-layout .frontdesk-metrics{grid-template-columns:repeat(2,minmax(0,1fr));background:var(--frontdesk-surface);border-radius:16px;padding:12px;gap:10px;margin:0}
-        .frontdesk-page .today-layout .frontdesk-metric{background:var(--frontdesk-soft)!important;min-height:0;padding:49px 16px 12px!important}
-        .frontdesk-page .today-layout .frontdesk-metric-icon{top:12px;left:16px;width:28px;height:28px}
+        .frontdesk-page .today-layout .frontdesk-metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0}
+        .frontdesk-page .today-layout .frontdesk-metric{min-height:100px;padding:14px 12px 14px 54px!important;box-shadow:inset 0 0 0 1px var(--frontdesk-border)!important}
+        .frontdesk-page .today-layout .frontdesk-metric-icon{top:14px;left:14px;width:30px;height:30px}
+        .frontdesk-page .today-layout .frontdesk-metric small{font-size:12px}
+        .frontdesk-page .today-layout .frontdesk-attention{box-shadow:inset 0 0 0 1px var(--frontdesk-border),inset 4px 0 #b66b20!important}
+        .frontdesk-page .today-layout :is(.frontdesk-priority-row,.frontdesk-rooms-open,.frontdesk-primary-link){min-height:44px}
         .frontdesk-page .today-layout .frontdesk-metric strong{margin:4px 0}
         .frontdesk-page .today-layout .frontdesk-recent-grid{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch}
         .frontdesk-page .today-layout .frontdesk-recent-grid .frontdesk-payments{grid-area:1 / 1;aspect-ratio:auto;justify-self:stretch;align-self:stretch;max-width:none;min-width:0;min-height:0;padding:16px!important;grid-template-columns:minmax(max-content,1.1fr) minmax(0,1fr) 52px;grid-template-rows:auto auto auto minmax(100px,1fr) auto}
@@ -68,16 +72,20 @@
         .frontdesk-page .today-attention-activity .frontdesk-activity-row strong{font-size:14px;line-height:18px}
         .frontdesk-page .today-attention-activity .frontdesk-activity-row small{font-size:12px;line-height:16px}
         .frontdesk-page .today-layout-column > :is(.frontdesk-attention,.frontdesk-status) .frontdesk-feature-title{margin-bottom:8px}
-        .frontdesk-page .today-layout .frontdesk-priority-row,.frontdesk-page .today-layout .frontdesk-status .frontdesk-status-list>div{min-height:36px;padding-block:5px}
+        .frontdesk-page .today-layout .frontdesk-priority-row,.frontdesk-page .today-layout .frontdesk-status .frontdesk-status-list>div{min-height:44px;padding-block:5px}
         .frontdesk-page .today-layout .frontdesk-status>.today-panel-note{margin-bottom:8px}
         .frontdesk-page .today-layout .frontdesk-attention>p{margin:7px 0}
         .frontdesk-page .today-layout .frontdesk-attention>.frontdesk-primary-link{align-self:flex-start;min-height:40px}
-        @media(min-width:1350px){
-            .frontdesk-page .frontdesk-summary.today-layout{align-items:stretch}
-            .frontdesk-page .today-layout-column:nth-child(2){grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr}
-            .frontdesk-page .today-layout-column:nth-child(2)>:is(.frontdesk-feature,.frontdesk-recent-grid){align-self:stretch}
+        @container (min-width:760px){
+            .frontdesk-page .today-layout .today-layout-secondary{grid-template-columns:repeat(2,minmax(0,1fr))}
         }
-        @media(max-width:1050px){.frontdesk-page .frontdesk-summary.today-layout{grid-template-columns:minmax(0,1fr)}}
+        @container (min-width:1060px){
+            .frontdesk-page .today-layout .today-layout-secondary:has(.frontdesk-carol):has(.frontdesk-recent-grid){grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr))}
+        }
+        @container (max-width:759px){
+            .frontdesk-page .today-layout .frontdesk-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+            .frontdesk-page .today-layout .today-layout-priorities{grid-template-columns:minmax(0,1fr)}
+        }
     </style>
 </head>
 <body class="frontdesk-page">
@@ -115,21 +123,13 @@
         @include('admin.partials.flash')
 
         <section class="frontdesk-summary today-layout" aria-label="Today's overview">
-            <div class="today-layout-column">
             <div class="frontdesk-metrics">
                 <button class="frontdesk-metric" type="button" data-frontdesk-metric-panel="shift-arrivals" aria-haspopup="dialog" aria-controls="frontdesk-metric-dialog"><span class="frontdesk-metric-icon" aria-hidden="true">↗</span><span class="frontdesk-metric-label">Arrivals</span><strong>{{ $arrivals->count() }}</strong><small>Awaiting check-in</small></button>
                 <button class="frontdesk-metric" type="button" data-frontdesk-metric-panel="shift-in-house" aria-haspopup="dialog" aria-controls="frontdesk-metric-dialog"><span class="frontdesk-metric-icon" aria-hidden="true">⌂</span><span class="frontdesk-metric-label">In house</span><strong>{{ $activeStays->count() }}</strong><small>Active stays</small></button>
                 <button class="frontdesk-metric" type="button" data-frontdesk-metric-panel="shift-departures" aria-haspopup="dialog" aria-controls="frontdesk-metric-dialog"><span class="frontdesk-metric-icon" aria-hidden="true">↗</span><span class="frontdesk-metric-label">Departures</span><strong>{{ $departures->count() }}</strong><small>Due today</small></button>
                 <button class="frontdesk-metric" type="button" data-frontdesk-metric-panel="ready-rooms" aria-haspopup="dialog" aria-controls="frontdesk-metric-dialog"><span class="frontdesk-metric-icon" aria-hidden="true">✓</span><span class="frontdesk-metric-label">Rooms ready</span><strong>{{ $roomStatusCounts['available'] }}</strong><small>Available right now</small></button>
             </div>
-            @if($canSeeDecisionSupport || ($canManageMaintenanceRecommendations ?? false))
-                <section class="frontdesk-feature frontdesk-carol">
-                    <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">✦</span><div><p class="admin-kicker">CAROL · DECISION SUPPORT</p><h2>Recommendation</h2></div></div>
-                    @include('admin.partials.carol-recommendation-deck', ['signals' => $carolSignals ?? collect()])
-                </section>
-            @endif
-            </div>
-            <div class="today-layout-column">
+            <div class="today-layout-column today-layout-priorities">
                 <section class="frontdesk-feature frontdesk-attention">
                     <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">!</span><div><p class="admin-kicker">SHIFT PRIORITIES</p><h2>Needs attention</h2></div></div>
                     <div class="frontdesk-priority-list">
@@ -157,6 +157,13 @@
                     <p class="today-panel-note">Held arrivals count here before staff records the guest’s check-in.</p>
                     <button class="frontdesk-text-link frontdesk-rooms-open" type="button" data-frontdesk-rooms-open aria-haspopup="dialog" aria-controls="frontdesk-rooms-dialog">View all rooms <span aria-hidden="true">→</span></button>
                 </section>
+            </div>
+            @if($canSeeDecisionSupport || ($canManageMaintenanceRecommendations ?? false))
+            <div class="today-layout-column today-layout-secondary">
+                <section class="frontdesk-feature frontdesk-carol">
+                    <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">✦</span><div><p class="admin-kicker">CAROL · DECISION SUPPORT</p><h2>Recommendation</h2></div></div>
+                    @include('admin.partials.carol-recommendation-deck', ['signals' => $carolSignals ?? collect()])
+                </section>
                 @if($canSeeDecisionSupport)
                     <section class="frontdesk-feature today-attention-activity" aria-label="Recent activity" data-frontdesk-recent-activity>
                         <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">◷</span><h2>Recent activity</h2></div>
@@ -180,6 +187,7 @@
                     </div>
                 @endif
             </div>
+            @endif
             @if($canSeeDecisionSupport)
                 <dialog class="dashboard-detail-dialog frontdesk-payments-dialog" id="frontdesk-payments-dialog" aria-labelledby="frontdesk-payments-dialog-title">
                     <div class="dashboard-detail-shell">

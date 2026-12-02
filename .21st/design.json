@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "project": {
+    "name": "Carolina",
+    "productType": "Hospitality operations dashboard",
+    "stack": [
+      "Laravel Blade",
+      "tailwind-v4",
+      "vite"
+    ]
+  },
+  "sources": {
+    "tokens": ["public/css/frontdesk.css", "public/css/admin.css"],
+    "components": [],
+    "assets": [
+      "public/images"
+    ],
+    "instructions": []
+  },
+  "design": {
+    "colorMode": "unknown",
+    "colors": {},
+    "typography": {},
+    "spacing": {},
+    "radius": {},
+    "shadows": {},
+    "motion": {},
+    "density": "unknown"
+  },
+  "components": {
+    "installed": [],
+    "preferredPrimitives": [],
+    "patterns": []
+  },
+  "constraints": {
+    "must": [],
+    "avoid": []
+  },
+  "decisions": ["Today uses an action-first layout: compact shift metrics, then Needs attention beside Room status, then supporting recommendations, activity and payments."],
+  "evidence": [
+    {
+      "fact": "project.stack:tailwind-v4",
+      "source": "package.json"
+    },
+    {
+      "fact": "project.stack:vite",
+      "source": "package.json"
+    }
+  ],
+  "generatedAt": "2026-12-02T08:31:58.961Z"
+}
