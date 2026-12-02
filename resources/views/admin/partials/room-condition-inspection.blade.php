@@ -38,6 +38,7 @@
                     </fieldset>
                 @endforeach
             </div>
+            <div class="room-inspection-action-grid">
             <div class="room-missing-prompt">
                 <div><strong>Assigned Items</strong><p>Items added to this room today</p></div>
                 @if($assignmentsToday = $todaysAssignmentsByRoom->get($room->id))
@@ -56,6 +57,7 @@
                     <button type="button" data-room-missing-choice="no" aria-pressed="false" aria-controls="room-missing-{{ $room->id }}">No, none found</button>
                     <button type="button" data-room-missing-choice="yes" aria-haspopup="dialog" aria-controls="room-missing-{{ $room->id }}">Yes, report items</button>
                 </div>
+            </div>
             </div>
                 @if(\App\Support\AdminPermissions::allows(auth()->user(), 'inventory') && $suppliesByRoom[$room->id]->isNotEmpty())
                     <details class="room-inspection-extras"><summary>Supplies to replenish</summary>
