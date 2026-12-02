@@ -222,7 +222,9 @@
             .replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
         const acDevicePattern = /\b(?:aircon|air con|air conditioner|air conditioning|a c|ac|hvac|compressor|refrigerant|freon|evaporator|condenser|pcb|inverter)\b/;
         const tvDevicePattern = /\b(?:tv|television)\b/;
-        const deviceFor = issue => tvDevicePattern.test(issue) ? 'TV' : acDevicePattern.test(issue) ? 'AC' : '';
+        const tvRepairCuePattern = /\b(?:backlight|oled|qled|t con|tcon|main board|mainboard|power board|power supply board|screen replacement|panel replacement|cracked screen|cracked panel|broken screen|damaged screen|screen failure|panel failure|burn in|burned in|burnt in|image retention)\b/;
+        const deviceFor = issue => tvDevicePattern.test(issue) || tvRepairCuePattern.test(issue)
+            ? 'TV' : acDevicePattern.test(issue) ? 'AC' : '';
         const acFaultPatterns = [
             ['compressor', /\bcompressor\b/],
             ['control board', /\b(?:pcb|control board|circuit board|inverter board)\b/],
