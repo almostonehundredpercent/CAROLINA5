@@ -112,7 +112,7 @@
         <header class="admin-topbar">
             <div>
                 <p class="admin-kicker">FRONT DESK</p>
-                <h1>Today</h1>
+                <h1 tabindex="-1" data-frontdesk-heading>Today</h1>
                 <p class="admin-subtitle">Front desk overview · {{ $propertyNow->format('l, F j, Y') }}</p>
             </div>
             <a class="frontdesk-walkin" href="{{ route('admin.walk-ins.create') }}">
@@ -123,6 +123,9 @@
         @include('admin.partials.flash')
 
         <section class="frontdesk-summary today-layout" aria-label="Today's overview">
+            <div class="carol-room-readiness" data-carol-room-readiness="{{ route('admin.frontdesk.room-readiness', [], false) }}" @if($roomReadinessAlerts->isEmpty()) hidden @endif>
+                @include('admin.partials.carol-room-readiness')
+            </div>
             <div class="frontdesk-metrics">
                 <button class="frontdesk-metric" type="button" data-frontdesk-metric-panel="shift-arrivals" aria-haspopup="dialog" aria-controls="frontdesk-metric-dialog"><span class="frontdesk-metric-icon" aria-hidden="true">↗</span><span class="frontdesk-metric-label">Arrivals</span><strong>{{ $arrivals->count() }}</strong><small>Awaiting check-in</small></button>
                 <button class="frontdesk-metric" type="button" data-frontdesk-metric-panel="shift-in-house" aria-haspopup="dialog" aria-controls="frontdesk-metric-dialog"><span class="frontdesk-metric-icon" aria-hidden="true">⌂</span><span class="frontdesk-metric-label">In house</span><strong>{{ $activeStays->count() }}</strong><small>Active stays</small></button>
@@ -595,6 +598,7 @@
 <script src="{{ asset('js/frontdesk-booking-dialog.js') }}?v={{ filemtime(public_path('js/frontdesk-booking-dialog.js')) }}" defer></script>
 <script src="{{ asset('js/frontdesk-rooms-dialog.js') }}?v={{ filemtime(public_path('js/frontdesk-rooms-dialog.js')) }}" defer></script>
 <script src="{{ asset('js/frontdesk-guest-issues.js') }}?v={{ filemtime(public_path('js/frontdesk-guest-issues.js')) }}" defer></script>
+<script src="{{ asset('js/frontdesk-room-readiness.js') }}?v={{ filemtime(public_path('js/frontdesk-room-readiness.js')) }}" defer></script>
 <script>
     (() => {
         const trigger = document.querySelector('[data-frontdesk-request-dialog-open]');

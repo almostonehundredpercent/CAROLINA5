@@ -23,6 +23,7 @@ use App\Services\OperationalDecisionSupport;
 use App\Services\GuestReviewInvitationService;
 use App\Services\PayMongoCheckout;
 use App\Services\PayMongoPaymentReconciler;
+use App\Services\RoomReadinessDecisionSupport;
 use App\Support\AdminPermissions;
 use App\Support\FinancialSummary;
 use App\Support\PromoPricing;
@@ -854,12 +855,13 @@ class AdminController extends Controller
         return '₱'.number_format((float) $total, 2);
     }
 
-    public function frontdesk(OperationalDecisionSupport $decisionSupport)
+    public function frontdesk(OperationalDecisionSupport $decisionSupport, RoomReadinessDecisionSupport $readiness)
     {
         $today = PropertyTime::today();
         $tomorrow = Carbon::parse($today, 'UTC')->addDay();
         $propertyNow = PropertyTime::now();
         $rooms = $this->roomsWithDisplayStatus();
+        $roomReadinessAlerts = $readiness->forToday($rooms);
         $readyRooms = $rooms->whereIn('display_status', ['available', 'reserved'])->values();
         $roomStatusCounts = [
             'available' => $readyRooms->count(),
@@ -890,6 +892,7 @@ class AdminController extends Controller
             'roomStatusCounts' => $roomStatusCounts,
             'roomDetails' => $rooms,
             'readyRooms' => $readyRooms,
+            'roomReadinessAlerts' => $roomReadinessAlerts,
             'pendingRequests' => $pendingBookingRequests->count(),
             'pendingBookingRequests' => $pendingBookingRequests,
             'pastPendingBookings' => $pastPendingBookings,
@@ -905,6 +908,14 @@ class AdminController extends Controller
             'canSeeDecisionSupport' => $canSeeDecisionSupport,
             'canManageMaintenanceRecommendations' => $canManageMaintenanceRecommendations,
         ]);
+    }
+
+    public function frontdeskRoomReadiness(RoomReadinessDecisionSupport $readiness)
+    {
+        return response()->view('admin.partials.carol-room-readiness', [
+            'roomReadinessAlerts' => $readiness->forToday(),
+        ])->header('Cache-Control', 'private, no-store')
+            ->header('X-Carolina-Room-Readiness', '1');
     }
 
     private function todayCarolSignals(OperationalDecisionSupport $decisionSupport, $rooms)
