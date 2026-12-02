@@ -60,7 +60,8 @@ test('staff can inspect an unstocked room and see the saved condition history', 
         'inspected_at' => $remote->created_at, 'status' => 'lost',
     ])->assertRedirect($log)->assertSessionHasNoErrors();
     $this->assertDatabaseHas('missing_item_resolutions', ['source' => 'report', 'record_id' => $remote->id, 'outcome' => 'lost']);
-    $this->get($log)->assertOk()->assertSee('is-lost', false)->assertViewHas('resolvedMissingRecords', 2);
+    $this->get($log)->assertOk()->assertSee('is-lost', false)->assertSee('panel missing-log-lost', false)
+        ->assertViewHas('lostMissingRecords', 1)->assertViewHas('resolvedMissingRecords', 1);
     $this->assertDatabaseHas('room_missing_reports', ['room_id' => $room->id, 'item_name' => 'Coat hanger', 'missing_quantity' => 2]);
     $this->assertDatabaseHas('room_missing_reports', ['room_id' => $room->id, 'item_name' => 'Hygiene kit', 'missing_quantity' => 1]);
     $this->assertDatabaseHas('inventory_items', ['id' => $towel, 'stock' => 3]);

@@ -523,6 +523,7 @@ class InventoryOperationsController extends Controller
             })->select('records.*', 'resolutions.resolved_at', 'resolutions.outcome', 'resolutions.notes as resolution_notes');
             $totalMissingRecords = (clone $query)->count();
             $resolvedMissingRecords = (clone $query)->whereNotNull('resolutions.resolved_at')->count();
+            $lostMissingRecords = (clone $query)->whereNotNull('resolutions.resolved_at')->where('resolutions.outcome', 'lost')->count();
             $query->when($filters['room_id'] ?? null, fn ($q, $id) => $q->where('records.room_id', $id))
                 ->when($filters['item_id'] ?? null, fn ($q, $id) => str_starts_with($id, 'checkout:')
                     ? $q->whereNotNull('checkup_id')->where('item_name', substr($id, 9)) : $q->where('item_id', $id))
@@ -533,7 +534,8 @@ class InventoryOperationsController extends Controller
                 'filterRooms' => Room::get(['id', 'name'])->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE),
                 'filterItems' => DB::table('inventory_items')->orderBy('name')->get(['id', 'name']),
                 'checkoutSupplies' => $supplies,
-                'resolvedMissingRecords' => $resolvedMissingRecords,
+                'resolvedMissingRecords' => $resolvedMissingRecords - $lostMissingRecords,
+                'lostMissingRecords' => $lostMissingRecords,
                 'missingItems' => $query->orderByDesc('records.inspected_at')->orderBy('records.room_id')->orderBy('records.source')->orderBy('records.record_id')
                     ->paginate(5)->withQueryString(),
             ]);

@@ -483,9 +483,11 @@ html.dark-mode .ops-page .ops-end-work-actions button[value="complete"]:hover { 
 .ops-page .missing-log-summary > .panel { --summary-accent:#225ba5; --summary-ink:#fff; display:grid; grid-template-columns:44px minmax(0,1fr); grid-template-rows:auto auto; align-content:center; align-items:center; min-height:0; height:auto; gap:4px 12px; margin:0; padding:12px 16px; background:color-mix(in srgb,var(--summary-accent) 8%,var(--admin-card)) !important; }
 .ops-page .missing-log-summary > .missing-log-unresolved { --summary-accent:#a65307; }
 .ops-page .missing-log-summary > .missing-log-resolved { --summary-accent:#247047; }
+.ops-page .missing-log-summary > .missing-log-lost { --summary-accent:#a5362c; }
 html.dark-mode .ops-page .missing-log-summary > .panel { --summary-accent:#8bbcff; --summary-ink:#172333; }
 html.dark-mode .ops-page .missing-log-summary > .missing-log-unresolved { --summary-accent:#ffc075; }
 html.dark-mode .ops-page .missing-log-summary > .missing-log-resolved { --summary-accent:#86dbab; }
+html.dark-mode .ops-page .missing-log-summary > .missing-log-lost { --summary-accent:#ffa79b; }
 .missing-log-icon { grid-row:span 2; box-sizing:border-box; width:44px; height:44px; padding:9px; border-radius:12px; background:var(--summary-accent); color:var(--summary-ink); stroke-width:2; }
 .missing-log-summary strong { font-size:1.65rem; line-height:1; }
 .missing-log-summary span { color:var(--muted); }
