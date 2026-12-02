@@ -220,8 +220,10 @@
         const normalize = value => String(value || '').toLowerCase()
             .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
             .replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
-        const devicePattern = /\b(?:aircon|air con|air conditioner|a c|ac|compressor|refrigerant|freon|evaporator|condenser|pcb|inverter)\b/;
-        const faultPatterns = [
+        const acDevicePattern = /\b(?:aircon|air con|air conditioner|air conditioning|a c|ac|hvac|compressor|refrigerant|freon|evaporator|condenser|pcb|inverter)\b/;
+        const tvDevicePattern = /\b(?:tv|television)\b/;
+        const deviceFor = issue => tvDevicePattern.test(issue) ? 'TV' : acDevicePattern.test(issue) ? 'AC' : '';
+        const acFaultPatterns = [
             ['compressor', /\bcompressor\b/],
             ['control board', /\b(?:pcb|control board|circuit board|inverter board)\b/],
             ['coil', /\b(?:coil|evaporator|condenser)\b/],
@@ -232,46 +234,110 @@
             ['leak', /\b(?:leak|leaking|drip|dripping|water)\b/],
             ['noise', /\b(?:noise|noisy|rattle|vibration)\b/],
         ];
-
+        const tvFaultPatterns = [
+            ['screen/panel', /\b(?:screen|display|panel|pixels?|burn in|image retention|vertical lines|horizontal lines|flickering|stains|black screen|blank screen|no picture|no display)\b/],
+            ['backlight', /\b(?:backlight|led strips?)\b/],
+            ['board', /\b(?:main board|power board|power supply|t con|tcon|motherboard|logic board)\b/],
+            ['power', /\b(?:power|won t turn on|will not turn on|not turning on|shuts? off|restarts?|boot loop)\b/],
+            ['audio', /\b(?:no sound|no audio|speaker|crackling|distorted audio)\b/],
+            ['ports', /\b(?:hdmi|usb|antenna port|ethernet port|input port)\b/],
+            ['signal/cables', /\b(?:signal|no signal|antenna|hdmi cable|video cable|source|input cable)\b/],
+            ['remote/control', /\b(?:remote|infrared|ir sensor|receiver|buttons?)\b/],
+            ['network/apps', /\b(?:wifi|wi fi|bluetooth|internet|network|apps|streaming|firmware|software|operating system)\b/],
+            ['mount/stand', /\b(?:stand|mount|bracket|loose screws?)\b/],
+            ['overheating', /\b(?:overheat|overheating|burning smell|smoke|sparks?)\b/],
+            ['liquid damage', /\b(?:liquid|water|moisture|corrosion|corroded)\b/],
+            ['physical damage', /\b(?:cracked|crack|shattered|impact|broken)\b/],
+        ];
         function classifyAdvice(text, roomId) {
             const issue = normalize(text);
-            if (!issue || form.elements.kind.value !== 'repair' || !devicePattern.test(issue)) return null;
+            const deviceType = deviceFor(issue);
+            if (!issue || form.elements.kind.value !== 'repair' || !deviceType) return null;
 
+            const faultPatterns = deviceType === 'TV' ? tvFaultPatterns : acFaultPatterns;
             const componentTypes = [];
-            if (/\bcompressor\b/.test(issue)) componentTypes.push('compressor');
-            if (/\b(?:pcb|control board|circuit board|inverter board)\b/.test(issue)) componentTypes.push('control board');
-            if (/\b(?:evaporator coil|condenser coil|coil)\b/.test(issue) && /\b(?:leak|leaking|corrosion|corroded|rust|rusted)\b/.test(issue)) componentTypes.push('damaged coil');
-            if (/\b(?:severe|heavy|advanced)\s+(?:rust|corrosion)\b|\b(?:severely|heavily)\s+(?:rusted|corroded)\b/.test(issue)) componentTypes.push('severe corrosion');
+            let multipleMajorParts = false;
+            let repeatedLeak = false;
+            let screenSymptomOnly = false;
 
-            const majorComponentCount = ['compressor', 'control board', 'damaged coil'].filter(type => componentTypes.includes(type)).length;
-            const repeatedLeak = /\b(?:repeated|repeat|recurring|recurs|again|keeps|returning)\b/.test(issue)
-                && /\b(?:refrigerant|freon|gas|coil|leak|leaking)\b/.test(issue);
-            if (repeatedLeak) componentTypes.push('repeated leak');
-            const multipleMajorParts = majorComponentCount >= 2;
-            if (multipleMajorParts) componentTypes.push('multiple major parts');
+            if (deviceType === 'AC') {
+                if (/\bcompressor\b/.test(issue)) componentTypes.push('compressor');
+                if (/\b(?:pcb|control board|circuit board|inverter board)\b/.test(issue)) componentTypes.push('control board');
+                if (/\b(?:evaporator coil|condenser coil|coil)\b/.test(issue) && /\b(?:leak|leaking|corrosion|corroded|rust|rusted)\b/.test(issue)) componentTypes.push('damaged coil');
+                if (/\b(?:severe|heavy|advanced)\s+(?:rust|corrosion)\b|\b(?:severely|heavily)\s+(?:rusted|corroded)\b/.test(issue)) componentTypes.push('severe corrosion');
+
+                const majorComponentCount = ['compressor', 'control board', 'damaged coil'].filter(type => componentTypes.includes(type)).length;
+                repeatedLeak = /\b(?:repeated|repeat|recurring|recurs|again|keeps|returning)\b/.test(issue)
+                    && /\b(?:refrigerant|freon|gas|coil|leak|leaking)\b/.test(issue);
+                if (repeatedLeak) componentTypes.push('repeated leak');
+                multipleMajorParts = majorComponentCount >= 2;
+                if (multipleMajorParts) componentTypes.push('multiple major parts');
+            } else {
+                const panelDamage = (
+                    /\b(?:screen|display|panel)\b/.test(issue)
+                    && /\b(?:crack|cracked|shattered|broken|damaged|failure|failed|burn in|burned in|burnt in|replacement|dead pixels?)\b/.test(issue)
+                ) || /\b(?:burn in|burned in|burnt in|image retention)\b/.test(issue);
+                screenSymptomOnly = !panelDamage
+                    && /\b(?:black screen|blank screen|no picture|no display|vertical lines|horizontal lines|flickering)\b/.test(issue)
+                    && /\b(?:sound|audio)\b/.test(issue);
+                const backlight = /\b(?:backlight|led strips?|backlight strips?)\b/.test(issue);
+                const majorBoard = /\b(?:main board|power board|power supply board|t con board|tcon board|t con|tcon|motherboard|logic board)\b/.test(issue);
+                const liquidDamage = /\b(?:liquid|water|moisture|corrosion|corroded)\b/.test(issue)
+                    && /\b(?:damage|damaged|spill|spilled|inside|ingress|corrosion|corroded)\b/.test(issue);
+
+                if (panelDamage) componentTypes.push('screen/panel damage');
+                else if (screenSymptomOnly) componentTypes.push('screen/backlight symptom');
+                if (backlight) componentTypes.push('backlight');
+                if (majorBoard) componentTypes.push('major board');
+                if (liquidDamage) componentTypes.push('liquid damage');
+
+                const majorTvComponentCount = [panelDamage, backlight, majorBoard, liquidDamage].filter(Boolean).length;
+                multipleMajorParts = majorTvComponentCount >= 2;
+                if (multipleMajorParts) componentTypes.push('multiple major components');
+            }
 
             const currentFaults = faultPatterns.filter(([, pattern]) => pattern.test(issue)).map(([key]) => key);
-            const previous = history.find(record => String(record.room_id) === String(roomId)
-                && devicePattern.test(normalize(record.problem))
-                && faultPatterns.some(([key, pattern]) => currentFaults.includes(key) && pattern.test(normalize(record.problem))));
+            const previous = history.find(record => {
+                if (String(record.room_id) !== String(roomId)) return false;
+                const previousIssue = normalize(record.problem);
+                return deviceFor(previousIssue) === deviceType
+                    && faultPatterns.some(([key, pattern]) => currentFaults.includes(key) && pattern.test(previousIssue));
+            });
             if (!componentTypes.length && !previous) return null;
 
             const room = form.querySelector('[name="room_id"]:checked');
             const roomName = room?.closest('.ops-room-choice')?.querySelector('.ops-room-bottom > span')?.textContent.trim() || 'this room';
             const reasons = [];
-            if (componentTypes.includes('compressor')) reasons.push('Compressor work is a major-cost repair.');
-            if (componentTypes.includes('control board')) reasons.push('A PCB or inverter-board repair can be costly, especially on an older unit.');
-            if (componentTypes.includes('damaged coil')) reasons.push('A leaking or corroded coil can make a repair expensive and short-lived.');
-            if (componentTypes.includes('severe corrosion')) reasons.push('Severe corrosion can make a repair temporary even when a patch is possible.');
-            if (repeatedLeak) reasons.push('The description says this refrigerant or coil leak has returned.');
-            if (multipleMajorParts) reasons.push('More than one major component is listed, so repair costs can add up quickly.');
-            if (previous) reasons.push('A similar completed AC repair was recorded for ' + roomName + ' within the last 30 days.');
+            if (deviceType === 'AC') {
+                if (componentTypes.includes('compressor')) reasons.push('Compressor work is a major-cost repair.');
+                if (componentTypes.includes('control board')) reasons.push('A PCB or inverter-board repair can be costly, especially on an older unit.');
+                if (componentTypes.includes('damaged coil')) reasons.push('A leaking or corroded coil can make a repair expensive and short-lived.');
+                if (componentTypes.includes('severe corrosion')) reasons.push('Severe corrosion can make a repair temporary even when a patch is possible.');
+                if (repeatedLeak) reasons.push('The description says this refrigerant or coil leak has returned.');
+                if (multipleMajorParts) reasons.push('More than one major component is listed, so repair costs can add up quickly.');
+            } else {
+                if (componentTypes.includes('screen/panel damage')) reasons.push('Screen or panel replacement can be a major expense; confirm the display itself is faulty and compare the quote with a replacement TV.');
+                if (screenSymptomOnly) reasons.push('A blank or lined picture can come from a cable or signal issue as well as the TV; confirm the fault with a picture test before approving parts.');
+                if (componentTypes.includes('backlight')) reasons.push('Backlight repair may be possible, but parts and labor can be poor value on an older TV.');
+                if (componentTypes.includes('major board')) reasons.push('Main, power, or T-Con board work can add up; compare the technician quote with replacement value.');
+                if (componentTypes.includes('liquid damage')) reasons.push('Moisture or corrosion can affect multiple components and cause repeat faults; get a technician diagnosis before approving repair.');
+                if (multipleMajorParts) reasons.push('More than one major TV component is listed, so parts and labor may add up quickly.');
+            }
+            if (previous) reasons.push('A similar completed ' + deviceType + ' repair was recorded for ' + roomName + ' within the last 30 days.');
 
-            const message = previous
-                ? 'This issue may be repairable, but a similar completed repair happened within 30 days. Compare the repair quote with a replacement quote before approving.'
-                : repeatedLeak
-                    ? 'This issue may be repairable, but repeated refrigerant or coil leaks can become costly. Compare the repair quote with a replacement quote before approving.'
-                    : 'This issue may be repairable. Consider getting a replacement quote and comparing the total cost before approving the repair.';
+            let message;
+            if (deviceType === 'AC') {
+                message = previous
+                    ? 'This issue may be repairable, but a similar completed repair happened within 30 days. Compare the repair quote with a replacement quote before approving.'
+                    : repeatedLeak
+                        ? 'This issue may be repairable, but repeated refrigerant or coil leaks can become costly. Compare the repair quote with a replacement quote before approving.'
+                        : 'This issue may be repairable. Consider getting a replacement quote and comparing the total cost before approving the repair.';
+            } else {
+                message = previous
+                    ? 'This TV issue may be repairable, but a similar completed TV repair happened within 30 days. Compare the repair quote with a replacement quote before approving repeat work.'
+                    : 'This TV issue may be repairable. Ask for a written diagnosis and compare the repair quote with a replacement TV, especially if the unit is older or out of warranty.';
+            }
+
             const reason = reasons.join(' ');
             const signature = [previous ? roomId : '', componentTypes.slice().sort().join(','), previous ? 'repeat' : ''].join(':');
             return { signature, message, reason };
