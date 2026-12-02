@@ -354,7 +354,7 @@ html.dark-mode .ops-validation-alert{background:#40251f;border-color:#985849;col
 .ops-page .inventory-add-panel{padding:12px 15px;scroll-margin-top:16px}
 .inventory-add-panel summary{cursor:pointer;font-weight:700;min-height:24px}
 .inventory-add-panel[open] summary{margin-bottom:12px}
-.ops-page[data-section="inventory"] .inventory-workspace{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch;margin-bottom:12px}
+.ops-page[data-section="inventory"] .inventory-workspace{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:12px;align-items:stretch;margin-bottom:12px}
 .ops-page[data-section="inventory"] .inventory-workspace>.panel{margin:0;min-width:0}
 .inventory-search-label{display:grid;gap:3px;margin-top:10px}
 .inventory-quick-actions{margin:8px 0}
