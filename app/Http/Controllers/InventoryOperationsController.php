@@ -419,6 +419,14 @@ class InventoryOperationsController extends Controller
         return DB::query()->fromSub($inventoryShortages->unionAll($checkoutShortages)->unionAll($roomReports), 'records');
     }
 
+    private function missingRecordsWithResolution()
+    {
+        return $this->missingRecords()->leftJoin('missing_item_resolutions as resolutions', function ($join) {
+            $join->on('resolutions.source', '=', 'records.source')->on('resolutions.room_id', '=', 'records.room_id')
+                ->on('resolutions.record_id', '=', 'records.record_id')->on('resolutions.inspected_at', '=', 'records.inspected_at');
+        })->select('records.*', 'resolutions.resolved_at', 'resolutions.outcome', 'resolutions.notes as resolution_notes');
+    }
+
     public function resolveMissingItem(Request $request)
     {
         $data = $request->validate([
@@ -579,11 +587,15 @@ class InventoryOperationsController extends Controller
                 ->orderBy('room_rank')->get()->groupBy('room_id');
             $rowsByRoom = $this->inspectionRows($rooms->pluck('id')->all())->groupBy('room_id');
             $reportSupplies = $this->reportableRoomSupplies($rooms->modelKeys());
+            $missingHistory = $this->missingRecordsWithResolution()->whereIn('records.room_id', $rooms->modelKeys())
+                ->selectRaw('ROW_NUMBER() OVER (PARTITION BY records.room_id ORDER BY CASE WHEN resolutions.resolved_at IS NULL THEN 0 ELSE 1 END, records.inspected_at DESC, records.source, records.record_id DESC) AS room_rank');
             $supplyCatalog = \App\Support\AdminPermissions::allows($request->user(), 'inventory')
                 ? DB::table('inventory_items')->where('category', 'amenities')->orderBy('name')->get() : collect();
             return view('admin.inventory-operations', ['section' => 'checklists', 'rooms' => $rooms,
                 'room' => $room,
                 'conditionHistory' => $conditionHistory,
+                'missingHistoryByRoom' => DB::query()->fromSub($missingHistory, 'recent_missing')
+                    ->where('room_rank', '<=', 5)->orderBy('room_rank')->get()->groupBy('room_id'),
                 'conditionLabels' => $rooms->mapWithKeys(fn ($room) => [$room->id => $this->conditionChecks($room)]),
                 'rowsByRoom' => $rowsByRoom,
                 'todaysAssignmentsByRoom' => $this->todaysRoomAssignments($rooms->modelKeys()),
@@ -600,10 +612,7 @@ class InventoryOperationsController extends Controller
                 'item_id' => ['nullable', 'regex:/^(?:[0-9]+|checkout:(?:'.implode('|', array_keys($supplies)).'))$/D'],
                 'from' => 'nullable|date_format:Y-m-d', 'to' => 'nullable|date_format:Y-m-d',
             ]);
-            $query = $this->missingRecords()->leftJoin('missing_item_resolutions as resolutions', function ($join) {
-                $join->on('resolutions.source', '=', 'records.source')->on('resolutions.room_id', '=', 'records.room_id')
-                    ->on('resolutions.record_id', '=', 'records.record_id')->on('resolutions.inspected_at', '=', 'records.inspected_at');
-            })->select('records.*', 'resolutions.resolved_at', 'resolutions.outcome', 'resolutions.notes as resolution_notes');
+            $query = $this->missingRecordsWithResolution();
             $totalMissingRecords = (clone $query)->count();
             $resolvedMissingRecords = (clone $query)->whereNotNull('resolutions.resolved_at')->count();
             $lostMissingRecords = (clone $query)->whereNotNull('resolutions.resolved_at')->where('resolutions.outcome', 'lost')->count();

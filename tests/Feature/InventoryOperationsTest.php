@@ -87,6 +87,8 @@ test('staff can inspect an unstocked room and see the saved condition history', 
         'inspected_at' => $missing->created_at, 'status' => 'recovered', 'resolution_notes' => 'Returned to room',
     ])->assertRedirect($log)->assertSessionHasNoErrors();
     $this->get($log)->assertOk()->assertViewHas('resolvedMissingRecords', 1)->assertSee('Returned to room');
+    $this->get($page)->assertOk()->assertSee('Recent missing items')
+        ->assertSeeInOrder(['Towel × 2', '>Resolved</strong>'], false);
     $this->from($page)->post($report, ['items' => [['name' => '__other__', 'quantity' => 1]]])
         ->assertSessionHasErrors('items.0.other');
     $hygieneKit = DB::table('inventory_items')->where('name', 'Hygiene kit')->value('id');

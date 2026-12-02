@@ -59,6 +59,20 @@
                 </div>
             </div>
             </div>
+            @if(($roomMissingHistory = $missingHistoryByRoom->get($room->id, collect()))->isNotEmpty())
+                <section class="room-missing-prompt" aria-label="Recent missing items for {{ $room->name }}">
+                    <div><strong>Recent missing items</strong><p>Unresolved reports shown first.</p></div>
+                    <ul class="room-assigned-today">
+                        @foreach($roomMissingHistory as $record)
+                            @php($status = !$record->resolved_at ? 'Unresolved' : ($record->outcome === 'lost' ? 'Lost' : 'Resolved'))
+                            <li>{{ $record->checkup_id ? (\App\Models\CheckoutRoomCheckup::CHECKS['Supplies'][$record->item_name] ?? $record->item_name) : $record->item_name }} × {{ $record->missing_quantity }}
+                                <strong class="missing-log-status {{ $status === 'Lost' ? 'is-lost' : ($status === 'Resolved' ? 'is-resolved' : '') }}">{{ $status }}</strong>
+                            </li>
+                        @endforeach
+                    </ul>
+                    <a href="{{ route('admin.room-operations', ['view' => 'missing-items', 'room_id' => $room->id]) }}">View room’s missing items log</a>
+                </section>
+            @endif
                 @if(\App\Support\AdminPermissions::allows(auth()->user(), 'inventory') && $suppliesByRoom[$room->id]->isNotEmpty())
                     <details class="room-inspection-extras"><summary>Supplies to replenish</summary>
                     <fieldset class="ops-issue-checklist room-replenishment-grid"><legend>Supplies to replenish</legend>
