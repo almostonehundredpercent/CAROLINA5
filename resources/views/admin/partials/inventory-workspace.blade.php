@@ -29,9 +29,9 @@
         <div class="inventory-restock-dialog-body">
             @if($assigned[$item->id] ?? 0)
                 <p>{{ number_format($assigned[$item->id]) }} assigned in total</p>
-                <div class="dashboard-detail-table-wrap"><table class="dashboard-detail-table"><thead><tr><th scope="col">Room</th><th scope="col">Assigned quantity</th></tr></thead><tbody>
+                <div class="dashboard-detail-table-wrap"><table class="dashboard-detail-table inventory-assignment-table"><thead><tr><th scope="col">Room</th><th scope="col">Assigned quantity</th><th scope="col">Last assigned (PHT)</th></tr></thead><tbody>
                     @foreach($roomAssignments[$item->id] as $assignment)
-                        <tr><td>{{ $assignment->room_name }}</td><td>{{ number_format($assignment->quantity) }}</td></tr>
+                        <tr><td>{{ $assignment->room_name }}</td><td>{{ number_format($assignment->quantity) }}</td><td>{{ $assignment->last_assigned_at ? \Carbon\Carbon::parse($assignment->last_assigned_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y · g:i A') : 'Not recorded' }}</td></tr>
                     @endforeach
                 </tbody></table></div>
             @else

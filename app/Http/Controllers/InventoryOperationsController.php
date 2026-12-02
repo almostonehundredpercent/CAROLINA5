@@ -28,7 +28,15 @@ class InventoryOperationsController extends Controller
         $roomAssignments = DB::table('room_inventory')
             ->join('rooms', 'rooms.id', '=', 'room_inventory.room_id')
             ->whereIn('inventory_item_id', $items->pluck('id'))->where('quantity', '>', 0)
-            ->get(['inventory_item_id', 'rooms.name as room_name', 'quantity'])
+            ->select('room_inventory.inventory_item_id', 'rooms.name as room_name', 'room_inventory.quantity')
+            ->addSelect(['last_assigned_at' => DB::table('inventory_movements')
+                ->selectRaw('MAX(created_at)')
+                ->whereColumn('inventory_movements.inventory_item_id', 'room_inventory.inventory_item_id')
+                ->whereColumn('inventory_movements.room_id', 'room_inventory.room_id')
+                ->where(fn ($moves) => $moves->where('reason', 'like', 'Moved to room%')
+                    ->orWhere('reason', 'like', 'Opening room count (%')
+                    ->orWhere('reason', 'like', 'Checkup #%% replenishment'))])
+            ->get()
             ->sortBy('room_name', SORT_NATURAL | SORT_FLAG_CASE)->groupBy('inventory_item_id');
         $assigned = $roomAssignments->map(fn ($rooms) => $rooms->sum('quantity'));
 

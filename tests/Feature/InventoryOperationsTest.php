@@ -5,7 +5,8 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 test('stockroom shows room assignment details in every category', function () {
-    $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
+    $staff = User::factory()->create(['is_admin' => true]);
+    $this->actingAsStaff($staff);
     $room = Room::create(['name' => 'Assignment test room', 'slug' => 'assignment-test-room',
         'room_type' => 'Fan room', 'description' => 'Test', 'beds' => 1, 'guests' => 2,
         'price_per_night' => 350, 'is_active' => true]);
@@ -16,11 +17,20 @@ test('stockroom shows room assignment details in every category', function () {
         DB::table('room_inventory')->insert(['room_id' => $room->id, 'inventory_item_id' => $id, 'quantity' => 3]);
         $ids[] = $id;
     }
+    foreach ([
+        ['Moved to room', -2, '2026-12-01 01:30:00'],
+        ['Opening room count (2)', 0, '2026-12-01 02:30:00'],
+        ['Returned to stockroom', 1, '2026-12-01 03:30:00'],
+    ] as [$reason, $delta, $time]) {
+        DB::table('inventory_movements')->insert(['inventory_item_id' => $ids[0], 'room_id' => $room->id,
+            'user_id' => $staff->id, 'reason' => $reason, 'stock_delta' => $delta, 'created_at' => $time]);
+    }
     $response = $this->get(route('admin.inventory'))->assertOk();
     foreach ($ids as $id) {
         $response->assertSee('data-assignment-details="inventory-assigned-'.$id.'"', false);
     }
-    $response->assertSee('<td>Assignment test room</td><td>3</td>', false);
+    $response->assertSee('<td>Assignment test room</td><td>3</td><td>Dec 1, 2026 · 10:30 AM</td>', false)
+        ->assertSee('<td>Assignment test room</td><td>3</td><td>Not recorded</td>', false);
 });
 
 test('staff can inspect an unstocked room and see the saved condition history', function () {

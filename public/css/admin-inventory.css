@@ -456,6 +456,8 @@ html.dark-mode .ops-page button.inventory-restock-item:hover,html.dark-mode .ops
 .inventory-restock-dialog-head button{width:36px;height:36px;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--ink);font-family:inherit;font-size:1.5rem;line-height:1;cursor:pointer}
 .inventory-restock-dialog-head button:focus-visible{outline:2px solid #b86616;outline-offset:2px}
 .inventory-restock-dialog-body{padding:20px 22px 24px}
+.inventory-restock-dialog .inventory-assignment-table{min-width:0}
+.inventory-restock-dialog .inventory-assignment-table :is(th,td){white-space:normal;padding-inline:10px}
 .inventory-restock-breakdown,.inventory-restock-meta{display:grid;gap:0;margin:0}
 .inventory-restock-breakdown>div,.inventory-restock-meta>div{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
 .inventory-restock-breakdown dt,.inventory-restock-meta dt{color:var(--muted);font-size:.86rem}
