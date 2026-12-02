@@ -65,6 +65,10 @@ test('staff can inspect an unstocked room and see the saved condition history', 
     $this->assertDatabaseHas('room_inventory', ['room_id' => $room->id, 'inventory_item_id' => $towel, 'quantity' => 2]);
     $this->assertDatabaseHas('inventory_items', ['id' => $towel, 'stock' => 3]);
     $report = route('admin.rooms.checklist.missing-report', $room);
+    $this->get($page)->assertOk()->assertSee('<option value="Towel">Towel</option>', false)
+        ->assertDontSee('<option value="Hygiene kit">Hygiene kit</option>', false);
+    $this->from($page)->post($report, ['items' => [['name' => 'Hygiene kit', 'quantity' => 1]]])
+        ->assertSessionHasErrors('items.0.name');
     $this->from($page)->post($report, ['items' => [['name' => 'Unlisted item', 'quantity' => 1]]])
         ->assertSessionHasErrors('items.0.name');
     $this->from($page)->post($report, [
@@ -83,6 +87,9 @@ test('staff can inspect an unstocked room and see the saved condition history', 
     $this->get($log)->assertOk()->assertViewHas('resolvedMissingRecords', 1)->assertSee('Returned to room');
     $this->from($page)->post($report, ['items' => [['name' => '__other__', 'quantity' => 1]]])
         ->assertSessionHasErrors('items.0.other');
+    $hygieneKit = DB::table('inventory_items')->where('name', 'Hygiene kit')->value('id');
+    DB::table('room_inventory')->insert(['room_id' => $room->id, 'inventory_item_id' => $hygieneKit, 'quantity' => 1]);
+    $this->get($page)->assertOk()->assertSee('<option value="Hygiene kit">Hygiene kit</option>', false);
     $this->from($page)->post($report, ['items' => [
         ['name' => '__other__', 'other' => 'Remote cover', 'quantity' => 1],
         ['name' => 'Hygiene kit', 'quantity' => 1],
