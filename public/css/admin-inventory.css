@@ -367,6 +367,9 @@ html.dark-mode .ops-validation-alert{background:#40251f;border-color:#985849;col
 .ops-page .inventory-tabs button{background:transparent;color:inherit;border-color:var(--line);min-height:38px}
 .ops-page .inventory-tabs button[aria-pressed="true"]{background:#fff0df;border-color:#c58c50;color:#793c08}
 .inventory-item-list{display:grid;gap:9px}
+.inventory-item-list[data-stockroom-scroll]{max-height:var(--stockroom-list-height,none);overflow-y:auto;scrollbar-gutter:stable}
+.inventory-item-list[data-stockroom-scroll]:focus-visible{outline:2px solid var(--orange-dark);outline-offset:2px}
+.inventory-item-list[data-stockroom-scroll] :is(button,[tabindex]):focus-visible{outline-offset:-3px}
 .ops-page .inventory-item-row{display:grid;grid-template-columns:minmax(120px,1.5fr) .6fr .6fr auto 12px;gap:12px;text-align:left;align-items:center;background:transparent;color:inherit;border:1px solid var(--line);padding:14px 12px;min-width:0}
 .inventory-item-row[hidden]{display:none}
 .ops-page .inventory-item-row > .inventory-item-name{justify-content:flex-start;min-width:0;padding:0;background:transparent;color:inherit;border:0;text-align:start}

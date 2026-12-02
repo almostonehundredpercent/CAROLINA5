@@ -27,7 +27,8 @@ test('stockroom shows room assignment details in every category', function () {
     }
     $response = $this->get(route('admin.inventory'))->assertOk()
         ->assertSee('inventory-page-header', false)->assertSee('data-stockroom-search', false)
-        ->assertSee('data-stock-action="assign"', false)->assertSee('Fund balances');
+        ->assertSee('data-stock-action="assign"', false)->assertSee('Fund balances')
+        ->assertSee('data-stockroom-scroll="5"', false);
     foreach ($ids as $id) {
         $response->assertSee('data-assignment-details="inventory-assigned-'.$id.'"', false);
     }

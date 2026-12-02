@@ -16,7 +16,7 @@
 <label class="inventory-search-label">Find a stock item<input type="search" data-stockroom-search placeholder="Search items on this page"></label>
 <nav class="inventory-tabs" aria-label="Stock categories">@foreach(['all'=>'All','amenities'=>'Amenities','equipment'=>'Equipment','furniture'=>'Furniture','cleaning'=>'Cleaning'] as $value=>$label)<button type="button" data-inventory-tab="{{ $value }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">{{ $label }} ({{ $value === 'all' ? $items->total() : ($categoryCounts[$value] ?? 0) }})</button>@endforeach</nav>
 <p class="inventory-search-result" data-stockroom-result role="status" hidden></p>
-<div class="inventory-item-list">
+<div class="inventory-item-list" data-stockroom-scroll="5" role="region" aria-label="Stockroom items">
 @foreach($items as $item)
 <div class="inventory-item-row" data-category="{{ $item->category }}" data-stock-name="{{ $item->name }}">
 <button type="button" class="inventory-item-name" data-item="{{ $item->id }}" aria-pressed="false"><span><strong>{{ $item->name }}</strong><small>Unit: {{ $item->unit }} · Threshold: {{ $item->minimum }}</small>@if($reserved[$item->id] ?? 0)<small>{{ $reserved[$item->id] }} reserved · {{ max(0, $item->stock - $reserved[$item->id]) }} unreserved</small>@endif</span></button>
@@ -133,17 +133,36 @@ const form=document.querySelector('[data-movement-form]'), item=form.querySelect
 item.addEventListener('change',()=>{form.action=item.selectedOptions[0].dataset.url||'';});
 form.addEventListener('submit',event=>{if(!item.value)event.preventDefault();});
 const tabs=[...document.querySelectorAll('[data-inventory-tab]')], search=document.querySelector('[data-stockroom-search]');
+const stockList=document.querySelector('[data-stockroom-scroll]');
+const stockRows=[...stockList.querySelectorAll('[data-stock-name]')];
+const visibleLimit=Number(stockList.dataset.stockroomScroll);
+const sizeStockList=()=>{
+    const visible=stockRows.filter(row=>!row.hidden);
+    if(visible.length<=visibleLimit){
+        stockList.style.removeProperty('--stockroom-list-height');
+        stockList.removeAttribute('tabindex');
+        return;
+    }
+    const height=visible[visibleLimit-1].getBoundingClientRect().bottom-stockList.getBoundingClientRect().top+stockList.scrollTop;
+    stockList.style.setProperty('--stockroom-list-height',Math.ceil(height)+'px');
+    stockList.tabIndex=0;
+};
+const stockResize=new ResizeObserver(sizeStockList);
+stockRows.forEach(row=>stockResize.observe(row));
+sizeStockList();
 const filterStock=()=>{
     const category=tabs.find(tab=>tab.getAttribute('aria-pressed')==='true').dataset.inventoryTab;
     const query=search.value.trim().toLocaleLowerCase();
     let shown=0;
-    document.querySelectorAll('[data-stock-name]').forEach(row=>{
+    stockRows.forEach(row=>{
         row.hidden=(category!=='all'&&row.dataset.category!==category)||!row.dataset.stockName.toLocaleLowerCase().includes(query);
         if(!row.hidden) shown++;
     });
     const result=document.querySelector('[data-stockroom-result]');
     result.hidden=false;
     result.textContent=shown?shown+' items shown':'No matching items on this page.';
+    stockList.scrollTop=0;
+    sizeStockList();
 };
 tabs.forEach(tab=>tab.addEventListener('click',()=>{
     tabs.forEach(other=>other.setAttribute('aria-pressed',String(other===tab)));
