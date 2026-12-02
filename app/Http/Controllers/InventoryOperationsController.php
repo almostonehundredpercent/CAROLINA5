@@ -25,12 +25,16 @@ class InventoryOperationsController extends Controller
         if ($movementType !== 'all') $movementQuery->whereRaw("($classify) = ?", [$movementType]);
         $items = DB::table('inventory_items')->orderBy('category')->orderBy('name')->paginate(100);
         $categoryCounts = DB::table('inventory_items')->selectRaw('category, COUNT(*) AS item_count')->groupBy('category')->pluck('item_count', 'category');
-        $assigned = DB::table('room_inventory')->selectRaw('inventory_item_id, SUM(quantity) AS total')
-            ->whereIn('inventory_item_id', collect($items->items())->pluck('id'))->groupBy('inventory_item_id')->pluck('total', 'inventory_item_id');
+        $roomAssignments = DB::table('room_inventory')
+            ->join('rooms', 'rooms.id', '=', 'room_inventory.room_id')
+            ->whereIn('inventory_item_id', $items->pluck('id'))->where('quantity', '>', 0)
+            ->get(['inventory_item_id', 'rooms.name as room_name', 'quantity'])
+            ->sortBy('room_name', SORT_NATURAL | SORT_FLAG_CASE)->groupBy('inventory_item_id');
+        $assigned = $roomAssignments->map(fn ($rooms) => $rooms->sum('quantity'));
 
         $reserved = DB::table('booking_supplies')->whereNull('deducted')->groupBy('inventory_item_id')
             ->selectRaw('inventory_item_id, SUM(quantity) AS total')->pluck('total', 'inventory_item_id');
-        return view('admin.inventory-operations', ['section' => 'inventory', 'items' => $items, 'assigned' => $assigned, 'reserved' => $reserved, 'categoryCounts' => $categoryCounts,
+        return view('admin.inventory-operations', ['section' => 'inventory', 'items' => $items, 'assigned' => $assigned, 'roomAssignments' => $roomAssignments, 'reserved' => $reserved, 'categoryCounts' => $categoryCounts,
             'rooms' => Room::where('is_active', true)->orderBy('name')->get(),
             'movementType' => $movementType, 'movementGroups' => $movementGroups,
             'movements' => $movementQuery->join('inventory_items', 'inventory_items.id', '=', 'inventory_movements.inventory_item_id')

@@ -4,6 +4,25 @@ use App\Models\Room;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
+test('stockroom shows room assignment details in every category', function () {
+    $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
+    $room = Room::create(['name' => 'Assignment test room', 'slug' => 'assignment-test-room',
+        'room_type' => 'Fan room', 'description' => 'Test', 'beds' => 1, 'guests' => 2,
+        'price_per_night' => 350, 'is_active' => true]);
+    $ids = [];
+    foreach (['amenities', 'equipment', 'furniture', 'cleaning'] as $category) {
+        $id = DB::table('inventory_items')->insertGetId(['name' => 'Test '.$category, 'category' => $category,
+            'unit' => 'Piece', 'stock' => 5, 'minimum' => 0]);
+        DB::table('room_inventory')->insert(['room_id' => $room->id, 'inventory_item_id' => $id, 'quantity' => 3]);
+        $ids[] = $id;
+    }
+    $response = $this->get(route('admin.inventory'))->assertOk();
+    foreach ($ids as $id) {
+        $response->assertSee('data-assignment-details="inventory-assigned-'.$id.'"', false);
+    }
+    $response->assertSee('<td>Assignment test room</td><td>3</td>', false);
+});
+
 test('staff can inspect an unstocked room and see the saved condition history', function () {
     $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
     $room = Room::create(['name' => 'Condition test room', 'slug' => 'condition-test-room',

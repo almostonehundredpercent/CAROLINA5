@@ -12,13 +12,34 @@
 <nav class="inventory-tabs" aria-label="Stock categories">@foreach(['amenities'=>'Amenities','equipment'=>'Equipment','furniture'=>'Furniture','cleaning'=>'Cleaning'] as $value=>$label)<button type="button" data-inventory-tab="{{ $value }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">{{ $label }} ({{ $categoryCounts[$value] ?? 0 }})</button>@endforeach</nav>
 <div class="inventory-item-list">
 @foreach($items as $item)
-<button type="button" class="inventory-item-row" data-item="{{ $item->id }}" data-category="{{ $item->category }}" @if($item->category !== 'amenities') hidden @endif>
-<span class="inventory-item-name"><strong>{{ $item->name }}</strong><small>Unit: {{ $item->unit }} · Threshold: {{ $item->minimum }}</small>@if($reserved[$item->id] ?? 0)<small>{{ $reserved[$item->id] }} reserved · {{ max(0, $item->stock - $reserved[$item->id]) }} unreserved</small>@endif</span>
-<span><small>In Stock</small><strong>{{ $item->stock }}</strong></span><span><small>Assigned</small><strong>{{ $assigned[$item->id] ?? 0 }}</strong></span>
+<div class="inventory-item-row" data-category="{{ $item->category }}" @if($item->category !== 'amenities') hidden @endif>
+<button type="button" class="inventory-item-name" data-item="{{ $item->id }}" aria-pressed="false"><span><strong>{{ $item->name }}</strong><small>Unit: {{ $item->unit }} · Threshold: {{ $item->minimum }}</small>@if($reserved[$item->id] ?? 0)<small>{{ $reserved[$item->id] }} reserved · {{ max(0, $item->stock - $reserved[$item->id]) }} unreserved</small>@endif</span></button>
+<span><small>In Stock</small><strong>{{ $item->stock }}</strong></span>
+<button type="button" class="inventory-assigned-button" data-assignment-details="inventory-assigned-{{ $item->id }}" aria-haspopup="dialog" aria-controls="inventory-assigned-{{ $item->id }}" aria-label="View room assignments for {{ $item->name }} ({{ $assigned[$item->id] ?? 0 }} assigned)"><span><small>Assigned</small><strong>{{ $assigned[$item->id] ?? 0 }}</strong></span></button>
 <span class="inventory-stock-label {{ $item->stock <= $item->minimum ? 'is-low' : '' }}">{{ $item->stock <= $item->minimum ? 'Low Stock' : 'Available' }}</span><span aria-hidden="true">›</span>
-</button>
+</div>
 @endforeach
 </div>@include('admin.partials.inventory-pagination', ['pages'=>$items])
+@foreach($items as $item)
+    <dialog class="inventory-restock-dialog" id="inventory-assigned-{{ $item->id }}" aria-labelledby="inventory-assigned-title-{{ $item->id }}">
+        <div class="inventory-restock-dialog-head">
+            <div><small>Room assignments</small><h2 id="inventory-assigned-title-{{ $item->id }}">{{ $item->name }}</h2></div>
+            <form method="dialog"><button type="submit" aria-label="Close room assignments">×</button></form>
+        </div>
+        <div class="inventory-restock-dialog-body">
+            @if($assigned[$item->id] ?? 0)
+                <p>{{ number_format($assigned[$item->id]) }} assigned in total</p>
+                <div class="dashboard-detail-table-wrap"><table class="dashboard-detail-table"><thead><tr><th scope="col">Room</th><th scope="col">Assigned quantity</th></tr></thead><tbody>
+                    @foreach($roomAssignments[$item->id] as $assignment)
+                        <tr><td>{{ $assignment->room_name }}</td><td>{{ number_format($assignment->quantity) }}</td></tr>
+                    @endforeach
+                </tbody></table></div>
+            @else
+                <p>No units are assigned to rooms.</p>
+            @endif
+        </div>
+    </dialog>
+@endforeach
 </section>
 <section class="panel ops-panel"><h2>Manage Stock</h2>
 <form class="inventory-movement-form" method="POST" data-movement-form>@csrf
@@ -83,6 +104,9 @@
 @endforeach
 <script>
 (() => {
+document.querySelectorAll('[data-assignment-details]').forEach(button=>button.addEventListener('click',()=>{
+    document.getElementById(button.dataset.assignmentDetails)?.showModal();
+}));
 document.querySelectorAll('[data-restock-details]').forEach(button=>button.addEventListener('click',()=>{
     document.getElementById(button.dataset.restockDetails)?.showModal();
 }));
@@ -91,7 +115,10 @@ item.addEventListener('change',()=>{form.action=item.selectedOptions[0].dataset.
 form.addEventListener('submit',event=>{if(!item.value)event.preventDefault();});
 document.querySelectorAll('[data-inventory-tab]').forEach(tab=>tab.addEventListener('click',()=>{
 document.querySelectorAll('[data-inventory-tab]').forEach(other=>other.setAttribute('aria-pressed',String(other===tab)));
-document.querySelectorAll('[data-item]').forEach(row=>row.hidden=row.dataset.category!==tab.dataset.inventoryTab);
+document.querySelectorAll('.inventory-item-row').forEach(row=>row.hidden=row.dataset.category!==tab.dataset.inventoryTab);
+}));
+document.querySelectorAll('.inventory-item-row').forEach(row=>row.addEventListener('click',event=>{
+    if (!event.target.closest('button')) row.querySelector('[data-item]').click();
 }));
 document.querySelectorAll('[data-item]').forEach(row=>row.addEventListener('click',()=>{
 document.querySelectorAll('[data-item]').forEach(other=>other.setAttribute('aria-pressed',String(other===row)));
