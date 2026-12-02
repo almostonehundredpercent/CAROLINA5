@@ -349,7 +349,7 @@
 
         function refreshAdvice(openIfNew) {
             const room = form.querySelector('[name="room_id"]:checked');
-            currentAdvice = classifyAdvice(problem.value, room?.value || '');
+            currentAdvice = classifyAdvice(problem.value + ' ' + notes.value, room?.value || '');
             reviewButton.hidden = !currentAdvice;
             if (!currentAdvice) {
                 if (dialog.open) dialog.close();
@@ -399,6 +399,8 @@
 
         problem.addEventListener('input', () => refreshAdvice(false));
         problem.addEventListener('blur', () => refreshAdvice(true));
+        notes.addEventListener('input', () => refreshAdvice(false));
+        notes.addEventListener('blur', () => refreshAdvice(true));
         form.querySelectorAll('[name="room_id"]').forEach(input => input.addEventListener('change', () => refreshAdvice(true)));
         form.querySelectorAll('[name="kind"]').forEach(input => input.addEventListener('change', () => refreshAdvice(true)));
         refreshAdvice(false);
