@@ -1653,6 +1653,8 @@ class AdminController extends Controller
     public function reports(Request $request)
     {
         $this->refreshInventory();
+        $reportableBooking = static fn (Booking $booking): bool =>
+            ! $booking->hasExpiredHold() && ! $booking->isExpiredHoldRecord();
         $period = $request->string('period', 'daily')->value();
         $metric = $request->string('metric', 'payments')->value();
         if ($metric === 'earnings') {
@@ -1723,7 +1725,7 @@ class AdminController extends Controller
             $periodStart = $from;
             $periodEnd = $to;
             $chartAxisLabels = $labels;
-            $bookings = Booking::with(['user', 'room', 'payments'])->whereBetween('created_at', [$periodStart, $periodEnd])->get();
+            $bookings = Booking::with(['user', 'room', 'payments'])->whereBetween('created_at', [$periodStart, $periodEnd])->get()->filter($reportableBooking)->values();
             $grouped = $bookings->groupBy(fn (Booking $booking) => $customWeeklyBuckets
                 ? $customBucketKeyForDate($booking->created_at)
                 : $booking->created_at->toDateString());
@@ -1745,7 +1747,7 @@ class AdminController extends Controller
                 $periodStart = $dates->first();
                 $periodEnd = now()->endOfDay();
             }
-            $bookings = Booking::with(['user', 'room', 'payments'])->whereBetween('created_at', [$periodStart, $periodEnd])->get();
+            $bookings = Booking::with(['user', 'room', 'payments'])->whereBetween('created_at', [$periodStart, $periodEnd])->get()->filter($reportableBooking)->values();
             $grouped = $bookings->groupBy(fn (Booking $booking) => $period === 'today'
                 ? $booking->created_at->copy()->setTimezone('Asia/Manila')->format('Y-m-d H')
                 : $this->reportKey($booking->created_at, $period));
@@ -1769,7 +1771,7 @@ class AdminController extends Controller
         $titles = ['payments' => ['Payments collected', 'Net collected payments'], 'bookings' => ['Total bookings', 'Bookings'], 'guests' => ['Guest bookings', 'Bookings']];
         $guestGroups = $metric === 'guests' ? $bookings->groupBy(fn (Booking $booking) => $this->guestKey($booking)) : collect();
         $previousGuestKeys = $metric === 'guests'
-            ? Booking::with('user')->where('created_at', '<', $periodStart)->get()->map(fn (Booking $booking) => $this->guestKey($booking))->unique()->flip()
+            ? Booking::with(['user', 'payments'])->where('created_at', '<', $periodStart)->get()->filter($reportableBooking)->map(fn (Booking $booking) => $this->guestKey($booking))->unique()->flip()
             : collect();
         $durationForBooking = static function (Booking $booking): ?array {
             if ($booking->check_in_at && $booking->check_out_at) {
@@ -1897,19 +1899,20 @@ class AdminController extends Controller
         $previous = Booking::query()->where('created_at', '>=', $previousStart)->where('created_at', '<', $periodStart);
         if ($metric === 'bookings') {
             $currentCounts = $bookingReportMetrics;
+            $previousBookings = (clone $previous)->with('payments')->get()->filter($reportableBooking)->values();
             $previousCounts = [
-                'total' => (clone $previous)->count(),
-                'cancelled' => (clone $previous)->where('status', 'cancelled')->count(),
-                'roomsBooked' => (clone $previous)->where('status', '!=', 'cancelled')->pluck('room_id')->unique()->count(),
+                'total' => $previousBookings->count(),
+                'cancelled' => $previousBookings->where('status', 'cancelled')->count(),
+                'roomsBooked' => $previousBookings->where('status', '!=', 'cancelled')->pluck('room_id')->unique()->count(),
                 'completed' => Booking::query()->where('checked_out_at', '>=', $checkoutPeriodStart->copy()->subDays($days))
                     ->where('checked_out_at', '<', $checkoutPeriodStart)->count(),
             ];
         } elseif ($metric === 'guests') {
             $currentCounts = $guestReportMetrics;
-            $priorBookings = $previous->with('user')->get();
+            $priorBookings = $previous->with(['user', 'payments'])->get()->filter($reportableBooking)->values();
             $priorKeys = $priorBookings->map(fn (Booking $booking) => $this->guestKey($booking))->unique();
-            $earlierKeys = Booking::with('user')->where('created_at', '<', $previousStart)->get()
-                ->map(fn (Booking $booking) => $this->guestKey($booking))->unique()->flip();
+            $earlierKeys = Booking::with(['user', 'payments'])->where('created_at', '<', $previousStart)->get()
+                ->filter($reportableBooking)->map(fn (Booking $booking) => $this->guestKey($booking))->unique()->flip();
             $returning = $priorKeys->filter(fn (string $key) => $earlierKeys->has($key))->count();
             $priorHours = $priorBookings->map($durationForBooking)->filter()->pluck('hours');
             $previousCounts = [
