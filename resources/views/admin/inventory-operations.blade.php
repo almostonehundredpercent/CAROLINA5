@@ -186,7 +186,7 @@
                             <header><h2 id="missing-resolve-title-{{ $loop->index }}">Resolve Missing Item</h2><button type="button" class="missing-resolution-close" data-missing-dismiss aria-label="Close">×</button></header>
                             <label><span>Update Status <b>*</b></span><select name="status" required><option value="recovered">Returned / Recovered</option></select></label>
                             <label>Resolution Notes (optional)<textarea name="resolution_notes" maxlength="1000" rows="3"></textarea></label>
-                            <footer><button type="button" data-missing-dismiss>Cancel</button><button type="submit"><span aria-hidden="true">✓</span> Update Status</button></footer>
+                            <footer><button type="button" data-missing-dismiss>Cancel</button><button type="submit" class="missing-resolution-submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>Update Status</span></button></footer>
                         </form>
                     </dialog>
                 @else

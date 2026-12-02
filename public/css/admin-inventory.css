@@ -557,7 +557,10 @@ html.dark-mode .ops-page .ops-inspection-choice input[data-condition-key] { colo
 .missing-resolution-dialog form { display:grid; gap:10px; }
 .missing-resolution-dialog header,.missing-resolution-dialog footer { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .missing-resolution-dialog header h2 { margin:0; font-size:1rem; }
-.missing-resolution-dialog footer { justify-content:flex-end; }
+.missing-resolution-dialog footer { justify-content:flex-end; flex-wrap:wrap; padding-top:10px; border-top:1px solid var(--line); }
+.ops-page .missing-resolution-dialog footer button { min-height:40px; padding:8px 14px; }
+.ops-page .missing-resolution-submit { display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+.missing-resolution-submit svg { width:16px; height:16px; flex:none; }
 .missing-resolution-dialog label { display:grid; gap:4px; }
 .missing-resolution-dialog label b { color:#bd3326; }
 .missing-resolution-dialog :is(select,textarea) { box-sizing:border-box; width:100%; padding:7px; border:1px solid var(--line); border-radius:6px; background:var(--admin-card); color:var(--ink); }
