@@ -501,6 +501,13 @@ html.dark-mode .missing-log-filters :is(select,input[type="date"]) { color-schem
 .missing-log-filters :is(select,input[type="date"]):hover { border-color:var(--orange); }
 .missing-log-filters input[type="date"]::-webkit-calendar-picker-indicator { cursor:pointer; }
 .missing-filter-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.missing-filter-picker { position:relative; min-width:0; }
+.ops-page .missing-filter-picker button { width:100%; text-align:start; color:var(--ink); background:var(--admin-card); border:1px solid var(--line); font-weight:500; }
+.ops-page .missing-filter-picker > button { display:flex; justify-content:space-between; align-items:center; gap:8px; min-height:44px; }
+.missing-filter-picker > button::after { content:"⌄"; color:var(--orange-dark); }
+.missing-filter-menu { position:absolute; inset-inline:0; top:calc(100% + 4px); z-index:10; max-height:min(235px,40vh); overflow:auto; overscroll-behavior:contain; padding:5px; background:var(--admin-card); border:1px solid var(--line); border-radius:9px; box-shadow:0 8px 24px #0002; }
+.ops-page .missing-filter-menu button { border:0; min-height:34px; padding:6px 9px; }
+.ops-page .missing-filter-menu button:is(:hover,:focus-visible,[aria-selected="true"]) { background:color-mix(in srgb,var(--orange) 16%,var(--admin-card)); }
 .ops-page .missing-filter-actions :is(button,a.ops-link) { min-height:44px; box-sizing:border-box; }
 .ops-page .missing-filter-actions a.ops-link { background:var(--admin-card); color:var(--ink); border:1px solid var(--line); }
 .ops-page[data-section="missing-items"] > .ops-panel { padding:16px 18px; }

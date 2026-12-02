@@ -8,6 +8,9 @@
     <title>{{ $title }} - Carolina Admin</title>
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/admin-inventory.css') }}?v={{ filemtime(public_path('css/admin-inventory.css')) }}">
+    @if($section === 'missing-items')
+        <script src="{{ asset('js/missing-log-filters.js') }}?v={{ filemtime(public_path('js/missing-log-filters.js')) }}" defer></script>
+    @endif
     @if($section === 'equipment')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

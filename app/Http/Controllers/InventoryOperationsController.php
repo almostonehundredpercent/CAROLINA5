@@ -530,7 +530,7 @@ class InventoryOperationsController extends Controller
                 ->when($filters['to'] ?? null, fn ($q, $date) => $q->where('records.inspected_at', '<', Carbon::parse($date, 'Asia/Manila')->startOfDay()->addDay()->utc()));
             return view('admin.inventory-operations', [
                 'section' => 'missing-items', 'filters' => $filters, 'totalMissingRecords' => $totalMissingRecords,
-                'filterRooms' => Room::orderBy('name')->get(['id', 'name']),
+                'filterRooms' => Room::get(['id', 'name'])->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE),
                 'filterItems' => DB::table('inventory_items')->orderBy('name')->get(['id', 'name']),
                 'checkoutSupplies' => $supplies,
                 'resolvedMissingRecords' => $resolvedMissingRecords,
