@@ -28,7 +28,7 @@ class InventoryOperationsController extends Controller
         $roomAssignments = DB::table('room_inventory')
             ->join('rooms', 'rooms.id', '=', 'room_inventory.room_id')
             ->whereIn('inventory_item_id', $items->pluck('id'))->where('quantity', '>', 0)
-            ->select('room_inventory.inventory_item_id', 'rooms.name as room_name', 'room_inventory.quantity')
+            ->select('room_inventory.inventory_item_id', 'room_inventory.room_id', 'rooms.name as room_name', 'room_inventory.quantity')
             ->addSelect(['last_assigned_at' => DB::table('inventory_movements')
                 ->selectRaw('MAX(created_at)')
                 ->whereColumn('inventory_movements.inventory_item_id', 'room_inventory.inventory_item_id')
@@ -36,9 +36,32 @@ class InventoryOperationsController extends Controller
                 ->where(fn ($moves) => $moves->where('reason', 'like', 'Moved to room%')
                     ->orWhere('reason', 'like', 'Opening room count (%')
                     ->orWhere('reason', 'like', 'Checkup #%% replenishment'))])
-            ->get()
-            ->sortBy('room_name', SORT_NATURAL | SORT_FLAG_CASE)->groupBy('inventory_item_id');
-        $assigned = $roomAssignments->map(fn ($rooms) => $rooms->sum('quantity'));
+            ->get()->sortBy('room_name', SORT_NATURAL | SORT_FLAG_CASE);
+        $itemNames = $items->pluck('name', 'id');
+        $shortages = $roomAssignments->isEmpty() ? collect() : $this->missingRecords()
+            ->leftJoin('missing_item_resolutions as resolutions', function ($join) {
+                $join->on('resolutions.source', '=', 'records.source')->on('resolutions.room_id', '=', 'records.room_id')
+                    ->on('resolutions.record_id', '=', 'records.record_id')->on('resolutions.inspected_at', '=', 'records.inspected_at');
+            })
+            ->whereIn('records.room_id', $roomAssignments->pluck('room_id')->unique()->values())
+            ->orderByDesc('records.inspected_at')->orderByDesc('records.record_id')
+            ->get(['records.*', 'resolutions.outcome', 'resolutions.resolved_at'])->groupBy('room_id');
+        $roomAssignments = $roomAssignments->map(function ($assignment) use ($shortages, $itemNames) {
+            $name = $this->assignmentItemKey($itemNames[$assignment->inventory_item_id]);
+            $matching = $shortages->get($assignment->room_id, collect())->filter(fn ($record) => $record->item_id !== null
+                ? (int) $record->item_id === (int) $assignment->inventory_item_id
+                : $this->assignmentItemKey($record->item_name, $record->checkup_id !== null) === $name);
+            // Each report describes a shortage, not a new stock movement. Use the latest
+            // observation so an inspection and a missing report cannot deduct the same units twice.
+            $latest = $matching->first();
+            $missing = $latest && (!$latest->resolved_at || $latest->outcome === 'lost')
+                ? min((int) $assignment->quantity, (int) $latest->missing_quantity) : 0;
+            $assignment->missing_quantity = $missing;
+            $assignment->available_quantity = (int) $assignment->quantity - $missing;
+
+            return $assignment;
+        })->groupBy('inventory_item_id');
+        $assigned = $roomAssignments->map(fn ($rooms) => $rooms->sum('available_quantity'));
 
         $reserved = DB::table('booking_supplies')->whereNull('deducted')->groupBy('inventory_item_id')
             ->selectRaw('inventory_item_id, SUM(quantity) AS total')->pluck('total', 'inventory_item_id');
@@ -49,6 +72,18 @@ class InventoryOperationsController extends Controller
                 ->leftJoin('rooms', 'rooms.id', '=', 'inventory_movements.room_id')->orderByDesc('inventory_movements.id')
                 ->leftJoin('users', 'users.id', '=', 'inventory_movements.user_id')
                 ->limit(15)->get(['inventory_movements.*', 'inventory_items.name', 'rooms.name AS room_name', 'users.name AS handler'])]);
+    }
+
+    private function assignmentItemKey(string $name, bool $checkout = false): string
+    {
+        $key = strtolower(trim($name));
+
+        return match ($key) {
+            'towels' => 'towel',
+            'hygiene kits', 'hygiene' => $key === 'hygiene' && !$checkout ? $key : 'hygiene kit',
+            'bottled water', 'water' => $key === 'water' && !$checkout ? $key : 'bottled mineral water',
+            default => $key,
+        };
     }
 
     public function funds(FundBalanceService $funds)
