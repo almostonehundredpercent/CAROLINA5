@@ -194,6 +194,154 @@
             : start.value && duration.value && duration.validity.valid && Number.isFinite(end)
             ? 'Block ends ' + date.format(end) + '.' : '';
     }
+    function setupCarolRepairReview() {
+        const dialog = form.parentElement?.querySelector('[data-carol-repair-dialog]');
+        const problem = form.elements.problem;
+        const notes = form.elements.notes;
+        const reviewButton = form.querySelector('[data-carol-review-open]');
+        const noteStatus = form.querySelector('[data-carol-note-status]');
+        if (!dialog || !problem || !notes || !reviewButton || !noteStatus) return;
+
+        const recommendation = dialog.querySelector('[data-carol-review-message]');
+        const reasonOutput = dialog.querySelector('[data-carol-review-reason]');
+        const noteError = dialog.querySelector('[data-carol-note-error]');
+        let history = [];
+        try {
+            history = JSON.parse(form.dataset.carolRecentRepairs || '[]');
+            if (!Array.isArray(history)) history = [];
+        } catch {
+            history = [];
+        }
+
+        let currentAdvice = null;
+        let dismissedSignature = '';
+        let returnFocusTarget = null;
+
+        const normalize = value => String(value || '').toLowerCase()
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+        const devicePattern = /\b(?:aircon|air con|air conditioner|a c|ac|compressor|refrigerant|freon|evaporator|condenser|pcb|inverter)\b/;
+        const faultPatterns = [
+            ['compressor', /\bcompressor\b/],
+            ['control board', /\b(?:pcb|control board|circuit board|inverter board)\b/],
+            ['coil', /\b(?:coil|evaporator|condenser)\b/],
+            ['refrigerant', /\b(?:refrigerant|freon|gas)\b/],
+            ['cooling', /\b(?:not cooling|not cold|weak cooling|warm air|no cooling)\b/],
+            ['power', /\b(?:power|capacitor|motor|fan|breaker|fuse|wiring)\b/],
+            ['general fault', /\b(?:not working|broken|failure|failed|fault|malfunction)\b/],
+            ['leak', /\b(?:leak|leaking|drip|dripping|water)\b/],
+            ['noise', /\b(?:noise|noisy|rattle|vibration)\b/],
+        ];
+
+        function classifyAdvice(text, roomId) {
+            const issue = normalize(text);
+            if (!issue || form.elements.kind.value !== 'repair' || !devicePattern.test(issue)) return null;
+
+            const componentTypes = [];
+            if (/\bcompressor\b/.test(issue)) componentTypes.push('compressor');
+            if (/\b(?:pcb|control board|circuit board|inverter board)\b/.test(issue)) componentTypes.push('control board');
+            if (/\b(?:evaporator coil|condenser coil|coil)\b/.test(issue) && /\b(?:leak|leaking|corrosion|corroded|rust|rusted)\b/.test(issue)) componentTypes.push('damaged coil');
+            if (/\b(?:severe|heavy|advanced)\s+(?:rust|corrosion)\b|\b(?:severely|heavily)\s+(?:rusted|corroded)\b/.test(issue)) componentTypes.push('severe corrosion');
+
+            const majorComponentCount = ['compressor', 'control board', 'damaged coil'].filter(type => componentTypes.includes(type)).length;
+            const repeatedLeak = /\b(?:repeated|repeat|recurring|recurs|again|keeps|returning)\b/.test(issue)
+                && /\b(?:refrigerant|freon|gas|coil|leak|leaking)\b/.test(issue);
+            if (repeatedLeak) componentTypes.push('repeated leak');
+            const multipleMajorParts = majorComponentCount >= 2;
+            if (multipleMajorParts) componentTypes.push('multiple major parts');
+
+            const currentFaults = faultPatterns.filter(([, pattern]) => pattern.test(issue)).map(([key]) => key);
+            const previous = history.find(record => String(record.room_id) === String(roomId)
+                && devicePattern.test(normalize(record.problem))
+                && faultPatterns.some(([key, pattern]) => currentFaults.includes(key) && pattern.test(normalize(record.problem))));
+            if (!componentTypes.length && !previous) return null;
+
+            const room = form.querySelector('[name="room_id"]:checked');
+            const roomName = room?.closest('.ops-room-choice')?.querySelector('.ops-room-bottom > span')?.textContent.trim() || 'this room';
+            const reasons = [];
+            if (componentTypes.includes('compressor')) reasons.push('Compressor work is a major-cost repair.');
+            if (componentTypes.includes('control board')) reasons.push('A PCB or inverter-board repair can be costly, especially on an older unit.');
+            if (componentTypes.includes('damaged coil')) reasons.push('A leaking or corroded coil can make a repair expensive and short-lived.');
+            if (componentTypes.includes('severe corrosion')) reasons.push('Severe corrosion can make a repair temporary even when a patch is possible.');
+            if (repeatedLeak) reasons.push('The description says this refrigerant or coil leak has returned.');
+            if (multipleMajorParts) reasons.push('More than one major component is listed, so repair costs can add up quickly.');
+            if (previous) reasons.push('A similar completed AC repair was recorded for ' + roomName + ' within the last 30 days.');
+
+            const message = previous
+                ? 'This issue may be repairable, but a similar completed repair happened within 30 days. Compare the repair quote with a replacement quote before approving.'
+                : repeatedLeak
+                    ? 'This issue may be repairable, but repeated refrigerant or coil leaks can become costly. Compare the repair quote with a replacement quote before approving.'
+                    : 'This issue may be repairable. Consider getting a replacement quote and comparing the total cost before approving the repair.';
+            const reason = reasons.join(' ');
+            const signature = [previous ? roomId : '', componentTypes.slice().sort().join(','), previous ? 'repeat' : ''].join(':');
+            return { signature, message, reason };
+        }
+
+        function openReview() {
+            if (!currentAdvice || dialog.open) return;
+            noteError.hidden = true;
+            returnFocusTarget = document.activeElement instanceof HTMLElement && form.contains(document.activeElement)
+                ? document.activeElement : problem;
+            dialog.showModal();
+        }
+
+        function refreshAdvice(openIfNew) {
+            const room = form.querySelector('[name="room_id"]:checked');
+            currentAdvice = classifyAdvice(problem.value, room?.value || '');
+            reviewButton.hidden = !currentAdvice;
+            if (!currentAdvice) {
+                if (dialog.open) dialog.close();
+                return;
+            }
+            recommendation.textContent = currentAdvice.message;
+            reasonOutput.textContent = currentAdvice.reason;
+            if (openIfNew && !dialog.open && currentAdvice.signature !== dismissedSignature) openReview();
+        }
+
+        reviewButton.addEventListener('click', openReview);
+        dialog.querySelector('[data-carol-review-close]')?.addEventListener('click', () => dialog.close());
+        dialog.querySelector('[data-carol-continue]')?.addEventListener('click', () => dialog.close());
+        dialog.addEventListener('cancel', () => { dismissedSignature = currentAdvice?.signature || dismissedSignature; });
+        dialog.addEventListener('close', () => {
+            dismissedSignature = currentAdvice?.signature || dismissedSignature;
+            if (returnFocusTarget?.isConnected) returnFocusTarget.focus();
+            returnFocusTarget = null;
+        });
+
+        dialog.querySelector('[data-carol-add-note]')?.addEventListener('click', () => {
+            if (!currentAdvice) return;
+            const note = 'CAROL · Repair Review: ' + currentAdvice.message + ' Reason: ' + currentAdvice.reason;
+            const existing = notes.value.trim();
+            if (existing.includes(note)) {
+                noteStatus.textContent = 'CAROL’s suggestion is already in Repair notes.';
+                noteStatus.hidden = false;
+                returnFocusTarget = notes;
+                dialog.close();
+                return;
+            }
+            const separator = existing ? ' · ' : '';
+            const maxLength = notes.maxLength > 0 ? notes.maxLength : 500;
+            if (existing.length + separator.length + note.length > maxLength) {
+                const extra = existing.length + separator.length + note.length - maxLength;
+                noteError.textContent = 'Shorten Repair notes by at least ' + extra + ' characters to add CAROL’s full suggestion.';
+                noteError.hidden = false;
+                return;
+            }
+            notes.value = existing + separator + note;
+            notes.dispatchEvent(new Event('input', { bubbles: true }));
+            noteStatus.textContent = 'CAROL’s advisory was added to Repair notes. It will be saved when you schedule the repair.';
+            noteStatus.hidden = false;
+            returnFocusTarget = notes;
+            dialog.close();
+        });
+
+        problem.addEventListener('input', () => refreshAdvice(false));
+        problem.addEventListener('blur', () => refreshAdvice(true));
+        form.querySelectorAll('[name="room_id"]').forEach(input => input.addEventListener('change', () => refreshAdvice(true)));
+        form.querySelectorAll('[name="kind"]').forEach(input => input.addEventListener('change', () => refreshAdvice(true)));
+        refreshAdvice(false);
+    }
+
     form.addEventListener('input', render);
     form.addEventListener('change', render);
     form.addEventListener('submit', event => {
@@ -203,4 +351,5 @@
         (calendarDate.value && !start.value && unit.value === 'hours' ? timeTrigger : calendarTrigger).focus();
     });
     render();
+    setupCarolRepairReview();
 })();

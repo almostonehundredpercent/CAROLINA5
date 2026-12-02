@@ -370,7 +370,7 @@
         </section>
         </div>
         <section class="panel ops-panel ops-new-work" id="new-work-order"><h2>New work order</h2>
-            <form class="ops-form" method="POST" action="{{ route('admin.room-operations.store') }}">@csrf
+            <form class="ops-form" method="POST" action="{{ route('admin.room-operations.store') }}" data-carol-recent-repairs="{{ $carolRecentRepairs->toJson() }}">@csrf
                 <fieldset class="ops-room-picker"><legend>Work type</legend>
                     <div class="ops-work-types ops-job-type-tabs">
                         @foreach(['cleaning' => 'Cleaning', 'maintenance' => 'Maintenance', 'repair' => 'Repair'] as $value => $label)
@@ -405,13 +405,14 @@
                 <p class="ops-work-notes" data-kind-help></p>
                 <div class="ops-work-notes" data-repair-fields hidden>
                     <label>Problem or damaged facility<textarea name="problem" maxlength="500" rows="3" disabled>{{ old('problem', request('notes')) }}</textarea></label>
+                    <button type="button" class="ops-carol-review-trigger" data-carol-review-open hidden>Review CAROL suggestion</button>
                     <fieldset class="ops-repair-priority"><legend>Repair priority <span class="ops-priority-required">(required)</span></legend><div class="ops-priority-options">
                         @foreach(['low' => 'Low', 'normal' => 'Normal', 'high' => 'High', 'urgent' => 'Urgent'] as $value => $label)
                             <label class="ops-priority-choice" data-priority="{{ $value }}"><input type="radio" name="priority" value="{{ $value }}" @checked(old('priority') === $value) disabled><span><svg class="ops-priority-check" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>{{ $label }}</span></label>
                         @endforeach
                     </div></fieldset>
                 </div>
-                <label class="ops-work-notes" data-kind-notes><span data-kind-notes-label>Work notes</span><input name="notes" maxlength="500" value="{{ old('notes', request('notes')) }}"></label>
+                <label class="ops-work-notes" data-kind-notes><span data-kind-notes-label>Work notes</span><input name="notes" maxlength="500" value="{{ old('notes', request('notes')) }}"><small class="ops-carol-note-status" data-carol-note-status aria-live="polite" hidden></small></label>
                 <fieldset class="ops-room-picker">
                     <legend>Work duration</legend>
                     <div class="ops-form" data-block-schedule>
@@ -448,6 +449,20 @@
                     <output data-block-end aria-live="polite"></output>
                 </fieldset>
             </form>
+            <dialog class="ops-carol-repair-dialog" data-carol-repair-dialog aria-labelledby="carol-repair-review-title">
+                <header class="ops-carol-review-head">
+                    <div><p class="ops-carol-review-kicker">CAROL · Repair Review</p><h2 id="carol-repair-review-title" data-carol-review-heading>Fixable, but consider a replacement</h2></div>
+                    <button type="button" class="ops-carol-review-close" data-carol-review-close aria-label="Close CAROL repair review">×</button>
+                </header>
+                <p class="ops-carol-review-message" data-carol-review-message></p>
+                <div class="ops-carol-review-reason"><strong>Why CAROL suggests this</strong><p data-carol-review-reason></p></div>
+                <p class="ops-carol-review-guidance">Check the unit’s age, condition, warranty, and technician quote before deciding. CAROL’s suggestion does not schedule a purchase.</p>
+                <p class="ops-carol-review-error" data-carol-note-error role="status" aria-live="polite" hidden></p>
+                <footer class="ops-carol-review-actions">
+                    <button type="button" data-carol-add-note>Add note to work order</button>
+                    <button type="button" class="primary" data-carol-continue>Continue with repair</button>
+                </footer>
+            </dialog>
         </section>
         <section class="panel ops-panel" id="checkout-supply-returns"><h2>Checkout supply returns</h2><p>Only return unopened supplies that have been brought back to the stockroom.</p>
             <div class="ops-list">

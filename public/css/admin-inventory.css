@@ -678,3 +678,33 @@ html.dark-mode .ops-page .ops-repair-closeout-dialog :is(input,select,textarea){
 .funds-history-table tbody tr:last-child td{border-bottom:0}.funds-history-table td small{display:block;margin-top:4px;color:var(--muted);font-size:10px;line-height:1.4}
 .funds-history-table .fund-history-amount{white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums}.funds-history-included{color:#93601e!important}
 @media(max-width:700px){.funds-overview{grid-template-columns:1fr}.fund-account-heading{align-items:center}.fund-opening-form{grid-template-columns:1fr}.fund-opening-form button{grid-column:auto}.inventory-funds-link{align-items:flex-start;flex-direction:column}.ops-page .ops-closeout-grid{grid-template-columns:1fr}}
+
+/* CAROL's repair review is a non-blocking modal on the work-order form. */
+.ops-page .ops-carol-review-trigger { justify-self:start; min-height:40px; padding:7px 12px; background:var(--admin-card); color:var(--orange-dark); border:1px solid var(--line); }
+.ops-page .ops-carol-review-trigger[hidden] { display:none; }
+.ops-page .ops-carol-review-trigger:hover { background:color-mix(in srgb,var(--orange) 10%,var(--admin-card)); }
+.ops-page .ops-carol-note-status { display:block; color:var(--muted); font-size:.82rem; font-weight:500; }
+.ops-page .ops-carol-repair-dialog { box-sizing:border-box; width:min(520px,calc(100% - 28px)); max-height:min(86vh,720px); overflow:auto; padding:20px 22px; border:1px solid var(--line); border-top:3px solid var(--orange); border-radius:14px; background:var(--admin-card); color:var(--ink); box-shadow:0 24px 80px #0005; }
+.ops-page .ops-carol-repair-dialog::backdrop { background:#1d1915a6; backdrop-filter:blur(3px); }
+.ops-carol-review-head { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; }
+.ops-carol-review-head h2 { margin:2px 0 0; font-size:1.2rem; line-height:1.3; }
+.ops-carol-review-kicker { margin:0; color:var(--orange-dark); font-size:.7rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+.ops-page .ops-carol-review-close { flex:none; width:36px; min-height:36px; padding:0; border:1px solid var(--line); background:transparent; color:var(--ink); font-size:1.35rem; }
+.ops-carol-review-message { margin:12px 0 0; line-height:1.55; }
+.ops-carol-review-reason { margin-top:13px; padding:11px 12px; border-left:3px solid var(--orange); border-radius:0 8px 8px 0; background:color-mix(in srgb,var(--orange) 10%,var(--admin-card)); }
+.ops-carol-review-reason strong { display:block; margin-bottom:4px; font-size:.82rem; }
+.ops-carol-review-reason p,.ops-carol-review-guidance { margin:0; color:var(--muted); font-size:.82rem; line-height:1.5; }
+.ops-carol-review-guidance { margin-top:11px; }
+.ops-carol-review-error { margin:10px 0 0; color:#a53325; font-size:.84rem; font-weight:650; }
+html.dark-mode .ops-page .ops-carol-review-error { color:#ffc2b6; }
+.ops-carol-review-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin-top:16px; }
+.ops-page .ops-carol-review-actions button { min-height:42px; padding:8px 13px; }
+.ops-page .ops-carol-review-actions [data-carol-add-note] { border:1px solid var(--line); background:var(--admin-card); color:var(--ink); }
+.ops-page .ops-carol-review-actions [data-carol-add-note]:hover { background:color-mix(in srgb,var(--orange) 10%,var(--admin-card)); }
+.ops-page .ops-carol-review-actions .primary { background:#b65c00; color:#fff8ee; }
+html.dark-mode .ops-page .ops-carol-review-actions .primary { background:#e9a14b; color:#21160d; }
+@media(max-width:480px) {
+    .ops-page .ops-carol-repair-dialog { width:calc(100% - 20px); padding:16px; }
+    .ops-carol-review-actions { align-items:stretch; }
+    .ops-page .ops-carol-review-actions button { flex:1 1 100%; }
+}
