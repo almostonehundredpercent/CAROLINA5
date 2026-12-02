@@ -258,7 +258,6 @@
             const componentTypes = [];
             let multipleMajorParts = false;
             let repeatedLeak = false;
-            let screenSymptomOnly = false;
 
             if (deviceType === 'AC') {
                 if (/\bcompressor\b/.test(issue)) componentTypes.push('compressor');
@@ -277,16 +276,12 @@
                     /\b(?:screen|display|panel)\b/.test(issue)
                     && /\b(?:crack|cracked|shattered|broken|damaged|failure|failed|burn in|burned in|burnt in|replacement|dead pixels?)\b/.test(issue)
                 ) || /\b(?:burn in|burned in|burnt in|image retention)\b/.test(issue);
-                screenSymptomOnly = !panelDamage
-                    && /\b(?:black screen|blank screen|no picture|no display|vertical lines|horizontal lines|flickering)\b/.test(issue)
-                    && /\b(?:sound|audio)\b/.test(issue);
                 const backlight = /\b(?:backlight|led strips?|backlight strips?)\b/.test(issue);
                 const majorBoard = /\b(?:main board|power board|power supply board|t con board|tcon board|t con|tcon|motherboard|logic board)\b/.test(issue);
                 const liquidDamage = /\b(?:liquid|water|moisture|corrosion|corroded)\b/.test(issue)
                     && /\b(?:damage|damaged|spill|spilled|inside|ingress|corrosion|corroded)\b/.test(issue);
 
                 if (panelDamage) componentTypes.push('screen/panel damage');
-                else if (screenSymptomOnly) componentTypes.push('screen/backlight symptom');
                 if (backlight) componentTypes.push('backlight');
                 if (majorBoard) componentTypes.push('major board');
                 if (liquidDamage) componentTypes.push('liquid damage');
@@ -317,7 +312,6 @@
                 if (multipleMajorParts) reasons.push('More than one major component is listed, so repair costs can add up quickly.');
             } else {
                 if (componentTypes.includes('screen/panel damage')) reasons.push('Screen or panel replacement can be a major expense; confirm the display itself is faulty and compare the quote with a replacement TV.');
-                if (screenSymptomOnly) reasons.push('A blank or lined picture can come from a cable or signal issue as well as the TV; confirm the fault with a picture test before approving parts.');
                 if (componentTypes.includes('backlight')) reasons.push('Backlight repair may be possible, but parts and labor can be poor value on an older TV.');
                 if (componentTypes.includes('major board')) reasons.push('Main, power, or T-Con board work can add up; compare the technician quote with replacement value.');
                 if (componentTypes.includes('liquid damage')) reasons.push('Moisture or corrosion can affect multiple components and cause repeat faults; get a technician diagnosis before approving repair.');
