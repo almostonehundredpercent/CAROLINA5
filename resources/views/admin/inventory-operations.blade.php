@@ -155,8 +155,10 @@
             <label>Item<select name="item_id"><option value="">All items</option>@foreach($filterItems as $filterItem)<option value="{{ $filterItem->id }}" @selected((string) ($filters['item_id'] ?? '') === (string) $filterItem->id)>{{ $filterItem->name }}</option>@endforeach<optgroup label="Checkout items">@foreach($checkoutSupplies as $key => $label)<option value="checkout:{{ $key }}" @selected(($filters['item_id'] ?? '') === 'checkout:'.$key)>{{ $label }}</option>@endforeach</optgroup></select></label>
             <label>From<input type="date" name="from" value="{{ $filters['from'] ?? '' }}"></label>
             <label>To<input type="date" name="to" value="{{ $filters['to'] ?? '' }}"></label>
-            <button type="submit">Apply filters</button>
-            <a class="ops-link" href="{{ route('admin.room-operations', ['view' => 'missing-items']) }}">Reset</a>
+            <div class="missing-filter-actions">
+                <button type="submit">Apply filters</button>
+                <a class="ops-link" href="{{ route('admin.room-operations', ['view' => 'missing-items']) }}">Reset</a>
+            </div>
         </form>
         <section class="panel ops-panel">
             <div class="panel-heading"><h2>Missing Item Records</h2><small>{{ $missingItems->total() }} records</small></div>

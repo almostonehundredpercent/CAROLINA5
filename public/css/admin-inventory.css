@@ -493,6 +493,16 @@ html.dark-mode .ops-page .missing-log-summary > .missing-log-resolved { --summar
 .ops-page[data-section="missing-items"] { align-content:start; gap:14px; }
 .ops-page[data-section="missing-items"] > :is(.admin-topbar, .missing-log-summary, .missing-log-filters, .ops-panel) { margin:0; }
 .ops-page[data-section="missing-items"] > .missing-log-filters { padding:14px 18px; }
+.ops-page .missing-log-filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr)); align-items:end; gap:12px; }
+.ops-page .missing-log-filters label { display:grid; gap:6px; min-width:0; }
+.ops-page .missing-log-filters :is(select,input[type="date"]) { box-sizing:border-box; width:100%; min-width:0; min-height:44px; background-color:var(--admin-card); border:1px solid var(--line); border-radius:8px; color:var(--ink); font-size:14px; font-weight:500; padding-inline:12px; }
+.ops-page .missing-log-filters select { appearance:none; padding-inline-end:34px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23b66925' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 10px center; background-size:16px; text-overflow:ellipsis; }
+html.dark-mode .missing-log-filters :is(select,input[type="date"]) { color-scheme:dark; }
+.missing-log-filters :is(select,input[type="date"]):hover { border-color:var(--orange); }
+.missing-log-filters input[type="date"]::-webkit-calendar-picker-indicator { cursor:pointer; }
+.missing-filter-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.ops-page .missing-filter-actions :is(button,a.ops-link) { min-height:44px; box-sizing:border-box; }
+.ops-page .missing-filter-actions a.ops-link { background:var(--admin-card); color:var(--ink); border:1px solid var(--line); }
 .ops-page[data-section="missing-items"] > .ops-panel { padding:16px 18px; }
 .ops-page[data-section="missing-items"] .panel-heading { margin-bottom:8px; }
 .ops-page[data-section="missing-items"] .panel-heading h2 { margin:0; }
