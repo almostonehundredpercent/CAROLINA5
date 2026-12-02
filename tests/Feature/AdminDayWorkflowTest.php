@@ -280,6 +280,23 @@ test('dashboard shift alerts and live inventory count the same current operation
     }
 });
 
+test('admin calendar includes timed checkout days and counts overlapping stays only once', function () {
+    $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
+    $guest = User::factory()->create();
+    $stay = adminDayBooking(adminDayRoom('calendar-overnight'), $guest, [
+        'status' => 'confirmed', 'check_in' => '2026-11-30', 'check_out' => '2026-12-02',
+        'check_in_at' => '2026-11-30 20:00:00', 'check_out_at' => '2026-12-02 06:00:00',
+    ]);
+    adminDayBooking(adminDayRoom('calendar-midnight'), $guest, [
+        'status' => 'confirmed', 'check_in' => '2026-12-01', 'check_out' => '2026-12-02',
+        'check_in_at' => '2026-12-01 20:00:00', 'check_out_at' => '2026-12-02 00:00:00',
+    ]);
+    $this->get(route('admin.calendar', ['date' => '2026-12-02', 'view' => 'day']))->assertOk()
+        ->assertViewHas('selectedBookings', fn ($bookings) => $bookings->pluck('id')->all() === [$stay->id]);
+    $this->get(route('admin.calendar', ['date' => '2026-12-02', 'view' => 'month']))->assertOk()
+        ->assertViewHas('bookingSummary', ['confirmed' => 2, 'pending' => 0, 'cancelled' => 0]);
+});
+
 test('admin calendar preserves period navigation and booking details across its views', function () {
     $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
 

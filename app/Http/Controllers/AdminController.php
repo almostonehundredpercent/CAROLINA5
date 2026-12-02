@@ -1295,7 +1295,7 @@ class AdminController extends Controller
                             $overlap->whereBetween('check_in', [$rangeStart->toDateString(), $rangeEnd->toDateString()])
                                 ->orWhere(function ($spanning) use ($rangeStart) {
                                     $spanning->where('check_in', '<', $rangeStart->toDateString())
-                                        ->where('check_out', '>', $rangeStart->toDateString());
+                                        ->where('check_out', '>=', $rangeStart->toDateString());
                                 });
                         });
                 })->orWhere(function ($cancelled) use ($rangeStart, $rangeEnd) {
@@ -1312,9 +1312,13 @@ class AdminController extends Controller
         foreach ($bookings as $booking) {
             $checkIn = $booking->check_in->copy()->startOfDay();
             $checkOut = $booking->check_out->copy()->startOfDay();
-            $lastBookedDay = $booking->status === 'cancelled' || $checkOut->equalTo($checkIn)
-                ? $checkIn->copy()
-                : $checkOut->copy()->subDay();
+            // Date-only stays end at the start of checkout day. A timed stay
+            // that ends after midnight still occupies part of that day.
+            $lastBookedDay = match (true) {
+                $booking->status === 'cancelled', $checkOut->lte($checkIn) => $checkIn->copy(),
+                $booking->check_out_at?->gt($checkOut) === true => $checkOut->copy(),
+                default => $checkOut->copy()->subDay(),
+            };
             $eventStart = $checkIn->lt($rangeStart) ? $rangeStart->copy() : $checkIn->copy();
             $eventEnd = $lastBookedDay->gt($rangeEnd) ? $rangeEnd->copy() : $lastBookedDay->copy();
 
@@ -1330,11 +1334,9 @@ class AdminController extends Controller
             $calendarDays[] = $day->copy();
         }
 
-        $periodBookings = $calendarView === 'day'
-            ? collect($eventsByDate[$selectedDate->toDateString()] ?? [])
-            : $bookings->filter(fn (Booking $booking) =>
-                $booking->check_in->gte($summaryStart) && $booking->check_in->lte($summaryEnd)
-            );
+        $periodBookings = collect($eventsByDate)
+            ->filter(fn ($events, $day) => $day >= $summaryStart->toDateString() && $day <= $summaryEnd->toDateString())
+            ->flatten(1)->unique('id');
         $bookingSummary = [
             'confirmed' => $periodBookings->where('status', 'confirmed')->count(),
             'pending' => $periodBookings->where('status', 'pending')->count(),
