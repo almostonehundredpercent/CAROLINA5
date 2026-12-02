@@ -39,6 +39,18 @@
                 @endforeach
             </div>
             <div class="room-missing-prompt">
+                <div><strong>Assigned Items</strong><p>Items added to this room today</p></div>
+                @if($assignmentsToday = $todaysAssignmentsByRoom->get($room->id))
+                    <ul class="room-assigned-today">
+                        @foreach($assignmentsToday as $name => $quantity)
+                            <li>{{ $name }} <strong>× {{ number_format($quantity) }}</strong></li>
+                        @endforeach
+                    </ul>
+                @else
+                    <p>No items assigned today.</p>
+                @endif
+            </div>
+            <div class="room-missing-prompt">
                 <div><strong>Report Missing Items</strong><p>Did you find any missing items during the inspection?</p></div>
                 <div class="room-missing-actions">
                     <button type="button" data-room-missing-choice="no" aria-pressed="false" aria-controls="room-missing-{{ $room->id }}">No, none found</button>

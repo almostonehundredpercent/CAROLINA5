@@ -49,6 +49,7 @@ test('staff can inspect an unstocked room and see the saved condition history', 
     DB::table('inventory_items')->where('id', $towel)->update(['stock' => 5]);
     $page = route('admin.room-operations', ['view' => 'checklists', 'room_id' => $room->id]);
     $this->get($page)->assertOk()->assertSee('Room condition checks')->assertSee('Electric fan')
+        ->assertSee('No items assigned today.')
         ->assertDontSee('Items and quantities')->assertSee('Recent inspection history')->assertSee('Supplies to replenish')->assertSee('ops-detail-table', false)
         ->assertSee('name="check_notes[door_lock]"', false)
         ->assertSee('Report Missing Items')->assertSee('No, none found')->assertSee('Yes, report items')
@@ -59,6 +60,7 @@ test('staff can inspect an unstocked room and see the saved condition history', 
         'replenish' => [$towel => 2],
     ])->assertRedirect()->assertSessionHasNoErrors();
     $this->get($page)->assertOk()->assertSee('Latch broken')->assertSee('1 condition issue')
+        ->assertSee('Towel <strong>× 2</strong>', false)
         ->assertSee('name="checks[door_lock]" value="broken"', false)
         ->assertDontSee('Missing or broken items')
         ->assertSee('class="missing-log-status">Broken</strong>', false);
