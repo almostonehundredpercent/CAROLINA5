@@ -288,7 +288,7 @@ test('admin calendar preserves period navigation and booking details across its 
             ->assertOk()->assertSee('Previous '.$view)->assertSee('Next '.$view)
             ->assertSee('Booking Summary')->assertSee('Booking status')->assertSee('All Rooms');
         if ($view !== 'day') {
-            $response->assertSee('Bookings on Dec 2, 2026');
+            $response->assertSeeInOrder(['Bookings on Dec 2, 2026', 'Booking Summary', 'Booking status']);
         }
     }
 });

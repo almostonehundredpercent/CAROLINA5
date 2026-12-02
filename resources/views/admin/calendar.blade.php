@@ -51,26 +51,7 @@
             </form>
         </section>
 
-        <div class="booking-calendar-overview">
-            <section class="booking-calendar-summary panel" aria-labelledby="booking-calendar-summary-title">
-                <div class="booking-calendar-panel-heading"><h2 id="booking-calendar-summary-title">Booking Summary</h2><span>{{ $periodLabel }}</span></div>
-                <div class="booking-calendar-counts">
-                    <div class="summary-confirmed"><span>Confirmed</span><strong>{{ $bookingSummary['confirmed'] }}</strong></div>
-                    <div class="summary-pending"><span>Pending</span><strong>{{ $bookingSummary['pending'] }}</strong></div>
-                    <div class="summary-canceled"><span>Canceled</span><strong>{{ $bookingSummary['cancelled'] }}</strong></div>
-                </div>
-            </section>
-            <section class="booking-calendar-legend panel" aria-labelledby="booking-calendar-status-title">
-                <div class="booking-calendar-panel-heading"><h2 id="booking-calendar-status-title">Booking status</h2></div>
-                <ul>
-                    <li><span class="calendar-legend-dot legend-confirmed" aria-hidden="true"></span><span><b>Confirmed</b><small>Approved</small></span></li>
-                    <li><span class="calendar-legend-dot legend-pending" aria-hidden="true"></span><span><b>Pending</b><small>Awaiting approval</small></span></li>
-                    <li><span class="calendar-legend-dot legend-canceled" aria-hidden="true"></span><span><b>Canceled</b><small>Reservation canceled</small></span></li>
-                </ul>
-            </section>
-        </div>
-
-        <div class="booking-calendar-layout" @if($calendarView === 'day') data-calendar-agenda-only @endif>
+        <div class="booking-calendar-layout">
             <section class="booking-calendar-main panel" aria-label="{{ ucfirst($calendarView) }} booking calendar">
                 @if($calendarView === 'year')
                     <nav class="booking-calendar-year" aria-label="Months in {{ $periodLabel }}">
@@ -132,8 +113,8 @@
                 @endif
             </section>
 
-            @if($calendarView !== 'day')
-                <aside class="booking-calendar-sidebar">
+            <aside class="booking-calendar-sidebar">
+                @if($calendarView !== 'day')
                     <section class="booking-calendar-day-panel panel" aria-labelledby="booking-calendar-day-title">
                         <div class="booking-calendar-panel-heading"><h2 id="booking-calendar-day-title">Bookings on {{ $selectedDate->format('M j, Y') }}</h2><span>{{ $selectedBookings->count() }}</span></div>
                         <div class="booking-calendar-selected-list">
@@ -151,8 +132,24 @@
                             @endforelse
                         </div>
                     </section>
-                </aside>
-            @endif
+                @endif
+                <section class="booking-calendar-summary panel" aria-labelledby="booking-calendar-summary-title">
+                    <div class="booking-calendar-panel-heading"><h2 id="booking-calendar-summary-title">Booking Summary</h2><span>{{ $periodLabel }}</span></div>
+                    <div class="booking-calendar-counts">
+                        <div class="summary-confirmed"><span>Confirmed</span><strong>{{ $bookingSummary['confirmed'] }}</strong></div>
+                        <div class="summary-pending"><span>Pending</span><strong>{{ $bookingSummary['pending'] }}</strong></div>
+                        <div class="summary-canceled"><span>Canceled</span><strong>{{ $bookingSummary['cancelled'] }}</strong></div>
+                    </div>
+                    <div class="booking-calendar-legend" aria-labelledby="booking-calendar-status-title">
+                        <div class="booking-calendar-panel-heading"><h3 id="booking-calendar-status-title">Booking status</h3></div>
+                        <ul>
+                            <li><span class="calendar-status calendar-status-confirmed">Confirmed</span></li>
+                            <li><span class="calendar-status calendar-status-pending">Pending</span></li>
+                            <li><span class="calendar-status calendar-status-canceled">Canceled</span></li>
+                        </ul>
+                    </div>
+                </section>
+            </aside>
         </div>
     </main>
 </div>

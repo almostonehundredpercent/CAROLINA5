@@ -37,7 +37,7 @@
     "avoid": []
   },
   "decisions": ["Today uses an action-first layout: compact shift metrics, then Needs attention beside Room status, then supporting recommendations, activity and payments.",
-    "Booking Calendar leads with a wide calendar and dedicated selected-day agenda, preceded by a compact summary and status key. Small screens show daily counts and stack the agenda below."],
+    "Booking Calendar uses an espresso header, a full-height calendar grid without internal scrolling, and a selected-day agenda above the summary and status key. Small screens show daily counts and stack the agenda below."],
   "evidence": [
     {
       "fact": "project.stack:tailwind-v4",
