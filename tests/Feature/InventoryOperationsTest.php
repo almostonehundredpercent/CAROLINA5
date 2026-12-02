@@ -54,6 +54,13 @@ test('staff can inspect an unstocked room and see the saved condition history', 
     ]])
         ->assertRedirect()->assertSessionHasNoErrors();
     $this->assertDatabaseHas('room_missing_reports', ['room_id' => $room->id, 'item_name' => 'Remote cover', 'missing_quantity' => 1]);
+    $remote = DB::table('room_missing_reports')->where('room_id', $room->id)->where('item_name', 'Remote cover')->first();
+    $this->from($log)->post(route('admin.room-operations.missing-items.resolve'), [
+        'source' => 'report', 'room_id' => $room->id, 'record_id' => $remote->id,
+        'inspected_at' => $remote->created_at, 'status' => 'lost',
+    ])->assertRedirect($log)->assertSessionHasNoErrors();
+    $this->assertDatabaseHas('missing_item_resolutions', ['source' => 'report', 'record_id' => $remote->id, 'outcome' => 'lost']);
+    $this->get($log)->assertOk()->assertSee('is-lost', false)->assertViewHas('resolvedMissingRecords', 2);
     $this->assertDatabaseHas('room_missing_reports', ['room_id' => $room->id, 'item_name' => 'Coat hanger', 'missing_quantity' => 2]);
     $this->assertDatabaseHas('room_missing_reports', ['room_id' => $room->id, 'item_name' => 'Hygiene kit', 'missing_quantity' => 1]);
     $this->assertDatabaseHas('inventory_items', ['id' => $towel, 'stock' => 3]);

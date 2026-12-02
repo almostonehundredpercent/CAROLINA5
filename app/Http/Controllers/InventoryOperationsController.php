@@ -344,7 +344,7 @@ class InventoryOperationsController extends Controller
             'room_id' => 'required|integer|min:1',
             'record_id' => 'required|integer|min:1',
             'inspected_at' => 'required|string|max:80|date',
-            'status' => 'required|in:recovered',
+            'status' => 'required|in:recovered,lost',
             'resolution_notes' => 'nullable|string|max:1000',
         ]);
         $record = $this->missingRecords()->where('source', $data['source'])->where('room_id', $data['room_id'])
@@ -353,10 +353,10 @@ class InventoryOperationsController extends Controller
         DB::table('missing_item_resolutions')->insertOrIgnore([
             'source' => $record->source, 'room_id' => $record->room_id, 'record_id' => $record->record_id,
             'inspected_at' => $record->inspected_at, 'notes' => $data['resolution_notes'] ?? null,
-            'resolved_by' => $request->user()->id, 'resolved_at' => now(),
+            'resolved_by' => $request->user()->id, 'resolved_at' => now(), 'outcome' => $data['status'],
         ]);
 
-        return back()->with('success', 'Missing item marked as returned / recovered.');
+        return back()->with('success', $data['status'] === 'lost' ? 'Missing item marked as lost.' : 'Missing item marked as returned / recovered.');
     }
 
     private function inspectionRows(array $roomIds)
@@ -520,7 +520,7 @@ class InventoryOperationsController extends Controller
             $query = $this->missingRecords()->leftJoin('missing_item_resolutions as resolutions', function ($join) {
                 $join->on('resolutions.source', '=', 'records.source')->on('resolutions.room_id', '=', 'records.room_id')
                     ->on('resolutions.record_id', '=', 'records.record_id')->on('resolutions.inspected_at', '=', 'records.inspected_at');
-            })->select('records.*', 'resolutions.resolved_at', 'resolutions.notes as resolution_notes');
+            })->select('records.*', 'resolutions.resolved_at', 'resolutions.outcome', 'resolutions.notes as resolution_notes');
             $totalMissingRecords = (clone $query)->count();
             $resolvedMissingRecords = (clone $query)->whereNotNull('resolutions.resolved_at')->count();
             $query->when($filters['room_id'] ?? null, fn ($q, $id) => $q->where('records.room_id', $id))

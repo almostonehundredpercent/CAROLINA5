@@ -1,4 +1,4 @@
-document.querySelectorAll('.missing-log-filters select').forEach(select => {
+document.querySelectorAll('.missing-log-filters select, [data-resolution-status]').forEach(select => {
     const wrapper = document.createElement('div');
     wrapper.className = 'missing-filter-picker';
     const trigger = document.createElement('button');
@@ -8,7 +8,7 @@ document.querySelectorAll('.missing-log-filters select').forEach(select => {
     const caption = select.labels[0].firstChild.textContent.trim();
     const list = document.createElement('div');
     list.className = 'missing-filter-menu';
-    list.id = 'missing-filter-' + select.name;
+    list.id = 'missing-filter-' + (select.id || select.name);
     list.hidden = true;
     list.setAttribute('role', 'listbox');
     list.setAttribute('aria-label', caption);
@@ -47,6 +47,7 @@ document.querySelectorAll('.missing-log-filters select').forEach(select => {
         const index = options.indexOf(document.activeElement);
         if (event.key === 'Escape' && !list.hidden) {
             event.preventDefault();
+            event.stopPropagation();
             close(true);
         } else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
             event.preventDefault();
