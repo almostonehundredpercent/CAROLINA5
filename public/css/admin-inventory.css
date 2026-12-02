@@ -549,6 +549,14 @@ html.dark-mode .ops-page .ops-inspection-choice input[data-condition-key] { colo
 .missing-log-status.is-resolved { color:#205b3b; background:#e4f2e8; }
 .missing-log-status.missing-log-badge { display:inline-flex; align-items:center; gap:5px; padding:3px 8px; font-size:12px; line-height:1.35; white-space:nowrap; }
 .missing-log-badge svg { width:13px; height:13px; flex:none; }
+.ops-page .missing-record-table { min-width:880px; font-size:13px; }
+.ops-page .missing-record-table :is(th,td) { padding:8px 12px; vertical-align:middle; }
+.missing-record-table :is(th,td):nth-child(-n+7) { white-space:nowrap; }
+.missing-record-table td:nth-child(8) { min-width:115px; overflow-wrap:anywhere; }
+.ops-page .missing-record-table button.missing-record-details { display:inline-flex; align-items:center; gap:6px; min-height:32px; padding:4px 9px; border:1px solid var(--orange-dark); border-radius:6px; color:var(--orange-dark); background:var(--admin-card); font-size:12px; white-space:nowrap; }
+.ops-page .missing-record-table button.missing-record-details:hover { background:color-mix(in srgb,var(--orange) 12%,var(--admin-card)); }
+.missing-record-readonly { display:grid; gap:8px; overflow-wrap:anywhere; }
+.missing-record-readonly p { margin:0; }
 .ops-missing-quantity-dialog label[hidden] { display:none; }
 .ops-missing-quantity-dialog label:not([hidden]) { display:grid; gap:4px; margin-block:10px; }
 .ops-missing-quantity-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; margin-top:16px; }
