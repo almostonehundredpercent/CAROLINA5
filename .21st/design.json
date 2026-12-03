@@ -37,7 +37,7 @@
     "avoid": []
   },
   "decisions": ["Today uses an action-first layout: compact shift metrics, then Needs attention beside Room status, then supporting recommendations, activity and payments.",
-    "Booking Calendar uses an espresso header, a full-height calendar grid without internal scrolling, and a selected-day agenda above the summary and status key. Small screens show daily counts and stack the agenda below.",
+    "Booking Calendar uses a background-free header, a full-height calendar grid without internal scrolling, and a selected-day agenda above the summary and status key. Small screens show daily counts and stack the agenda below.",
     "Inventory uses a background-free page header, compact overview cards, and a searchable stockroom beside stock actions and recent movements."],
   "evidence": [
     {
