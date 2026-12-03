@@ -139,13 +139,29 @@
             position:relative; align-items:center; min-height:48px; padding:7px 9px;
             background:var(--admin-card); border-radius:9px; font-size:.875rem; font-weight:600;
         }
-        .room-selection-checklist .room-listing-options label:hover { border-color:var(--orange); }
         .room-selection-checklist .room-listing-options input[type=checkbox] {
             position:absolute; inset:0; width:100% !important; height:100%; margin:0; opacity:0; cursor:pointer;
         }
         .room-selection-checklist .room-listing-options label:has(input:checked) {
-            background:color-mix(in srgb,var(--orange) 10%,var(--admin-card));
-            border-color:var(--orange); box-shadow:inset 0 0 0 1px var(--orange);
+            background:linear-gradient(155deg, color-mix(in srgb,var(--orange) 6%,var(--admin-card)), color-mix(in srgb,var(--orange) 15%,var(--admin-card)));
+            border-color:var(--orange);
+            box-shadow:0 3px 9px color-mix(in srgb,var(--ink) 12%,transparent);
+        }
+        @media (hover:hover) and (pointer:fine) {
+            .room-selection-checklist .room-listing-options label:hover {
+                border-color:var(--orange);
+                box-shadow:0 4px 10px color-mix(in srgb,var(--ink) 15%,transparent);
+            }
+        }
+        .room-selection-checklist .room-listing-options label:active {
+            box-shadow:inset 0 1px 3px color-mix(in srgb,var(--ink) 14%,transparent);
+        }
+        @media (prefers-reduced-motion:no-preference) {
+            .room-selection-checklist .room-listing-options label { transition:transform 140ms ease-out, box-shadow 140ms ease-out, border-color 140ms ease-out; }
+            @media (hover:hover) and (pointer:fine) {
+                .room-selection-checklist .room-listing-options label:hover { transform:translateY(-1px); }
+            }
+            .room-selection-checklist .room-listing-options label:active { transform:scale(.985); }
         }
         .room-selection-checklist .room-listing-options label:has(input:focus-visible) { outline:2px solid var(--orange); outline-offset:2px; }
         .room-selection-checklist .room-listing-checklist button[type=submit] { min-height:44px; background:#8e4308; color:#fff; }
