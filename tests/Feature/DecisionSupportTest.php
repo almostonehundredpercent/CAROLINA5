@@ -45,6 +45,34 @@ function decisionSupportTestBooking(User $guest, Room $room, Carbon\Carbon $chec
     ]);
 }
 
+test('the inspection scheduling dialog gives each room a separate date and time', function () {
+    $this->travelTo(Carbon\Carbon::parse('2026-12-03 13:40', 'Asia/Manila'));
+
+    $html = view('admin.partials.carol-recommendation-deck', [
+        'signals' => collect([[
+            'kind' => 'carol_maintenance',
+            'title' => 'Recurring water leak',
+            'evidence' => 'Matching work records in two rooms.',
+            'possible_cause' => 'Leaking supply line.',
+            'confidence' => 'Medium',
+            'evidence_items' => [],
+            'inspection_step' => 'Inspect the supply lines.',
+            'recommendation_id' => 1,
+            'signature' => str_repeat('a', 64),
+            'affected_rooms' => [
+                ['id' => 10, 'name' => 'Room 10'],
+                ['id' => 11, 'name' => 'Room 11'],
+            ],
+        ]]),
+    ])->render();
+
+    expect(substr_count($html, 'data-inline-calendar'))->toBe(2)
+        ->and(substr_count($html, 'type="date"'))->toBe(2)
+        ->and(substr_count($html, 'type="time"'))->toBe(2)
+        ->and($html)->toContain('rooms[10][starts_at]', 'rooms[11][starts_at]', 'value="15:00"')
+        ->not->toContain('type="datetime-local"');
+});
+
 test('Today shows arrivals at risk and the refresh drops resolved occupancy conflicts', function () {
     $this->travelTo(Carbon\Carbon::parse('2026-12-03 13:40', 'Asia/Manila'));
     $admin = User::factory()->create(['is_admin' => true]);

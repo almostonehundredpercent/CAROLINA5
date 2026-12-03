@@ -17,7 +17,11 @@
                 </div>
                 <p class="carol-recommendation-copy"><strong>Suggested inspection:</strong> {{ $signal['inspection_step'] }}</p>
                 <small class="carol-maintenance-review-note">Review before applying · No inspection has been scheduled yet.</small>
-                @php($defaultInspectionStart = \App\Support\PropertyTime::now()->copy()->addHours(2)->startOfHour()->format('Y-m-d\\TH:i'))
+                @php($defaultInspectionStart = \App\Support\PropertyTime::now()->copy()->addHours(2)->startOfHour())
+                @once
+                    <link rel="stylesheet" href="{{ asset('css/admin-report-calendar.css') }}?v={{ filemtime(public_path('css/admin-report-calendar.css')) }}">
+                    <link rel="stylesheet" href="{{ asset('css/carol-inspection-schedule.css') }}?v={{ filemtime(public_path('css/carol-inspection-schedule.css')) }}">
+                @endonce
                 <div class="carol-recommendation-actions" data-carol-actions>
                     <button class="carol-action-button is-primary" type="button" data-carol-open-schedule aria-haspopup="dialog">Apply suggestion</button>
                     <form method="POST" action="{{ route('admin.decision-support.maintenance.discard', $signal['recommendation_id']) }}" data-carol-action>
@@ -28,29 +32,43 @@
                 </div>
                 <div class="carol-action-result" data-carol-result role="status" aria-live="polite" hidden></div>
                 <button class="carol-action-button carol-next-button" type="button" data-carol-next hidden>Next recommendation</button>
-                <dialog class="carol-maintenance-dialog" data-carol-maintenance-dialog data-carol-schedule-dialog aria-labelledby="carol-schedule-title-{{ $signal['recommendation_id'] }}">
-                    <form method="POST" action="{{ route('admin.decision-support.maintenance.apply', $signal['recommendation_id']) }}" data-carol-action data-carol-workflow="schedule">
+                <dialog class="carol-maintenance-dialog" data-carol-maintenance-dialog data-carol-schedule-dialog data-carol-calendar-module="{{ asset('js/admin-report-calendar.mjs') }}?v={{ filemtime(public_path('js/admin-report-calendar.mjs')) }}" aria-labelledby="carol-schedule-title-{{ $signal['recommendation_id'] }}">
+                    <form class="carol-inspection-form" method="POST" action="{{ route('admin.decision-support.maintenance.apply', $signal['recommendation_id']) }}" data-carol-action data-carol-workflow="schedule">
                         @csrf
                         <header class="carol-maintenance-dialog-head">
                             <div><p class="admin-kicker">CAROL · INSPECTION</p><h2 id="carol-schedule-title-{{ $signal['recommendation_id'] }}">Schedule room inspections</h2></div>
                             <button class="carol-maintenance-dialog-close" type="button" data-carol-dialog-close aria-label="Close inspection schedule">×</button>
                         </header>
                         <div class="carol-maintenance-dialog-body">
-                            <p>Choose an inspection window for each affected room. The work orders will stay open through repair.</p>
+                            <p>Choose a date, start time, and duration for each room. Times are in Manila. Work orders stay open through repair.</p>
                             <input type="hidden" name="signature" value="{{ $signal['signature'] }}">
                             <div class="carol-inspection-room-schedules">
                                 @foreach($signal['affected_rooms'] as $room)
-                                    <fieldset><legend>{{ $room['name'] }}</legend>
-                                        <label>Inspection starts<input type="datetime-local" name="rooms[{{ $room['id'] }}][starts_at]" value="{{ $defaultInspectionStart }}" min="{{ $defaultInspectionStart }}" @if($loop->first) autofocus @endif required></label>
-                                        <label>Inspection window<select name="rooms[{{ $room['id'] }}][duration_hours]" required><option value="1">1 hour</option><option value="2" selected>2 hours</option><option value="4">4 hours</option></select></label>
+                                    @php($dateId = 'carol-inspection-'.$signal['recommendation_id'].'-'.$room['id'])
+                                    <fieldset data-carol-inspection-room>
+                                        <legend>{{ $room['name'] }}</legend>
+                                        <input type="hidden" name="rooms[{{ $room['id'] }}][starts_at]" value="{{ $defaultInspectionStart->format('Y-m-d\\TH:i') }}" data-carol-inspection-start>
+                                        <div class="report-date-field carol-inspection-date" data-booking-date-calendar data-inline-calendar data-calendar-label="Choose inspection date for {{ $room['name'] }}" data-min-date="{{ $defaultInspectionStart->toDateString() }}">
+                                            <span id="{{ $dateId }}-label">Inspection date</span>
+                                            <input type="date" value="{{ $defaultInspectionStart->toDateString() }}" min="{{ $defaultInspectionStart->toDateString() }}" aria-labelledby="{{ $dateId }}-label" data-date-input required>
+                                            <button type="button" class="report-date-trigger" data-date-trigger="arrival" aria-expanded="false" aria-controls="{{ $dateId }}-calendar" aria-labelledby="{{ $dateId }}-label {{ $dateId }}-value" hidden>
+                                                <span id="{{ $dateId }}-value" class="report-date-value" data-date-value>{{ $defaultInspectionStart->format('M j, Y') }}</span>
+                                                <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="5" width="14" height="12" rx="2"/><path d="M6 3v4m8-4v4M3 9h14"/></svg>
+                                            </button>
+                                            <div id="{{ $dateId }}-calendar" class="report-date-calendar" data-date-calendar="arrival" role="group" hidden></div>
+                                        </div>
+                                        <div class="carol-inspection-time-window">
+                                            <label>Start time<input type="time" value="{{ $defaultInspectionStart->format('H:i') }}" min="{{ $defaultInspectionStart->format('H:i') }}" data-carol-inspection-time required></label>
+                                            <label>Duration<select name="rooms[{{ $room['id'] }}][duration_hours]" required><option value="1">1 hour</option><option value="2" selected>2 hours</option><option value="4">4 hours</option></select></label>
+                                        </div>
                                     </fieldset>
                                 @endforeach
                             </div>
-                            <p class="carol-maintenance-dialog-error" data-carol-modal-error role="alert" hidden></p>
-                            <div class="carol-maintenance-dialog-actions">
-                                <button class="carol-action-button" type="button" data-carol-dialog-close>Cancel</button>
-                                <button class="carol-action-button is-primary" type="submit">Schedule inspections</button>
-                            </div>
+                            <p class="carol-maintenance-dialog-error" data-carol-modal-error role="alert" tabindex="-1" hidden></p>
+                        </div>
+                        <div class="carol-maintenance-dialog-actions carol-inspection-footer">
+                            <button class="carol-action-button" type="button" data-carol-dialog-close>Cancel</button>
+                            <button class="carol-action-button is-primary" type="submit">Schedule inspections</button>
                         </div>
                     </form>
                 </dialog>

@@ -61,8 +61,9 @@ export function mountReportDateCalendars(root) {
     if (!form) return;
 
     const single = root.hasAttribute('data-booking-date-calendar');
+    const inline = single && root.hasAttribute('data-inline-calendar');
     const fields = single ? {
-        arrival: { input: form.querySelector('[name="arrival"]'), trigger: root.querySelector('[data-date-trigger="arrival"]'), calendar: root.querySelector('[data-date-calendar="arrival"]') },
+        arrival: { input: inline ? root.querySelector('[data-date-input]') : form.querySelector('[name="arrival"]'), trigger: root.querySelector('[data-date-trigger="arrival"]'), calendar: root.querySelector('[data-date-calendar="arrival"]') },
     } : {
         from: { input: form.querySelector('[name="from"]'), trigger: root.querySelector('[data-date-trigger="from"]'), calendar: root.querySelector('[data-date-calendar="from"]') },
         to: { input: form.querySelector('[name="to"]'), trigger: root.querySelector('[data-date-trigger="to"]'), calendar: root.querySelector('[data-date-calendar="to"]') },
@@ -176,7 +177,7 @@ export function mountReportDateCalendars(root) {
         if (root.dateAvailability) {
             field.calendar.insertAdjacentHTML('beforeend', '<div class="ops-availability-legend"><span data-availability="available">Available</span><span data-availability="limited">Limited</span><span data-availability="blocked">Unavailable</span></div>');
         }
-        if (single) {
+        if (single && !inline) {
             const clear = document.createElement('button');
             clear.type = 'button';
             clear.dataset.clearDate = '';
@@ -187,6 +188,10 @@ export function mountReportDateCalendars(root) {
     };
 
     const open = (key) => {
+        if (inline && openField === key) {
+            close(true);
+            return;
+        }
         close();
         anchor = key;
         openField = key;
@@ -194,7 +199,7 @@ export function mountReportDateCalendars(root) {
         render(key);
         fields[key].calendar.hidden = false;
         fields[key].trigger.setAttribute('aria-expanded', 'true');
-        positionOpenCalendar();
+        if (!inline) positionOpenCalendar();
         const selectedDay = fields[key].calendar.querySelector('.report-calendar-day.selected:not(:disabled)');
         const firstEnabledDay = fields[key].calendar.querySelector('.report-calendar-day:not(:disabled)');
         (selectedDay || firstEnabledDay)?.focus();
@@ -260,12 +265,16 @@ export function mountReportDateCalendars(root) {
     document.addEventListener('pointerdown', (event) => {
         if (openField && !root.contains(event.target) && !fields[openField].calendar.contains(event.target)) close();
     });
-    window.addEventListener('resize', positionOpenCalendar);
-    window.addEventListener('scroll', positionOpenCalendar, true);
-    form.addEventListener('submit', (event) => {
-        validateRange();
-        if (submit?.disabled) event.preventDefault();
-    });
+    if (inline) {
+        root.closest('dialog')?.addEventListener('close', () => close());
+    } else {
+        window.addEventListener('resize', positionOpenCalendar);
+        window.addEventListener('scroll', positionOpenCalendar, true);
+        form.addEventListener('submit', (event) => {
+            validateRange();
+            if (submit?.disabled) event.preventDefault();
+        });
+    }
 
     updateTriggers();
     validateRange();

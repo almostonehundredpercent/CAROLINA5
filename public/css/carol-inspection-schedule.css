@@ -1,0 +1,93 @@
+.carol-recommendation-deck .carol-recommendation-card [data-carol-schedule-dialog] > .carol-inspection-form {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    max-height: min(calc(88dvh - 2px), 778px);
+    overflow: hidden;
+}
+
+.carol-inspection-form .carol-maintenance-dialog-body {
+    align-content: start;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.carol-inspection-form .carol-inspection-room-schedules {
+    align-items: start;
+}
+
+.carol-inspection-form .carol-inspection-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 19px;
+    border-top: 1px solid var(--line);
+}
+
+.carol-inspection-form .carol-inspection-time-window {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 8px;
+}
+
+.carol-inspection-form .carol-inspection-time-window label {
+    min-width: 0;
+}
+
+.carol-inspection-form .carol-inspection-date,
+.carol-inspection-form .carol-inspection-time-window label {
+    color: var(--muted);
+}
+
+.carol-inspection-date .report-date-trigger {
+    min-height: 38px;
+    padding: 7px 9px;
+    border-radius: 7px !important;
+}
+
+.carol-inspection-date .report-date-trigger[hidden] {
+    display: none;
+}
+
+.carol-inspection-date .report-date-calendar {
+    position: static;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 8px;
+    border-radius: 8px;
+    box-shadow: none;
+}
+
+.carol-inspection-date .report-calendar-head {
+    grid-template-columns: 28px minmax(0, 1fr) 28px 28px;
+    gap: 4px;
+    margin-bottom: 9px;
+}
+
+.carol-inspection-date .report-calendar-head strong {
+    font-size: 12px;
+}
+
+.carol-inspection-date .report-calendar-head button {
+    width: 28px;
+    height: 30px;
+}
+
+.carol-inspection-date .report-calendar-days {
+    gap: 2px;
+}
+
+.carol-inspection-date :is(.report-calendar-day, .report-calendar-blank) {
+    min-height: 32px;
+}
+
+.carol-inspection-date .report-calendar-foot {
+    margin-top: 6px;
+    padding-top: 6px;
+}
+
+html.dark-mode .carol-inspection-form :is(input[type="date"], input[type="time"]) {
+    color-scheme: dark;
+}

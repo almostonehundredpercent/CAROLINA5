@@ -400,6 +400,5 @@
         </details>
     </main>
 </div>
-<script src="{{ asset('js/carol-recommendations.js') }}?v={{ filemtime(public_path('js/carol-recommendations.js')) }}" defer></script>
 </body>
 </html>

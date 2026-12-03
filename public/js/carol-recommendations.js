@@ -142,6 +142,36 @@
         // The page remains usable if browser storage is unavailable.
     }
 
+    const schedules = Array.from(document.querySelectorAll('[data-carol-schedule-dialog]'));
+    if (schedules.length) {
+        import(schedules[0].dataset.carolCalendarModule).then(({ mountReportDateCalendars }) => {
+            schedules.forEach(dialog => {
+                dialog.querySelectorAll('[data-inline-calendar]').forEach(mountReportDateCalendars);
+            });
+        }).catch(() => {
+            // The regular date field remains available if the calendar cannot load.
+        });
+    }
+
+    schedules.forEach(dialog => {
+        const rooms = Array.from(dialog.querySelectorAll('[data-carol-inspection-room]'), room => {
+            const date = room.querySelector('[data-date-input]');
+            const time = room.querySelector('[data-carol-inspection-time]');
+            const start = room.querySelector('[data-carol-inspection-start]');
+            const minTime = time.min;
+            date.addEventListener('change', () => {
+                time.min = date.value === date.min ? minTime : '';
+            });
+            return { date, time, start };
+        });
+
+        dialog.querySelector('form').addEventListener('formdata', ({ formData }) => {
+            rooms.forEach(({ date, time, start }) => {
+                formData.set(start.name, `${date.value}T${time.value}`);
+            });
+        });
+    });
+
     document.querySelectorAll('[data-carol-deck]').forEach(deck => {
         const confirmationDialog = deck.querySelector('[data-carol-confirm-dialog]');
         const confirmationTitle = confirmationDialog?.querySelector('[data-carol-confirm-recommendation]');
@@ -167,7 +197,7 @@
                 if (dialog?.showModal) {
                     dialog.__carolReturnFocus = scheduleTrigger;
                     dialog.showModal();
-                    dialog.querySelector('input[type="datetime-local"]')?.focus();
+                    dialog.querySelector('[data-date-trigger]:not([hidden]), [data-date-input][type="date"]')?.focus();
                 }
                 return;
             }
