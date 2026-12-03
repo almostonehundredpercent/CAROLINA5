@@ -369,8 +369,8 @@ html.dark-mode .booking-calendar-page .booking-calendar-views a.active { color: 
 .booking-calendar-events.is-marker-list {
     --marker-size: 10px;
     display: grid;
-    grid-template-columns: repeat(3, var(--marker-size));
-    align-self: flex-start;
+    grid-template-columns: repeat(6, minmax(0, var(--marker-size)));
+    align-self: stretch;
     flex-shrink: 0;
     gap: 5px;
     margin-block: 3px;
@@ -378,8 +378,8 @@ html.dark-mode .booking-calendar-page .booking-calendar-views a.active { color: 
 }
 .booking-calendar-page .booking-calendar-grid .booking-calendar-marker {
     display: block;
-    width: var(--marker-size);
-    height: var(--marker-size);
+    width: 100%;
+    aspect-ratio: 1;
     border-radius: 2px;
     background: currentColor;
 }
