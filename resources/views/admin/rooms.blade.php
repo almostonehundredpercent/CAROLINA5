@@ -246,6 +246,12 @@
         .rooms-workspace .room-selection-layout .room-card-schedule { grid-template-columns:repeat(2,minmax(0,1fr)); }
         .rooms-workspace .room-selection-layout .schedule-item b { white-space:normal; overflow-wrap:anywhere; }
         .rooms-workspace .room-detail-card .room-card-main { padding:14px 16px; }
+        @media (width > 700px) {
+            .rooms-workspace .room-detail-card .room-card-top > .room-status {
+                align-self:flex-start;
+                margin-block-start:calc((44px - 1.2em) / 2);
+            }
+        }
         .rooms-workspace .room-selection-layout .room-card-rate { margin-top:7px; }
         .rooms-workspace .room-selection-layout .room-card-schedule { align-items:stretch; margin-top:10px; }
         .rooms-workspace .room-selection-layout .schedule-item { padding:8px 10px; }
