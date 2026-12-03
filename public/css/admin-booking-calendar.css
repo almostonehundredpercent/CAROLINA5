@@ -302,7 +302,7 @@ html.dark-mode .booking-calendar-page .booking-calendar-views a.active { color: 
 
 /* Calendar controls and details use the same compact hierarchy as Today. */
 .booking-calendar-page .booking-calendar-toolbar {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     gap: 12px 16px;
     padding: 14px;
     background: var(--cal-cell) !important;
@@ -310,19 +310,21 @@ html.dark-mode .booking-calendar-page .booking-calendar-views a.active { color: 
     border-radius: 16px;
 }
 .booking-calendar-page .booking-calendar-toolbar > .booking-calendar-period-nav {
+    grid-column: 1 / -1;
     padding: 0;
     gap: 6px;
     flex-wrap: wrap;
 }
 .booking-calendar-period-nav h2 { margin: 0 8px 0 0; font-size: 1.15rem; text-align: start; }
 .booking-calendar-page .booking-calendar-toolbar > .booking-calendar-views {
+    grid-column: 2;
     margin: 0;
     padding: 3px;
     border-radius: 10px;
     background: var(--cal-shell);
 }
 .booking-calendar-page .booking-calendar-views a { min-height: 38px; background: transparent; }
-.booking-calendar-page .booking-calendar-toolbar > .booking-calendar-room-filter { grid-column: 2; }
+.booking-calendar-page .booking-calendar-toolbar > .booking-calendar-room-filter { grid-column: 3; }
 .booking-calendar-room-filter :is(select,button), .booking-calendar-period-nav .booking-calendar-today { min-height: 44px; }
 .booking-calendar-page .booking-calendar-layout { grid-template-columns: minmax(0, 2.15fr) minmax(290px, 1fr); }
 .booking-calendar-page .booking-calendar-main {
@@ -345,6 +347,7 @@ html.dark-mode .booking-calendar-page .booking-calendar-views a.active { color: 
 }
 @media (max-width: 700px) {
     .booking-calendar-page .booking-calendar-toolbar { grid-template-columns: minmax(0, 1fr); }
+    .booking-calendar-page .booking-calendar-toolbar > .booking-calendar-views { grid-column: 1; }
     .booking-calendar-page .booking-calendar-toolbar > .booking-calendar-room-filter { grid-column: 1; }
 }
 
