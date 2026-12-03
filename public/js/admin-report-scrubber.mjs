@@ -84,8 +84,11 @@ if (region && selection && points.length) {
         marker.style.cursor = 'grabbing';
         event.preventDefault();
     });
-    marker.addEventListener('pointermove', event => {
-        if (dragging === event.pointerId) move(event);
+    region.addEventListener('pointermove', event => {
+        if (dragging === event.pointerId ||
+            (dragging === null && event.pointerType === 'mouse' && event.buttons === 0)) {
+            move(event);
+        }
     });
     marker.addEventListener('lostpointercapture', () => {
         dragging = null;
