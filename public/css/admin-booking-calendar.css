@@ -311,6 +311,8 @@ html.dark-mode .booking-calendar-page .booking-calendar-views a.active { color: 
 }
 .booking-calendar-page .booking-calendar-toolbar > .booking-calendar-period-nav {
     grid-column: 1 / -1;
+    justify-self: center;
+    justify-content: center;
     padding: 0;
     gap: 6px;
     flex-wrap: wrap;
