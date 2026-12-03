@@ -107,10 +107,21 @@
         }
         .booking-note { color: var(--muted); font-size: 12px; margin: 5px 0; }
         .bookings-page .booking-stat-grid article { position: relative; min-height: 126px; overflow: hidden; }
+        .bookings-page .booking-stat-grid article.occupied { --room-stat-accent: #a84536; }
+        .bookings-page .booking-stat-grid article.reserved { --room-stat-accent: #b86a13; }
+        .bookings-page .booking-stat-grid article.available { --room-stat-accent: #327854; }
+        .bookings-page .booking-stat-grid article.maintenance { --room-stat-accent: #746282; }
         .bookings-page .booking-stat-grid article:has(.room-stat-trigger) {
+            --room-stat-surface: #fffdfa;
+            background: linear-gradient(145deg, var(--room-stat-surface), color-mix(in srgb, var(--room-stat-accent) 14%, var(--room-stat-surface))) !important;
+            box-shadow: 0 2px 4px #3f261409, 0 8px 18px #3f261412 !important;
             display: grid;
             padding: 0 !important;
             transition: box-shadow .16s ease, transform .16s ease;
+        }
+        html.dark-mode .bookings-page .booking-stat-grid article:has(.room-stat-trigger) {
+            --room-stat-surface: #26201c;
+            box-shadow: 0 3px 12px #0005 !important;
         }
         .bookings-page .booking-stat-grid .room-stat-trigger {
             display: flex;
