@@ -249,7 +249,7 @@
         <h3 class="ops-queue-lane-title" id="work-status-{{ $status }}">
             <span aria-hidden="true">{{ ['in_progress' => '◐', 'pending' => '◷', 'complete' => '✓'][$status] ?? '' }}</span>
             {{ $status === 'complete' ? 'Completed' : $group['label'] }}
-            <span class="ops-queue-lane-count">({{ $group['jobs']->total() }})</span>
+            <span class="ops-queue-lane-count">{{ number_format($group['jobs']->total()) }}</span>
         </h3>
         @php
             $cards = in_array($status, ['pending', 'in_progress', 'complete'], true);

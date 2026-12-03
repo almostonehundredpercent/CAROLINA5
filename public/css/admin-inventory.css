@@ -306,7 +306,7 @@ html.dark-mode .ops-inspection-choice[data-result="na"]:has(input:checked){backg
 .ops-queue-board [data-work-status="pending"]{--lane-accent:#78553a}
 .ops-queue-board [data-work-status="complete"]{--lane-accent:#276246}
 .ops-queue-board .ops-queue-lane-title{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:10px 12px;border-radius:8px;background:var(--lane-accent,var(--ink));color:#fff;font-size:1rem}
-.ops-queue-board .ops-queue-lane-count{margin-inline-start:auto;font-variant-numeric:tabular-nums}
+.ops-queue-board .ops-queue-lane-count{display:inline-grid;place-items:center;min-inline-size:34px;min-block-size:30px;padding:2px 8px;margin-inline-start:auto;border-radius:7px;background:#fff8ed;color:#2b211b;font-size:1.125rem;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
 .ops-queue-board.is-overview>section:not([hidden]){border-inline-start:3px solid var(--lane-accent,var(--line));background:color-mix(in srgb,var(--lane-accent,var(--line)) 7%,var(--admin-card))}
 .ops-queue-board.is-overview .ops-queue-cards>.ops-queue-overview-extra,.ops-queue-board.is-overview .ops-queue-pagination,.ops-queue-board:not(.is-overview) .ops-queue-view-all{display:none}
 .ops-page .ops-queue-view-all{margin-top:8px;background:var(--admin-card);color:var(--ink);border-color:var(--line);text-align:start}
