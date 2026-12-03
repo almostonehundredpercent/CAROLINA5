@@ -207,9 +207,18 @@
         .rooms-workspace .room-board-legend button { min-height:44px; padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:var(--admin-card); color:var(--ink); cursor:pointer; }
         .rooms-workspace .room-board-legend button[aria-pressed="true"] { border-color:var(--orange-dark); box-shadow:inset 0 0 0 1px var(--orange-dark); }
         .rooms-workspace .room-selector-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr)); gap:9px; }
-        .rooms-workspace .room-slot { grid-template-columns:minmax(0,1fr); min-height:90px; padding:11px; box-shadow:none; }
+        html .rooms-workspace .room-slot { grid-template-columns:minmax(0,1fr); min-height:90px; padding:11px; box-shadow:none; border-radius:0; background:var(--room-slot-fill,var(--admin-card)); }
+        .rooms-workspace .room-slot::before { content:none; }
+        .rooms-workspace .room-slot.available { --room-slot-fill:#eaf4ec; }
+        .rooms-workspace .room-slot.arriving { --room-slot-fill:#fff0dc; }
+        .rooms-workspace .room-slot.not-available { --room-slot-fill:#fae9e6; }
+        .rooms-workspace .room-slot.unassigned { --room-slot-fill:#f2eee9; }
+        html.dark-mode .rooms-workspace .room-slot.available { --room-slot-fill:#20372a; }
+        html.dark-mode .rooms-workspace .room-slot.arriving { --room-slot-fill:#3c2c1b; }
+        html.dark-mode .rooms-workspace .room-slot.not-available { --room-slot-fill:#3d2726; }
+        html.dark-mode .rooms-workspace .room-slot.unassigned { --room-slot-fill:#26211d; }
         .rooms-workspace .room-slot[hidden] { display:none; }
-        .rooms-workspace .room-slot-state { position:static; justify-self:start; grid-row:3; margin-top:5px; white-space:normal; }
+        html .rooms-workspace .room-slot .room-slot-state { position:static; justify-self:start; grid-row:3; margin-top:5px; padding:0; border-radius:0; background:transparent; white-space:normal; }
         .rooms-workspace .room-slot-name { margin-top:5px; }
         .rooms-workspace .room-detail-stage { margin:0; min-width:0; }
         .rooms-workspace .room-selection-layout { grid-template-columns:minmax(0,1fr); gap:0; }
