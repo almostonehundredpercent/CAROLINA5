@@ -89,21 +89,35 @@
                             @php
                                 $dayKey = $day->toDateString();
                                 $dayBookings = $eventsByDate[$dayKey] ?? [];
-                                $visibleEvents = $calendarView === 'month' ? 2 : 5;
+                                $showMarkers = $calendarView === 'month';
+                                $visibleEvents = $showMarkers ? 6 : 5;
                                 $dateLabel = $day->format('l, F j, Y');
                                 $dayLabel = $dayBookings ? ', '.count($dayBookings).' booking'.(count($dayBookings) === 1 ? '' : 's') : ', no bookings';
+                                if ($showMarkers && $dayBookings) {
+                                    foreach (collect($dayBookings)->countBy('status') as $status => $count) {
+                                        $dayLabel .= ', '.$count.' '.($status === 'cancelled' ? 'canceled' : $status);
+                                    }
+                                }
                             @endphp
                             <a class="booking-calendar-day {{ $calendarView === 'month' && $day->format('Y-m') !== $month->format('Y-m') ? 'is-outside-month' : '' }} {{ $dayKey === $today ? 'is-today' : '' }} {{ $dayKey === $selectedDate->toDateString() ? 'is-selected' : '' }} {{ $calendarView === 'week' ? 'is-week-view' : '' }}" href="{{ route('admin.calendar', ['month' => $day->format('Y-m'), 'date' => $dayKey, 'view' => $calendarView, 'room_id' => $selectedRoomId]) }}" aria-label="{{ $dateLabel.$dayLabel }}{{ $dayKey === $selectedDate->toDateString() ? ', selected date' : '' }}{{ $dayKey === $today ? ', today' : '' }}">
                                 <span class="booking-calendar-day-number">{{ $day->format('d') }}</span>
                                 @if($dayBookings)
                                     <span class="booking-calendar-mobile-count" aria-hidden="true">{{ count($dayBookings) }}</span>
                                 @endif
+                                @if($dayBookings)
+                                <span class="booking-calendar-events{{ $showMarkers ? ' is-marker-list' : '' }}">
                                 @foreach(array_slice($dayBookings, 0, $visibleEvents) as $booking)
                                     @php
                                         $bookingStatus = $booking->status === 'cancelled' ? 'canceled' : $booking->status;
                                     @endphp
-                                    <span class="booking-calendar-event calendar-status-{{ $bookingStatus }}" title="{{ $booking->room?->name ?? 'Room unavailable' }} · {{ $booking->guest_name ?? $booking->user?->name ?? 'Guest' }} · {{ ucfirst($bookingStatus) }}">{{ $booking->room?->name ?? 'Room' }}</span>
+                                    @if($showMarkers)
+                                        <span class="booking-calendar-marker calendar-status-{{ $bookingStatus }}" aria-hidden="true" title="{{ ucfirst($bookingStatus) }}"></span>
+                                    @else
+                                        <span class="booking-calendar-event calendar-status-{{ $bookingStatus }}" title="{{ $booking->room?->name ?? 'Room unavailable' }} · {{ $booking->guest_name ?? $booking->user?->name ?? 'Guest' }} · {{ ucfirst($bookingStatus) }}">{{ $booking->room?->name ?? 'Room' }}</span>
+                                    @endif
                                 @endforeach
+                                </span>
+                                @endif
                                 @if(count($dayBookings) > $visibleEvents)
                                     <span class="booking-calendar-more">+{{ count($dayBookings) - $visibleEvents }} more</span>
                                 @endif

@@ -365,6 +365,21 @@ html.dark-mode .booking-calendar-page .booking-calendar-views a.active { color: 
 .booking-calendar-page .booking-calendar-day-number { align-self: flex-start; border-radius: 0; }
 .booking-calendar-page .booking-calendar-grid .booking-calendar-day { min-height: 94px; border: 0; }
 .booking-calendar-page .booking-calendar-grid .booking-calendar-event { align-self: stretch; text-align: start; }
+.booking-calendar-events { display: contents; }
+.booking-calendar-events.is-marker-list { display: flex; flex-wrap: wrap; gap: 4px; }
+.booking-calendar-page .booking-calendar-grid .booking-calendar-marker {
+    display: block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background: currentColor;
+}
+@media (max-width: 600px) {
+    .booking-calendar-events.is-marker-list { justify-content: center; }
+    .booking-calendar-marker { width: 6px; height: 6px; }
+    [data-calendar-view="month"] .booking-calendar-mobile-count { display: none; }
+    .booking-calendar-page[data-calendar-view="month"] .booking-calendar-grid .booking-calendar-more { display: block; }
+}
 .booking-calendar-page .booking-calendar-day:focus-visible { outline: 2px dashed var(--ink); outline-offset: -5px; }
 .booking-calendar-page[data-calendar-view="month"] .booking-calendar-grid {
     gap: 6px;
