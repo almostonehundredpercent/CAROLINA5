@@ -212,7 +212,6 @@
         html .rooms-workspace .room-slot:not(:disabled):hover { box-shadow:0 4px 12px #261a1733; }
         html .rooms-workspace .room-slot[aria-pressed="true"] { outline:none; border-color:var(--room-tile-selected); box-shadow:0 0 0 1px var(--room-tile-selected),0 4px 12px #261a1733; }
         html .rooms-workspace .room-slot:focus-visible { outline:2px dashed currentColor; outline-offset:-5px; }
-        .rooms-workspace .room-slot[aria-pressed="true"]::after { content:"✓" / ""; position:absolute; inset:8px 8px auto auto; width:22px; height:22px; display:grid; place-items:center; border-radius:50%; background:var(--ink); color:var(--admin-card); font-size:14px; font-weight:800; }
         .rooms-workspace .room-slot::before { content:none; }
         .rooms-workspace .room-slot.available { --room-slot-fill:#eaf4ec; }
         .rooms-workspace .room-slot.arriving { --room-slot-fill:#fff0dc; }
