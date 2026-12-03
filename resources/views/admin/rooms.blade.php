@@ -351,6 +351,19 @@
         const roomDetails = [...document.querySelectorAll('[data-room-detail]')];
         const detailStage = document.getElementById('room-detail-stage');
         const detailPlaceholder = detailStage?.querySelector('.room-detail-placeholder');
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const tileAnimations = new WeakMap();
+        detailStage?.addEventListener('change', ({ target }) => {
+            if (!target.matches('.room-listing-options input[type="checkbox"]')) return;
+            const tile = target.closest('label');
+            tileAnimations.get(tile)?.cancel();
+            if (reducedMotion.matches || !tile.animate) return;
+            tileAnimations.set(tile, tile.animate([
+                { scale: '.975' },
+                { scale: '1.02', offset: .55 },
+                { scale: '1' },
+            ], { duration: 200, easing: 'ease-out' }));
+        });
         const closeDetails = (restoreFocus = false) => {
             const selected = roomButtons.find(button => button.getAttribute('aria-pressed') === 'true');
             roomButtons.forEach((button) => button.setAttribute('aria-pressed', 'false'));
