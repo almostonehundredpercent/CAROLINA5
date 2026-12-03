@@ -584,7 +584,7 @@ html.dark-mode .frontdesk-page #shift-operations .today-maintenance-label.is-act
 .today-payment-comparison[data-direction=up]{color:#28804a}.today-payment-comparison[data-direction=down]{color:#bc3e32}
 html.dark-mode .today-payment-comparison[data-direction=up]{color:#8bd3a4}html.dark-mode .today-payment-comparison[data-direction=down]{color:#ffaaa1}
 @media(max-width:500px){.frontdesk-page .frontdesk-payments{padding-right:120px!important}.today-payment-sparkline{width:90px;right:15px}}
-.frontdesk-page .admin-main{font-family:'DM Sans',sans-serif}
+.frontdesk-page .admin-main{font-family:var(--admin-font)}
 .frontdesk-page .admin-topbar h1{font-size:36px;letter-spacing:-.025em}
 .frontdesk-page .admin-main>.admin-topbar .admin-kicker,.frontdesk-page .frontdesk-feature-title .admin-kicker,.frontdesk-page .frontdesk-details-heading .admin-kicker{display:none}
 .frontdesk-page .frontdesk-metrics{gap:20px}

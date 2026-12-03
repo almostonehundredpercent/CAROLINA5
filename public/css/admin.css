@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400..900&display=swap");
+
 :root {
     --orange: #dc8500;
     --orange-dark: #bd6800;
@@ -1555,7 +1557,7 @@ html.dark-mode .admin-confirm-dialog.is-cancellation .admin-confirm-accept {
 
 /* Compact, readable admin workspace: one dependable system font and less unused space. */
 :root {
-    --admin-font: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --admin-font: "Montserrat", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 body,
 .admin-nav a,
@@ -4903,7 +4905,7 @@ tbody tr:hover {
     --line: #e5e5ea;
     --white: #fff;
     --admin-font:
-        -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+        "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 body {
     background: var(--paper);
@@ -6650,6 +6652,14 @@ html.dark-mode .room-detail-card .room-task-countdown{background:#3d2b1c;border-
 .room-detail-card .room-task-countdown.is-overdue{background:#fff0ec;border-color:#d99e92}
 html.dark-mode .room-detail-card .room-task-countdown.is-overdue{background:#452820;border-color:#985849;color:#ffb3a6}
 .reports-page .admin-main,.reports-page .admin-main :is(h1,h2,h3,p,a,span,b,strong,small,em,label,input,select,button,th,td){font-family:var(--admin-font)!important}
+
+/* Keep page-specific typography, but use the shared admin family. */
+.admin-shell :is(button, input, select, textarea, .decision-support-grid h2,
+    .overview-chart-heading h2, .overview-chart-plot text, .reservation-donut-panel > h2,
+    .reservation-donut-center strong, .frontdesk-feature-title h2, .today-grid .panel h2,
+    .frontdesk-mobile-brand b) {
+    font-family: var(--admin-font) !important;
+}
 .reports-page .admin-topbar h1{font-size:36px!important;font-weight:750!important;letter-spacing:-.035em}
 .reports-page .admin-main .panel h2{font-size:18px;font-weight:700;letter-spacing:-.02em}
 
