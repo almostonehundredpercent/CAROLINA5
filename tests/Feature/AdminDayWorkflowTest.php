@@ -280,6 +280,11 @@ test('dashboard shift alerts and live inventory count the same current operation
     }
 });
 
+test('deployment health checks reach the database without setting a session cookie', function () {
+    $this->get('/health')->assertOk()->assertExactJson(['status' => 'ok'])
+        ->assertCookieMissing(config('session.cookie'));
+});
+
 test('admin calendar includes timed checkout days and counts overlapping stays only once', function () {
     $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
     $guest = User::factory()->create();

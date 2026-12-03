@@ -56,7 +56,11 @@ Route::get('/health', function () {
     DB::select('select 1');
 
     return response()->json(['status' => 'ok']);
-})->name('health');
+})->withoutMiddleware([
+    \Illuminate\Session\Middleware\StartSession::class,
+    \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+    \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+])->name('health');
 Route::view('/privacy', 'legal.privacy')->name('privacy');
 Route::view('/terms', 'legal.terms')->name('terms');
 Route::get('/book', [RoomController::class, 'bookingStart'])->name('booking.start');
