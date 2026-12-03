@@ -866,10 +866,11 @@ class InventoryOperationsController extends Controller
                 RoomBlock::whereKey($order->room_block_id)->whereNull('completed_at')->update([
                     'completed_at' => now(), 'completed_by' => $request->user()->id,
                 ]);
-            } else {
+            } elseif ($order->starts_at && $order->ends_at) {
+                // Match older scheduled orders by their exact window when no block ID was stored.
                 $matchingBlock = RoomBlock::where('room_id', $order->room_id)->where('status', 'maintenance')
-                    ->when($order->starts_at, fn ($query) => $query->where('starts_at', $order->starts_at))
-                    ->when($order->ends_at, fn ($query) => $query->where('ends_at', $order->ends_at))
+                    ->where('starts_at', $order->starts_at)
+                    ->where('ends_at', $order->ends_at)
                     ->whereNull('completed_at')->latest('id')->first();
                 $matchingBlock?->update(['completed_at' => now(), 'completed_by' => $request->user()->id]);
             }

@@ -45,6 +45,31 @@ function decisionSupportTestBooking(User $guest, Room $room, Carbon\Carbon $chec
     ]);
 }
 
+test('Today shows arrivals at risk and the refresh drops resolved occupancy conflicts', function () {
+    $this->travelTo(Carbon\Carbon::parse('2026-12-03 13:40', 'Asia/Manila'));
+    $admin = User::factory()->create(['is_admin' => true]);
+    $guest = User::factory()->create();
+    $room = decisionSupportTestRoom('Arrival risk room');
+    $localNow = App\Support\PropertyTime::now();
+    $previous = decisionSupportTestBooking($guest, $room, $localNow->copy()->setTime(8, 0), $localNow->copy()->setTime(12, 0));
+    $previous->update(['checked_in_at' => $previous->check_in_at]);
+    $arrival = decisionSupportTestBooking($guest, $room, $localNow->copy()->setTime(14, 30), $localNow->copy()->setTime(20, 30));
+    $refresh = route('admin.frontdesk.room-readiness');
+
+    $this->get($refresh)->assertRedirect(route('login'));
+    $this->actingAsStaff($admin)->get(route('admin.frontdesk'))
+        ->assertOk()
+        ->assertSee('Upcoming arrivals')
+        ->assertSee('data-carol-readiness-alert="'.$arrival->id.'"', false);
+
+    $this->get($refresh)->assertOk()->assertHeader('X-Carolina-Room-Readiness', '1')
+        ->assertSee('data-carol-readiness-alert="'.$arrival->id.'"', false);
+
+    $previous->update(['checked_out_at' => $localNow->copy()->setTime(12, 5)]);
+    $this->get($refresh)->assertOk()
+        ->assertDontSee('data-carol-readiness-alert="'.$arrival->id.'"', false);
+});
+
 test('room suggestions are branded as CAROL across the page and staff navigation', function () {
     $admin = User::factory()->create(['is_admin' => true]);
 

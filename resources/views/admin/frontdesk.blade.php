@@ -123,6 +123,16 @@
         @include('admin.partials.flash')
 
         <section class="frontdesk-summary today-layout" aria-label="Today's overview">
+            <section class="carol-room-readiness" aria-labelledby="carol-room-readiness-heading" data-carol-room-readiness="{{ route('admin.frontdesk.room-readiness', [], false) }}" @if($roomReadinessAlerts->isEmpty()) hidden @endif>
+                <header class="carol-readiness-header">
+                    <span class="frontdesk-feature-icon" aria-hidden="true">✦</span>
+                    <h2 id="carol-room-readiness-heading">CAROL · Arrivals at risk</h2>
+                </header>
+                <div data-carol-readiness-list>
+                    @include('admin.partials.carol-room-readiness')
+                </div>
+            </section>
+            @include('admin.partials.frontdesk-upcoming-arrivals')
             <div class="frontdesk-metrics">
                 <button class="frontdesk-metric" type="button" data-frontdesk-metric-panel="shift-arrivals" aria-haspopup="dialog" aria-controls="frontdesk-metric-dialog"><span class="frontdesk-metric-icon" aria-hidden="true">↗</span><span class="frontdesk-metric-label">Arrivals</span><strong>{{ $arrivals->count() }}</strong><small>Awaiting check-in</small></button>
                 <button class="frontdesk-metric" type="button" data-frontdesk-metric-panel="shift-in-house" aria-haspopup="dialog" aria-controls="frontdesk-metric-dialog"><span class="frontdesk-metric-icon" aria-hidden="true">⌂</span><span class="frontdesk-metric-label">In house</span><strong>{{ $activeStays->count() }}</strong><small>Active stays</small></button>
@@ -592,6 +602,7 @@
 @endif
 <script src="{{ asset('js/frontdesk-shift-tabs.js') }}?v={{ filemtime(public_path('js/frontdesk-shift-tabs.js')) }}" defer></script>
 <script src="{{ asset('js/frontdesk-metric-dialog.js') }}?v={{ filemtime(public_path('js/frontdesk-metric-dialog.js')) }}" defer></script>
+<script src="{{ asset('js/frontdesk-room-readiness.js') }}?v={{ filemtime(public_path('js/frontdesk-room-readiness.js')) }}" defer></script>
 <script src="{{ asset('js/frontdesk-booking-dialog.js') }}?v={{ filemtime(public_path('js/frontdesk-booking-dialog.js')) }}" defer></script>
 <script src="{{ asset('js/frontdesk-rooms-dialog.js') }}?v={{ filemtime(public_path('js/frontdesk-rooms-dialog.js')) }}" defer></script>
 <script src="{{ asset('js/frontdesk-guest-issues.js') }}?v={{ filemtime(public_path('js/frontdesk-guest-issues.js')) }}" defer></script>

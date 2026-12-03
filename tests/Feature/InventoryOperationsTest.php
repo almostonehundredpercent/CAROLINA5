@@ -1,8 +1,33 @@
 <?php
 
 use App\Models\Room;
+use App\Models\RoomBlock;
 use App\Models\User;
+use App\Support\PropertyTime;
 use Illuminate\Support\Facades\DB;
+
+test('closing an unscheduled repair leaves the separate maintenance block intact', function () {
+    $staff = User::factory()->create(['is_admin' => true]);
+    $room = Room::create(['name' => 'Repair closeout room', 'slug' => 'repair-closeout-room',
+        'room_type' => 'Fan room', 'description' => 'Test', 'beds' => 1, 'guests' => 2,
+        'price_per_night' => 450, 'is_active' => true]);
+    $block = RoomBlock::create([
+        'room_id' => $room->id, 'status' => 'maintenance', 'starts_at' => PropertyTime::now()->addHour(),
+        'ends_at' => PropertyTime::now()->addHours(3), 'created_by' => $staff->id,
+    ]);
+    $job = DB::table('room_work_orders')->insertGetId([
+        'room_id' => $room->id, 'kind' => 'repair', 'status' => 'in_progress', 'problem' => 'Loose remote battery',
+        'notes' => 'Guest report',
+    ]);
+
+    $this->actingAsStaff($staff)->post(route('admin.room-operations.closeout', $job), [
+        'verified_cause' => 'Loose battery', 'repair_performed' => 'Reseated battery',
+        'actual_cost' => 0, 'purchase_source' => 'Business Funds',
+    ])->assertRedirect()->assertSessionHasNoErrors();
+
+    $this->assertDatabaseHas('room_work_orders', ['id' => $job, 'status' => 'complete']);
+    expect($block->fresh()->completed_at)->toBeNull();
+});
 
 test('stockroom shows room assignment details in every category', function () {
     $staff = User::factory()->create(['is_admin' => true]);

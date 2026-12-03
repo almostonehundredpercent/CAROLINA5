@@ -20,6 +20,7 @@ use App\Models\RoomPriceChangeRequest;
 use App\Models\RoomBlock;
 use App\Models\User;
 use App\Services\OperationalDecisionSupport;
+use App\Services\RoomReadinessDecisionSupport;
 use App\Services\GuestReviewInvitationService;
 use App\Services\PayMongoCheckout;
 use App\Services\PayMongoPaymentReconciler;
@@ -854,7 +855,7 @@ class AdminController extends Controller
         return '₱'.number_format((float) $total, 2);
     }
 
-    public function frontdesk(OperationalDecisionSupport $decisionSupport)
+    public function frontdesk(OperationalDecisionSupport $decisionSupport, RoomReadinessDecisionSupport $readiness)
     {
         $today = PropertyTime::today();
         $tomorrow = Carbon::parse($today, 'UTC')->addDay();
@@ -890,6 +891,7 @@ class AdminController extends Controller
             'roomStatusCounts' => $roomStatusCounts,
             'roomDetails' => $rooms,
             'readyRooms' => $readyRooms,
+            'roomReadinessAlerts' => $readiness->forToday($rooms),
             'pendingRequests' => $pendingBookingRequests->count(),
             'pendingBookingRequests' => $pendingBookingRequests,
             'pastPendingBookings' => $pastPendingBookings,
@@ -905,6 +907,14 @@ class AdminController extends Controller
             'canSeeDecisionSupport' => $canSeeDecisionSupport,
             'canManageMaintenanceRecommendations' => $canManageMaintenanceRecommendations,
         ]);
+    }
+
+    public function frontdeskRoomReadiness(RoomReadinessDecisionSupport $readiness)
+    {
+        return response()->view('admin.partials.carol-room-readiness', [
+            'roomReadinessAlerts' => $readiness->forToday(),
+        ])->header('Cache-Control', 'private, no-store')
+            ->header('X-Carolina-Room-Readiness', '1');
     }
 
     private function todayCarolSignals(OperationalDecisionSupport $decisionSupport, $rooms)

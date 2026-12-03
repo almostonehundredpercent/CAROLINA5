@@ -143,6 +143,8 @@ Route::middleware(['auth', 'admin', 'staff.mfa'])->prefix('admin')->name('admin.
     Route::patch('/stay-notices/{notice}/resolve', [StayController::class, 'resolve'])->middleware('admin.permission:frontdesk')->name('stay-notices.resolve');
     Route::get('/dashboard', [AdminController::class, 'index'])->middleware('admin.permission:dashboard')->name('dashboard');
     Route::get('/today', [AdminController::class, 'frontdesk'])->middleware('admin.permission:frontdesk')->name('frontdesk');
+    Route::get('/today/room-readiness', [AdminController::class, 'frontdeskRoomReadiness'])
+        ->middleware('admin.permission:frontdesk')->name('frontdesk.room-readiness');
     Route::prefix('today/guest-issues')->name('today.guest-issues.')->middleware('admin.permission:frontdesk')->controller(GuestIssueController::class)->group(function () {
         Route::get('/summary', 'adminSummary')->name('summary');
         Route::get('/', 'adminIndex')->name('index');
