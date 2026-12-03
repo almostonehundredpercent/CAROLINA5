@@ -90,7 +90,7 @@
                                 $dayKey = $day->toDateString();
                                 $dayBookings = $eventsByDate[$dayKey] ?? [];
                                 $showMarkers = $calendarView === 'month';
-                                $visibleEvents = $showMarkers ? 15 : 5;
+                                $visibleEvents = $showMarkers ? count($dayBookings) : 5;
                                 $dateLabel = $day->format('l, F j, Y');
                                 $dayLabel = $dayBookings ? ', '.count($dayBookings).' booking'.(count($dayBookings) === 1 ? '' : 's') : ', no bookings';
                                 if ($showMarkers && $dayBookings) {

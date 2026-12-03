@@ -393,6 +393,9 @@ html.dark-mode .booking-calendar-page .booking-calendar-views a.active { color: 
     gap: 6px;
     padding: 4px;
     background: transparent;
+    grid-auto-rows: auto;
+    overflow: visible;
+    flex: none;
 }
 .booking-calendar-page[data-calendar-view="month"] .booking-calendar-grid .booking-calendar-day {
     border: 1px solid var(--cal-line);
