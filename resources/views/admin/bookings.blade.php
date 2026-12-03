@@ -237,6 +237,55 @@
         html:not(.dark-mode) .refund-note-icon { background: #f9dfda; color: #9b4033; }
         html.dark-mode .booking-action-note { border-color: rgba(255, 145, 130, .25); background: rgba(126, 43, 34, .19); color: #ffd2cb; }
         html.dark-mode .refund-note-icon { background: rgba(239, 128, 119, .18); color: #ffc0b7; }
+        /* One filled action per booking workflow; supporting actions recede. */
+        .bookings-page {
+            --booking-primary-bg: #8e4308;
+            --booking-primary-hover: #713506;
+            --booking-action-ink: #8e4308;
+            --booking-action-hover: #f6eadc;
+            --booking-danger-ink: #a12920;
+            --booking-danger-hover: #fbe6e2;
+        }
+        html.dark-mode .bookings-page, html.dark-mode body.bookings-page {
+            --booking-action-ink: #ffc88e;
+            --booking-action-hover: #49351f;
+            --booking-danger-ink: #ffaaa0;
+            --booking-danger-hover: #492823;
+        }
+        .bookings-page .booking-filters button[type="submit"],
+        .bookings-page .booking-action-buttons :is(.confirmed, .checkout-action-button):not(:disabled) {
+            background: var(--booking-primary-bg) !important;
+            border: 1px solid var(--booking-primary-bg) !important;
+            color: white !important;
+        }
+        .bookings-page .booking-filters button[type="submit"]:hover,
+        .bookings-page .booking-action-buttons :is(.confirmed, .checkout-action-button):hover:not(:disabled) {
+            background: var(--booking-primary-hover) !important;
+        }
+        .bookings-page .booking-actions :is(.booking-action-secondary, .cancelled) {
+            background: transparent !important;
+            border: 1px solid currentColor !important;
+            color: var(--booking-action-ink) !important;
+        }
+        .bookings-page .booking-actions .booking-action-secondary:hover {
+            background: var(--booking-action-hover) !important;
+        }
+        .bookings-page .booking-action-buttons .cancelled {
+            color: var(--booking-danger-ink) !important;
+        }
+        .bookings-page .booking-action-buttons .cancelled:hover {
+            background: var(--booking-danger-hover) !important;
+        }
+        .bookings-page .booking-action-buttons .booking-action-tertiary {
+            background: transparent !important;
+            border: 1px solid transparent !important;
+            color: var(--booking-action-ink) !important;
+            text-decoration: underline;
+            text-underline-offset: .2em;
+        }
+        .bookings-page .booking-action-buttons .booking-action-tertiary:hover {
+            background: var(--booking-action-hover) !important;
+        }
     </style>
 </head>
 <body class="bookings-page">
@@ -435,7 +484,7 @@
                                             @php($refundPolicyEligible = $booking->isRefundEligible())
                                             @php($earlyCheckoutBalance = \App\Support\FinancialSummary::forBooking($booking)['outstanding'])
                                             @if($booking->status === 'confirmed' && $booking->checked_in_at && ! $booking->checked_out_at && \App\Support\AdminPermissions::allows(auth()->user(), 'frontdesk'))
-                                                <a class="status-select confirmed" href="{{ route('admin.bookings.show', $booking) }}">Extend stay hours</a>
+                                                <a class="status-select booking-action-secondary" href="{{ route('admin.bookings.show', $booking) }}">Extend stay hours</a>
                                             @endif
                                                 <div class="booking-action-buttons">
                                                     @if($booking->cancellation_request_status === 'requested' && $booking->status !== 'cancelled')
@@ -466,7 +515,7 @@
                                                             <button class="status-select confirmed" type="submit">Verify with PayMongo</button>
                                                         </form>
                                                     @elseif($booking->status !== 'cancelled')
-                                                        <a class="status-select" href="{{ route('admin.bookings.show', $booking) }}">Payment details</a>
+                                                        <a class="status-select booking-action-tertiary" href="{{ route('admin.bookings.show', $booking) }}">Payment details</a>
                                                     @endif
                                                     @if($booking->status === 'pending' && ! $expiredCashHold && $booking->cancellation_request_status !== 'requested')
                                                         <form method="POST" action="{{ route('admin.bookings.update', $booking) }}">
