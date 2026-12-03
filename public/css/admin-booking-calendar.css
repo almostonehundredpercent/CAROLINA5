@@ -366,17 +366,27 @@ html.dark-mode .booking-calendar-page .booking-calendar-views a.active { color: 
 .booking-calendar-page .booking-calendar-grid .booking-calendar-day { min-height: 94px; border: 0; }
 .booking-calendar-page .booking-calendar-grid .booking-calendar-event { align-self: stretch; text-align: start; }
 .booking-calendar-events { display: contents; }
-.booking-calendar-events.is-marker-list { display: flex; flex-wrap: wrap; gap: 4px; }
+.booking-calendar-events.is-marker-list {
+    --marker-size: 10px;
+    display: grid;
+    grid-template-columns: repeat(3, var(--marker-size));
+    justify-content: center;
+    gap: 5px;
+    margin-block: 3px;
+}
+.booking-calendar-events.is-marker-list:has(> :only-child) { grid-template-columns: var(--marker-size); }
+.booking-calendar-events.is-marker-list:has(> :nth-child(2):last-child) {
+    grid-template-columns: repeat(2, var(--marker-size));
+}
 .booking-calendar-page .booking-calendar-grid .booking-calendar-marker {
     display: block;
-    width: 10px;
-    height: 10px;
+    width: var(--marker-size);
+    height: var(--marker-size);
     border-radius: 2px;
     background: currentColor;
 }
 @media (max-width: 600px) {
-    .booking-calendar-events.is-marker-list { justify-content: center; }
-    .booking-calendar-marker { width: 6px; height: 6px; }
+    .booking-calendar-events.is-marker-list { --marker-size: 6px; gap: 3px; }
     [data-calendar-view="month"] .booking-calendar-mobile-count { display: none; }
     .booking-calendar-page[data-calendar-view="month"] .booking-calendar-grid .booking-calendar-more { display: block; }
 }
