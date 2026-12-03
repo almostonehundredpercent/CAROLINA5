@@ -17,7 +17,9 @@ php artisan queue:work database --queue=mail --sleep=3 --tries=3 --backoff=30 --
 MAIL_WORKER_PID=$!
 php artisan schedule:work --no-interaction &
 SCHEDULER_PID=$!
-php -S 0.0.0.0:"${PORT:-8000}" -t public docker/router.php &
+# Keep a slow HTTP request from monopolizing the only listener worker.
+# Render runs this container on Linux, where PHP supports multiple CLI workers.
+PHP_CLI_SERVER_WORKERS="${PHP_CLI_SERVER_WORKERS:-3}" php -S 0.0.0.0:"${PORT:-8000}" -t public docker/router.php &
 WEB_SERVER_PID=$!
 trap 'kill "$MAIL_WORKER_PID" "$SCHEDULER_PID" "$WEB_SERVER_PID" 2>/dev/null || true' EXIT TERM INT
 wait "$WEB_SERVER_PID"
