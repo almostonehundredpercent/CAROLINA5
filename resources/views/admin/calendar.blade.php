@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/admin-booking-calendar.css') }}?v={{ filemtime(public_path('css/admin-booking-calendar.css')) }}">
 </head>
-<body class="booking-calendar-page">
+<body class="booking-calendar-page" data-calendar-view="{{ $calendarView }}">
 <div class="admin-shell">
     @include('admin.partials.sidebar')
 

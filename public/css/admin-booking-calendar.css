@@ -366,6 +366,22 @@ html.dark-mode .booking-calendar-page .booking-calendar-views a.active { color: 
 .booking-calendar-page .booking-calendar-grid .booking-calendar-day { min-height: 94px; border: 0; }
 .booking-calendar-page .booking-calendar-grid .booking-calendar-event { align-self: stretch; text-align: start; }
 .booking-calendar-page .booking-calendar-day:focus-visible { outline: 2px dashed var(--ink); outline-offset: -5px; }
+.booking-calendar-page[data-calendar-view="month"] .booking-calendar-grid {
+    gap: 6px;
+    padding: 4px;
+    background: transparent;
+}
+.booking-calendar-page[data-calendar-view="month"] .booking-calendar-grid .booking-calendar-day {
+    border: 1px solid var(--cal-line);
+    border-radius: 7px;
+    box-shadow: 0 2px 5px rgb(43 29 16 / 9%);
+}
+html.dark-mode .booking-calendar-page[data-calendar-view="month"] .booking-calendar-grid .booking-calendar-day {
+    box-shadow: 0 2px 5px rgb(0 0 0 / 28%);
+}
+@media (max-width: 600px) {
+    .booking-calendar-page[data-calendar-view="month"] .booking-calendar-grid { gap: 4px; }
+}
 @media (min-width: 1051px) and (min-height: 640px) {
     body.booking-calendar-page,.booking-calendar-page .admin-shell,.booking-calendar-page .admin-main { height:auto; overflow:visible; }
     .booking-calendar-page .booking-calendar-layout { flex:0 0 auto; overflow:visible; }
