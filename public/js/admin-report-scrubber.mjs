@@ -10,6 +10,15 @@ if (region && selection && points.length) {
     marker.setAttribute('aria-hidden', 'true');
     marker.style.cursor = 'grab';
     marker.style.touchAction = 'none';
+    const guide = document.createElementNS(chart.namespaceURI, 'line');
+    const gridY = [...chart.querySelectorAll('.report-plot-grid')].map(line => line.y1.baseVal.value);
+    if (gridY.length) {
+        guide.setAttribute('class', 'report-plot-guide');
+        guide.setAttribute('aria-hidden', 'true');
+        guide.setAttribute('y1', Math.min(...gridY));
+        guide.setAttribute('y2', Math.max(...gridY));
+        chart.append(guide);
+    }
     chart.append(marker);
     let index = 0;
     let dragging = null;
@@ -21,6 +30,8 @@ if (region && selection && points.length) {
 
     function draw(x, y) {
         displayedX = x;
+        guide.setAttribute('x1', x);
+        guide.setAttribute('x2', x);
         marker.setAttribute('cx', x);
         marker.setAttribute('cy', y);
     }

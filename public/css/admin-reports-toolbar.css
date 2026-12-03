@@ -541,6 +541,7 @@ html.dark-mode .admin-main :is(.report-booking-metrics, .report-area-card) {
 .report-area-scroll:focus-visible { outline: 2px solid var(--report-accent); outline-offset: 2px; }
 .report-main-plot { display: block; width: 100%; min-width: 560px; height: auto; color: var(--report-accent); }
 .report-plot-grid { stroke: var(--report-edge); }
+.report-plot-guide { stroke: currentColor; stroke-opacity: .7; stroke-width: 1.5; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; pointer-events: none; }
 .report-plot-line { fill: none; stroke: currentColor; stroke-width: 2; vector-effect: non-scaling-stroke; }
 .report-plot-point { fill: currentColor; stroke: var(--report-surface); stroke-width: 1.5; }
 .report-plot-label { fill: var(--report-subtle); font-size: 11px; }
