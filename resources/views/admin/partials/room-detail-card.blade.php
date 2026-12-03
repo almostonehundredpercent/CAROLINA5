@@ -14,9 +14,6 @@
     @unless($sideChecklist ?? false) data-room-detail="{{ $slot }}" hidden @endunless
 >
     <div class="room-detail-heading">
-        @if(($sideChecklist ?? false) && $room->image_url)
-            <img class="rooms-detail-photo" src="{{ $room->versionedImageUrl() }}" alt="{{ $room->name }} room photo" loading="lazy" decoding="async">
-        @endif
         @unless($sideChecklist ?? false)
             <span class="room-detail-number">Room {{ $slot }}</span>
         @endunless

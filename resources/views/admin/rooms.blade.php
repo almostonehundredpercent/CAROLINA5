@@ -243,10 +243,6 @@
         .rooms-workspace .room-detail-stage { margin:0; min-width:0; }
         .rooms-workspace .room-selection-layout { grid-template-columns:minmax(0,1fr); gap:0; }
         .rooms-workspace .room-selection-layout .room-selection-checklist { border-inline-start:0; border-top:1px solid var(--line); }
-        .rooms-workspace .room-selection-layout .room-detail-card .room-detail-heading:has(.rooms-detail-photo) { display:flex; justify-content:flex-end; align-items:flex-start; min-height:150px; position:relative; inset:auto; overflow:hidden; padding:12px; background:var(--admin-canvas); }
-        .rooms-workspace .room-detail-heading:has(.rooms-detail-photo) .room-detail-close { position:relative; }
-        .rooms-workspace .room-detail-card:has(.rooms-detail-photo) .room-card-top { padding-inline-end:0; }
-        .rooms-workspace .rooms-detail-photo { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
         .rooms-workspace .room-selection-layout .room-card-schedule { grid-template-columns:repeat(2,minmax(0,1fr)); }
         .rooms-workspace .room-selection-layout .schedule-item b { white-space:normal; overflow-wrap:anywhere; }
         .rooms-workspace .room-detail-card .room-card-main { padding:14px 16px; }
