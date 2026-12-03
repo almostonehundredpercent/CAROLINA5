@@ -633,7 +633,12 @@ class InventoryOperationsController extends Controller
                     ->paginate(5)->withQueryString(),
             ]);
         }
-        $queueRoomId = $request->validate(['queue_room' => 'nullable|integer|exists:rooms,id'])['queue_room'] ?? null;
+        $queueFilters = $request->validate([
+            'queue_room' => 'nullable|integer|exists:rooms,id',
+            'queue_work' => 'nullable|integer|min:1',
+        ]);
+        $queueRoomId = $queueFilters['queue_room'] ?? null;
+        $queueWorkId = $queueFilters['queue_work'] ?? null;
         return view('admin.inventory-operations', ['section' => 'operations',
             'returnableSupplies' => DB::table('booking_supplies')->join('bookings', 'bookings.id', '=', 'booking_supplies.booking_id')
                 ->join('inventory_items', 'inventory_items.id', '=', 'booking_supplies.inventory_item_id')
@@ -650,6 +655,7 @@ class InventoryOperationsController extends Controller
                 ->map(fn ($label, $status) => ['label' => $label, 'jobs' => DB::table('room_work_orders')
                     ->join('rooms', 'rooms.id', '=', 'room_work_orders.room_id')
                     ->when($queueRoomId, fn ($query) => $query->where('room_work_orders.room_id', $queueRoomId))
+                    ->when($queueWorkId, fn ($query) => $query->where('room_work_orders.id', $queueWorkId))
                     ->when($status !== 'all', fn ($query) => $query
                         ->where('room_work_orders.status', $status === 'archived' ? 'complete' : $status)
                         ->when($status === 'archived', fn ($query) => $query->whereNotNull('archived_at'), fn ($query) => $query->whereNull('archived_at')))

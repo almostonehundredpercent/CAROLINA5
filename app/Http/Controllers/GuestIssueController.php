@@ -85,10 +85,10 @@ class GuestIssueController extends Controller
         ])->header('Cache-Control', 'private, no-store');
     }
 
-    public function adminIndex()
+    public function adminIndex(Request $request)
     {
         $threads = GuestIssueThread::with(['booking.user', 'room', 'messages.sender'])
-            ->where('status', 'open')->has('messages')->orderByDesc('last_message_at')->limit(25)->get()
+            ->frontdeskQueue($request->integer('thread'))->limit(25)->get()
             ->map(function (GuestIssueThread $thread) {
                 $messages = $thread->messages->sortBy('id')->values();
                 $guestText = $messages->where('sender_type', 'guest')->pluck('message')->take(-12)->implode(' ');

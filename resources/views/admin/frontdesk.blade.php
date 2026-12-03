@@ -123,7 +123,7 @@
         @include('admin.partials.flash')
 
         <section class="frontdesk-summary today-layout" aria-label="Today's overview">
-            <section class="carol-room-readiness" aria-labelledby="carol-room-readiness-heading" data-carol-room-readiness="{{ route('admin.frontdesk.room-readiness', [], false) }}" @if($roomReadinessAlerts->isEmpty()) hidden @endif>
+            <section class="carol-room-readiness" aria-labelledby="carol-room-readiness-heading" data-carol-room-readiness="{{ route('admin.frontdesk.room-readiness', ['with_next_actions' => 1], false) }}" @if($roomReadinessAlerts->isEmpty()) hidden @endif>
                 <header class="carol-readiness-header">
                     <span class="frontdesk-feature-icon" aria-hidden="true">✦</span>
                     <h2 id="carol-room-readiness-heading">CAROL · Arrivals at risk</h2>
@@ -142,6 +142,12 @@
             <div class="today-layout-column today-layout-priorities">
                 <section class="frontdesk-feature frontdesk-attention">
                     <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">!</span><div><p class="admin-kicker">SHIFT PRIORITIES</p><h2>Needs attention</h2></div></div>
+                    <section class="carol-next-actions" aria-labelledby="carol-next-actions-heading">
+                        <h3 id="carol-next-actions-heading" tabindex="-1">CAROL · What to do next</h3>
+                        <div data-carol-next-actions>
+                            @include('admin.partials.carol-next-actions')
+                        </div>
+                    </section>
                     <div class="frontdesk-priority-list">
                         <div class="frontdesk-priority-row"><span>Bookings waiting for confirmation</span><strong>{{ $pendingRequests }}</strong></div>
                         <a class="frontdesk-priority-row" href="#shift-arrivals"><span>Arrivals awaiting check-in</span><strong>{{ $arrivals->count() }}</strong></a>
