@@ -317,6 +317,32 @@ test('admin calendar stops showing checked-out stays and expired unpaid holds on
         ->assertSee('9:00 AM (checked out)');
 });
 
+test('admin calendar reflects database changes across filtered markers, agenda and totals', function () {
+    $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
+    $guest = User::factory()->create();
+    $room = adminDayRoom('calendar-filtered');
+    $dates = [
+        'status' => 'confirmed', 'check_in' => '2026-12-03', 'check_out' => '2026-12-04',
+        'check_in_at' => '2026-12-03 20:00:00', 'check_out_at' => '2026-12-04 08:00:00',
+    ];
+    $booking = adminDayBooking($room, $guest, $dates);
+    adminDayBooking(adminDayRoom('calendar-other'), $guest, $dates);
+    $url = route('admin.calendar', ['date' => '2026-12-04', 'view' => 'month', 'room_id' => $room->id]);
+
+    $this->get($url)->assertOk()
+        ->assertViewHas('eventsByDate', fn ($events) => collect($events['2026-12-04'])->pluck('id')->all() === [$booking->id])
+        ->assertViewHas('selectedBookings', fn ($items) => $items->pluck('id')->all() === [$booking->id])
+        ->assertViewHas('bookingSummary', ['confirmed' => 1, 'pending' => 0, 'cancelled' => 0]);
+
+    $booking->update(['status' => 'cancelled']);
+
+    $response = $this->get($url)->assertOk()
+        ->assertViewHas('eventsByDate', fn ($events) => ! isset($events['2026-12-04']) && $events['2026-12-03'][0]->status === 'cancelled')
+        ->assertViewHas('selectedBookings', fn ($items) => $items->isEmpty())
+        ->assertViewHas('bookingSummary', ['confirmed' => 0, 'pending' => 0, 'cancelled' => 1]);
+    expect($response->headers->hasCacheControlDirective('no-store'))->toBeTrue();
+});
+
 test('admin calendar preserves period navigation and booking details across its views', function () {
     $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
 

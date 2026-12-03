@@ -149,6 +149,7 @@
                 @endif
                 <section class="booking-calendar-summary panel" aria-labelledby="booking-calendar-summary-title">
                     <div class="booking-calendar-panel-heading"><h2 id="booking-calendar-summary-title">Booking Summary</h2><span>{{ $periodLabel }}</span></div>
+                    <p class="booking-calendar-summary-scope">{{ $rooms->firstWhere('id', $selectedRoomId)?->name ?? 'All rooms' }} · Each reservation is counted once for this period, even if it appears on multiple dates.</p>
                     <div class="booking-calendar-counts">
                         <div class="summary-confirmed"><span>Confirmed</span><strong>{{ $bookingSummary['confirmed'] }}</strong></div>
                         <div class="summary-pending"><span>Pending</span><strong>{{ $bookingSummary['pending'] }}</strong></div>
