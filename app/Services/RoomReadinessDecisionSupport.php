@@ -138,7 +138,6 @@ class RoomReadinessDecisionSupport
         $readyAt = $neededAt;
         $blockers = [];
         $unknownReadyTime = false;
-        $overdueOccupant = null;
         $checkoutAt = $occupant ? null : $departure?->checked_out_at;
         $activeCheckup = $occupant || $checkup?->completed_at ? null : $checkup;
 
@@ -146,9 +145,6 @@ class RoomReadinessDecisionSupport
             $scheduledDeparture = $occupant->check_out_at ?? $occupant->check_out;
             if (! $scheduledDeparture || $scheduledDeparture->lte($now)) {
                 $unknownReadyTime = true;
-                if ($scheduledDeparture) {
-                    $overdueOccupant = ['id' => $occupant->id, 'reference' => $occupant->reference];
-                }
                 $blockers[] = $scheduledDeparture
                     ? 'The previous guest is still checked in past checkout. Room prep starts after they leave.'
                     : 'The previous guest is still checked in and has no confirmed checkout time.';
@@ -229,7 +225,6 @@ class RoomReadinessDecisionSupport
         $recentCheckout = $checkoutAt?->isSameDay($neededAt);
 
         return [
-            'overdue_occupant' => $overdueOccupant,
             'checkout_at' => ($activeCheckup || $checkoutBlock || $recentCheckout) ? $checkoutAt : null,
             'checkup_id' => ($activeCheckup || $checkoutBlock) ? $checkup->id : null,
             'ready_at' => $unknownReadyTime ? null : $readyAt,

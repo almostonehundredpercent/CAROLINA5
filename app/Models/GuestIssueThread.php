@@ -2,9 +2,7 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class GuestIssueThread extends Model
 {
@@ -28,17 +26,5 @@ class GuestIssueThread extends Model
     public function messages()
     {
         return $this->hasMany(GuestIssueMessage::class, 'thread_id');
-    }
-
-    public function latestMessage(): HasOne
-    {
-        return $this->hasOne(GuestIssueMessage::class, 'thread_id')->latestOfMany();
-    }
-
-    public function scopeFrontdeskQueue(Builder $query, int $selectedThread = 0): Builder
-    {
-        return $query->where('status', 'open')->has('messages')
-            ->when($selectedThread > 0, fn (Builder $threads) => $threads->orderByRaw('CASE WHEN id = ? THEN 0 ELSE 1 END', [$selectedThread]))
-            ->orderByDesc('last_message_at')->orderByDesc('id');
     }
 }

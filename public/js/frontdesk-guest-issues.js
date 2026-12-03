@@ -9,10 +9,10 @@
     const suggestion = dialog.querySelector('[data-guest-issue-suggestion]');
     const messages = dialog.querySelector('[data-guest-issue-messages]');
     const replyForm = dialog.querySelector('[data-guest-issue-reply]');
-    const replyField = replyForm.querySelector('textarea[name="message"]');
     const closeThread = dialog.querySelector('[data-guest-issue-close-thread]');
     const count = document.querySelector('[data-guest-issue-open-count]');
     const toast = document.querySelector('[data-guest-issue-toast]');
+    const openButtons = document.querySelectorAll('[data-guest-issues-open]');
     const csrf = dialog.querySelector('input[name="_token"]')?.value || '';
     const canCreateWorkOrders = config.dataset.canCreateWorkOrders === 'true';
     let threads = [];
@@ -38,12 +38,6 @@
     };
 
     const selectedThread = () => threads.find(thread => Number(thread.id) === Number(selectedId));
-
-    const threadListUrl = (threadId) => {
-        const url = new URL(config.dataset.indexUrl, window.location.href);
-        if (threadId) url.searchParams.set('thread', threadId);
-        return url;
-    };
 
     const renderList = () => {
         dialog.dataset.chatLayout = threads.length ? 'active' : 'compact';
@@ -132,7 +126,6 @@
     };
 
     const selectThread = async (id) => {
-        if (selectedId !== Number(id) && replyField) replyField.value = '';
         selectedId = Number(id);
         const thread = selectedThread();
         if (!thread) return;
@@ -146,48 +139,35 @@
         renderList();
         try {
             const data = await request(`${config.dataset.indexUrl}/${thread.id}/read`, { method: 'POST' });
-            if (!dialog.open || selectedId !== Number(thread.id)) return;
-            const current = selectedThread();
-            if (current) current.unread_count = 0;
+            thread.unread_count = 0;
             updateOpenCount(data.unread_count ?? 0);
             renderList();
         } catch (_) {
             // Keep the conversation visible; the next poll will update unread counts.
         }
-        if (dialog.open && selectedId === Number(thread.id)) replyField?.focus({ preventScroll: true });
-    };
-
-    const clearSelection = (hint = 'Choose a guest chat to review its messages.') => {
-        selectedId = null;
-        if (replyField) replyField.value = '';
-        title.textContent = 'Select a guest chat';
-        meta.textContent = '';
-        suggestion.hidden = true;
-        const message = document.createElement('p');
-        message.className = 'frontdesk-empty';
-        message.textContent = hint;
-        messages.replaceChildren(message);
-        replyForm.hidden = true;
-        closeThread.hidden = true;
+        replyForm.querySelector('textarea')?.focus({ preventScroll: true });
     };
 
     const loadThreads = async (targetId = null) => {
-        const requestedThread = targetId ?? selectedId;
-        if (targetId && Number(targetId) !== selectedId) clearSelection('Loading the selected guest chat…');
-        replyForm.hidden = true;
-        closeThread.hidden = true;
         if (!threads.length) dialog.dataset.chatLayout = 'compact';
         list.innerHTML = '<p class="frontdesk-empty">Loading guest chats…</p>';
         try {
-            const data = await request(threadListUrl(requestedThread));
-            if (!dialog.open) return;
+            const data = await request(config.dataset.indexUrl);
             threads = data.threads || [];
             updateOpenCount(data.unread_count ?? 0);
             if (!threads.some(thread => Number(thread.id) === Number(selectedId))) selectedId = null;
             renderList();
             const chosen = targetId ?? selectedId ?? threads[0]?.id;
             if (chosen && threads.some(thread => Number(thread.id) === Number(chosen))) await selectThread(chosen);
-            else clearSelection(targetId ? 'This guest chat is no longer open.' : undefined);
+            else {
+                selectedId = null;
+                title.textContent = 'Select a guest chat';
+                meta.textContent = '';
+                suggestion.hidden = true;
+                messages.innerHTML = '<p class="frontdesk-empty">Choose a guest chat to review its messages.</p>';
+                replyForm.hidden = true;
+                closeThread.hidden = true;
+            }
         } catch (error) {
             dialog.dataset.chatLayout = 'compact';
             list.innerHTML = '';
@@ -199,16 +179,12 @@
     };
 
     const openDialog = async (threadId = null, trigger = null) => {
-        lastTrigger = trigger || document.querySelector('.frontdesk-guest-issue-row');
+        lastTrigger = trigger || document.querySelector('[data-guest-issues-open]');
         if (!dialog.open) dialog.showModal();
         await loadThreads(threadId);
     };
 
-    document.addEventListener('click', event => {
-        if (!(event.target instanceof Element)) return;
-        const button = event.target.closest('[data-guest-issues-open]');
-        if (button) openDialog(button.dataset.guestIssuesThread || null, button);
-    });
+    openButtons.forEach(button => button.addEventListener('click', () => openDialog(null, button)));
     dialog.querySelector('[data-guest-issues-close]')?.addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
     dialog.addEventListener('close', () => lastTrigger?.focus({ preventScroll: true }));
@@ -216,20 +192,17 @@
     replyForm.addEventListener('submit', async event => {
         event.preventDefault();
         const thread = selectedThread();
+        const field = replyForm.querySelector('textarea[name="message"]');
         const submit = replyForm.querySelector('button[type="submit"]');
-        if (!thread || !replyField?.value.trim() || !submit) return;
-        const draft = replyField.value;
+        if (!thread || !field?.value.trim() || !submit) return;
         submit.disabled = true;
         try {
             const data = await request(`${config.dataset.indexUrl}/${thread.id}/messages`, { method: 'POST', body: new FormData(replyForm) });
+            thread.messages.push(data.message);
+            thread.unread_count = 0;
+            field.value = '';
             updateOpenCount(data.unread_count ?? 0);
-            const updated = threads.find(item => Number(item.id) === Number(thread.id));
-            if (updated && !updated.messages.some(message => message.id === data.message.id)) updated.messages.push(data.message);
-            if (updated) updated.unread_count = 0;
-            if (selectedId === Number(thread.id)) {
-                if (replyField.value === draft) replyField.value = '';
-                if (updated) renderMessages(updated);
-            }
+            renderMessages(thread);
             renderList();
         } catch (error) {
             window.alert(error.message);
@@ -313,7 +286,7 @@
     toast?.addEventListener('click', () => {
         const threadId = Number(toast.dataset.threadId);
         toast.hidden = true;
-        openDialog(threadId, document.querySelector('.frontdesk-guest-issue-row'));
+        openDialog(threadId, document.querySelector('[data-guest-issues-open]'));
     });
 
     const poll = async () => {
@@ -326,22 +299,18 @@
             if (currentLatestId > latestId) showToast(data.latest);
             latestId = Math.max(latestId, currentLatestId);
             if (dialog.open && selectedId) {
-                const threadId = selectedId;
-                const refreshed = await request(threadListUrl(threadId));
-                if (!dialog.open || selectedId !== threadId) return;
+                const refreshed = await request(config.dataset.indexUrl);
                 threads = refreshed.threads || [];
                 updateOpenCount(refreshed.unread_count ?? data.unread_count ?? 0);
-                const current = selectedThread();
-                if (!current) {
-                    clearSelection('This guest chat is no longer open.');
-                    renderList();
+                if (!threads.some(thread => Number(thread.id) === Number(selectedId))) {
+                    selectedId = null;
+                    await loadThreads();
                 } else {
                     renderList();
-                    renderMessages(current);
-                    if (current.unread_count > 0) {
-                        const read = await request(`${config.dataset.indexUrl}/${threadId}/read`, { method: 'POST' });
-                        if (!dialog.open || selectedId !== threadId) return;
-                        current.unread_count = 0;
+                    renderMessages(selectedThread());
+                    if (selectedThread().unread_count > 0) {
+                        const read = await request(`${config.dataset.indexUrl}/${selectedId}/read`, { method: 'POST' });
+                        selectedThread().unread_count = 0;
                         updateOpenCount(read.unread_count ?? 0);
                         renderList();
                     }

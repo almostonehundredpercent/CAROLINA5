@@ -19,7 +19,6 @@ use App\Models\RateApprovalSetting;
 use App\Models\RoomPriceChangeRequest;
 use App\Models\RoomBlock;
 use App\Models\User;
-use App\Services\CarolNextActions;
 use App\Services\OperationalDecisionSupport;
 use App\Services\RoomReadinessDecisionSupport;
 use App\Services\GuestReviewInvitationService;
@@ -856,13 +855,12 @@ class AdminController extends Controller
         return '₱'.number_format((float) $total, 2);
     }
 
-    public function frontdesk(OperationalDecisionSupport $decisionSupport, RoomReadinessDecisionSupport $readiness, CarolNextActions $nextActions)
+    public function frontdesk(OperationalDecisionSupport $decisionSupport, RoomReadinessDecisionSupport $readiness)
     {
         $today = PropertyTime::today();
         $tomorrow = Carbon::parse($today, 'UTC')->addDay();
         $propertyNow = PropertyTime::now();
         $rooms = $this->roomsWithDisplayStatus();
-        $roomReadinessAlerts = $readiness->forToday($rooms);
         $readyRooms = $rooms->whereIn('display_status', ['available', 'reserved'])->values();
         $roomStatusCounts = [
             'available' => $readyRooms->count(),
@@ -893,8 +891,7 @@ class AdminController extends Controller
             'roomStatusCounts' => $roomStatusCounts,
             'roomDetails' => $rooms,
             'readyRooms' => $readyRooms,
-            'roomReadinessAlerts' => $roomReadinessAlerts,
-            'carolNextActions' => $nextActions->forToday($roomReadinessAlerts),
+            'roomReadinessAlerts' => $readiness->forToday($rooms),
             'pendingRequests' => $pendingBookingRequests->count(),
             'pendingBookingRequests' => $pendingBookingRequests,
             'pastPendingBookings' => $pastPendingBookings,
@@ -912,19 +909,11 @@ class AdminController extends Controller
         ]);
     }
 
-    public function frontdeskRoomReadiness(Request $request, RoomReadinessDecisionSupport $readiness, CarolNextActions $nextActions)
+    public function frontdeskRoomReadiness(RoomReadinessDecisionSupport $readiness)
     {
-        $data = ['roomReadinessAlerts' => $readiness->forToday()];
-        $response = $request->boolean('with_next_actions')
-            ? response()->json([
-                'readiness_html' => view('admin.partials.carol-room-readiness', $data)->render(),
-                'next_actions_html' => view('admin.partials.carol-next-actions', [
-                    'carolNextActions' => $nextActions->forToday($data['roomReadinessAlerts']),
-                ])->render(),
-            ])
-            : response()->view('admin.partials.carol-room-readiness', $data);
-
-        return $response->header('Cache-Control', 'private, no-store')
+        return response()->view('admin.partials.carol-room-readiness', [
+            'roomReadinessAlerts' => $readiness->forToday(),
+        ])->header('Cache-Control', 'private, no-store')
             ->header('X-Carolina-Room-Readiness', '1');
     }
 
