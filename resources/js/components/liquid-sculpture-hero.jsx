@@ -1094,6 +1094,7 @@ export default function SculptureHero(props) {
     mobileSculptureScale = 1,
     sculptureX = 0,
     sculptureY = 0,
+    imageAspect = 1983 / 793,
     interactive = true,
     staticArtwork = false,
     useImageAlpha = false,
@@ -1125,7 +1126,7 @@ export default function SculptureHero(props) {
   const contentRef = React.useRef(null);
   const backdropRef = React.useRef(null);
   const engineRef = React.useRef(null);
-  const aspectRef = React.useRef(1983 / 793);
+  const aspectRef = React.useRef(imageAspect);
   const [isTouch, setIsTouch] = React.useState(false);
   const layout = React.useRef({ scale: sculptureScale, mobileScale: mobileSculptureScale, x: sculptureX, y: sculptureY });
   layout.current = {

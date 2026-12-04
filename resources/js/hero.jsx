@@ -36,10 +36,11 @@ function CarolinaHero() {
             body="Affordable bed & breakfast and boarding-house stays in Tabaco City."
             primaryCta={{ label: 'Book now', href: primaryHref }}
             secondaryCta={{ label: secondaryLabel, href: secondaryHref }}
-            backdropText="carolina"
-            accentColor="#d48400"
-            background="#FFF8EE"
-            darkBackground="#111110"
+            backdropText=""
+            textColor="#FFFFFF"
+            accentColor="#F5A524"
+            background="transparent"
+            darkBackground="transparent"
             theme={theme}
             themeToggle={false}
             headingFont="'Poppins', sans-serif"
@@ -49,17 +50,20 @@ function CarolinaHero() {
             interactive={!staticArtwork}
             staticArtwork={staticArtwork}
             restStyle="image"
-            particleDensity={0.2}
+            particleDensity={0.5}
             height="var(--carolina-hero-height)"
             src={sculptureSrc}
             darkSrc={sculptureSrc}
             mobileSrc={mobileSrc}
             mobileDarkSrc={mobileSrc}
             imageAlt="Carolina Transient House round logo"
+            imageAspect={1}
+            hint=""
             {...(imageBackground ? { imageBackground } : { useImageAlpha: true })}
-            sculptureScale={0.76}
-            mobileSculptureScale={0.42}
-            sculptureY={isPhone ? 2 : 6}
+            sculptureScale={0.8}
+            mobileSculptureScale={0.52}
+            sculptureX={isPhone ? 0 : -22}
+            sculptureY={isPhone ? 1 : 6}
         />
     );
 }
