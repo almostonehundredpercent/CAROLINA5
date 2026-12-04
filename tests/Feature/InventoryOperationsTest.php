@@ -29,6 +29,21 @@ test('closing an unscheduled repair leaves the separate maintenance block intact
     expect($block->fresh()->completed_at)->toBeNull();
 });
 
+test('admin can assign cleaning equipment from the rooms page without changing guest inclusions', function () {
+    $room = Room::create(['name' => 'Room 2', 'slug' => 'room-2', 'room_type' => 'Fan room',
+        'description' => 'Test', 'beds' => 1, 'guests' => 2, 'price_per_night' => 450,
+        'is_active' => true, 'amenities' => ['Free Wi-Fi']]);
+    $item = DB::table('inventory_items')->insertGetId(['name' => 'Cleaning mop', 'category' => 'cleaning', 'unit' => 'piece', 'stock' => 3, 'minimum' => 0]);
+    $url = route('admin.rooms');
+    $this->actingAsStaff(User::factory()->create(['is_admin' => true]))->get($url)
+        ->assertOk()->assertSee('Assign cleaning equipment')->assertSee('Cleaning mop · 3 in stock');
+    $this->from($url)->post(route('admin.rooms.checklist.assign', $room), ['item_id' => $item, 'amount' => 2])
+        ->assertRedirect($url)->assertSessionHasNoErrors();
+    $this->assertDatabaseHas('inventory_items', ['id' => $item, 'stock' => 1]);
+    $this->assertDatabaseHas('room_inventory', ['room_id' => $room->id, 'inventory_item_id' => $item, 'quantity' => 2]);
+    expect($room->fresh()->amenities)->toBe(['Free Wi-Fi']);
+});
+
 test('stockroom shows room assignment details in every category', function () {
     $staff = User::factory()->create(['is_admin' => true]);
     $this->actingAsStaff($staff);

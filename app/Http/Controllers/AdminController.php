@@ -1092,7 +1092,17 @@ class AdminController extends Controller
             ? DB::table('inventory_items')->whereIn('category', ['equipment', 'amenities'])->orderBy('name')->get(['category', 'name'])
             : collect();
 
-        return view('admin.rooms', compact('rooms', 'roomInclusionCatalog'));
+        $canAssignCleaningStock = request()->user()->isAdmin() && AdminPermissions::allows(request()->user(), 'inventory');
+        $cleaningStockCatalog = $canAssignCleaningStock
+            ? DB::table('inventory_items')->where('category', 'cleaning')->where('stock', '>', 0)->orderBy('name')->get(['id', 'name', 'stock'])
+            : collect();
+        $cleaningStockAssignments = $canAssignCleaningStock
+            ? DB::table('room_inventory')->join('inventory_items', 'inventory_items.id', '=', 'room_inventory.inventory_item_id')
+                ->whereIn('room_id', $rooms->modelKeys())->where('category', 'cleaning')->where('quantity', '>', 0)
+                ->orderBy('name')->get(['room_id', 'name', 'quantity'])->groupBy('room_id')
+            : collect();
+
+        return view('admin.rooms', compact('rooms', 'roomInclusionCatalog', 'canAssignCleaningStock', 'cleaningStockCatalog', 'cleaningStockAssignments'));
     }
 
     public function createRoom(Request $request)

@@ -27,6 +27,36 @@
         <button type="submit">Save equipment &amp; amenities</button>
     </form>
 </section>
+@if($canAssignCleaningStock ?? false)
+    <section class="room-listing-checklist">
+        <h3 class="room-listing-heading">Cleaning equipment</h3>
+        <p>Move stockroom equipment to this room for ongoing use. Temporary cleaning loans are managed separately. These items do not appear on the guest listing.</p>
+        @forelse($cleaningStockAssignments->get($room->id, collect()) as $item)
+            <p><strong>{{ $item->name }}</strong> × {{ $item->quantity }}</p>
+        @empty
+            <p>No cleaning equipment assigned to this room.</p>
+        @endforelse
+        @if($cleaningStockCatalog->isNotEmpty())
+            <form method="POST" action="{{ route('admin.rooms.checklist.assign', $room) }}">
+                @csrf
+                <div class="room-listing-groups">
+                    <label>Stockroom item
+                        <select name="item_id" required>
+                            <option value="">Choose cleaning equipment</option>
+                            @foreach($cleaningStockCatalog as $item)
+                                <option value="{{ $item->id }}">{{ $item->name }} · {{ $item->stock }} in stock</option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <label>Quantity <input type="number" name="amount" min="1" max="1000000" value="1" required></label>
+                </div>
+                <button type="submit">Assign cleaning equipment</button>
+            </form>
+        @else
+            <p>No cleaning equipment is in stock.</p>
+        @endif
+    </section>
+@endif
 @once
 <style>
 .room-listing-checklist .room-listing-heading{margin:0;font-size:14px;color:var(--ink)}
