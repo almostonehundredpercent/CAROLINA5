@@ -130,17 +130,22 @@
                 @foreach(range(1, max(18, $rooms->count())) as $slot)
                     @php
                         $checklistRoom = $rooms->get($slot - 1);
-                        $state = !$checklistRoom ? 'empty' : (in_array($checklistRoom->display_status, ['available', 'reserved'], true) ? 'available' : 'blocked');
+                        $state = match ($checklistRoom?->display_status) {
+                            null => 'empty',
+                            'available' => 'available',
+                            'reserved' => 'reserved',
+                            default => 'blocked',
+                        };
                     @endphp
                     @if($checklistRoom)
                         <a class="ops-checklist-tile is-{{ $state }}" data-checklist-room="{{ $checklistRoom->id }}" aria-controls="room-inspection-{{ $checklistRoom->id }}" @if($room?->id === $checklistRoom->id) aria-current="true" @endif href="{{ route('admin.room-operations', ['view' => 'checklists', 'room_id' => $checklistRoom->id]) }}#room-inspection">
                             <strong aria-hidden="true">{{ preg_match('/^Room (\d+)$/i', $checklistRoom->name, $match) ? $match[1] : $slot }}</strong>
-                            <span class="ops-checklist-state">{{ $state === 'available' ? 'Available' : ucfirst($checklistRoom->display_status) }}</span>
                             <span class="ops-checklist-name">{{ $checklistRoom->name }}</span>
+                            <span class="ops-checklist-state">{{ $state === 'reserved' ? 'Booked soon' : ucfirst($checklistRoom->display_status) }}</span>
                         </a>
                     @else
                         <div class="ops-checklist-tile is-empty">
-                            <strong>{{ $slot }}</strong><span class="ops-checklist-state">Empty</span><span class="ops-checklist-name">No room assigned</span>
+                            <strong>{{ $slot }}</strong><span class="ops-checklist-name">No room assigned</span><span class="ops-checklist-state">Empty</span>
                         </div>
                     @endif
                 @endforeach

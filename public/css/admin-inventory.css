@@ -611,13 +611,17 @@ html.dark-mode .missing-log-filters :is(select,input[type="date"]) { color-schem
 .ops-page[data-section="checklists"] > :is(.admin-topbar, .ops-panel) { margin:0; }
 .ops-checklist-picker-note { margin:0 0 14px; color:var(--muted); }
 .ops-checklist-picker { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px; }
-.ops-checklist-tile { display:grid; position:relative; grid-template-columns:auto minmax(0,1fr); align-items:start; gap:6px; min-height:104px; padding:16px 12px 12px; border:1px solid var(--line); border-top:5px solid var(--tile-accent); border-radius:16px; background:var(--admin-card); color:var(--ink); text-decoration:none; box-shadow:0 8px 20px #2b211b10; }
+.ops-checklist-tile { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto 1fr auto; gap:5px; min-height:90px; padding:11px; border:1px solid var(--line); border-radius:14px; background:var(--tile-fill,var(--admin-card)); color:var(--ink); text-decoration:none; box-shadow:0 2px 6px #261a171a,0 6px 14px #261a170d; }
 .ops-checklist-tile > strong { font-size:1.85rem; line-height:1; }
-.ops-checklist-tile.is-available { --tile-accent:#3f8f5b; --badge-bg:#e4f2e8; --badge-ink:#26623d; }
-.ops-checklist-tile.is-blocked { --tile-accent:#c94b3c; --badge-bg:#fbe2de; --badge-ink:#9f332a; }
-.ops-checklist-tile.is-empty { --tile-accent:#a99b8f; --badge-bg:var(--admin-card); --badge-ink:var(--muted); border-style:dashed; border-top-style:solid; background:var(--admin-canvas); color:var(--muted); box-shadow:none; }
-.ops-checklist-state { justify-self:end; padding:4px 6px; border-radius:999px; background:var(--badge-bg); color:var(--badge-ink); font-size:.6rem; font-weight:750; text-transform:uppercase; overflow-wrap:anywhere; }
-.ops-checklist-name { grid-column:1/-1; align-self:end; font-size:.8rem; font-weight:700; }
+.ops-checklist-tile.is-available { --tile-fill:#eaf4ec; --badge-ink:#26623d; }
+.ops-checklist-tile.is-reserved { --tile-fill:#fff0dc; --badge-ink:#854200; }
+.ops-checklist-tile.is-blocked { --tile-fill:#fae9e6; --badge-ink:#912c24; }
+html.dark-mode .ops-checklist-tile.is-available { --tile-fill:#20372a; --badge-ink:#a4ddbb; }
+html.dark-mode .ops-checklist-tile.is-reserved { --tile-fill:#3c2c1b; --badge-ink:#ffd098; }
+html.dark-mode .ops-checklist-tile.is-blocked { --tile-fill:#3d2726; --badge-ink:#ffaaa0; }
+.ops-checklist-tile.is-empty { border-style:dashed; background:var(--admin-canvas); color:var(--muted); box-shadow:none; }
+.ops-checklist-state { color:var(--badge-ink,var(--muted)); font-size:.625rem; font-weight:750; letter-spacing:.04em; text-transform:uppercase; overflow-wrap:anywhere; }
+.ops-checklist-name { align-self:end; font-size:.8rem; font-weight:700; overflow-wrap:anywhere; }
 a.ops-checklist-tile:hover { box-shadow:0 0 0 1px var(--orange); }
 a.ops-checklist-tile:focus-visible { outline:2px solid var(--orange); outline-offset:2px; }
 a.ops-checklist-tile[aria-current="true"] { outline:2px solid var(--orange); outline-offset:2px; }
