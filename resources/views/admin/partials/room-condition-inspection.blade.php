@@ -48,20 +48,20 @@
             </div>
             <div class="room-inspection-action-grid">
             <div class="room-missing-prompt room-assignment-prompt">
-                <strong>Assigned Items <small>· Today</small></strong>
-                @if($assignmentsToday = $todaysAssignmentsByRoom->get($room->id))
-                    <ul class="room-assigned-today">
-                        @foreach($assignmentsToday as $name => $quantity)
-                            <li>{{ $name }} <strong>× {{ number_format($quantity) }}</strong></li>
+                <strong>Assigned Items</strong>
+                @if($rows->isNotEmpty())
+                    <ul class="room-assigned-items">
+                        @foreach($rows as $row)
+                            <li>{{ $row->name }} <strong>× {{ number_format($row->quantity) }}</strong></li>
                         @endforeach
                     </ul>
                 @else
-                    <p class="room-assignment-empty">No items assigned today.</p>
+                    <p class="room-assignment-empty">No items assigned to this room.</p>
                 @endif
                 @if($canAssignStock)
                     <div class="room-assignment-actions">
                         <button class="room-assignment-add" type="button" aria-label="Assign stock to {{ $room->name }}" aria-haspopup="dialog" aria-controls="room-assign-{{ $room->id }}" onclick="document.getElementById(this.getAttribute('aria-controls')).showModal()">+</button>
-                        <button class="room-assignment-add" type="button" aria-label="Remove assigned stock from {{ $room->name }}" aria-haspopup="dialog" aria-controls="room-return-{{ $room->id }}" onclick="document.getElementById(this.getAttribute('aria-controls')).showModal()" @disabled(collect($rows)->isEmpty())>−</button>
+                        <button class="room-assignment-add" type="button" aria-label="Remove assigned stock from {{ $room->name }}" aria-haspopup="dialog" aria-controls="room-return-{{ $room->id }}" onclick="document.getElementById(this.getAttribute('aria-controls')).showModal()" @disabled($rows->isEmpty())>−</button>
                     </div>
                 @endif
             </div>
@@ -76,7 +76,7 @@
             @if(($roomMissingHistory = $missingHistoryByRoom->get($room->id, collect()))->isNotEmpty())
                 <section class="room-missing-prompt" aria-label="Recent missing items for {{ $room->name }}">
                     <div><strong>Recent missing items</strong><p>Unresolved reports shown first.</p></div>
-                    <ul class="room-assigned-today">
+                    <ul class="room-assigned-items">
                         @foreach($roomMissingHistory as $record)
                             @php($status = !$record->resolved_at ? 'Unresolved' : ($record->outcome === 'lost' ? 'Lost' : 'Resolved'))
                             <li>{{ $record->checkup_id ? (\App\Models\CheckoutRoomCheckup::CHECKS['Supplies'][$record->item_name] ?? $record->item_name) : $record->item_name }} × {{ $record->missing_quantity }}
@@ -128,7 +128,7 @@
                     <form class="room-stock-dialog-actions" method="dialog"><button class="room-stock-dialog-cancel" type="submit" autofocus>Close</button></form>
                 @endif
             </dialog>
-            @if(collect($rows)->isNotEmpty())
+            @if($rows->isNotEmpty())
                 <dialog id="room-return-{{ $room->id }}" class="ops-missing-quantity-dialog room-stock-dialog" aria-labelledby="room-return-title-{{ $room->id }}">
                     <header class="room-stock-dialog-header">
                         <h3 id="room-return-title-{{ $room->id }}">Remove assigned stock from {{ $room->name }}</h3>

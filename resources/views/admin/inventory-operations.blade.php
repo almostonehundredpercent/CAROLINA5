@@ -153,7 +153,7 @@
         </section>
         <div id="room-inspection">
             @foreach($rooms as $checklistRoom)
-                @include('admin.partials.room-inspection-card', ['embedded' => true, 'room' => $checklistRoom, 'rows' => $rowsByRoom->get($checklistRoom->id, []), 'selected' => $room?->id === $checklistRoom->id])
+                @include('admin.partials.room-inspection-card', ['embedded' => true, 'room' => $checklistRoom, 'rows' => $rowsByRoom->get($checklistRoom->id, collect()), 'selected' => $room?->id === $checklistRoom->id])
             @endforeach
         </div>
     @elseif($section === 'missing-items')

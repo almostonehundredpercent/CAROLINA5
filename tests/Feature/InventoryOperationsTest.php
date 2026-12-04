@@ -104,7 +104,7 @@ test('staff can inspect an unstocked room and see the saved condition history', 
     DB::table('inventory_items')->where('id', $towel)->update(['stock' => 5]);
     $page = route('admin.room-operations', ['view' => 'checklists', 'room_id' => $room->id]);
     $this->get($page)->assertOk()->assertSee('Room condition checks')->assertSee('Electric fan')
-        ->assertSee('No items assigned today.')
+        ->assertSee('No items assigned to this room.')
         ->assertDontSee('Items and quantities')->assertSee('Recent inspection history')->assertSee('Supplies to replenish')->assertSee('ops-detail-table', false)
         ->assertSee('name="check_notes[door_lock]"', false)
         ->assertSee('Report Missing Items')->assertSee('No, none found')->assertSee('Yes, report items')
@@ -204,6 +204,17 @@ test('room checklist picker renders each active room and only opens the selected
     $this->assertDatabaseHas('inventory_items', ['id' => $item, 'stock' => 3]);
     $this->assertDatabaseHas('room_inventory', ['room_id' => $second->id, 'inventory_item_id' => $item, 'quantity' => 1]);
     $this->get($url)->assertOk()->assertSee('Checkup test towel <strong>× 1</strong>', false);
+
+    $cleaningItem = DB::table('inventory_items')->insertGetId(['name' => 'Existing room broom', 'category' => 'cleaning', 'unit' => 'Piece', 'stock' => 0, 'minimum' => 0]);
+    DB::table('room_inventory')->insert(['room_id' => $second->id, 'inventory_item_id' => $cleaningItem, 'quantity' => 3]);
+    $roomsPage = $this->get(route('admin.rooms'))->assertOk();
+    expect($roomsPage->viewData('cleaningStockAssignments')->get($second->id)->firstWhere('name', 'Existing room broom')->quantity)->toEqual(3);
+
+    $document = new DOMDocument;
+    @$document->loadHTML($this->get($url)->assertOk()->getContent());
+    $xpath = new DOMXPath($document);
+    expect($xpath->query('//section[@id="room-inspection-'.$second->id.'"]//div[contains(@class,"room-assignment-prompt")]//li[contains(.,"Existing room broom") and contains(.,"× 3")]')->length)->toBe(1)
+        ->and($xpath->query('//section[@id="room-inspection-'.$first->id.'"]//div[contains(@class,"room-assignment-prompt")]//li[contains(.,"Existing room broom")]')->length)->toBe(0);
 });
 
 test('restock history opens recorded purchase details and preserves missing legacy prices', function () {

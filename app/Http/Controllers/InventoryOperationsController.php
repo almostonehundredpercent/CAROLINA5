@@ -371,34 +371,6 @@ class InventoryOperationsController extends Controller
             ->get(['room_supply_rules.room_id', 'inventory_items.name'])->groupBy('room_id');
     }
 
-    private function todaysRoomAssignments(array $roomIds)
-    {
-        $today = Carbon::today('Asia/Manila');
-
-        return DB::table('inventory_movements as movements')
-            ->join('inventory_items as items', 'items.id', '=', 'movements.inventory_item_id')
-            ->whereIn('movements.room_id', $roomIds)
-            ->whereNotNull('movements.user_id')
-            ->where(fn ($query) => $query->where('movements.movement_date', $today->toDateString())
-                ->orWhere(fn ($legacy) => $legacy->whereNull('movements.movement_date')
-                    ->where('movements.created_at', '>=', $today->copy()->utc())
-                    ->where('movements.created_at', '<', $today->copy()->addDay()->utc())))
-            ->where(fn ($query) => $query->where('movements.reason', 'like', 'Moved to room%')
-                ->orWhere('movements.reason', 'like', 'Opening room count (%')
-                ->orWhere('movements.reason', 'like', 'Checkup #% replenishment')
-                ->orWhere('movements.reason', 'like', 'Returned to stockroom%'))
-            ->get(['movements.room_id', 'items.name', 'movements.stock_delta', 'movements.reason'])
-            ->map(function ($movement) {
-                $movement->quantity = preg_match('/^Opening room count \((\d+)\)/', $movement->reason, $matches)
-                    ? (int) $matches[1] : -(int) $movement->stock_delta;
-
-                return $movement;
-            })->groupBy('room_id')
-            ->map(fn ($moves) => $moves->groupBy('name')->map(fn ($itemMoves) => $itemMoves->sum('quantity'))
-                ->filter(fn ($quantity) => $quantity > 0)->sortKeys(SORT_NATURAL | SORT_FLAG_CASE))
-            ->filter(fn ($items) => $items->isNotEmpty());
-    }
-
     private function missingReportItems(Room $room, $rows, $supplies)
     {
         return collect($room->listingInclusions())->reject(fn ($name) => in_array(strtolower($name), ['free wi-fi', 'common cr', 'private cr', 'netflix', 'parking'], true))
@@ -665,7 +637,6 @@ class InventoryOperationsController extends Controller
                     ->where('room_rank', '<=', 5)->orderBy('room_rank')->get()->groupBy('room_id'),
                 'conditionLabels' => $rooms->mapWithKeys(fn ($room) => [$room->id => $this->conditionChecks($room)]),
                 'rowsByRoom' => $rowsByRoom,
-                'todaysAssignmentsByRoom' => $this->todaysRoomAssignments($rooms->modelKeys()),
                 'reportItemsByRoom' => $rooms->mapWithKeys(fn ($room) => [$room->id => $this->missingReportItems($room, $rowsByRoom->get($room->id, []), $reportSupplies->get($room->id, []))]),
                 'suppliesByRoom' => $rooms->mapWithKeys(fn ($room) => [$room->id => $this->conditionSupplies($room, $supplyCatalog, $rowsByRoom->get($room->id, []))]),
                 'stockChoices' => $stockCatalog->where('stock', '>', 0)->values()]);
