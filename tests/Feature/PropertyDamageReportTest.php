@@ -33,9 +33,12 @@ test('staff can file a room damage report, filter it and update its status', fun
     $photo = route('admin.room-operations.damage.photo', $report->id);
     $this->get($photo)->assertOk()->assertHeader('Content-Type', 'image/png')->assertContent($image);
 
-    $this->from($url)->patch(route('admin.room-operations.damage.update', $report->id), ['status' => 'replaced'])
-        ->assertRedirect($url)->assertSessionHasNoErrors();
-    $this->get(route('admin.room-operations.damage', ['status' => 'replaced']))->assertOk()->assertSee('Replaced (1)');
+    foreach (['pending' => 'Pending', 'repair' => 'For Repair', 'repaired' => 'Repaired', 'replaced' => 'Replaced', 'unresolved' => 'Unresolved'] as $status => $label) {
+        $this->from($url)->patch(route('admin.room-operations.damage.update', $report->id), ['status' => $status])
+            ->assertRedirect($url)->assertSessionHasNoErrors();
+        $this->get(route('admin.room-operations.damage', ['status' => $status]))
+            ->assertOk()->assertSee($label.' (1)')->assertSee('is-'.$status, false);
+    }
     $this->app['auth']->logout();
     $this->flushSession();
     $this->get($photo)->assertRedirect();

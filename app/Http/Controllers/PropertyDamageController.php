@@ -12,7 +12,13 @@ class PropertyDamageController extends Controller
 {
     private const TYPES = ['minor' => 'Minor Damage', 'major' => 'Major Damage', 'destroyed' => 'Completely Destroyed'];
     private const ACTIONS = ['repair' => 'Repair', 'replacement' => 'Replacement', 'inspection' => 'Inspection'];
-    private const STATUSES = ['pending' => 'Pending', 'repair' => 'For Repair', 'replaced' => 'Replaced'];
+    private const STATUSES = [
+        'pending' => 'Pending',
+        'repair' => 'For Repair',
+        'repaired' => 'Repaired',
+        'replaced' => 'Replaced',
+        'unresolved' => 'Unresolved',
+    ];
 
     public function index(Request $request)
     {

@@ -52,7 +52,8 @@ html.dark-mode .damage-page { --damage-header:var(--ink); --damage-tint:var(--ad
 .damage-badge { display:inline-block; border-radius:8px; padding:4px 8px; text-align:center; font-size:.75rem; font-weight:650; line-height:1.2; }
 .damage-badge.is-destroyed { background:#fbe0dd; color:#982e26; }
 .damage-badge.is-major { background:#fce9d2; color:#804008; }
-.damage-badge:is(.is-minor,.is-replaced) { background:#e5f3d8; color:#275521; }
+.damage-badge:is(.is-minor,.is-repaired,.is-replaced) { background:#e5f3d8; color:#275521; }
+.damage-badge.is-unresolved { background:#fbe0dd; color:#982e26; }
 .damage-badge.is-pending { background:#fbf0d4; color:#68450a; }
 .damage-badge.is-repair { background:#e0eef9; color:#234a75; }
 .damage-more { width:32px; height:36px; border:0; border-radius:6px; background:none; color:var(--ink); cursor:pointer; font-size:1.18rem; }
