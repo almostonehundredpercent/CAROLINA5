@@ -826,15 +826,23 @@ class AdminController extends Controller
         $yesterday = (float) $yesterdayPayments->sum('amount');
         $collected = (float) $payments->sum('amount');
         $change = $yesterday != 0 ? ($collected - $yesterday) / abs($yesterday) * 100 : null;
-        $hourly = collect(range(0, $currentTime->hour))->map(fn ($hour) => (float) $payments
-            ->filter(fn ($payment) => $payment->paid_at->copy()->setTimezone('Asia/Manila')->hour === $hour)->sum('amount'))->all();
+        $hourlyTotals = static function ($entries) use ($currentTime): array {
+            $totals = array_fill(0, $currentTime->hour + 1, 0.0);
+            foreach ($entries as $payment) {
+                $hour = $payment->paid_at->copy()->setTimezone('Asia/Manila')->hour;
+                if (isset($totals[$hour])) {
+                    $totals[$hour] += (float) $payment->amount;
+                }
+            }
+
+            return $totals;
+        };
         return response()->json([
-            'hourly' => $hourly,
-            'yesterday_hourly' => collect(range(0, $currentTime->hour))->map(fn ($hour) => (float) $yesterdayPayments
-                ->filter(fn ($payment) => $payment->paid_at->copy()->setTimezone('Asia/Manila')->hour === $hour)->sum('amount'))->all(),
+            'hourly' => $hourlyTotals($payments),
+            'yesterday_hourly' => $hourlyTotals($yesterdayPayments),
             'percentage' => $change,
             'comparison' => $change === null ? ($collected == 0 ? 'No change vs yesterday' : 'No yesterday baseline') : ($change > 0 ? '↑ ' : ($change < 0 ? '↓ ' : '')) . number_format(abs($change), 1) . '% vs yesterday (same time)',
-            'total' => '₱'.number_format((float) $payments->sum('amount'), 2),
+            'total' => '₱'.number_format($collected, 2),
             ...($includeDetails ? ['payments' => $payments->map(fn (Payment $payment) => [
                 'time' => $payment->paid_at?->setTimezone('Asia/Manila')->format('g:i A') ?? '—',
                 'reference' => $payment->booking?->reference ?? '—',
