@@ -326,11 +326,11 @@ html.dark-mode .ops-inspection-choice[data-result="na"]:has(input:checked){backg
 .ops-queue-board [data-work-status="in_progress"]{--lane-accent:#874209}
 .ops-queue-board [data-work-status="pending"]{--lane-accent:#62577c}
 .ops-queue-board [data-work-status="complete"]{--lane-accent:#276246}
-.ops-queue-board [data-work-status="in_progress"]{--lane-header:#e6b879}
-.ops-queue-board [data-work-status="pending"]{--lane-header:#c5b4e4}
-.ops-queue-board [data-work-status="complete"]{--lane-header:#a6ceb4}
+.ops-queue-board [data-work-status="in_progress"]{--lane-header:#fc2f00;--lane-header-text:#211713}
+.ops-queue-board [data-work-status="pending"]{--lane-header:#d7cdcc;--lane-header-text:#2b211b}
+.ops-queue-board [data-work-status="complete"]{--lane-header:#2e5339;--lane-header-text:#fff}
 .ops-queue-board .ops-queue-lane-title{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:10px 12px;border-radius:8px;background:color-mix(in srgb,var(--lane-accent,var(--ink)) 18%,var(--admin-card));color:var(--ink);font-size:1rem}
-.ops-queue-board :is([data-work-status="in_progress"],[data-work-status="pending"],[data-work-status="complete"]) > .ops-queue-lane-title{background:var(--lane-header);color:#2b211b}
+.ops-queue-board :is([data-work-status="in_progress"],[data-work-status="pending"],[data-work-status="complete"]) > .ops-queue-lane-title{background:var(--lane-header);color:var(--lane-header-text)}
 .ops-queue-board .ops-queue-lane-count{display:inline-grid;place-items:center;min-inline-size:34px;min-block-size:30px;padding:2px 8px;margin-inline-start:auto;border-radius:7px;background:#fff8ed;color:#2b211b;font-size:1.125rem;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
 .ops-queue-board.is-overview>section:not([hidden]){background:color-mix(in srgb,var(--lane-accent,var(--line)) 7%,var(--admin-card));box-shadow:0 2px 8px color-mix(in srgb,var(--ink) 8%,transparent)}
 .ops-queue-board.is-overview .ops-queue-cards>.ops-queue-overview-extra,.ops-queue-board.is-overview .ops-queue-pagination,.ops-queue-board:not(.is-overview) .ops-queue-view-all{display:none}
