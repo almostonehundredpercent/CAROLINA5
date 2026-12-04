@@ -91,23 +91,32 @@
             <button type="submit">Save inspection</button>
         </form>
         @if($canAssignStock)
-            <dialog id="room-assign-{{ $room->id }}" class="ops-missing-quantity-dialog" aria-labelledby="room-assign-title-{{ $room->id }}">
-                <h3 id="room-assign-title-{{ $room->id }}">Assign stock to {{ $room->name }}</h3>
+            <dialog id="room-assign-{{ $room->id }}" class="ops-missing-quantity-dialog room-stock-dialog" aria-labelledby="room-assign-title-{{ $room->id }}" aria-describedby="room-assign-help-{{ $room->id }}">
+                <header class="room-stock-dialog-header">
+                    <span class="room-stock-dialog-kicker">Stockroom</span>
+                    <h3 id="room-assign-title-{{ $room->id }}">Assign stock to {{ $room->name }}</h3>
+                    <p id="room-assign-help-{{ $room->id }}">Move items from the stockroom into this room.</p>
+                </header>
                 @if($stockChoices->isNotEmpty())
-                    <form class="ops-form" method="POST" action="{{ route('admin.rooms.checklist.assign', $room) }}">
+                    <form method="POST" action="{{ route('admin.rooms.checklist.assign', $room) }}">
                         @csrf
-                        <label>Item<select name="item_id" required><option value="">Choose stock item</option>
+                        <div class="room-stock-dialog-fields">
+                        <label>Stock item<select name="item_id" required autofocus><option value="">Choose stock item</option>
                             @foreach($stockChoices as $item)
                                 <option value="{{ $item->id }}">{{ $item->name }} · {{ $item->stock }} in stock</option>
                             @endforeach
                         </select></label>
                         <label>Quantity<input type="number" name="amount" min="1" max="1000000" value="1" required></label>
-                        <button type="submit">Assign item</button>
+                        </div>
+                        <div class="room-stock-dialog-actions">
+                            <button class="room-stock-dialog-cancel" type="button" onclick="this.closest('dialog').close()">Cancel</button>
+                            <button type="submit">Assign item</button>
+                        </div>
                     </form>
                 @else
                     <p>No items are available in the stockroom.</p>
+                    <form class="room-stock-dialog-actions" method="dialog"><button class="room-stock-dialog-cancel" type="submit" autofocus>Close</button></form>
                 @endif
-                <form method="dialog"><button type="submit">Close</button></form>
             </dialog>
         @endif
         <dialog id="room-missing-{{ $room->id }}" class="ops-missing-quantity-dialog room-missing-report-dialog" aria-labelledby="room-missing-title-{{ $room->id }}">

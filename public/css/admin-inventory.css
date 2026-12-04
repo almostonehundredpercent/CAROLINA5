@@ -638,6 +638,21 @@ html.dark-mode .ops-page .ops-inspection-choice input[data-condition-key] { colo
 .ops-inspection-reveal h3, .room-condition-history { margin-top:14px; }
 .ops-page .ops-missing-quantity-dialog { width:min(480px,calc(100% - 32px)); padding:20px; border:1px solid var(--line); border-radius:14px; color:var(--ink); background:var(--admin-card); }
 .ops-missing-quantity-dialog::backdrop { background:#211a15a6; }
+.ops-page .room-stock-dialog { box-sizing:border-box; padding:0; box-shadow:0 18px 56px #211a1540; }
+.room-stock-dialog-header { padding:16px 20px; border-bottom:1px solid var(--line); background:color-mix(in srgb,var(--orange) 6%,var(--admin-card)); }
+.room-stock-dialog-kicker { color:var(--muted); font-size:.75rem; font-weight:700; }
+.room-stock-dialog-header h3 { margin:4px 0; font-size:1.15rem; }
+.room-stock-dialog-header p,.room-stock-dialog > p { margin:0; color:var(--muted); }
+.room-stock-dialog > p { padding:16px 20px; }
+.room-stock-dialog-fields { display:grid; grid-template-columns:minmax(0,1fr) minmax(74px,92px); gap:12px; padding:12px 20px; }
+.ops-page .room-stock-dialog-fields label { min-width:0; margin:0; }
+.room-stock-dialog-fields :is(input,select) { width:100%; min-width:0; }
+.room-stock-dialog-fields select { text-overflow:ellipsis; }
+.room-stock-dialog-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin:0; padding:12px 20px; border-top:1px solid var(--line); }
+.ops-page .room-stock-dialog-actions button { min-height:44px; }
+.ops-page .room-stock-dialog-actions .room-stock-dialog-cancel { background:var(--admin-card) !important; color:var(--ink) !important; border:1px solid var(--line); }
+.ops-page .room-stock-dialog-actions .room-stock-dialog-cancel:hover { background:var(--paper) !important; }
+@media(max-width:360px) { .room-stock-dialog-fields { grid-template-columns:minmax(0,1fr); } }
 .ops-page .missing-resolution-dialog { box-sizing:border-box; width:min(410px,calc(100% - 24px)); padding:14px; border:1px solid var(--line); border-radius:10px; background:var(--admin-card); color:var(--ink); }
 .missing-resolution-dialog::backdrop { background:#211a15a6; }
 .missing-resolution-dialog form { display:grid; gap:10px; }
