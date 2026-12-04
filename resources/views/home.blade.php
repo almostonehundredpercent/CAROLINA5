@@ -19,7 +19,7 @@
     #carolina-home-hero::before { background: var(--lobby-photo) right center / cover no-repeat; filter: brightness(.7); }
     #carolina-home-hero::after { background: linear-gradient(90deg, rgba(10,8,6,.78), rgba(10,8,6,.55) 45%, rgba(10,8,6,.30)); }
     #carolina-home-hero ~ .home-booking-wrap { margin-top: -24px; }
-    .carolina-hero-static { height: 100%; display: grid; align-content: end; padding: 100px clamp(20px, 3.2vw, 48px) 52px; color: #fff; }
+    .carolina-hero-static { width: min(1320px, calc(100% - 32px)); height: 100%; margin-inline: auto; display: grid; align-content: center; padding: 100px 28px 52px; color: #fff; }
     .carolina-hero-static > div { width: min(100%, 580px); }
     .carolina-hero-static h1 { margin: 6px 0 22px; font-size: clamp(36px, 6.6vw, 96px); line-height: .98; }
     .carolina-hero-static em, .carolina-hero-static .eyebrow { color: #f5a524; }
@@ -31,7 +31,7 @@
     @media (max-width: 639px) {
         #carolina-home-hero { --lobby-photo: url('{{ asset('images/home-hero/lobby-bg-1200.webp') }}'); }
         #carolina-home-hero::before { background-position: 57% center; }
-        .carolina-hero-static { gap: 12px; padding-bottom: 40px; }
+        .carolina-hero-static { padding: 88px 16px 40px; }
     }
 </style>
 @endpush
