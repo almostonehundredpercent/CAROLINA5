@@ -20,16 +20,14 @@
     #carolina-home-hero::after { background: linear-gradient(90deg, rgba(10,8,6,.78), rgba(10,8,6,.55) 45%, rgba(10,8,6,.30)); }
     #carolina-home-hero ~ .home-booking-wrap { margin-top: -24px; }
     .carolina-hero-static { height: 100%; display: grid; align-content: end; padding: 100px clamp(20px, 3.2vw, 48px) 52px; color: #fff; }
-    .carolina-hero-static h1 { margin: 6px 0 12px; font-size: clamp(36px, 6.6vw, 96px); line-height: .94; }
+    .carolina-hero-static > div { width: min(100%, 580px); }
+    .carolina-hero-static h1 { margin: 6px 0 22px; font-size: clamp(36px, 6.6vw, 96px); line-height: .98; }
     .carolina-hero-static em, .carolina-hero-static .eyebrow { color: #f5a524; }
     .carolina-hero-static p { color: inherit; }
-    .carolina-hero-static-links { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; }
+    .carolina-hero-static h1 + p { max-width: 48ch; margin: 0 0 24px; }
+    .carolina-hero-static-links { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+    #carolina-home-hero .carolina-hero-static-links .button { border-radius: 999px; }
     .carolina-hero-static-links a:not(.button) { color: inherit; }
-    @media (min-width: 1024px) {
-        .carolina-hero-static > div { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: end; column-gap: 4vw; }
-        .carolina-hero-static .eyebrow { grid-column: 1 / -1; }
-        .carolina-hero-static-links { grid-column: 2; }
-    }
     @media (max-width: 639px) {
         #carolina-home-hero { --lobby-photo: url('{{ asset('images/home-hero/lobby-bg-1200.webp') }}'); }
         #carolina-home-hero::before { background-position: 57% center; }
