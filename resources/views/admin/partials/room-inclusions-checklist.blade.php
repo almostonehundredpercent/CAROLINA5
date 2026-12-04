@@ -44,13 +44,13 @@
                         <legend>Stockroom equipment</legend>
                         <div class="room-listing-options">
                             @foreach($cleaningStockCatalog as $item)
-                                <label><input type="radio" name="item_id" value="{{ $item->id }}" required><span>{{ $item->name }} <small>· {{ $item->stock }} in stock</small></span></label>
+                                <label><input type="checkbox" name="item_ids[]" value="{{ $item->id }}"><span>{{ $item->name }} <small>· {{ $item->stock }} in stock</small></span></label>
                             @endforeach
                         </div>
                     </fieldset>
                 </div>
                 <div class="room-cleaning-stock-actions">
-                    <label>Quantity <input type="number" name="amount" min="1" max="1000000" value="1" required></label>
+                    <label>Quantity per item <input type="number" name="amount" min="1" max="1000000" value="1" required></label>
                     <button type="submit">Assign cleaning equipment</button>
                 </div>
             </form>

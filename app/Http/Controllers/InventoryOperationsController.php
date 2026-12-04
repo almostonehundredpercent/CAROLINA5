@@ -574,6 +574,24 @@ class InventoryOperationsController extends Controller
     public function assignInspectionItem(Request $request, Room $room)
     {
         abort_unless($room->is_active, 404);
+        if ($request->has('item_ids') || ! $request->has('item_id')) {
+            $data = $request->validate([
+                'item_ids' => 'required|array|min:1|max:100',
+                'item_ids.*' => ['required', 'integer', 'distinct', Rule::exists('inventory_items', 'id')->where('category', 'cleaning')],
+                'amount' => 'required|integer|min:1|max:1000000',
+            ], ['item_ids.required' => 'Select at least one cleaning equipment item.']);
+
+            DB::transaction(function () use ($request, $room, $data) {
+                $ids = $data['item_ids'];
+                sort($ids, SORT_NUMERIC);
+                foreach ($ids as $id) {
+                    $transfer = $request->duplicate(null, ['action' => 'assign', 'room_id' => $room->id, 'amount' => $data['amount']]);
+                    $this->move($transfer, (int) $id);
+                }
+            }, 3);
+
+            return back()->with('success', 'Cleaning equipment assigned.');
+        }
         $data = $request->validate(['item_id' => 'required|integer|exists:inventory_items,id', 'amount' => 'required|integer|min:1|max:1000000']);
         $request->replace(['action' => 'assign', 'room_id' => $room->id, 'amount' => $data['amount']]);
 
