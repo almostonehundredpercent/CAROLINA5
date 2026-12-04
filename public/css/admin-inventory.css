@@ -662,7 +662,10 @@ html.dark-mode .ops-page .ops-inspection-choice input[data-condition-key] { colo
         box-shadow:0 8px 24px color-mix(in srgb,var(--ink) 16%,transparent);
     }
     .room-stock-picker::picker-icon { color:var(--orange-dark); }
-    .room-stock-picker option { min-height:44px; padding:8px 10px; border-radius:6px; align-items:center; }
+    .room-stock-picker option { min-height:44px; padding:8px 10px; align-items:center; }
+    .room-stock-picker option:not(:disabled):not(:last-child) {
+        border-block-end:1px solid color-mix(in srgb,var(--ink) 20%,var(--admin-card));
+    }
     .room-stock-picker option:disabled { display:none; }
     .room-stock-picker option:is(:hover,:focus-visible,:checked) {
         background:color-mix(in srgb,var(--orange) 12%,var(--admin-card));
