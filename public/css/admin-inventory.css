@@ -648,6 +648,28 @@ html.dark-mode .ops-page .ops-inspection-choice input[data-condition-key] { colo
 .ops-page .room-stock-dialog-fields label { min-width:0; margin:0; }
 .room-stock-dialog-fields :is(input,select) { width:100%; min-width:0; }
 .room-stock-dialog-fields select { text-overflow:ellipsis; }
+@supports (appearance: base-select) and selector(::picker(select)) {
+    .ops-page .room-stock-dialog-fields .room-stock-picker,
+    .room-stock-picker::picker(select) { appearance:base-select; }
+    .room-stock-picker::picker(select) {
+        margin-block:5px;
+        max-height:min(19rem,50dvh);
+        padding:4px;
+        border:1px solid var(--line);
+        border-radius:10px;
+        background:var(--admin-card);
+        color:var(--ink);
+        box-shadow:0 8px 24px color-mix(in srgb,var(--ink) 16%,transparent);
+    }
+    .room-stock-picker::picker-icon { color:var(--orange-dark); }
+    .room-stock-picker option { min-height:44px; padding:8px 10px; border-radius:6px; align-items:center; }
+    .room-stock-picker option:disabled { display:none; }
+    .room-stock-picker option:is(:hover,:focus-visible,:checked) {
+        background:color-mix(in srgb,var(--orange) 12%,var(--admin-card));
+        color:var(--ink);
+    }
+    .room-stock-picker option:focus-visible { outline:2px solid var(--orange); outline-offset:-2px; }
+}
 .room-stock-dialog-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin:0; padding:12px 20px; border-top:1px solid var(--line); }
 .ops-page .room-stock-dialog-actions button { min-height:44px; }
 .ops-page .room-stock-dialog-actions .room-stock-dialog-cancel { background:var(--admin-card) !important; color:var(--ink) !important; border:1px solid var(--line); }

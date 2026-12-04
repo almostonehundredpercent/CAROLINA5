@@ -101,7 +101,7 @@
                     <form method="POST" action="{{ route('admin.rooms.checklist.assign', $room) }}">
                         @csrf
                         <div class="room-stock-dialog-fields">
-                        <label>Stock item<select name="item_id" required autofocus><option value="">Choose stock item</option>
+                        <label>Stock item<select class="room-stock-picker" name="item_id" required autofocus><option value="" disabled selected>Choose stock item</option>
                             @foreach($stockChoices as $item)
                                 <option value="{{ $item->id }}">{{ $item->name }} · {{ $item->stock }} in stock</option>
                             @endforeach
