@@ -74,6 +74,16 @@ class InventoryOperationsController extends Controller
 
             return $assignment;
         })->groupBy('inventory_item_id');
+        $cleaningLoans = DB::table('cleaning_stock_loans as loans')
+            ->join('rooms', 'rooms.id', '=', 'loans.room_id')
+            ->whereIn('loans.inventory_item_id', $items->pluck('id'))
+            ->get(['loans.inventory_item_id', 'rooms.name as room_name', 'loans.assigned_at as last_assigned_at']);
+        foreach ($cleaningLoans as $loan) {
+            $loan->available_quantity = $loan->quantity = 1;
+            $loan->missing_quantity = 0;
+            $loan->room_name .= ' (cleaning loan)';
+            $roomAssignments->put($loan->inventory_item_id, $roomAssignments->get($loan->inventory_item_id, collect())->push($loan));
+        }
         $assigned = $roomAssignments->map(fn ($rooms) => $rooms->sum('available_quantity'));
 
         $reserved = DB::table('booking_supplies')->whereNull('deducted')->groupBy('inventory_item_id')

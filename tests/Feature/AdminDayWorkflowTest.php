@@ -10,6 +10,27 @@ use App\Support\PropertyTime;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 
+test('cleaning borrows available tools once and returns only temporary loans', function () {
+    $room = adminDayRoom('cleaning-tool-room');
+    $room->update(['operational_status' => 'cleaning']);
+    $db = \Illuminate\Support\Facades\DB::connection();
+    $tool = $db->table('inventory_items')->insertGetId(['name' => 'Test broom', 'category' => 'cleaning', 'unit' => 'Piece', 'stock' => 2, 'minimum' => 0]);
+    $db->table('inventory_items')->insert(['name' => 'Unavailable mop', 'category' => 'cleaning', 'unit' => 'Piece', 'stock' => 0, 'minimum' => 0]);
+    $db->table('room_inventory')->insert(['room_id' => $room->id, 'inventory_item_id' => $tool, 'quantity' => 1]);
+    $loans = app(\App\Services\CleaningStockLoans::class);
+    $loans->sync();
+    $loans->sync();
+    $this->assertDatabaseCount('cleaning_stock_loans', 1);
+    $this->assertDatabaseHas('inventory_items', ['id' => $tool, 'stock' => 1]);
+    $room->update(['operational_status' => 'available']);
+    $loans->sync();
+    $loans->sync();
+    $this->assertDatabaseCount('cleaning_stock_loans', 0);
+    $this->assertDatabaseHas('inventory_items', ['id' => $tool, 'stock' => 2]);
+    $this->assertDatabaseHas('room_inventory', ['room_id' => $room->id, 'inventory_item_id' => $tool, 'quantity' => 1]);
+    $this->assertDatabaseCount('inventory_movements', 2);
+});
+
 test('guest message polling skips old details without dropping unread counts', function () {
     $db = \Illuminate\Support\Facades\DB::connection();
     $room = adminDayRoom('polling-room');

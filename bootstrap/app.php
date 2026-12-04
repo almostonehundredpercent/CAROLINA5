@@ -20,6 +20,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withSchedule(function (Schedule $schedule): void {
+        $schedule->call(fn () => app(\App\Services\CleaningStockLoans::class)->sync())
+            ->name('inventory:sync-cleaning-loans')->everyMinute()->withoutOverlapping(5);
         $schedule->command('bookings:expire-holds')->everyMinute()->withoutOverlapping(10);
         $schedule->command('bookings:send-hold-reminders')->everyMinute()->withoutOverlapping(10);
         $schedule->command('bookings:send-check-in-reminders')->everyMinute()->withoutOverlapping(10);
