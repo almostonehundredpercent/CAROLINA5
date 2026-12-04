@@ -39,18 +39,20 @@
         @if($cleaningStockCatalog->isNotEmpty())
             <form method="POST" action="{{ route('admin.rooms.checklist.assign', $room) }}">
                 @csrf
-                <div class="room-listing-groups">
-                    <label>Stockroom item
-                        <select name="item_id" required>
-                            <option value="">Choose cleaning equipment</option>
+                <div class="room-listing-groups room-cleaning-stock-picker">
+                    <fieldset>
+                        <legend>Stockroom equipment</legend>
+                        <div class="room-listing-options">
                             @foreach($cleaningStockCatalog as $item)
-                                <option value="{{ $item->id }}">{{ $item->name }} · {{ $item->stock }} in stock</option>
+                                <label><input type="radio" name="item_id" value="{{ $item->id }}" required><span>{{ $item->name }} <small>· {{ $item->stock }} in stock</small></span></label>
                             @endforeach
-                        </select>
-                    </label>
-                    <label>Quantity <input type="number" name="amount" min="1" max="1000000" value="1" required></label>
+                        </div>
+                    </fieldset>
                 </div>
-                <button type="submit">Assign cleaning equipment</button>
+                <div class="room-cleaning-stock-actions">
+                    <label>Quantity <input type="number" name="amount" min="1" max="1000000" value="1" required></label>
+                    <button type="submit">Assign cleaning equipment</button>
+                </div>
             </form>
         @else
             <p>No cleaning equipment is in stock.</p>
@@ -59,6 +61,10 @@
 @endif
 @once
 <style>
+.room-listing-groups.room-cleaning-stock-picker{grid-template-columns:minmax(0,1fr)}
+.room-cleaning-stock-actions{display:flex;align-items:end;gap:8px;flex-wrap:wrap}
+.room-cleaning-stock-actions label{display:grid;gap:4px;font-size:.8rem;font-weight:700}
+.room-cleaning-stock-actions input{width:5.5rem;min-height:44px;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--admin-card);color:var(--ink)}
 .room-listing-checklist .room-listing-heading{margin:0;font-size:14px;color:var(--ink)}
 .room-listing-checklist{margin:20px 0;border:1px solid var(--line);border-radius:12px;padding:14px}.room-listing-checklist summary{font-weight:700;cursor:pointer;color:var(--ink)}.room-listing-checklist summary small{font-weight:400;color:var(--muted);margin-left:10px}.room-listing-checklist form{display:block!important;margin-top:14px}.room-listing-checklist p{font-size:12px;color:var(--muted)}.room-listing-groups{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0}.room-listing-groups fieldset{min-width:0;border:0;padding:0}.room-listing-groups legend{font-weight:700;margin-bottom:10px}.room-listing-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}.room-listing-options label{display:flex;align-items:center;gap:9px;padding:9px;border:1px solid var(--line);border-radius:7px;font-size:12px;cursor:pointer}.room-listing-options input{width:18px!important;height:18px;accent-color:#aa5b12;flex-shrink:0}.room-listing-options label:has(input:checked){background:color-mix(in srgb,var(--orange) 12%,transparent);border-color:var(--orange)}@media(max-width:650px){.room-listing-groups{grid-template-columns:1fr}}
 </style>

@@ -139,7 +139,7 @@
             position:relative; align-items:center; min-height:48px; padding:7px 9px;
             background:var(--admin-card); border-radius:9px; font-size:.875rem; font-weight:600;
         }
-        .room-selection-checklist .room-listing-options input[type=checkbox] {
+        .room-selection-checklist .room-listing-options input:is([type=checkbox], [type=radio]) {
             position:absolute; inset:0; width:100% !important; height:100%; margin:0; opacity:0; cursor:pointer;
         }
         .room-selection-checklist .room-listing-options label:has(input:checked) {

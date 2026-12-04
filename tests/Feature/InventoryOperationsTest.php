@@ -36,7 +36,8 @@ test('admin can assign cleaning equipment from the rooms page without changing g
     $item = DB::table('inventory_items')->insertGetId(['name' => 'Cleaning mop', 'category' => 'cleaning', 'unit' => 'piece', 'stock' => 3, 'minimum' => 0]);
     $url = route('admin.rooms');
     $this->actingAsStaff(User::factory()->create(['is_admin' => true]))->get($url)
-        ->assertOk()->assertSee('Assign cleaning equipment')->assertSee('Cleaning mop · 3 in stock');
+        ->assertOk()->assertSee('Assign cleaning equipment')->assertSeeText('Cleaning mop · 3 in stock')
+        ->assertSee('type="radio" name="item_id" value="'.$item.'"', false);
     $this->from($url)->post(route('admin.rooms.checklist.assign', $room), ['item_id' => $item, 'amount' => 2])
         ->assertRedirect($url)->assertSessionHasNoErrors();
     $this->assertDatabaseHas('inventory_items', ['id' => $item, 'stock' => 1]);
