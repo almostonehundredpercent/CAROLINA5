@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
 @php
-    [$heroImage, $heroMobileImage, $heroImageBackground] = ['images/carolina-logo.jpg', 'images/carolina-logo.jpg', '#ffffff'];
+    [$heroImage, $heroMobileImage, $heroImageBackground] = ['images/home-hero/carolina-lobby-arch-1200.webp', 'images/home-hero/carolina-lobby-arch-700.webp', ''];
     $heroSecondaryLabel = auth()->check() ? 'My bookings' : 'Already booked?';
     $heroSecondaryHref = auth()->check() ? route('bookings.index') : '#find-booking';
 @endphp
 
 @push('styles')
-<link rel="preload" as="image" href="{{ asset($heroImage) }}" @if($heroImage !== $heroMobileImage) imagesrcset="{{ asset($heroMobileImage) }} 900w, {{ asset($heroImage) }} 1800w" imagesizes="(max-width: 639px) 90vw, 45vw" @endif>
+<link rel="preload" as="image" href="{{ asset($heroImage) }}" @if($heroImage !== $heroMobileImage) imagesrcset="{{ asset($heroMobileImage) }} 700w, {{ asset($heroImage) }} 1200w" imagesizes="(max-width: 639px) 90vw, 45vw" @endif>
 @if(is_file(public_path('build/manifest.json')) || is_file(public_path('hot')))
     @viteReactRefresh
     @vite(['resources/js/hero.jsx'])
@@ -49,7 +49,7 @@
     <section class="carolina-hero-static">
         <picture>
             @if($heroImage !== $heroMobileImage)<source media="(max-width: 639px)" srcset="{{ asset($heroMobileImage) }}">@endif
-            <img src="{{ asset($heroImage) }}" alt="Carolina Transient House round logo sign" fetchpriority="high">
+            <img src="{{ asset($heroImage) }}" alt="Carolina Transient House lobby with the round Carolina sign and chandelier" fetchpriority="high">
         </picture>
         <div>
             <p class="eyebrow">CAROLINA · TABACO CITY</p>

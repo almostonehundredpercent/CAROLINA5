@@ -1089,6 +1089,8 @@ export default function SculptureHero(props) {
     sculptureX = 0,
     sculptureY = 0,
     interactive = true,
+    staticArtwork = false,
+    useImageAlpha = false,
     strength = 1,
     radius = 220,
     particleDensity = 1,
@@ -1134,8 +1136,8 @@ export default function SculptureHero(props) {
   const fg = textColor || (darkBg ? "#F1EFEA" : DEFAULTS.textColor);
   const acc = accentColor || fg;
   const imgBgRgb = React.useMemo(
-    () => imageBackground ? hexToRgb(imageBackground, [0.918, 0.914, 0.906]) : null,
-    [imageBackground]
+    () => !useImageAlpha && imageBackground ? hexToRgb(imageBackground, [0.918, 0.914, 0.906]) : null,
+    [imageBackground, useImageAlpha]
   );
   const [isMobile, setIsMobile] = React.useState(false);
   const mobileRef = React.useRef(false);
@@ -1219,7 +1221,8 @@ export default function SculptureHero(props) {
       root.dataset.gl = "off";
     };
     try {
-      engine = new LiquidEngine(canvas, optsRef.current(mq.matches), fail);
+      if (!staticArtwork) engine = new LiquidEngine(canvas, optsRef.current(mq.matches), fail);
+      else fail();
       engineRef.current = engine;
     } catch {
       fail();
@@ -1287,7 +1290,7 @@ export default function SculptureHero(props) {
       canvas.remove();
       delete root.dataset.gl;
     };
-  }, [relayout]);
+  }, [relayout, staticArtwork]);
   React.useEffect(() => {
     const root = rootRef.current;
     const engine = engineRef.current;
@@ -1326,7 +1329,7 @@ export default function SculptureHero(props) {
       image.onload = null;
       image.onerror = null;
     };
-  }, [activeSrc, relayout]);
+  }, [activeSrc, relayout, staticArtwork]);
   React.useEffect(() => {
     const e = engineRef.current;
     if (!e) return;
