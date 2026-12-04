@@ -10,6 +10,27 @@ use App\Support\PropertyTime;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 
+test('guest detail loads room and payment records only for matching bookings', function () {
+    $guest = User::factory()->create(['email' => 'history@example.test']);
+    $stay = adminDayBooking(adminDayRoom('guest-history'), $guest, ['guest_email' => null]);
+    $other = adminDayBooking(adminDayRoom('other-history'), User::factory()->create());
+    $key = rtrim(strtr(base64_encode('email:history@example.test'), '+/', '-_'), '=');
+    $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
+    \Illuminate\Support\Facades\DB::enableQueryLog();
+    try {
+        $response = $this->get(route('admin.guests.show', $key))->assertOk();
+        $bookings = $response->viewData('bookings');
+        expect($bookings->modelKeys())->toBe([$stay->id]);
+        expect($bookings->first()->relationLoaded('room'))->toBeTrue();
+        $paymentQueries = collect(\Illuminate\Support\Facades\DB::getQueryLog())
+            ->filter(fn ($entry) => str_contains($entry['query'], 'from "payments"'));
+        expect($paymentQueries)->toHaveCount(1);
+        expect($paymentQueries->first()['query'])->not->toContain($stay->id.', '.$other->id)->not->toContain($other->id.', '.$stay->id);
+    } finally {
+        \Illuminate\Support\Facades\DB::disableQueryLog();
+    }
+});
+
 test('today payments counts only paid entries within the Manila day and requires reports access', function () {
     $booking = adminDayBooking(adminDayRoom('today-paid-room'), User::factory()->create());
     $start = now('Asia/Manila')->startOfDay()->utc();

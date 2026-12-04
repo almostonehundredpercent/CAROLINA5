@@ -1518,8 +1518,10 @@ class AdminController extends Controller
     public function showGuest(Request $request, string $guest)
     {
         $key = $this->guestKeyFromToken($guest);
-        $bookings = Booking::with(['user', 'room', 'payments'])->latest()->get()->filter(fn (Booking $booking) => $this->guestKey($booking) === $key)->values();
+        $bookings = Booking::with('user:id,name,email')->latest()->get()
+            ->filter(fn (Booking $booking) => $this->guestKey($booking) === $key)->values();
         abort_if($bookings->isEmpty(), 404);
+        $bookings->load(['room', 'payments']);
         $latest = $bookings->first();
         $notes = GuestNote::with('author')->where('guest_key', $key)->latest()->get();
         $restriction = GuestRestriction::with('createdBy')->where('guest_key', $key)->whereNull('removed_at')->first();
