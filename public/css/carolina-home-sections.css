@@ -1,4 +1,4 @@
-/* Homepage palette. Dark scenes also use these values in the light theme. */
+/* Homepage palette. The photographic hero and footer use the dark palette. */
 body:has(#carolina-home-hero) {
     --dark-bg: #140a08;
     --dark-bg-2: #1c110d;
@@ -36,7 +36,7 @@ body:has(#carolina-home-hero),
 }
 
 .dark-mode body:has(#carolina-home-hero),
-:is(#carolina-home-hero, .home-booking-wrap, .ber-promo-home, .site-footer),
+:is(#carolina-home-hero, .site-footer),
 .dark-mode .home-benefits {
     --bg: var(--dark-bg);
     --bg-2: var(--dark-bg-2);
@@ -140,6 +140,32 @@ html body .ber-promo-home :is(.ber-promo-highlights span, .ber-promo-copy p stro
 }
 html body .ber-promo-home .ber-promo-kicker { background: rgba(20,10,8,.68); border: 1px solid var(--border); }
 .ber-promo-home .ber-promo-copy p strong { padding: .12em .45em; white-space: nowrap; }
+html:not(.dark-mode) body .home-booking-wrap .home-booking-search {
+    background: linear-gradient(145deg, #fff9f1, var(--bg-2));
+}
+html:not(.dark-mode) body .home-booking-wrap .home-search-field:focus-within {
+    border-color: var(--home-amber);
+    box-shadow: 0 0 0 2px rgba(168,95,0,.24);
+}
+html:not(.dark-mode) body .home-booking-wrap :is(.home-date-calendar, .home-select-list, .flatpickr-calendar) {
+    background: #fff9f1;
+    border-color: var(--border);
+}
+html:not(.dark-mode) body .home-booking-wrap :is(.home-calendar-day, .home-select-option):is(:hover, :focus-visible) {
+    background: var(--bg-2);
+}
+html:not(.dark-mode) body .home-booking-wrap :is(.home-calendar-day, .home-select-option).is-selected {
+    background: #f4d8ad;
+    color: var(--text);
+}
+html:not(.dark-mode) body .ber-promo.ber-promo-home {
+    background: linear-gradient(135deg, #fff9f1, var(--bg-2));
+}
+html:not(.dark-mode) body .ber-promo-home :is(.ber-promo-kicker, .ber-promo-highlights span, .ber-promo-copy p strong) {
+    color: var(--home-amber);
+    background: rgba(255,249,241,.76);
+    border-color: rgba(168,95,0,.24);
+}
 html body :is(.home-rooms .room-card, .home-benefits .benefit-grid > div, .home-reviews .home-review-card, .home-lookup .empty-state, .home-location .booking-location) {
     color: var(--text); background: var(--surface); border: 1px solid var(--border);
     border-radius: 24px; box-shadow: var(--home-shadow);
