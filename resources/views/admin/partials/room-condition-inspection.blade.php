@@ -47,7 +47,7 @@
                 @endforeach
             </div>
             <div class="room-inspection-action-grid">
-            <div class="room-missing-prompt room-assignment-prompt">
+            <div class="room-assignment-prompt">
                 <strong>Assigned Items</strong>
                 @if($rows->isNotEmpty())
                     <ul class="room-assigned-items">
@@ -66,16 +66,15 @@
                 @endif
             </div>
             <div class="room-missing-prompt">
-                <div><strong>Report Missing Items</strong><p>Did you find any missing items during the inspection?</p></div>
+                <strong>Report Missing Items</strong>
                 <div class="room-missing-actions">
                     <button type="button" data-room-missing-choice="no" aria-pressed="false" aria-controls="room-missing-{{ $room->id }}">No, none found</button>
                     <button type="button" data-room-missing-choice="yes" aria-haspopup="dialog" aria-controls="room-missing-{{ $room->id }}">Yes, report items</button>
                 </div>
             </div>
-            </div>
             @if(($roomMissingHistory = $missingHistoryByRoom->get($room->id, collect()))->isNotEmpty())
-                <section class="room-missing-prompt" aria-label="Recent missing items for {{ $room->name }}">
-                    <div><strong>Recent missing items</strong><p>Unresolved reports shown first.</p></div>
+                <details class="room-missing-history">
+                    <summary>Recent missing items <span>({{ $roomMissingHistory->count() }})</span></summary>
                     <ul class="room-assigned-items">
                         @foreach($roomMissingHistory as $record)
                             @php($status = !$record->resolved_at ? 'Unresolved' : ($record->outcome === 'lost' ? 'Lost' : 'Resolved'))
@@ -85,8 +84,9 @@
                         @endforeach
                     </ul>
                     <a href="{{ route('admin.room-operations', ['view' => 'missing-items', 'room_id' => $room->id]) }}">View room’s missing items log</a>
-                </section>
+                </details>
             @endif
+            </div>
                 @if(\App\Support\AdminPermissions::allows(auth()->user(), 'inventory') && $suppliesByRoom[$room->id]->isNotEmpty())
                     <details class="room-inspection-extras"><summary>Supplies to replenish</summary>
                     <fieldset class="ops-issue-checklist room-replenishment-grid"><legend>Supplies to replenish</legend>
@@ -98,7 +98,7 @@
                     </fieldset>
                     </details>
                 @endif
-            <button type="submit">Save inspection</button>
+            <div class="room-inspection-footer"><button type="submit">Save inspection</button></div>
         </form>
         @if($canAssignStock)
             <dialog id="room-assign-{{ $room->id }}" class="ops-missing-quantity-dialog room-stock-dialog" aria-labelledby="room-assign-title-{{ $room->id }}" aria-describedby="room-assign-help-{{ $room->id }}">
@@ -188,7 +188,7 @@
             </form>
         </dialog>
         @if($findings->isNotEmpty())
-            <ul>
+            <ul class="room-inspection-findings" aria-label="Condition issues">
                 @foreach($findings as $finding)
                     <li>{{ $finding['label'] }} · <strong class="missing-log-status">{{ ['attention' => 'Needs attention', 'missing' => 'Missing', 'broken' => 'Broken'][$finding['status']] }}</strong>
                         <a class="ops-link" href="{{ route('admin.room-operations', ['kind' => 'repair', 'room_id' => $room->id, 'notes' => $finding['label']]) }}#new-work-order">Create work order</a></li>

@@ -663,30 +663,54 @@ a.ops-checklist-tile[aria-current="true"] { outline:2px solid var(--orange); out
 .room-inspection-extras .room-replenishment-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:8px; }
 .room-replenishment-empty { grid-column:1/-1; }
 .room-replenishment-empty { margin:0; color:var(--muted); }
-.room-missing-prompt { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-block:16px 12px; padding:14px; border:1px solid var(--line); border-radius:10px; background:color-mix(in srgb,var(--orange) 9%,var(--admin-card)); }
-.room-missing-prompt p { margin:4px 0 0; }
-.room-inspection-action-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-block:16px 12px; }
-.room-inspection-action-grid > .room-missing-prompt { min-width:0; margin:0; padding:8px 12px; gap:8px; overflow-wrap:anywhere; }
-.room-inspection-action-grid > .room-assignment-prompt {
+.room-inspection-action-grid {
     display:grid;
-    grid-template-columns:max-content minmax(0,1fr) auto;
-    align-content:center;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    margin-block:16px 12px;
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:var(--admin-card);
 }
-.room-assignment-empty { color:var(--muted); font-size:.8rem; }
-.room-assignment-prompt .room-assignment-empty { margin:0; }
+.room-inspection-action-grid > :is(.room-assignment-prompt,.room-missing-prompt) {
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:8px 12px;
+    min-width:0;
+    padding:12px 14px;
+    overflow-wrap:anywhere;
+}
+.room-missing-prompt { border-inline-start:1px solid var(--line); }
+.room-assignment-empty { margin:0; color:var(--muted); font-size:.875rem; }
+.room-assignment-actions,.room-missing-actions { display:flex; flex-wrap:wrap; gap:8px; margin-inline-start:auto; }
 .ops-page .room-assignment-add { width:44px; min-height:44px; padding:0; font-size:1.25rem; }
-.room-assignment-actions { display:flex; gap:6px; }
-.room-assignment-actions button:disabled { opacity:.5; cursor:default; }
-@media(max-width:480px) {
-    .room-inspection-action-grid > .room-assignment-prompt { grid-template-columns:minmax(0,1fr) auto; }
-    .room-assignment-prompt > :is(.room-assigned-items,.room-assignment-empty) { grid-column:1 / -1; grid-row:2; }
-    .room-assignment-prompt > .room-assignment-actions { grid-column:2; grid-row:1; }
+.ops-page .room-inspection-action-grid button,
+.ops-page .room-inspection-findings .ops-link {
+    border-color:var(--line);
+    background:transparent;
+    color:var(--ink);
 }
-@media(max-width:680px){.room-inspection-action-grid{grid-template-columns:minmax(0,1fr)}}
-.room-missing-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.ops-page .room-inspection-action-grid button:enabled:hover,
+.ops-page .room-inspection-findings .ops-link:hover { background:color-mix(in srgb,var(--orange) 10%,var(--admin-card)); }
+.room-assignment-actions button:disabled { opacity:.5; cursor:default; }
+.room-missing-history { grid-column:1 / -1; border-block-start:1px solid var(--line); padding-inline:14px; }
+.room-missing-history summary { min-height:44px; box-sizing:border-box; padding-block:11px; cursor:pointer; font-weight:600; }
+.room-missing-history summary span { color:var(--muted); }
+.room-missing-history a { display:inline-flex; align-items:center; min-height:44px; }
+.room-inspection-footer { display:flex; justify-content:flex-end; padding-block:12px; border-block-start:1px solid var(--line); }
+.room-inspection-findings { margin:0; padding:0; list-style:none; }
+.room-inspection-findings li { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding-block:6px; }
+.room-inspection-findings .ops-link { margin-inline-start:auto; }
+@media(max-width:680px) {
+    .room-inspection-action-grid { grid-template-columns:minmax(0,1fr); }
+    .room-missing-prompt { border-inline-start:0; border-block-start:1px solid var(--line); }
+}
+@media(max-width:420px) {
+    .room-assignment-prompt > :is(.room-assigned-items,.room-assignment-empty) { order:1; flex-basis:100%; }
+    .room-missing-actions { margin-inline-start:0; }
+}
 .room-assigned-items { display:flex; flex-wrap:wrap; gap:6px; list-style:none; padding:0; margin:0; }
 .room-assigned-items li { padding:4px 9px; border:1px solid var(--line); border-radius:7px; background:var(--admin-card); }
-.ops-page .room-missing-actions button:first-child { background:var(--admin-card); color:var(--ink); border:1px solid var(--line); }
 .ops-page .room-missing-actions button[aria-pressed="true"] { border-color:var(--orange); }
 .room-missing-items { margin-bottom:12px; }
 .room-missing-items[hidden] { display:none; }
