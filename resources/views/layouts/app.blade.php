@@ -113,38 +113,7 @@
         @yield('content')
     </main>
     @stack('late-styles')
-    @php($footerContact = \App\Models\BusinessContact::current())
-    @php($footerPhone = $footerContact?->phone ?: '0994 995 2174')
-    <footer id="contact" class="site-footer">
-        <div class="footer-content">
-            <section class="footer-brand">
-                <a class="brand" href="{{ route('home') }}"><picture class="brand-logo-picture"><source type="image/webp" srcset="{{ asset('images/carolina-logo-256.webp') }}"><img class="brand-logo" src="{{ asset('images/carolina-logo.jpg') }}" alt="Carolina logo"></picture><span>Carolina <small>TRANSIENT HOUSE</small></span></a>
-                <p>A thoughtful, comfortable stay in the heart of Tabaco City.</p>
-            </section>
-
-            <nav class="footer-column footer-quick" aria-label="Footer navigation">
-                <h2>Explore</h2>
-                <a href="{{ route('rooms.index') }}">Rooms</a>
-                <a href="{{ route('contact') }}">Contact</a>
-                @auth<a href="{{ route('bookings.index') }}">My bookings</a>@else<a href="{{ route('bookings.lookup') }}">Find booking</a>@endauth
-                <a href="{{ route('about') }}">About</a>
-            </nav>
-
-            <section class="footer-column footer-contact">
-                <h2>Get in touch</h2>
-                <p class="footer-location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.1 7-12a7 7 0 1 0-14 0c0 6.9 7 12 7 12Z"></path><circle cx="12" cy="9" r="2.25"></circle></svg>Tabaco City, Albay</p>
-                <a href="tel:{{ preg_replace('/[^+0-9]/', '', $footerPhone) }}">{{ $footerPhone }}</a>
-                @if($footerContact?->email)<a href="mailto:{{ $footerContact->email }}">{{ $footerContact->email }}</a>@endif
-                <a class="footer-social" href="{{ $footerContact?->facebook_url ?: 'https://www.facebook.com/profile.php?id=61556306344437' }}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4.4c-.5-.1-1.8-.2-3.3-.2-3.4 0-5.7 2.1-5.7 5.9V13H4.3v4h3.8v5h4.7v-5h3.7l.6-4h-4.3v-2.5c0-1.2.3-2.5 2.2-2.5Z"></path></svg><span>Message us on Facebook</span></a>
-            </section>
-        </div>
-        <div class="footer-bottom">
-            <small>&copy; {{ date('Y') }} Carolina Transient House</small>
-            <div class="footer-bottom-actions">
-                <a href="{{ route('privacy') }}">Privacy Policy</a><a href="{{ route('terms') }}">Terms of Service</a>
-            </div>
-        </div>
-    </footer>
+    @include('partials.site-footer')
     <script>
         (() => {
             const loader = document.getElementById('page-loader');

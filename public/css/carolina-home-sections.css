@@ -1,4 +1,4 @@
-/* Homepage palette. The photographic hero and footer use the dark palette. */
+/* Homepage palette. The photographic hero uses the dark palette. */
 body:has(#carolina-home-hero) {
     --dark-bg: #140a08;
     --dark-bg-2: #1c110d;
@@ -36,7 +36,7 @@ body:has(#carolina-home-hero),
 }
 
 .dark-mode body:has(#carolina-home-hero),
-:is(#carolina-home-hero, .site-footer),
+#carolina-home-hero,
 .dark-mode .home-benefits {
     --bg: var(--dark-bg);
     --bg-2: var(--dark-bg-2);
@@ -219,12 +219,6 @@ html body .home-reviews .home-review-card { position: relative; isolation: isola
 html body .home-reviews .home-review-rating small { color: var(--home-amber); border: 1px solid var(--home-amber); border-radius: 999px; padding: 3px 8px; white-space: nowrap; }
 html body .home-reviews .home-review-card .home-review-comment { color: var(--text) !important; }
 html body .home-reviews .home-review-card .home-review-author { border-color: var(--border); }
-body:has(#carolina-home-hero) .site-footer {
-    color: var(--text);
-    background: radial-gradient(ellipse at 12% 28%, rgba(168,95,0,.16), transparent 63%), linear-gradient(var(--bg-2), var(--bg));
-}
-html body .site-footer :is(p, small) { color: var(--muted); }
-html body .site-footer a:hover { color: var(--home-amber); }
 @media (max-width: 800px) {
     main:has(> #carolina-home-hero) { --hero-min-height: max(570px, 86svh); }
     html body .home-booking-wrap .home-booking-search { grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 22px; }
@@ -284,8 +278,6 @@ html body .home-rooms .home-room-price { font-size: clamp(1.45rem, 2.5vw, 2.15re
 .home-rooms .room-card picture { aspect-ratio: 16 / 10; }
 html body .home-rooms .room-card picture img { width: 100%; height: 100%; object-fit: cover; }
 html body .home-location .booking-location { box-shadow: 0 12px 54px rgba(168,95,0,.18), var(--home-shadow); }
-html body .site-footer :is(h2, .footer-column > a, .footer-bottom a) { color: var(--text); }
-html body .site-footer :is(a:hover, a:focus-visible) { color: var(--home-amber); }
 main:has(> #carolina-home-hero) :is(a, button, [tabindex]):focus-visible { outline: 2px solid var(--home-amber); outline-offset: 4px; }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
