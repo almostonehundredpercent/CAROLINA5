@@ -10,6 +10,16 @@ use App\Support\PropertyTime;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 
+test('admin response timing is numeric and limited to successful staff pages', function () {
+    $url = route('admin.calendar');
+    $this->get($url)->assertRedirect()->assertHeaderMissing('Server-Timing');
+    $response = $this->actingAsStaff(User::factory()->create(['is_admin' => true]))
+        ->get($url)->assertOk();
+    expect($response->headers->get('Server-Timing'))->toMatch('/^admin;dur=\d+\.\d{2}, db;dur=\d+\.\d{2}$/');
+    expect($response->headers->hasCacheControlDirective('no-store'))->toBeTrue();
+    $this->get('/health')->assertOk()->assertHeaderMissing('Server-Timing');
+});
+
 test('guest detail loads room and payment records only for matching bookings', function () {
     $guest = User::factory()->create(['email' => 'history@example.test']);
     $stay = adminDayBooking(adminDayRoom('guest-history'), $guest, ['guest_email' => null]);

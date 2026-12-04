@@ -140,7 +140,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/bookings/{booking}/review', [BookingController::class, 'submitReview'])->name('bookings.review');
 });
 
-Route::middleware(['auth', 'admin', 'staff.mfa'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'admin', 'staff.mfa', \App\Http\Middleware\AdminResponseTiming::class])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/arrivals', [StayController::class, 'board'])->middleware('admin.permission:frontdesk')->name('arrivals');
     Route::patch('/arrivals/{booking}', [StayController::class, 'readiness'])->middleware('admin.permission:frontdesk')->name('arrivals.update');
     Route::post('/stay-notices', [StayController::class, 'notice'])->middleware('admin.permission:frontdesk')->name('stay-notices.store');
