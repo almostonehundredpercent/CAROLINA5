@@ -517,7 +517,13 @@ class LiquidEngine {
     this.imgTex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, this.imgTex);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    const bitmap = document.createElement("canvas");
+    bitmap.width = img.naturalWidth;
+    bitmap.height = img.naturalHeight;
+    const pixels = bitmap.getContext("2d", { willReadFrequently: true });
+    pixels.drawImage(img, 0, 0);
+    const rgba = pixels.getImageData(0, 0, bitmap.width, bitmap.height).data;
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, bitmap.width, bitmap.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);

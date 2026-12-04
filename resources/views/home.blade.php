@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @php
-    [$heroImage, $heroMobileImage, $heroImageBackground] = ['images/home-hero/carolina-lobby-arch-1200.webp', 'images/home-hero/carolina-lobby-arch-700.webp', ''];
+    [$heroImage, $heroMobileImage, $heroImageBackground] = ['images/home-hero/carolina-logo-1200.webp', 'images/home-hero/carolina-logo-700.webp', ''];
     $heroSecondaryLabel = auth()->check() ? 'My bookings' : 'Already booked?';
     $heroSecondaryHref = auth()->check() ? route('bookings.index') : '#find-booking';
 @endphp
@@ -49,7 +49,7 @@
     <section class="carolina-hero-static">
         <picture>
             @if($heroImage !== $heroMobileImage)<source media="(max-width: 639px)" srcset="{{ asset($heroMobileImage) }}">@endif
-            <img src="{{ asset($heroImage) }}" alt="Carolina Transient House lobby with the round Carolina sign and chandelier" fetchpriority="high">
+            <img src="{{ asset($heroImage) }}" alt="Carolina Transient House round logo" fetchpriority="high">
         </picture>
         <div>
             <p class="eyebrow">CAROLINA · TABACO CITY</p>

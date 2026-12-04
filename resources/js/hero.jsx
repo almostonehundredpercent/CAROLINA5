@@ -55,7 +55,7 @@ function CarolinaHero() {
             darkSrc={sculptureSrc}
             mobileSrc={mobileSrc}
             mobileDarkSrc={mobileSrc}
-            imageAlt="Carolina Transient House lobby with the round Carolina sign and chandelier"
+            imageAlt="Carolina Transient House round logo"
             {...(imageBackground ? { imageBackground } : { useImageAlpha: true })}
             sculptureScale={0.76}
             mobileSculptureScale={0.42}
