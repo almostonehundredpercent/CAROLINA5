@@ -41,5 +41,11 @@
     document.querySelectorAll('[data-close-report]').forEach(button => {
         button.addEventListener('click', () => button.closest('dialog').close());
     });
+    document.querySelectorAll('select[name="inventory_action"]').forEach(select => {
+        select.addEventListener('change', () => {
+            const matchingStatus = { repair: 'repair', restore: 'repaired', replace: 'replaced' }[select.value];
+            if (matchingStatus) select.form.elements.status.value = matchingStatus;
+        });
+    });
     showRoomItems();
 })();

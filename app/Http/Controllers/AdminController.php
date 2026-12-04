@@ -1099,7 +1099,7 @@ class AdminController extends Controller
         $cleaningStockAssignments = $canAssignCleaningStock
             ? DB::table('room_inventory')->join('inventory_items', 'inventory_items.id', '=', 'room_inventory.inventory_item_id')
                 ->whereIn('room_id', $rooms->modelKeys())->where('category', 'cleaning')->where('quantity', '>', 0)
-                ->orderBy('name')->get(['room_id', 'name', 'quantity'])->groupBy('room_id')
+                ->orderBy('name')->get(['room_id', 'name', 'quantity', 'under_repair'])->groupBy('room_id')
             : collect();
 
         return view('admin.rooms', compact('rooms', 'roomInclusionCatalog', 'canAssignCleaningStock', 'cleaningStockCatalog', 'cleaningStockAssignments'));

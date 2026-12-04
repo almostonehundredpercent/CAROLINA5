@@ -32,7 +32,7 @@
         <h3 class="room-listing-heading">Cleaning equipment</h3>
         <p>Move stockroom equipment to this room for ongoing use. Temporary cleaning loans are managed separately. These items do not appear on the guest listing.</p>
         @forelse($cleaningStockAssignments->get($room->id, collect()) as $item)
-            <p><strong>{{ $item->name }}</strong> × {{ $item->quantity }}</p>
+            <p><strong>{{ $item->name }}</strong> × {{ $item->quantity }} @if($item->under_repair) <small>({{ $item->under_repair }} under repair)</small> @endif</p>
         @empty
             <p>No cleaning equipment assigned to this room.</p>
         @endforelse

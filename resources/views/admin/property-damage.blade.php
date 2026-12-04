@@ -110,12 +110,30 @@
             <h2 id="report-title-{{ $report->id }}">{{ $report->item }} · {{ $report->room }}</h2>
             <p>{{ $report->description }}</p>
             <p><strong>Action Required</strong> {{ $actions[$report->action_required] }}</p>
+            @php($condition = $report->inventory_condition)
+            @if($condition)
+                <p><strong>Inventory</strong> {{ ['repair' => 'Under Repair', 'restore' => 'Available', 'dispose' => 'Disposed', 'replace' => 'Replacement Assigned'][$condition] }}</p>
+            @endif
             @if($report->photo_type)<a href="{{ route('admin.room-operations.damage.photo', $report->id) }}">View photo evidence</a>@endif
             <form method="post" action="{{ route('admin.room-operations.damage.update', $report->id) }}">
                 @csrf @method('PATCH')
                 <label>Status<select name="status" required>
                     @foreach($statuses as $value => $label)<option value="{{ $value }}" @selected($report->status === $value)>{{ $label }}</option>@endforeach
                 </select></label>
+                @if(\App\Support\AdminPermissions::allows(auth()->user(), 'inventory') && $condition !== 'replace')
+                    <label>Inventory action<select name="inventory_action" aria-describedby="damage-inventory-help-{{ $report->id }}">
+                        <option value="">Keep inventory unchanged</option>
+                        @if($condition === 'repair')
+                            <option value="restore">Restore one unit to usable stock</option>
+                        @elseif($report->damage_type === 'major' && $condition !== 'dispose')
+                            <option value="repair">Mark one unit under repair</option>
+                        @elseif($report->damage_type === 'destroyed' && $condition !== 'dispose')
+                            <option value="dispose">Dispose of one unit</option>
+                        @endif
+                        <option value="replace">Assign one replacement from the stockroom</option>
+                    </select></label>
+                    <small id="damage-inventory-help-{{ $report->id }}">Applies to one matching item in this room. For a newly purchased replacement, receive it into Inventory first.</small>
+                @endif
                 <div class="damage-form-actions"><button type="button" data-close-report>Close</button><button class="damage-primary" type="submit">Save Status</button></div>
             </form>
         </dialog>

@@ -52,7 +52,7 @@
                 @if($rows->isNotEmpty())
                     <ul class="room-assigned-items">
                         @foreach($rows as $row)
-                            <li>{{ $row->name }} <strong>× {{ number_format($row->quantity) }}</strong></li>
+                            <li>{{ $row->name }} <strong>× {{ number_format($row->quantity) }}</strong>@if($row->under_repair) <small> · {{ $row->under_repair }} under repair</small>@endif</li>
                         @endforeach
                     </ul>
                 @else

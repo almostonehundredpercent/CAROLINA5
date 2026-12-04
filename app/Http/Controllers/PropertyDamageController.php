@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Room;
+use App\Support\AdminPermissions;
 use App\Support\PropertyTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class PropertyDamageController extends Controller
 {
@@ -36,7 +38,7 @@ class PropertyDamageController extends Controller
         $reports = $query->when($status, fn ($query) => $query->where('reports.status', $status))
             ->orderByDesc('reports.reported_on')->orderByDesc('reports.id')
             ->select('reports.id', 'rooms.name as room', 'reports.reported_on', 'reports.item', 'reports.damage_type',
-                'reports.description', 'reports.action_required', 'reports.estimated_cost', 'reports.status', 'reports.photo_type')
+                'reports.description', 'reports.action_required', 'reports.estimated_cost', 'reports.status', 'reports.photo_type', 'reports.inventory_condition')
             ->paginate(15)->withQueryString();
         $rooms = Room::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'amenities']);
         $assigned = DB::table('room_inventory')->join('inventory_items', 'inventory_items.id', '=', 'room_inventory.inventory_item_id')
@@ -74,13 +76,93 @@ class PropertyDamageController extends Controller
         return redirect()->route('admin.room-operations.damage')->with('success', 'Damage report saved.');
     }
 
-    public function update(Request $request, int $report)
+    public function update(Request $request, int $report, InventoryOperationsController $inventory)
     {
-        $data = $request->validate(['status' => ['required', Rule::in(array_keys(self::STATUSES))]]);
-        abort_unless(DB::table('property_damage_reports')->where('id', $report)->exists(), 404);
-        DB::table('property_damage_reports')->where('id', $report)->update($data + ['updated_at' => now()]);
+        $data = $request->validate([
+            'status' => ['required', Rule::in(array_keys(self::STATUSES))],
+            'inventory_action' => 'nullable|in:repair,restore,dispose,replace',
+        ]);
+        $action = $data['inventory_action'] ?? null;
+        if ($action) {
+            abort_unless(AdminPermissions::allows($request->user(), 'inventory'), 403);
+        }
 
-        return back()->with('success', 'Report status updated.');
+        DB::transaction(function () use ($request, $report, $inventory, $data, $action) {
+            $query = DB::table('property_damage_reports')->where('id', $report);
+            $record = $query->lockForUpdate()->first();
+            abort_unless($record, 404);
+            $updates = ['status' => $data['status'], 'updated_at' => now()];
+            if ($action) {
+                $updates = $this->applyInventoryChange($request, $inventory, $record, $action, $data['status']) + $updates;
+            }
+            $query->update($updates);
+        }, 3);
+
+        return back()->with('success', $action ? 'Report and room inventory updated.' : 'Report status updated.');
+    }
+
+    private function applyInventoryChange(Request $request, InventoryOperationsController $inventory, object $report, string $action, string $status): array
+    {
+        $condition = $report->inventory_condition;
+        if ($condition === $action) {
+            return [];
+        }
+        $requiredStatus = ['repair' => 'repair', 'restore' => 'repaired', 'replace' => 'replaced'];
+        if (isset($requiredStatus[$action]) && $status !== $requiredStatus[$action]) {
+            throw ValidationException::withMessages(['inventory_action' => 'Select the matching report status for this inventory action.']);
+        }
+        if (($action === 'repair' && $report->damage_type !== 'major')
+            || ($action === 'dispose' && $report->damage_type !== 'destroyed')
+            || ($action === 'restore' && $condition !== 'repair')
+            || $condition === 'replace' || ($condition === 'dispose' && $action !== 'replace')) {
+            throw ValidationException::withMessages(['inventory_action' => 'This action is unavailable for the reported damage and current item condition.']);
+        }
+
+        $itemQuery = DB::table('inventory_items');
+        if ($report->inventory_item_id) {
+            $itemQuery->where('id', $report->inventory_item_id);
+        } else {
+            $itemQuery->whereRaw('LOWER(name) = ?', [mb_strtolower($report->item)])
+                ->whereIn('id', DB::table('room_inventory')->where('room_id', $report->room_id)->where('quantity', '>', 0)->select('inventory_item_id'));
+        }
+        $matches = $itemQuery->orderBy('id')->limit(2)->lockForUpdate()->get();
+        if ($matches->count() > 1) {
+            throw ValidationException::withMessages(['inventory_action' => 'More than one inventory item matches this report. Use a unique item name in Inventory.']);
+        }
+        $item = $matches->first();
+        $assignment = DB::table('room_inventory')->where('room_id', $report->room_id)->where('inventory_item_id', $item?->id);
+        $roomItem = $assignment->lockForUpdate()->first();
+        if (!$item || !$roomItem || ($condition !== 'dispose' && $roomItem->quantity <= $roomItem->under_repair && $condition !== 'repair')) {
+            throw ValidationException::withMessages(['inventory_action' => 'No matching unit is available in this room’s assigned inventory.']);
+        }
+
+        $wasUnderRepair = $condition === 'repair';
+        $removeOriginal = in_array($action, ['dispose', 'replace'], true) && $condition !== 'dispose';
+        $changes = [
+            'quantity' => $roomItem->quantity - (int) $removeOriginal,
+            'under_repair' => $roomItem->under_repair - (int) $wasUnderRepair + (int) ($action === 'repair'),
+        ];
+        if ($removeOriginal) {
+            $changes += ['observed' => null, 'broken' => null, 'notes' => null, 'inspected_at' => null, 'inspected_by' => null];
+        }
+        $assignment->update($changes);
+
+        $reason = match ($action) {
+            'repair' => 'Under repair',
+            'restore' => 'Restored to usable',
+            'dispose' => 'Disposed from room',
+            'replace' => 'Removed damaged unit for replacement',
+        };
+        if ($action !== 'replace' || $removeOriginal) {
+            $inventory->movement($request, $item->id, $report->room_id, 0, $reason.' (damage report #'.$report->id.')');
+        }
+        if ($action === 'replace') {
+            $transfer = $request->duplicate(null, ['action' => 'assign', 'room_id' => $report->room_id, 'amount' => 1,
+                'reason' => 'Replacement for damage report #'.$report->id]);
+            $inventory->move($transfer, $item->id);
+        }
+
+        return ['inventory_item_id' => $item->id, 'inventory_condition' => $action];
     }
 
     public function photo(int $report)

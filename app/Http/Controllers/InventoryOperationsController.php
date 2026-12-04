@@ -31,7 +31,7 @@ class InventoryOperationsController extends Controller
         $roomAssignments = DB::table('room_inventory')
             ->join('rooms', 'rooms.id', '=', 'room_inventory.room_id')
             ->whereIn('inventory_item_id', $items->pluck('id'))->where('quantity', '>', 0)
-            ->select('room_inventory.inventory_item_id', 'room_inventory.room_id', 'rooms.name as room_name', 'room_inventory.quantity')
+            ->select('room_inventory.inventory_item_id', 'room_inventory.room_id', 'rooms.name as room_name', 'room_inventory.quantity', 'room_inventory.under_repair')
             ->addSelect(['last_assigned_at' => DB::table('inventory_movements')
                 ->selectRaw('MAX(created_at)')
                 ->whereColumn('inventory_movements.inventory_item_id', 'room_inventory.inventory_item_id')
@@ -73,7 +73,7 @@ class InventoryOperationsController extends Controller
             $missing = $latest && (!$latest->resolved_at || $latest->outcome === 'lost')
                 ? min((int) $assignment->quantity, (int) $latest->missing_quantity) : 0;
             $assignment->missing_quantity = $missing;
-            $assignment->available_quantity = (int) $assignment->quantity - $missing;
+            $assignment->available_quantity = max(0, (int) $assignment->quantity - $missing - $assignment->under_repair);
 
             return $assignment;
         })->groupBy('inventory_item_id');
@@ -207,7 +207,7 @@ class InventoryOperationsController extends Controller
                     throw ValidationException::withMessages(['action' => 'This room already has an assignment for this item. Use a transfer to change its quantity.']);
                 }
                 $quantity = ($assignment->quantity ?? 0) + ($data['action'] === 'register' ? $amount : -$stockDelta);
-                if ($quantity < 0 || $quantity > 1000000) {
+                if ($quantity < ($assignment->under_repair ?? 0) || $quantity > 1000000) {
                     throw ValidationException::withMessages(['amount' => 'The resulting room count is outside the allowed range.']);
                 }
                 DB::table('room_inventory')->updateOrInsert($key, [
@@ -229,7 +229,7 @@ class InventoryOperationsController extends Controller
         return back()->with('success', 'Stock updated.');
     }
 
-    private function movement(Request $request, int $item, ?int $room, int $delta, string $reason): void
+    public function movement(Request $request, int $item, ?int $room, int $delta, string $reason): void
     {
         DB::table('inventory_movements')->insert(['inventory_item_id' => $item, 'room_id' => $room,
             'user_id' => $request->user()->id, 'stock_delta' => $delta, 'reason' => $reason,
