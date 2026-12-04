@@ -4,7 +4,9 @@
     --nav-height: 84px;
     --nav-ink: #302821;
     --nav-inverse: #fff8ee;
-    --nav-glass: rgba(235, 233, 229, .85);
+    --nav-glass: rgba(249, 246, 241, .68);
+    --nav-sheen: rgba(255, 255, 255, .34);
+    --nav-rim: rgba(255, 255, 255, .48);
     --nav-solid: #ebe9e5;
     --nav-outline: color-mix(in srgb, var(--nav-ink) 22%, transparent);
     --nav-accent: #d48400;
@@ -18,20 +20,21 @@
     border: 0;
     border-radius: 20px;
     color: var(--nav-ink);
-    background: var(--nav-glass);
-    box-shadow: 0 6px 24px rgba(0, 0, 0, .12);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    background: linear-gradient(165deg, var(--nav-sheen), transparent 66%), var(--nav-glass);
+    box-shadow: inset 0 0 0 1px var(--nav-rim), inset 0 1px 2px var(--nav-rim), 0 8px 28px rgba(0, 0, 0, .15);
+    -webkit-backdrop-filter: blur(22px) saturate(155%);
+    backdrop-filter: blur(22px) saturate(155%);
 }
 
 html.dark-mode .nav.nav--floating,
 html.dark-mode .nav.nav--floating.nav--over-hero.is-scrolled {
     --nav-ink: #f8f1e8;
     --nav-inverse: #181816;
-    --nav-glass: rgba(24, 24, 22, .85);
+    --nav-glass: rgba(24, 24, 22, .76);
+    --nav-sheen: rgba(255, 255, 255, .11);
+    --nav-rim: rgba(255, 255, 255, .18);
     --nav-solid: #181816;
     color: var(--nav-ink);
-    background: var(--nav-glass);
 }
 
 .nav.nav--floating.nav--over-hero { margin-bottom: calc(-12px - var(--nav-height)); }
@@ -46,7 +49,7 @@ html.dark-mode .nav.nav--floating.nav--over-hero.is-scrolled {
 .nav.nav--floating #primary-navigation > a:not(.nav-button) {
     color: inherit;
     background: transparent;
-    opacity: .72;
+    opacity: .88;
     white-space: nowrap;
     transition: opacity .2s;
 }
@@ -118,6 +121,12 @@ html.dark-mode .nav.nav--floating.nav--over-hero.is-scrolled {
     .nav.nav--floating #primary-navigation .nav-theme-toggle::before { content: ""; position: absolute; inset: -5px; }
 }
 
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .nav.nav--floating,
+    .nav.nav--floating.nav--over-hero.is-scrolled {
+        background: var(--nav-solid);
+    }
+}
 @media (prefers-reduced-transparency: reduce) {
     .nav.nav--floating,
     .nav.nav--floating.nav--over-hero.is-scrolled,
