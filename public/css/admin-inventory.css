@@ -957,3 +957,7 @@ html.dark-mode .ops-page .ops-carol-review-actions .primary { background:#e9a14b
     .ops-carol-review-actions { align-items:stretch; }
     .ops-page .ops-carol-review-actions button { flex:1 1 100%; }
 }
+.inventory-item-conditions { display:grid; grid-template-columns:repeat(auto-fit,minmax(108px,1fr)); gap:8px; margin:0 0 12px; }
+.inventory-item-conditions > div { padding:8px 10px; border:1px solid var(--line); border-radius:8px; }
+.inventory-item-conditions dt { color:var(--muted); font-size:.8rem; }
+.inventory-item-conditions dd { margin:3px 0 0; font-weight:700; }

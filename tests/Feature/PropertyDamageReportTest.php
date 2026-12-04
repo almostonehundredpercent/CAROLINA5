@@ -62,6 +62,17 @@ test('staff can file a room damage report, filter it and update its status', fun
     $this->assertDatabaseHas('room_inventory', $assignment + ['quantity' => 2]);
     $this->assertDatabaseHas('inventory_items', ['id' => $item, 'stock' => 0]);
     $this->assertDatabaseCount('inventory_movements', 4);
+    $minorReport = DB::table('property_damage_reports')->insertGetId([
+        'room_id' => $room->id, 'reported_on' => PropertyTime::today(), 'item' => 'Electric Fan',
+        'damage_type' => 'minor', 'action_required' => 'inspection', 'description' => 'Cosmetic damage',
+    ]);
+    $this->from($url)->patch(route('admin.room-operations.damage.update', $minorReport), [
+        'status' => 'pending', 'inventory_action' => 'damage',
+    ])->assertSessionHasNoErrors();
+    $this->from($url)->patch($repair, ['status' => 'repair', 'inventory_action' => 'repair'])->assertSessionHasNoErrors();
+    $this->assertDatabaseHas('room_inventory', $assignment + ['quantity' => 2, 'damaged' => 1, 'under_repair' => 1]);
+    $conditions = $this->get(route('admin.inventory'))->assertOk()->viewData('conditions');
+    expect($conditions[$item])->toBe(['Available' => 0, 'Under Repair' => 1, 'Damaged' => 1, 'Disposed' => 1]);
     $this->app['auth']->logout();
     $this->flushSession();
     $this->get($photo)->assertRedirect();

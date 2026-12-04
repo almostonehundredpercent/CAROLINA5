@@ -80,7 +80,7 @@ class PropertyDamageController extends Controller
     {
         $data = $request->validate([
             'status' => ['required', Rule::in(array_keys(self::STATUSES))],
-            'inventory_action' => 'nullable|in:repair,restore,dispose,replace',
+            'inventory_action' => 'nullable|in:damage,repair,restore,dispose,replace',
         ]);
         $action = $data['inventory_action'] ?? null;
         if ($action) {
@@ -111,7 +111,8 @@ class PropertyDamageController extends Controller
         if (isset($requiredStatus[$action]) && $status !== $requiredStatus[$action]) {
             throw ValidationException::withMessages(['inventory_action' => 'Select the matching report status for this inventory action.']);
         }
-        if (($action === 'repair' && $report->damage_type !== 'major')
+        if (($action === 'damage' && ($report->damage_type !== 'minor' || $condition !== null))
+            || ($action === 'repair' && $report->damage_type !== 'major')
             || ($action === 'dispose' && $report->damage_type !== 'destroyed')
             || ($action === 'restore' && $condition !== 'repair')
             || $condition === 'replace' || ($condition === 'dispose' && $action !== 'replace')) {
@@ -132,7 +133,9 @@ class PropertyDamageController extends Controller
         $item = $matches->first();
         $assignment = DB::table('room_inventory')->where('room_id', $report->room_id)->where('inventory_item_id', $item?->id);
         $roomItem = $assignment->lockForUpdate()->first();
-        if (!$item || !$roomItem || ($condition !== 'dispose' && $roomItem->quantity <= $roomItem->under_repair && $condition !== 'repair')) {
+        if (!$item || !$roomItem || ($condition !== 'dispose'
+            && $roomItem->quantity <= $roomItem->under_repair + $roomItem->damaged
+            && !in_array($condition, ['repair', 'damage'], true))) {
             throw ValidationException::withMessages(['inventory_action' => 'No matching unit is available in this room’s assigned inventory.']);
         }
 
@@ -141,6 +144,7 @@ class PropertyDamageController extends Controller
         $changes = [
             'quantity' => $roomItem->quantity - (int) $removeOriginal,
             'under_repair' => $roomItem->under_repair - (int) $wasUnderRepair + (int) ($action === 'repair'),
+            'damaged' => $roomItem->damaged - (int) ($condition === 'damage') + (int) ($action === 'damage'),
         ];
         if ($removeOriginal) {
             $changes += ['observed' => null, 'broken' => null, 'notes' => null, 'inspected_at' => null, 'inspected_by' => null];
@@ -148,6 +152,7 @@ class PropertyDamageController extends Controller
         $assignment->update($changes);
 
         $reason = match ($action) {
+            'damage' => 'Damaged, still usable',
             'repair' => 'Under repair',
             'restore' => 'Restored to usable',
             'dispose' => 'Disposed from room',

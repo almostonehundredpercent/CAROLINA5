@@ -112,7 +112,7 @@
             <p><strong>Action Required</strong> {{ $actions[$report->action_required] }}</p>
             @php($condition = $report->inventory_condition)
             @if($condition)
-                <p><strong>Inventory</strong> {{ ['repair' => 'Under Repair', 'restore' => 'Available', 'dispose' => 'Disposed', 'replace' => 'Replacement Assigned'][$condition] }}</p>
+                <p><strong>Inventory</strong> {{ ['damage' => 'Damaged', 'repair' => 'Under Repair', 'restore' => 'Available', 'dispose' => 'Disposed', 'replace' => 'Replacement Assigned'][$condition] }}</p>
             @endif
             @if($report->photo_type)<a href="{{ route('admin.room-operations.damage.photo', $report->id) }}">View photo evidence</a>@endif
             <form method="post" action="{{ route('admin.room-operations.damage.update', $report->id) }}">
@@ -123,6 +123,9 @@
                 @if(\App\Support\AdminPermissions::allows(auth()->user(), 'inventory') && $condition !== 'replace')
                     <label>Inventory action<select name="inventory_action" aria-describedby="damage-inventory-help-{{ $report->id }}">
                         <option value="">Keep inventory unchanged</option>
+                        @if($report->damage_type === 'minor' && $condition === null)
+                            <option value="damage">Mark one unit damaged, still usable</option>
+                        @endif
                         @if($condition === 'repair')
                             <option value="restore">Restore one unit to usable stock</option>
                         @elseif($report->damage_type === 'major' && $condition !== 'dispose')

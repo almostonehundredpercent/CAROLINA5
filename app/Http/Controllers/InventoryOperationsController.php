@@ -31,7 +31,7 @@ class InventoryOperationsController extends Controller
         $roomAssignments = DB::table('room_inventory')
             ->join('rooms', 'rooms.id', '=', 'room_inventory.room_id')
             ->whereIn('inventory_item_id', $items->pluck('id'))->where('quantity', '>', 0)
-            ->select('room_inventory.inventory_item_id', 'room_inventory.room_id', 'rooms.name as room_name', 'room_inventory.quantity', 'room_inventory.under_repair')
+            ->select('room_inventory.inventory_item_id', 'room_inventory.room_id', 'rooms.name as room_name', 'room_inventory.quantity', 'room_inventory.under_repair', 'room_inventory.damaged')
             ->addSelect(['last_assigned_at' => DB::table('inventory_movements')
                 ->selectRaw('MAX(created_at)')
                 ->whereColumn('inventory_movements.inventory_item_id', 'room_inventory.inventory_item_id')
@@ -41,6 +41,10 @@ class InventoryOperationsController extends Controller
                     ->orWhere('reason', 'like', 'Checkup #%% replenishment'))])
             ->get()->sortBy('room_name', SORT_NATURAL | SORT_FLAG_CASE);
         $itemNames = $items->pluck('name', 'id');
+        $disposedCounts = DB::table('property_damage_reports')
+            ->whereIn('inventory_item_id', $itemNames->keys())
+            ->whereIn('inventory_condition', ['dispose', 'replace'])
+            ->groupBy('inventory_item_id')->selectRaw('inventory_item_id, COUNT(*) AS total')->pluck('total', 'inventory_item_id');
         $shortages = $roomAssignments->isEmpty() ? collect() : $this->missingRecords()
             ->leftJoin('missing_item_resolutions as resolutions', function ($join) {
                 $join->on('resolutions.source', '=', 'records.source')->on('resolutions.room_id', '=', 'records.room_id')
@@ -74,6 +78,7 @@ class InventoryOperationsController extends Controller
                 ? min((int) $assignment->quantity, (int) $latest->missing_quantity) : 0;
             $assignment->missing_quantity = $missing;
             $assignment->available_quantity = max(0, (int) $assignment->quantity - $missing - $assignment->under_repair);
+            $assignment->damaged_quantity = min($assignment->available_quantity, (int) $assignment->damaged);
 
             return $assignment;
         })->groupBy('inventory_item_id');
@@ -88,10 +93,21 @@ class InventoryOperationsController extends Controller
             $roomAssignments->put($loan->inventory_item_id, $roomAssignments->get($loan->inventory_item_id, collect())->push($loan));
         }
         $assigned = $roomAssignments->map(fn ($rooms) => $rooms->sum('available_quantity'));
+        $conditions = $items->getCollection()->mapWithKeys(function ($item) use ($roomAssignments, $disposedCounts, $assigned) {
+            $assignments = $roomAssignments->get($item->id, collect());
+            $damaged = $assignments->sum('damaged_quantity');
+
+            return [$item->id => [
+                'Available' => (int) $item->stock + $assigned->get($item->id, 0) - $damaged,
+                'Under Repair' => $assignments->sum('under_repair'),
+                'Damaged' => $damaged,
+                'Disposed' => (int) $disposedCounts->get($item->id, 0),
+            ]];
+        });
 
         $reserved = DB::table('booking_supplies')->whereNull('deducted')->groupBy('inventory_item_id')
             ->selectRaw('inventory_item_id, SUM(quantity) AS total')->pluck('total', 'inventory_item_id');
-        return view('admin.inventory-operations', ['section' => 'inventory', 'items' => $items, 'assigned' => $assigned, 'roomAssignments' => $roomAssignments, 'reserved' => $reserved, 'categoryCounts' => $categoryCounts,
+        return view('admin.inventory-operations', ['section' => 'inventory', 'items' => $items, 'assigned' => $assigned, 'roomAssignments' => $roomAssignments, 'conditions' => $conditions, 'reserved' => $reserved, 'categoryCounts' => $categoryCounts,
             'lowStockCount' => DB::table('inventory_items')->whereColumn('stock', '<=', 'minimum')->count(),
             'rooms' => Room::where('is_active', true)->orderBy('name')->get(),
             'movementType' => $movementType, 'movementGroups' => $movementGroups,
@@ -207,7 +223,7 @@ class InventoryOperationsController extends Controller
                     throw ValidationException::withMessages(['action' => 'This room already has an assignment for this item. Use a transfer to change its quantity.']);
                 }
                 $quantity = ($assignment->quantity ?? 0) + ($data['action'] === 'register' ? $amount : -$stockDelta);
-                if ($quantity < ($assignment->under_repair ?? 0) || $quantity > 1000000) {
+                if ($quantity < (($assignment->under_repair ?? 0) + ($assignment->damaged ?? 0)) || $quantity > 1000000) {
                     throw ValidationException::withMessages(['amount' => 'The resulting room count is outside the allowed range.']);
                 }
                 DB::table('room_inventory')->updateOrInsert($key, [
