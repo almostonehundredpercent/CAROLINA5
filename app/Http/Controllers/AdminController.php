@@ -879,13 +879,18 @@ class AdminController extends Controller
         $pastPendingBookings = $pendingBookingRecords->reject($isCurrentStay)->values();
         $guestIssueUnreadCount = GuestIssueThread::where('status', 'open')->whereHas('messages', fn ($query) => $query->where('sender_type', 'guest')->whereNull('read_by_staff_at'))->count();
         $latestGuestIssueMessageId = (int) (GuestIssueMessage::where('sender_type', 'guest')->max('id') ?? 0);
+        $activeStays = Booking::with(['user', 'room', 'payments'])
+            ->whereNotNull('checked_in_at')->whereNull('checked_out_at')->get();
+        $departures = $activeStays->filter(
+            fn (Booking $booking) => $booking->check_out !== null && $booking->check_out->toDateString() <= $today
+        )->values();
 
         return view('admin.frontdesk', [
             'arrivals' => Booking::with(['user', 'room', 'payments'])->where('status', 'confirmed')->whereDate('check_in', $today)->whereNull('checked_in_at')->get(),
-            'activeStays' => Booking::with(['user', 'room', 'payments'])->whereNotNull('checked_in_at')->whereNull('checked_out_at')->get(),
+            'activeStays' => $activeStays,
             'earlyCheckoutRequests' => Booking::with(['user', 'room', 'payments'])->where('early_checkout_status', 'requested')->whereNull('checked_out_at')->orderBy('early_checkout_requested_at')->get(),
             'cancellationRequests' => Booking::with(['user', 'room'])->where('cancellation_request_status', 'requested')->where('status', '!=', 'cancelled')->whereNull('checked_in_at')->whereNull('checked_out_at')->orderBy('cancellation_requested_at')->get(),
-            'departures' => Booking::with(['user', 'room', 'payments'])->whereNotNull('checked_in_at')->whereNull('checked_out_at')->whereDate('check_out', '<=', $today)->get(),
+            'departures' => $departures,
             'roomOperationBlocks' => RoomBlock::with(['room', 'checkoutCheckup'])->whereIn('status', ['cleaning', 'maintenance'])->overlapping($today, $tomorrow)->orderBy('starts_at')->get(),
             'propertyNow' => $propertyNow,
             'roomStatusCounts' => $roomStatusCounts,
