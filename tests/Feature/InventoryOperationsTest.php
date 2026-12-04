@@ -39,15 +39,15 @@ test('admin can assign cleaning equipment from the rooms page without changing g
         ->assertOk()->assertSee('Assign cleaning equipment')->assertSeeText('Cleaning mop · 3 in stock')
         ->assertSee('type="checkbox" name="item_ids[]" value="'.$item.'"', false);
     $second = DB::table('inventory_items')->insertGetId(['name' => 'Cleaning broom', 'category' => 'cleaning', 'unit' => 'piece', 'stock' => 1, 'minimum' => 0]);
-    $this->from($url)->post(route('admin.rooms.checklist.assign', $room), ['item_ids' => [$item, $second], 'amount' => 2])
+    $this->from($url)->post(route('admin.rooms.checklist.assign', $room), ['item_ids' => [$item, $second], 'amounts' => [$item => 2, $second => 2]])
         ->assertRedirect($url)->assertSessionHasErrors('amount');
     $this->assertDatabaseHas('inventory_items', ['id' => $item, 'stock' => 3]);
     DB::table('inventory_items')->where('id', $second)->update(['stock' => 3]);
-    $this->from($url)->post(route('admin.rooms.checklist.assign', $room), ['item_ids' => [$item, $second], 'amount' => 2])
+    $this->from($url)->post(route('admin.rooms.checklist.assign', $room), ['item_ids' => [$item, $second], 'amounts' => [$item => 2, $second => 1]])
         ->assertRedirect($url)->assertSessionHasNoErrors();
     $this->assertDatabaseHas('inventory_items', ['id' => $item, 'stock' => 1]);
     $this->assertDatabaseHas('room_inventory', ['room_id' => $room->id, 'inventory_item_id' => $item, 'quantity' => 2]);
-    $this->assertDatabaseHas('room_inventory', ['room_id' => $room->id, 'inventory_item_id' => $second, 'quantity' => 2]);
+    $this->assertDatabaseHas('room_inventory', ['room_id' => $room->id, 'inventory_item_id' => $second, 'quantity' => 1]);
     expect($room->fresh()->amenities)->toBe(['Free Wi-Fi']);
 });
 

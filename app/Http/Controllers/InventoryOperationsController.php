@@ -578,14 +578,21 @@ class InventoryOperationsController extends Controller
             $data = $request->validate([
                 'item_ids' => 'required|array|min:1|max:100',
                 'item_ids.*' => ['required', 'integer', 'distinct', Rule::exists('inventory_items', 'id')->where('category', 'cleaning')],
-                'amount' => 'required|integer|min:1|max:1000000',
+                'amounts' => 'required|array',
+                'amounts.*' => 'nullable|integer|min:1|max:1000000',
             ], ['item_ids.required' => 'Select at least one cleaning equipment item.']);
+
+            foreach ($data['item_ids'] as $id) {
+                if (! isset($data['amounts'][$id])) {
+                    throw ValidationException::withMessages(['amounts' => 'Enter a quantity for each selected item.']);
+                }
+            }
 
             DB::transaction(function () use ($request, $room, $data) {
                 $ids = $data['item_ids'];
                 sort($ids, SORT_NUMERIC);
                 foreach ($ids as $id) {
-                    $transfer = $request->duplicate(null, ['action' => 'assign', 'room_id' => $room->id, 'amount' => $data['amount']]);
+                    $transfer = $request->duplicate(null, ['action' => 'assign', 'room_id' => $room->id, 'amount' => $data['amounts'][$id]]);
                     $this->move($transfer, (int) $id);
                 }
             }, 3);
