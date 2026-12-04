@@ -293,7 +293,9 @@
         if (polling) return;
         polling = true;
         try {
-            const data = await request(config.dataset.summaryUrl);
+            const summaryUrl = new URL(config.dataset.summaryUrl, window.location.href);
+            summaryUrl.searchParams.set('after_id', String(latestId));
+            const data = await request(summaryUrl);
             updateOpenCount(data.unread_count ?? 0);
             const currentLatestId = Number(data.latest?.id || 0);
             if (currentLatestId > latestId) showToast(data.latest);

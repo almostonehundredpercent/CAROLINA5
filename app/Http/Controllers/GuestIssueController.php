@@ -65,12 +65,13 @@ class GuestIssueController extends Controller
         return response()->json(['message' => $this->messagePayload($message)], 201)->header('Cache-Control', 'private, no-store');
     }
 
-    public function adminSummary()
+    public function adminSummary(Request $request)
     {
         $unreadCount = GuestIssueThread::where('status', 'open')->whereHas('messages', fn ($query) => $query->where('sender_type', 'guest')->whereNull('read_by_staff_at'))->count();
         $openCount = GuestIssueThread::where('status', 'open')->has('messages')->count();
-        $latest = GuestIssueMessage::with(['thread.room', 'thread.booking'])
-            ->where('sender_type', 'guest')->latest('id')->first();
+        $afterId = max(0, $request->integer('after_id'));
+        $latest = GuestIssueMessage::with(['thread.room', 'thread.booking.user'])
+            ->where('sender_type', 'guest')->where('id', '>', $afterId)->latest('id')->first();
 
         return response()->json([
             'unread_count' => $unreadCount,
