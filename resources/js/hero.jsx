@@ -52,7 +52,7 @@ function CarolinaHero() {
             imageBackground={imageBackground}
             sculptureScale={0.8}
             mobileSculptureScale={0.4}
-            sculptureY={isPhone ? 2 : 0}
+            sculptureY={isPhone ? 2 : 6}
         />
     );
 }
