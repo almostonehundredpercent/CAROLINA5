@@ -26,8 +26,10 @@
     .carolina-hero-static p { color: inherit; }
     .carolina-hero-static h1 + p { max-width: 48ch; margin: 0 0 24px; }
     .carolina-hero-static-links { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
-    #carolina-home-hero .carolina-hero-static-links .button { border-radius: 999px; }
+    #carolina-home-hero .carolina-hero-static-links .button { border-radius: 999px; min-width: 150px; justify-content: center; }
+    .carolina-hero-static-links .button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .carolina-hero-static-links a:not(.button) { color: inherit; }
+    #carolina-home-hero .home-hero-details { margin-top: clamp(30px, 6vw, 64px); color: rgba(255, 250, 242, .85); }
     @media (max-width: 639px) {
         #carolina-home-hero { --lobby-photo: url('{{ asset('images/home-hero/lobby-bg-1200.webp') }}'); }
         #carolina-home-hero::before { background-position: 57% center; }
@@ -44,8 +46,13 @@
             <h1>Stay well.<br><em>Spend less.</em></h1>
             <p>Affordable bed &amp; breakfast and boarding-house stays in Tabaco City.</p>
             <div class="carolina-hero-static-links">
-                <a class="button" href="{{ route('booking.start') }}">Book now</a>
+                <a class="button" href="{{ route('booking.start') }}">Book now <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a>
                 <a href="{{ $heroSecondaryHref }}">{{ $heroSecondaryLabel }}</a>
+            </div>
+            <div class="home-hero-details" role="group" aria-label="Carolina stay highlights">
+                <span><b>18</b> stay options</span>
+                <span><b>4.8</b> guest rating</span>
+                <span><b>24/7</b> booking access</span>
             </div>
         </div>
     </section>
