@@ -1332,9 +1332,13 @@ class AdminController extends Controller
             ->when($selectedRoomId, fn ($query) => $query->where('room_id', $selectedRoomId))
             ->orderBy('check_in')
             ->orderBy('check_in_at')
-            ->get();
+            ->get(['id', 'room_id', 'user_id', 'guest_name', 'status', 'check_in', 'check_out',
+                'check_in_at', 'check_out_at', 'checked_out_at']);
 
+        $showDateGrid = in_array($calendarView, ['week', 'month'], true);
         $eventsByDate = [];
+        $selectedBookings = [];
+        $bookingSummary = ['confirmed' => 0, 'pending' => 0, 'cancelled' => 0];
         foreach ($bookings as $booking) {
             $checkIn = $booking->check_in->copy()->startOfDay();
             $endTime = $booking->checked_out_at ?? $booking->check_out_at;
@@ -1346,30 +1350,28 @@ class AdminController extends Controller
                 $endTime?->gt($checkOut) === true => $checkOut->copy(),
                 default => $checkOut->copy()->subDay(),
             };
-            $eventStart = $checkIn->lt($rangeStart) ? $rangeStart->copy() : $checkIn->copy();
-            $eventEnd = $lastBookedDay->gt($rangeEnd) ? $rangeEnd->copy() : $lastBookedDay->copy();
-
-            for ($eventDay = $eventStart->copy(); $eventDay->lte($eventEnd); $eventDay->addDay()) {
-                $dateKey = $eventDay->toDateString();
-                $eventsByDate[$dateKey] ??= [];
-                $eventsByDate[$dateKey][] = $booking;
+            if ($checkIn->lte($summaryEnd) && $lastBookedDay->gte($summaryStart)) {
+                $bookingSummary[$booking->status]++;
+            }
+            if ($checkIn->lte($selectedDate) && $lastBookedDay->gte($selectedDate)) {
+                $selectedBookings[] = $booking;
+            }
+            if ($showDateGrid) {
+                $eventDay = ($checkIn->lt($rangeStart) ? $rangeStart : $checkIn)->copy();
+                $eventEnd = $lastBookedDay->gt($rangeEnd) ? $rangeEnd : $lastBookedDay;
+                for (; $eventDay->lte($eventEnd); $eventDay->addDay()) {
+                    $eventsByDate[$eventDay->toDateString()][] = $booking;
+                }
             }
         }
 
         $calendarDays = [];
-        for ($day = $rangeStart->copy(); $day->lte($rangeEnd); $day->addDay()) {
-            $calendarDays[] = $day->copy();
+        if ($showDateGrid) {
+            for ($day = $rangeStart->copy(); $day->lte($rangeEnd); $day->addDay()) {
+                $calendarDays[] = $day->copy();
+            }
         }
-
-        $periodBookings = collect($eventsByDate)
-            ->filter(fn ($events, $day) => $day >= $summaryStart->toDateString() && $day <= $summaryEnd->toDateString())
-            ->flatten(1)->unique('id');
-        $bookingSummary = [
-            'confirmed' => $periodBookings->where('status', 'confirmed')->count(),
-            'pending' => $periodBookings->where('status', 'pending')->count(),
-            'cancelled' => $periodBookings->where('status', 'cancelled')->count(),
-        ];
-        $selectedBookings = collect($eventsByDate[$selectedDate->toDateString()] ?? [])
+        $selectedBookings = collect($selectedBookings)
             ->sortBy(fn (Booking $booking) => $booking->room?->name ?? '')
             ->values();
 

@@ -460,6 +460,22 @@ test('admin calendar preserves period navigation and booking details across its 
     }
 });
 
+test('admin calendar year view avoids expanding stays into unused day cells', function () {
+    $guest = User::factory()->create(['name' => 'Year view guest']);
+    adminDayBooking(adminDayRoom('year-view-room'), $guest, [
+        'status' => 'confirmed',
+        'check_in' => '2026-01-01',
+        'check_out' => '2027-01-01',
+    ]);
+
+    $this->actingAsStaff(User::factory()->create(['is_admin' => true]))
+        ->get(route('admin.calendar', ['view' => 'year', 'date' => '2026-12-02']))
+        ->assertOk()->assertSee('Year view guest')
+        ->assertViewHas('bookingSummary', ['confirmed' => 1, 'pending' => 0, 'cancelled' => 0])
+        ->assertViewHas('calendarDays', [])
+        ->assertViewHas('eventsByDate', []);
+});
+
 test('front desk overview uses live room and booking counts in the redesigned summary', function () {
     Carbon::setTestNow('2026-10-23 12:00:00');
 
