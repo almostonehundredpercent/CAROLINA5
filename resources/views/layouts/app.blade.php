@@ -35,6 +35,7 @@
     <link rel="stylesheet" href="{{ asset('css/button-refinement.css') }}?v={{ filemtime(public_path('css/button-refinement.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/site-back-button.css') }}?v={{ filemtime(public_path('css/site-back-button.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/theme-switch.css') }}?v={{ filemtime(public_path('css/theme-switch.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/navigation-floating.css') }}?v={{ filemtime(public_path('css/navigation-floating.css')) }}">
     <script src="{{ asset('js/theme-switch.js') }}?v={{ filemtime(public_path('js/theme-switch.js')) }}" defer></script>
 </head>
 <body>
@@ -45,7 +46,7 @@
         <span class="network-loader-label">Updating availability…</span>
         <span class="network-loader-track" aria-hidden="true"><i></i></span>
     </div>
-    <header class="nav{{ request()->routeIs('home') ? ' nav--over-hero' : '' }}">
+    <header class="nav nav--floating{{ request()->routeIs('home') ? ' nav--over-hero' : '' }}">
         <a class="brand brand--heritage" href="{{ route('home') }}">
             <picture class="brand-logo-picture"><source type="image/webp" srcset="{{ asset('images/carolina-logo-256.webp') }}"><img class="brand-logo" src="{{ asset('images/carolina-logo.jpg') }}" alt=""></picture><span class="brand-wordmark">Carolina <small>TRANSIENT HOUSE</small></span>
         </a>
@@ -66,7 +67,10 @@
                 <a class="nav-button nav-book-now" href="{{ route('booking.start') }}" @if(request()->routeIs('booking.start', 'bookings.create', 'bookings.receipt', 'bookings.confirmation', 'bookings.paymongo.return')) aria-current="page" @endif>Book now</a>
                 <button class="theme-toggle nav-theme-toggle" type="button" role="switch" aria-label="Dark mode" aria-checked="false">
                     <span class="sr-only">Dark mode</span>
-                    <span class="theme-switch-track" aria-hidden="true"><span class="theme-switch-thumb"><svg viewBox="0 0 24 24"></svg></span></span>
+                    <svg class="nav-theme-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <g class="nav-theme-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+                        <path class="nav-theme-moon" d="M20.8 15A9 9 0 0 1 9 3.2 9 9 0 1 0 20.8 15Z"/>
+                    </svg>
                 </button>
                 @unless(request()->routeIs('profile.show', 'bookings.index'))<a class="nav-button nav-profile" href="{{ route('profile.show') }}">Profile</a>@endunless
                 @if(request()->routeIs('profile.show', 'bookings.index'))
@@ -79,7 +83,10 @@
                 <a class="nav-button nav-book-now" href="{{ route('booking.start') }}" @if(request()->routeIs('booking.start', 'bookings.create', 'bookings.receipt', 'bookings.confirmation', 'bookings.paymongo.return')) aria-current="page" @endif>Book now</a>
                 <button class="theme-toggle nav-theme-toggle" type="button" role="switch" aria-label="Dark mode" aria-checked="false">
                     <span class="sr-only">Dark mode</span>
-                    <span class="theme-switch-track" aria-hidden="true"><span class="theme-switch-thumb"><svg viewBox="0 0 24 24"></svg></span></span>
+                    <svg class="nav-theme-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <g class="nav-theme-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+                        <path class="nav-theme-moon" d="M20.8 15A9 9 0 0 1 9 3.2 9 9 0 1 0 20.8 15Z"/>
+                    </svg>
                 </button>
                 <a class="nav-button" href="{{ route('login') }}">Sign in</a>
             @endauth
