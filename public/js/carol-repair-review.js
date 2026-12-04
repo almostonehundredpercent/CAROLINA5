@@ -8,6 +8,10 @@
     const reviewButton = form.querySelector('[data-carol-review-open]');
     const noteStatus = form.querySelector('[data-carol-note-status]');
     const output = name => dialog.querySelector('[data-carol-' + name + ']');
+    const buyingForm = output('buying-form');
+    const buyingQuery = buyingForm.elements.query;
+    const buyingButton = buyingForm.querySelector('button');
+    const buyingStatus = output('buying-status');
     const quote = output('quote');
     const fields = Object.fromEntries(
         [...quote.querySelectorAll('[data-carol-field]')].map(input => [input.dataset.carolField, input])
@@ -22,6 +26,7 @@
     const panels = [...dialog.querySelectorAll('[data-carol-panel]')];
     const price = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', minimumFractionDigits: 2 });
     const day = new Intl.DateTimeFormat('en-PH', { month: 'short', day: 'numeric', timeZone: 'Asia/Manila' });
+    const checkedAt = new Intl.DateTimeFormat('en-PH', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Manila' });
     let recentRepairs;
     try {
         recentRepairs = JSON.parse(form.dataset.carolRecentRepairs || '[]');
@@ -30,6 +35,7 @@
     }
     let draftKey = '';
     let request = null;
+    let buyingRequest = null;
     let details = null;
     let currentAdvice = null;
     let dismissedSignature = '';
@@ -252,6 +258,73 @@
         list.append(row);
     }
 
+    function clearBuyingResults() {
+        ['local', 'online'].forEach(group => {
+            output(group + '-offers').hidden = true;
+            output(group + '-list').replaceChildren();
+        });
+    }
+
+    function renderBuyingGroup(group, offers) {
+        const list = output(group + '-list');
+        output(group + '-offers').hidden = offers.length === 0;
+        offers.forEach((offer, index) => {
+            const brand = offer.brand && !offer.title.toLowerCase().includes(offer.brand.toLowerCase()) ? offer.brand : '';
+            const sku = offer.sku && !offer.title.toLowerCase().includes(offer.sku.toLowerCase()) ? 'SKU ' + offer.sku : '';
+            const facts = [offer.merchant, offer.location, brand, sku, offer.quality].filter(Boolean).join(' · ');
+            const href = /^https:\/\//i.test(offer.url) ? offer.url : null;
+            addRow(list, offer.title, facts, price.format(offer.price), href);
+            const priceCell = list.lastElementChild.lastElementChild;
+            if (offer.compare_at_price > offer.price) {
+                const was = document.createElement('small');
+                was.textContent = 'Was ' + price.format(offer.compare_at_price);
+                priceCell.append(was);
+            }
+            if (index === 0 && offers.length > 1) {
+                const lowest = document.createElement('small');
+                lowest.textContent = 'Lowest listed';
+                priceCell.append(lowest);
+            }
+        });
+    }
+
+    async function searchBuyingOptions(event) {
+        event.preventDefault();
+        buyingRequest?.abort();
+        const controller = new AbortController();
+        buyingRequest = controller;
+        clearBuyingResults();
+        buyingButton.disabled = true;
+        buyingStatus.textContent = 'Checking retailer prices and stock…';
+        try {
+            const response = await fetch(dialog.dataset.carolBuyingUrl, {
+                method: 'POST',
+                headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': form.elements._token.value },
+                body: JSON.stringify({ query: buyingQuery.value.trim(), category: details?.category?.key ?? null }),
+                signal: controller.signal,
+            });
+            const data = await response.json();
+            if (controller.signal.aborted) return;
+            if (response.status === 422) {
+                buyingStatus.textContent = 'Enter a model number or the required size and part.';
+                return;
+            }
+            if (!response.ok) throw new Error('Product search unavailable');
+            renderBuyingGroup('local', data.branch);
+            renderBuyingGroup('online', data.online);
+            const information = data.branch.length || data.online.length
+                ? 'Checked ' + checkedAt.format(new Date(data.checked_at)) + ' Manila time.'
+                : 'No matching items available from connected retailers.';
+            const unavailable = data.unavailable_sources.length
+                ? ' Could not check ' + data.unavailable_sources.join(', ') + '.' : '';
+            buyingStatus.textContent = information + unavailable;
+        } catch {
+            if (!controller.signal.aborted) buyingStatus.textContent = 'Retailer lookup is temporarily unavailable. Try again.';
+        } finally {
+            if (buyingRequest === controller && !controller.signal.aborted) buyingButton.disabled = false;
+        }
+    }
+
     function renderReview() {
         const history = details?.history;
         const count = history?.count ?? 0;
@@ -283,9 +356,10 @@
         suppliers.replaceChildren();
         details?.suppliers?.forEach(supplier => {
             const href = /^https:\/\//i.test(supplier.url) ? supplier.url : null;
-            addRow(suppliers, supplier.name, supplier.location + ' · Stock unverified',
+            addRow(suppliers, supplier.name, supplier.location,
                 supplier.type === 'catalog' ? 'Catalog' : 'Quote needed', href);
         });
+        output('additional-suppliers').hidden = !suppliers.childElementCount;
 
         output('history-basis').textContent = !history
             ? 'Repair history is unavailable.'
@@ -343,6 +417,11 @@
             alternativeDrafts.clear();
             selectedAlternative = fields.alternative.value;
             quote.open = false;
+            buyingQuery.value = '';
+            buyingStatus.textContent = '';
+            clearBuyingResults();
+            output('materials-details').open = false;
+            output('additional-suppliers').open = false;
             draftKey = key;
         }
         details = null;
@@ -413,6 +492,13 @@
     }
 
     tabs.forEach(tab => tab.addEventListener('click', () => showPanel(tab.dataset.carolTab)));
+    buyingForm.addEventListener('submit', searchBuyingOptions);
+    buyingQuery.addEventListener('input', () => {
+        buyingRequest?.abort();
+        buyingButton.disabled = false;
+        buyingStatus.textContent = '';
+        clearBuyingResults();
+    });
     quote.addEventListener('input', updateQuote);
     quote.addEventListener('change', updateQuote);
     reviewButton.addEventListener('click', openReview);
@@ -422,6 +508,9 @@
     dialog.addEventListener('close', () => {
         if (dialog.open) return;
         request?.abort();
+        if (buyingButton.disabled) buyingStatus.textContent = '';
+        buyingRequest?.abort();
+        buyingButton.disabled = false;
         dismissedSignature = promptSignature;
         returnFocus?.focus();
     });

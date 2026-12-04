@@ -908,6 +908,16 @@ html.dark-mode .ops-page .ops-repair-closeout-dialog :is(input,select,textarea){
 .ops-carol-review-list li > :first-child { min-width:0; overflow-wrap:anywhere; }
 .ops-carol-review-list li > :last-child { flex-shrink:0; align-self:center; }
 .ops-carol-review-list a { color:var(--orange-dark); text-decoration:underline; }
+.ops-carol-buying-form { display:grid; gap:4px; }
+.ops-carol-buying-form label { font-size:.82rem; font-weight:700; }
+.ops-carol-buying-form > div { display:flex; flex-wrap:wrap; gap:7px; }
+.ops-carol-buying-form input { min-width:0; flex:1 1 180px; }
+.ops-page .ops-carol-buying-form button { min-height:42px; padding:8px 12px; }
+.ops-carol-buying-group .ops-carol-review-list { margin-top:4px; }
+.ops-carol-buying-group .ops-carol-review-guidance { margin-top:4px; }
+.ops-carol-buying-group .ops-carol-review-list li { align-items:flex-start; }
+[data-carol-buying-status] { color:var(--muted); }
+[data-carol-buying-status]:empty { display:none; }
 .ops-carol-review-error { margin:10px 0 0; color:#a53325; font-size:.84rem; font-weight:650; }
 html.dark-mode .ops-page .ops-carol-review-error { color:#ffc2b6; }
 .ops-carol-review-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }

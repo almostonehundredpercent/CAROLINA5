@@ -6,6 +6,7 @@ use App\Models\Room;
 use App\Models\CheckoutRoomCheckup;
 use App\Models\RoomBlock;
 use App\Models\FundAccount;
+use App\Services\CarolRepairBuyingOptions;
 use App\Services\CarolRepairReviewService;
 use App\Services\FundBalanceService;
 use App\Support\PropertyTime;
@@ -718,6 +719,16 @@ class InventoryOperationsController extends Controller
         ]);
 
         return response()->json($review->review((int) $data['room_id'], $data['problem'], $data['asset_reference'] ?? null));
+    }
+
+    public function repairBuyingOptions(Request $request, CarolRepairBuyingOptions $buyingOptions)
+    {
+        $data = $request->validate([
+            'query' => ['required', 'string', 'min:4', 'max:80', 'regex:/[\pL\pN]/u'],
+            'category' => ['nullable', 'string', Rule::in(array_keys(config('carol-repair-catalog.categories')))],
+        ]);
+
+        return response()->json($buyingOptions->search($data['query'], $data['category'] ?? null));
     }
 
     public function createJob(Request $request)

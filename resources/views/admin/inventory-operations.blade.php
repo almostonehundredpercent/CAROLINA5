@@ -523,7 +523,7 @@
                     <output data-block-end aria-live="polite"></output>
                 </fieldset>
             </form>
-            <dialog class="ops-carol-repair-dialog" data-carol-repair-dialog aria-labelledby="carol-repair-review-title">
+            <dialog class="ops-carol-repair-dialog" data-carol-repair-dialog data-carol-buying-url="{{ route('admin.room-operations.repair-buying-options') }}" aria-labelledby="carol-repair-review-title">
                 <header class="ops-carol-review-head">
                     <div><p class="ops-carol-review-kicker">✦ CAROL · Repair Review</p><h2 id="carol-repair-review-title" data-carol-review-heading>Review repair options</h2><p class="ops-carol-review-guidance" data-carol-review-context></p></div>
                     <button type="button" class="ops-carol-review-close" data-carol-review-close aria-label="Close CAROL repair review">×</button>
@@ -532,7 +532,7 @@
                 <p class="ops-carol-review-evidence" data-carol-evidence hidden></p>
                 <nav class="ops-carol-review-tabs" aria-label="Repair review sections">
                     <button type="button" aria-pressed="true" aria-controls="carol-repair-compare" data-carol-tab="compare">Compare fixes</button>
-                    <button type="button" aria-pressed="false" aria-controls="carol-repair-suppliers" data-carol-tab="suppliers">Materials &amp; suppliers</button>
+                    <button type="button" aria-pressed="false" aria-controls="carol-repair-suppliers" data-carol-tab="suppliers">Where to buy</button>
                     <button type="button" aria-pressed="false" aria-controls="carol-repair-history" data-carol-tab="history">History</button>
                 </nav>
                 <section class="ops-carol-review-panel" id="carol-repair-compare" data-carol-panel="compare" aria-label="Compare fixes">
@@ -562,11 +562,32 @@
                         </div>
                     </details>
                 </section>
-                <section class="ops-carol-review-panel" id="carol-repair-suppliers" data-carol-panel="suppliers" aria-label="Materials and suppliers" hidden>
-                    <h3 data-carol-material-title>Materials to check</h3>
-                    <p data-carol-materials></p>
-                    <ul class="ops-carol-review-list" data-carol-suppliers></ul>
-                    <p class="ops-carol-review-guidance">Match the size, model or rating and ask the branch to confirm price and stock.</p>
+                <section class="ops-carol-review-panel" id="carol-repair-suppliers" data-carol-panel="suppliers" aria-label="Where to buy" hidden>
+                    <form class="ops-carol-buying-form" data-carol-buying-form>
+                        <label for="carol-buying-query">Model or size and part</label>
+                        <div>
+                            <input id="carol-buying-query" name="query" type="search" minlength="4" maxlength="80" placeholder="e.g. 1/2 PPR elbow" autocomplete="off" required>
+                            <button type="submit" class="primary">Find prices</button>
+                        </div>
+                    </form>
+                    <p data-carol-buying-status role="status"></p>
+                    <div class="ops-carol-buying-group" data-carol-local-offers hidden>
+                        <h3>Stores reporting stock</h3>
+                        <ul class="ops-carol-review-list" data-carol-local-list></ul>
+                    </div>
+                    <div class="ops-carol-buying-group" data-carol-online-offers hidden>
+                        <h3>Available to order online</h3>
+                        <ul class="ops-carol-review-list" data-carol-online-list></ul>
+                        <p class="ops-carol-review-guidance">Delivery and installation charges may apply.</p>
+                    </div>
+                    <details class="ops-carol-quote" data-carol-materials-details>
+                        <summary data-carol-material-title>Materials to check</summary>
+                        <p data-carol-materials></p>
+                    </details>
+                    <details class="ops-carol-quote" data-carol-additional-suppliers hidden>
+                        <summary>Other supplier contacts</summary>
+                        <ul class="ops-carol-review-list" data-carol-suppliers></ul>
+                    </details>
                 </section>
                 <section class="ops-carol-review-panel" id="carol-repair-history" data-carol-panel="history" aria-label="Repair history" hidden>
                     <p data-carol-history-basis></p>
