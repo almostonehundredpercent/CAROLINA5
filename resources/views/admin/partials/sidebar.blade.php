@@ -48,6 +48,7 @@
                         @endphp
                         <a @if($active) class="active" aria-current="page" @endif href="{{ route('admin.room-operations', $view === 'queue' ? [] : ['view' => $view]) }}">{{ $label }}</a>
                     @endforeach
+                    <a @if(request()->routeIs('admin.room-operations.damage*')) class="active" aria-current="page" @endif href="{{ route('admin.room-operations.damage') }}">Property Damage Report</a>
                     </div>
                 </details>
                 @continue

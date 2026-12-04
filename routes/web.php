@@ -184,6 +184,10 @@ Route::middleware(['auth', 'admin', 'staff.mfa', \App\Http\Middleware\AdminRespo
             Route::post('/room-operations/missing-items/resolve', 'resolveMissingItem')->name('room-operations.missing-items.resolve');
             Route::patch('/rooms/{room}/checklist/{item}', 'inspect')->whereNumber('item')->name('rooms.inspect');
             Route::get('/room-operations', 'operations')->name('room-operations');
+            Route::get('/room-operations/damage', [\App\Http\Controllers\PropertyDamageController::class, 'index'])->name('room-operations.damage');
+            Route::post('/room-operations/damage', [\App\Http\Controllers\PropertyDamageController::class, 'store'])->name('room-operations.damage.store');
+            Route::patch('/room-operations/damage/{report}', [\App\Http\Controllers\PropertyDamageController::class, 'update'])->whereNumber('report')->name('room-operations.damage.update');
+            Route::get('/room-operations/damage/{report}/photo', [\App\Http\Controllers\PropertyDamageController::class, 'photo'])->whereNumber('report')->name('room-operations.damage.photo');
             Route::get('/room-operations/checkups/{checkup}', 'checkoutCheckup')->name('room-operations.checkups.show');
             Route::patch('/room-operations/checkups/{checkup}', 'saveCheckoutCheckup')->name('room-operations.checkups.update');
             Route::post('/room-operations/bookings/{booking}/supplies/{item}/return', 'returnBookingSupply')->whereNumber('item')->name('room-operations.supplies.return');

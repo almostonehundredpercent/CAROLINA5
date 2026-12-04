@@ -1,0 +1,45 @@
+(() => {
+    const form = document.querySelector('.damage-form');
+    const room = form.elements.room_id;
+    const item = form.elements.item;
+    const items = JSON.parse(document.getElementById('damage-room-items').textContent);
+    const list = document.getElementById('damage-items');
+    const photo = form.elements.photo;
+    const preview = form.querySelector('.damage-photo-preview');
+    const image = preview.querySelector('img');
+    let previewUrl;
+
+    function showRoomItems() {
+        list.replaceChildren(...(items[room.value] ?? []).map(name => new Option(name)));
+    }
+
+    function showPhoto() {
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = photo.files.length ? URL.createObjectURL(photo.files[0]) : undefined;
+        preview.hidden = !previewUrl;
+        if (previewUrl) image.src = previewUrl;
+        else image.removeAttribute('src');
+    }
+
+    room.addEventListener('change', () => {
+        item.value = '';
+        showRoomItems();
+    });
+    photo.addEventListener('change', showPhoto);
+    preview.querySelector('button').addEventListener('click', () => {
+        photo.value = '';
+        showPhoto();
+        photo.focus();
+    });
+    form.addEventListener('reset', () => requestAnimationFrame(() => {
+        showRoomItems();
+        showPhoto();
+    }));
+    document.querySelectorAll('[data-report-dialog]').forEach(button => {
+        button.addEventListener('click', () => document.getElementById(button.dataset.reportDialog).showModal());
+    });
+    document.querySelectorAll('[data-close-report]').forEach(button => {
+        button.addEventListener('click', () => button.closest('dialog').close());
+    });
+    showRoomItems();
+})();
