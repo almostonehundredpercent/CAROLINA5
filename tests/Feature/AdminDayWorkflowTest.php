@@ -27,7 +27,8 @@ test('guest message polling skips old details without dropping unread counts', f
     try {
         $db->flushQueryLog();
         $this->getJson($url.'?after_id='.$first)->assertOk()
-            ->assertJsonPath('unread_count', 1)->assertJsonPath('latest', null);
+            ->assertJsonPath('unread_count', 1)->assertJsonPath('open_count', 1)->assertJsonPath('latest', null);
+        expect(collect($db->getQueryLog())->filter(fn ($entry) => str_contains($entry['query'], 'from "guest_issue_threads"')))->toHaveCount(1);
         expect(collect($db->getQueryLog())->pluck('query')->implode(' '))->not->toContain('from "bookings"', 'from "rooms"');
     } finally {
         $db->disableQueryLog();

@@ -67,15 +67,21 @@ class GuestIssueController extends Controller
 
     public function adminSummary(Request $request)
     {
-        $unreadCount = GuestIssueThread::where('status', 'open')->whereHas('messages', fn ($query) => $query->where('sender_type', 'guest')->whereNull('read_by_staff_at'))->count();
-        $openCount = GuestIssueThread::where('status', 'open')->has('messages')->count();
+        $counts = GuestIssueThread::where('status', 'open')->has('messages')
+            ->selectRaw('COUNT(*) AS open_count')
+            ->selectRaw("COUNT(CASE WHEN EXISTS (
+                SELECT 1 FROM guest_issue_messages
+                WHERE guest_issue_messages.thread_id = guest_issue_threads.id
+                  AND sender_type = ? AND read_by_staff_at IS NULL
+            ) THEN 1 END) AS unread_count", ['guest'])
+            ->first();
         $afterId = max(0, $request->integer('after_id'));
         $latest = GuestIssueMessage::with(['thread.room', 'thread.booking.user'])
             ->where('sender_type', 'guest')->where('id', '>', $afterId)->latest('id')->first();
 
         return response()->json([
-            'unread_count' => $unreadCount,
-            'open_count' => $openCount,
+            'unread_count' => (int) $counts->unread_count,
+            'open_count' => (int) $counts->open_count,
             'latest' => $latest ? [
                 'id' => $latest->id,
                 'thread_id' => $latest->thread_id,
