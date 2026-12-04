@@ -17,7 +17,14 @@
                 $cleaning = $checks->only(['bedding', 'bathroom', 'floors_bins']);
                 $choices = ['ok' => 'Checked', 'attention' => 'Needs attention', 'broken' => 'Broken', 'na' => 'Not applicable'];
             @endphp
-            <p>Select one status per item. Add notes if needed.</p>
+            <div class="room-condition-toolbar">
+                <p>Select one status per item. Add notes if needed.</p>
+                <label class="ops-inspection-choice room-condition-select-all">
+                    <input type="checkbox" data-condition-select-all disabled aria-describedby="room-select-all-help-{{ $room->id }}">
+                    <span>Select all as Checked</span>
+                </label>
+                <small id="room-select-all-help-{{ $room->id }}">Keeps items already marked with another status.</small>
+            </div>
             <div class="ops-detailed-checks">
                 @foreach(['Cleaning' => $cleaning, 'Equipment and fixtures' => $checks->except($cleaning->keys()->all())] as $group => $items)
                     <fieldset class="ops-detail-group"><legend>{{ $group }}</legend>

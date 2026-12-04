@@ -3,6 +3,29 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
+test('select all fills unchecked rows and clears Checked without changing exceptions', () => {
+    const control = (conditionKey, value, checked = false) => ({
+        dataset: { conditionKey }, value, checked,
+        listeners: [],
+        addEventListener(_, callback) { this.listeners.push(callback); },
+        change() { this.listeners.forEach(callback => callback()); },
+    });
+    const toggle = control();
+    const inputs = [control('bed', 'ok', true), control('tv', 'ok'), control('tv', 'broken', true), control('floor', 'ok')];
+    for (const input of [...inputs, toggle]) input.form = { querySelectorAll: () => inputs };
+    vm.runInNewContext(fs.readFileSync(new URL('../../public/js/room-checklist-picker.js', import.meta.url), 'utf8'), {
+        document: { querySelectorAll: selector => selector === '[data-condition-key]' ? inputs : selector === '[data-condition-select-all]' ? [toggle] : [] },
+    });
+    assert.equal(toggle.indeterminate, true);
+    toggle.checked = true;
+    toggle.change();
+    assert.deepEqual(inputs.map(input => input.checked), [true, false, true, true]);
+    assert.equal(toggle.indeterminate, false);
+    toggle.checked = false;
+    toggle.change();
+    assert.deepEqual(inputs.map(input => input.checked), [false, false, true, false]);
+});
+
 test('switches room in place and updates the URL for subsequent saves', () => {
     const cards = ['2', '3'].map((id) => ({ dataset: { checklistCard: id }, hidden: id !== '2' }));
     const tiles = ['2', '3'].map((id) => ({

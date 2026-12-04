@@ -8,6 +8,28 @@
         });
     });
 
+    document.querySelectorAll('[data-condition-select-all]').forEach(toggle => {
+        const inputs = Array.from(toggle.form.querySelectorAll('[data-condition-key]'));
+        const eligible = () => {
+            const exceptions = new Set(inputs.filter(input => input.checked && input.value !== 'ok')
+                .map(input => input.dataset.conditionKey));
+            return inputs.filter(input => input.value === 'ok' && !exceptions.has(input.dataset.conditionKey));
+        };
+        const sync = () => {
+            const choices = eligible();
+            const checked = choices.filter(input => input.checked).length;
+            toggle.disabled = choices.length === 0;
+            toggle.checked = checked > 0 && checked === choices.length;
+            toggle.indeterminate = checked > 0 && !toggle.checked;
+        };
+        toggle.addEventListener('change', () => {
+            eligible().forEach(input => { input.checked = toggle.checked; });
+            sync();
+        });
+        inputs.forEach(input => input.addEventListener('change', sync));
+        sync();
+    });
+
     document.querySelectorAll('[data-room-missing-choice]').forEach(button => {
         button.addEventListener('click', () => {
             const show = button.dataset.roomMissingChoice === 'yes';
