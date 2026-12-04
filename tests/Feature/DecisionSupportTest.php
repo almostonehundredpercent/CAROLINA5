@@ -285,6 +285,8 @@ test('payment report shows verified payments, refunds, and net collected for the
         ->assertSee('Refunded in period')
         ->assertSee('Net collected')
         ->assertSee('Overall sales · net after costs')
+        ->assertSee('id="report-fill-overall"', false)
+        ->assertViewHas('paymentChartSeries.overall', fn ($series) => in_array(-225.0, $series->all(), true) && $series->sum() === 675.0)
         ->assertSee('₱675.00')
         ->assertViewHas('overallCosts.operations', 125.0)
         ->assertViewHas('financialMetrics.period_ledger', fn (array $ledger) => $ledger['paid'] === 900.0 && $ledger['refunds'] === 100.0 && $ledger['net_collected'] === 800.0);

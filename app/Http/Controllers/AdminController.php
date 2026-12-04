@@ -1778,25 +1778,37 @@ class AdminController extends Controller
         $paymentStart = $periodStart;
         $paymentEnd = $periodEnd;
         $overallCosts = ['inventory' => 0.0, 'operations' => 0.0];
+        $costBuckets = [];
+        $paymentBucket = fn (Carbon $date) => $period === 'custom'
+            ? ($customWeeklyBuckets ? $customBucketKeyForDate($date) : $date->toDateString())
+            : ($period === 'today' ? $date->copy()->setTimezone('Asia/Manila')->format('Y-m-d H') : $this->reportKey($date, $period));
         if ($metric === 'payments') {
             $stockFrom = $period === 'today' ? $paymentStart->copy()->setTimezone('Asia/Manila') : $paymentStart;
             $stockTo = $period === 'today' ? $paymentEnd->copy()->setTimezone('Asia/Manila') : $paymentEnd;
-            $overallCosts['inventory'] = \App\Support\DashboardTrends::stockExpenses($stockFrom, $stockTo->copy()->addMicrosecond());
-            $overallCosts['operations'] = (float) DB::table('room_work_orders')
+            $inventoryCosts = \App\Support\DashboardTrends::stockExpenseEntries($stockFrom, $stockTo->copy()->addMicrosecond())
+                ->selectRaw('movement_date, created_at, COALESCE(total_cost, unit_price * stock_delta, 0) AS amount')->get();
+            $operationsCosts = DB::table('room_work_orders')
                 ->where('status', 'complete')
                 ->whereBetween('completed_at', [$paymentStart, $paymentEnd])
-                ->selectRaw('COALESCE(SUM(COALESCE(actual_cost, repair_cost)), 0) AS total')
-                ->value('total');
+                ->selectRaw('completed_at, COALESCE(actual_cost, repair_cost, 0) AS amount')->get();
+            foreach (['inventory' => $inventoryCosts, 'operations' => $operationsCosts] as $type => $entries) {
+                foreach ($entries as $entry) {
+                    $date = Carbon::parse($entry->created_at ?? $entry->completed_at, 'UTC')->setTimezone($stockFrom->getTimezone());
+                    // A recorded movement date takes precedence over data entry time.
+                    if ($type === 'inventory' && $entry->movement_date && $entry->movement_date !== $date->toDateString()) {
+                        $date = Carbon::parse($entry->movement_date, $stockFrom->getTimezone());
+                    }
+                    $key = $paymentBucket($date);
+                    $overallCosts[$type] += (float) $entry->amount;
+                    $costBuckets[$key] = ($costBuckets[$key] ?? 0) + (float) $entry->amount;
+                }
+            }
         }
         $paymentGroups = $metric === 'payments'
             ? Payment::with(['booking.user', 'booking.room'])
                 ->whereIn('status', ['paid', 'refunded'])
                 ->whereBetween('paid_at', [$paymentStart, $paymentEnd])->get()
-                ->groupBy(fn (Payment $payment) => $period === 'custom'
-                    ? ($customWeeklyBuckets ? $customBucketKeyForDate($payment->paid_at) : $payment->paid_at->toDateString())
-                    : ($period === 'today'
-                        ? $payment->paid_at->copy()->setTimezone('Asia/Manila')->format('Y-m-d H')
-                        : $this->reportKey($payment->paid_at, $period)))
+                ->groupBy(fn (Payment $payment) => $paymentBucket($payment->paid_at))
             : collect();
         $values = $keys->map(function (string $key) use ($grouped, $paymentGroups, $metric) {
             $items = $grouped->get($key, collect());
@@ -2030,6 +2042,7 @@ class AdminController extends Controller
                 'paid' => $keys->map(fn ($key) => $paymentGroups->get($key, collect())->where('status', 'paid')->sum('amount')),
                 'refunded' => $keys->map(fn ($key) => $paymentGroups->get($key, collect())->where('status', 'refunded')->sum('amount')),
                 'net' => $values,
+                'overall' => $keys->map(fn ($key, $index) => round($values[$index] - ($costBuckets[$key] ?? 0), 2)),
             ] : [],
             'chartGrouping' => $period === 'custom' ? ($customWeeklyBuckets ? 'weekly' : 'daily') : $period,
             'bookings' => $bookings,

@@ -23,8 +23,6 @@
             @endisset
             @if(isset($paymentChartSeries[$key]))
                 @include('admin.partials.report-area-plot', ['values' => $paymentChartSeries[$key], 'plotId' => $key, 'mini' => true])
-            @elseif($key === 'overall')
-                <em>Net booking payments less recorded costs</em>
             @else
                 <em>Current balance · no historical snapshots</em>
             @endif
