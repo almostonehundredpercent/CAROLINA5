@@ -186,6 +186,7 @@ Route::middleware(['auth', 'admin', 'staff.mfa', \App\Http\Middleware\AdminRespo
             Route::get('/room-operations/checkups/{checkup}', 'checkoutCheckup')->name('room-operations.checkups.show');
             Route::patch('/room-operations/checkups/{checkup}', 'saveCheckoutCheckup')->name('room-operations.checkups.update');
             Route::post('/room-operations/bookings/{booking}/supplies/{item}/return', 'returnBookingSupply')->whereNumber('item')->name('room-operations.supplies.return');
+            Route::post('/room-operations/repair-review', 'repairReview')->name('room-operations.repair-review');
             Route::post('/room-operations', 'createJob')->name('room-operations.store');
             Route::patch('/room-operations/{job}', 'updateJob')->whereNumber('job')->name('room-operations.update');
             Route::post('/room-operations/{job}/closeout', 'closeoutJob')->whereNumber('job')->name('room-operations.closeout');

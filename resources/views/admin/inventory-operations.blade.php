@@ -280,6 +280,7 @@
                     <th scope="row">{{ $job->room_name }} · {{ $job->kind === 'quote_review' ? 'Quote follow-up' : ucfirst($job->kind) }}
                     @if($job->problem)<small>{{ $job->problem }}</small>@endif
                     @endif
+                    @if($job->asset_reference)<small>{{ $job->asset_reference }}</small>@endif
                     @if($job->kind === 'repair' && $job->priority)<small><strong>{{ ucfirst($job->priority) }} priority</strong></small>@endif
                     @if($job->notes)<small>{{ $job->notes }}</small>@endif
                     @if($cards)</header>@else</th>@endif
@@ -440,7 +441,7 @@
         </section>
         </div>
         <section class="panel ops-panel ops-new-work" id="new-work-order"><h2>New work order</h2>
-            <form class="ops-form" method="POST" action="{{ route('admin.room-operations.store') }}" data-carol-recent-repairs="{{ $carolRecentRepairs->toJson() }}">@csrf
+            <form class="ops-form" method="POST" action="{{ route('admin.room-operations.store') }}" data-carol-recent-repairs="{{ $carolRecentRepairs->toJson() }}" data-carol-review-url="{{ route('admin.room-operations.repair-review') }}">@csrf
                 <fieldset class="ops-room-picker"><legend>Work type</legend>
                     <div class="ops-work-types ops-job-type-tabs">
                         @foreach(['cleaning' => 'Cleaning', 'maintenance' => 'Maintenance', 'repair' => 'Repair'] as $value => $label)
@@ -476,7 +477,9 @@
                 <p class="ops-work-notes" data-kind-help></p>
                 <div class="ops-work-notes" data-repair-fields hidden>
                     <label>Problem or damaged facility<textarea name="problem" maxlength="500" rows="3" disabled>{{ old('problem', request('notes')) }}</textarea></label>
-                    <button type="button" class="ops-carol-review-trigger" data-carol-review-open hidden>Review CAROL suggestion</button>
+                    <label>Item or location (optional)<input name="asset_reference" maxlength="120" value="{{ old('asset_reference') }}" placeholder="e.g. Bathroom shower drain" list="carol-room-repair-items" disabled><small>Use the same name on future repairs for this item.</small></label>
+                    <datalist id="carol-room-repair-items"></datalist>
+                    <button type="button" class="ops-carol-review-trigger" data-carol-review-open aria-haspopup="dialog" hidden>Review CAROL suggestion</button>
                     <fieldset class="ops-repair-priority"><legend>Repair priority <span class="ops-priority-required">(required)</span></legend><div class="ops-priority-options">
                         @foreach(['low' => 'Low', 'normal' => 'Normal', 'high' => 'High', 'urgent' => 'Urgent'] as $value => $label)
                             <label class="ops-priority-choice" data-priority="{{ $value }}"><input type="radio" name="priority" value="{{ $value }}" @checked(old('priority') === $value) disabled><span><svg class="ops-priority-check" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>{{ $label }}</span></label>
@@ -522,12 +525,53 @@
             </form>
             <dialog class="ops-carol-repair-dialog" data-carol-repair-dialog aria-labelledby="carol-repair-review-title">
                 <header class="ops-carol-review-head">
-                    <div><p class="ops-carol-review-kicker">CAROL · Repair Review</p><h2 id="carol-repair-review-title" data-carol-review-heading>Fixable, but consider a replacement</h2></div>
+                    <div><p class="ops-carol-review-kicker">✦ CAROL · Repair Review</p><h2 id="carol-repair-review-title" data-carol-review-heading>Review repair options</h2><p class="ops-carol-review-guidance" data-carol-review-context></p></div>
                     <button type="button" class="ops-carol-review-close" data-carol-review-close aria-label="Close CAROL repair review">×</button>
                 </header>
-                <p class="ops-carol-review-message" data-carol-review-message></p>
-                <div class="ops-carol-review-reason"><strong>Why CAROL suggests this</strong><p data-carol-review-reason></p></div>
-                <p class="ops-carol-review-guidance">Check the unit’s age, condition, warranty, and technician quote before deciding. CAROL’s suggestion does not schedule a purchase.</p>
+                <p class="ops-carol-review-status" data-carol-load-status role="status"></p>
+                <p class="ops-carol-review-evidence" data-carol-evidence hidden></p>
+                <nav class="ops-carol-review-tabs" aria-label="Repair review sections">
+                    <button type="button" aria-pressed="true" aria-controls="carol-repair-compare" data-carol-tab="compare">Compare fixes</button>
+                    <button type="button" aria-pressed="false" aria-controls="carol-repair-suppliers" data-carol-tab="suppliers">Materials &amp; suppliers</button>
+                    <button type="button" aria-pressed="false" aria-controls="carol-repair-history" data-carol-tab="history">History</button>
+                </nav>
+                <section class="ops-carol-review-panel" id="carol-repair-compare" data-carol-panel="compare" aria-label="Compare fixes">
+                    <div class="ops-carol-review-reason"><strong>Why CAROL suggests this</strong><p data-carol-review-message></p><p data-carol-review-reason hidden></p></div>
+                    <div class="ops-carol-review-options">
+                        <article><h3>Another repair</h3><strong data-carol-repeat-cost>Quote needed</strong><small data-carol-repeat-basis></small><small data-carol-repeat-downtime></small></article>
+                        <article><h3 data-carol-alternative-title>Durable repair</h3><strong data-carol-alternative-cost>Quote needed</strong><small data-carol-alternative-basis></small><small data-carol-alternative-downtime></small></article>
+                    </div>
+                    <details class="ops-carol-quote" data-carol-quote>
+                        <summary>Enter quotes and downtime</summary>
+                        <div class="ops-carol-quote-fields">
+                            <label>Another repair quote (₱)<input type="number" min="0" max="99999999" step=".01" data-carol-field="repeatQuote"></label>
+                            <label>Another repair downtime<input maxlength="28" placeholder="e.g. 2 hours" data-carol-field="repeatDowntime"></label>
+                            <label>Alternative<select data-carol-field="alternative"><option>Durable repair</option><option>Replacement</option></select></label>
+                            <label>Alternative downtime<input maxlength="28" placeholder="e.g. 1 day" data-carol-field="alternativeDowntime"></label>
+                            <label>Quote format<select data-carol-field="quoteMode"><option value="total">All-in quote</option><option value="itemized">Itemized quote</option></select></label>
+                            <label data-carol-quote-total>Alternative quote (₱)<input type="number" min="0" max="99999999" step=".01" data-carol-field="alternativeQuote"></label>
+                            <div class="ops-carol-quote-items" data-carol-quote-items hidden>
+                                <p class="ops-carol-review-guidance">Enter zero for costs that do not apply.</p>
+                                @foreach(['parts' => 'Parts or new unit', 'labor' => 'Labor and installation', 'delivery' => 'Delivery', 'restoration' => 'Tile or finish restoration'] as $key => $label)
+                                    <label>{{ $label }} (₱)<input type="number" min="0" max="99999999" step=".01" data-carol-field="{{ $key }}"></label>
+                                @endforeach
+                            </div>
+                            <label>Alternative quote source<input maxlength="55" placeholder="Supplier or contractor" data-carol-field="source"></label>
+                            <label>Price checked<input type="date" max="{{ \App\Support\PropertyTime::today() }}" data-carol-field="checked"></label>
+                            <label>Stock status<select data-carol-field="stock"><option>Stock unverified</option><option>In stock</option><option>Out of stock</option><option>Special order</option></select></label>
+                        </div>
+                    </details>
+                </section>
+                <section class="ops-carol-review-panel" id="carol-repair-suppliers" data-carol-panel="suppliers" aria-label="Materials and suppliers" hidden>
+                    <h3 data-carol-material-title>Materials to check</h3>
+                    <p data-carol-materials></p>
+                    <ul class="ops-carol-review-list" data-carol-suppliers></ul>
+                    <p class="ops-carol-review-guidance">Match the size, model or rating and ask the branch to confirm price and stock.</p>
+                </section>
+                <section class="ops-carol-review-panel" id="carol-repair-history" data-carol-panel="history" aria-label="Repair history" hidden>
+                    <p data-carol-history-basis></p>
+                    <ul class="ops-carol-review-list" data-carol-history></ul>
+                </section>
                 <p class="ops-carol-review-error" data-carol-note-error role="status" aria-live="polite" hidden></p>
                 <footer class="ops-carol-review-actions">
                     <button type="button" data-carol-add-note>Add note to work order</button>
@@ -828,6 +872,9 @@ document.querySelectorAll('.ops-checkup-form').forEach(form => {
 @endif
 @if($section === 'checklists')
 <script src="{{ asset('js/room-checklist-picker.js') }}?v={{ filemtime(public_path('js/room-checklist-picker.js')) }}" defer></script>
+@endif
+@if($section === 'operations')
+<script src="{{ asset('js/carol-repair-review.js') }}?v={{ filemtime(public_path('js/carol-repair-review.js')) }}" defer></script>
 @endif
 <script src="{{ asset('js/completed-work-scroll.js') }}?v={{ filemtime(public_path('js/completed-work-scroll.js')) }}" defer></script>
 </body></html>

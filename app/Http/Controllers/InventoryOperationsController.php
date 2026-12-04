@@ -6,11 +6,13 @@ use App\Models\Room;
 use App\Models\CheckoutRoomCheckup;
 use App\Models\RoomBlock;
 use App\Models\FundAccount;
+use App\Services\CarolRepairReviewService;
 use App\Services\FundBalanceService;
 use App\Support\PropertyTime;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class InventoryOperationsController extends Controller
@@ -669,7 +671,7 @@ class InventoryOperationsController extends Controller
             'rooms' => $admin->roomsWithDisplayStatus()->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE),
             'carolRecentRepairs' => DB::table('room_work_orders')->where('kind', 'repair')->where('status', 'complete')
                 ->whereNotNull('completed_at')->where('completed_at', '>=', now()->subDays(30))
-                ->orderByDesc('completed_at')->get(['room_id', 'problem']),
+                ->orderByDesc('completed_at')->get(['room_id', 'problem', 'asset_reference']),
             'queueRoomId' => $queueRoomId,
             'jobsByStatus' => collect(['pending' => 'Pending', 'in_progress' => 'In progress', 'complete' => 'Complete', 'archived' => 'Archived', 'all' => 'All'])
                 ->map(fn ($label, $status) => ['label' => $label, 'jobs' => DB::table('room_work_orders')
@@ -707,6 +709,17 @@ class InventoryOperationsController extends Controller
         return back()->with('success', 'Unopened supplies returned to stock.');
     }
 
+    public function repairReview(Request $request, CarolRepairReviewService $review)
+    {
+        $data = $request->validate([
+            'room_id' => ['required', 'integer', Rule::exists('rooms', 'id')->where('is_active', true)],
+            'problem' => 'required|string|max:500',
+            'asset_reference' => 'nullable|string|max:120',
+        ]);
+
+        return response()->json($review->review((int) $data['room_id'], $data['problem'], $data['asset_reference'] ?? null));
+    }
+
     public function createJob(Request $request)
     {
         $cleaning = $request->input('kind') === 'cleaning';
@@ -715,6 +728,7 @@ class InventoryOperationsController extends Controller
         $data = $request->validate(['room_id' => ['required', \Illuminate\Validation\Rule::exists('rooms', 'id')->where('is_active', true)],
             'kind' => 'required|in:cleaning,maintenance,repair', 'notes' => 'nullable|string|max:500',
             'problem' => 'exclude_unless:kind,repair|required|string|max:500',
+            'asset_reference' => 'exclude_unless:kind,repair|nullable|string|max:120',
             'priority' => 'exclude_unless:kind,repair|required|in:low,normal,high,urgent']);
         $data['notes'] = $data['notes'] ?? match ($data['kind']) {
             'cleaning' => 'Room cleaning',
