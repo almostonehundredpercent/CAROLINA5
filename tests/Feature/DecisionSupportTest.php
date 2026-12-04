@@ -273,6 +273,10 @@ test('payment report shows verified payments, refunds, and net collected for the
     Payment::create(['booking_id' => $booking->id, 'amount' => 900, 'method' => 'paymongo_gcash', 'status' => 'paid', 'paid_at' => now()->subDays(2)]);
     Payment::create(['booking_id' => $booking->id, 'amount' => 100, 'method' => 'paymongo_gcash', 'status' => 'refunded', 'paid_at' => now()->subDay()]);
     Payment::create(['booking_id' => $booking->id, 'amount' => 500, 'method' => 'cash', 'status' => 'paid', 'paid_at' => now()->subDays(20)]);
+    \Illuminate\Support\Facades\DB::table('room_work_orders')->insert([
+        'room_id' => $room->id, 'kind' => 'repair', 'status' => 'complete',
+        'completed_at' => now()->subDay(), 'actual_cost' => 125, 'repair_cost' => 125, 'notes' => 'Test repair',
+    ]);
 
     $this->actingAsStaff($admin)
         ->get(route('admin.reports', ['period' => 'daily', 'metric' => 'payments']))
@@ -280,6 +284,9 @@ test('payment report shows verified payments, refunds, and net collected for the
         ->assertSee('Paid in period')
         ->assertSee('Refunded in period')
         ->assertSee('Net collected')
+        ->assertSee('Overall sales · net after costs')
+        ->assertSee('₱675.00')
+        ->assertViewHas('overallCosts.operations', 125.0)
         ->assertViewHas('financialMetrics.period_ledger', fn (array $ledger) => $ledger['paid'] === 900.0 && $ledger['refunds'] === 100.0 && $ledger['net_collected'] === 800.0);
 });
 

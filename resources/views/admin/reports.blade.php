@@ -7,12 +7,14 @@
 @php($rangeError = $errors->first('from') ?: $errors->first('to'))
 <form id="report-range-form" method="GET" class="booking-filters" aria-label="Custom report range"><input type="hidden" name="metric" value="{{ $metric }}"><input type="hidden" name="period" value="custom"><div class="report-range-fields" data-report-date-calendars><input type="hidden" name="from" required value="{{ old('from', $range['from'] ?? '') }}"><input type="hidden" name="to" required value="{{ old('to', $range['to'] ?? '') }}"><div class="report-date-field"><span>From</span><button type="button" class="report-date-trigger" data-date-trigger="from" aria-label="Choose start date" aria-haspopup="dialog" aria-expanded="false" aria-controls="report-calendar-from"><span class="report-date-value" data-date-value>{{ ($value = old('from', $range['from'] ?? '')) ? \Carbon\Carbon::parse($value)->format('M j, Y') : 'Choose date' }}</span><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="5" width="14" height="12" rx="2"/><path d="M6 3v4M14 3v4M3 9h14"/></svg></button><div id="report-calendar-from" class="report-date-calendar" data-date-calendar="from" role="dialog" aria-label="Choose start date" hidden></div></div><div class="report-date-field report-date-field-to"><span>To</span><button type="button" class="report-date-trigger" data-date-trigger="to" aria-label="Choose end date" aria-haspopup="dialog" aria-expanded="false" aria-controls="report-calendar-to"><span class="report-date-value" data-date-value>{{ ($value = old('to', $range['to'] ?? '')) ? \Carbon\Carbon::parse($value)->format('M j, Y') : 'Choose date' }}</span><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="5" width="14" height="12" rx="2"/><path d="M6 3v4M14 3v4M3 9h14"/></svg></button><div id="report-calendar-to" class="report-date-calendar" data-date-calendar="to" role="dialog" aria-label="Choose end date" hidden></div></div></div><div class="report-range-actions"><button type="submit">Custom range</button><a class="report-range-reset" href="{{ route('admin.reports', ['metric' => $metric]) }}">Reset range</a></div><small id="report-range-error" class="report-range-error" role="alert" aria-live="polite" @if(!$rangeError) hidden @endif>{{ $rangeError }}</small><small id="report-range-hint">Choose a start date; the end date will fill in 3 months later. You can shorten it.</small></form>
 @if($metric === 'payments')
-<section class="report-booking-metrics" aria-label="Payment report summary">
+@php($overallNet = round($financialMetrics['period_ledger']['net_collected'] - array_sum($overallCosts), 2))
+<section class="report-booking-metrics report-payment-metrics" aria-label="Payment report summary">
     @foreach ([
         'paid' => ['Paid in period', $financialMetrics['period_ledger']['paid']],
         'refunded' => ['Refunded in period', $financialMetrics['period_ledger']['refunds']],
         'net' => ['Net collected', $financialMetrics['period_ledger']['net_collected']],
         'outstanding' => ['Outstanding balance', $financialMetrics['outstanding_balance']],
+        'overall' => ['Overall sales · net after costs', $overallNet],
     ] as $key => [$label, $amount])
         <button type="button" class="report-breakdown-card" data-report-breakdown-open="{{ $key }}" aria-haspopup="dialog" aria-controls="report-payment-breakdown">
             <small>{{ $label }}</small><strong>₱{{ number_format($amount, 2) }}</strong>
@@ -21,6 +23,8 @@
             @endisset
             @if(isset($paymentChartSeries[$key]))
                 @include('admin.partials.report-area-plot', ['values' => $paymentChartSeries[$key], 'plotId' => $key, 'mini' => true])
+            @elseif($key === 'overall')
+                <em>Net booking payments less recorded costs</em>
             @else
                 <em>Current balance · no historical snapshots</em>
             @endif
@@ -31,6 +35,16 @@
     <div class="dashboard-detail-shell">
         <header class="dashboard-detail-header"><div><p class="admin-kicker">SELECTED REPORT PERIOD</p><h2 id="report-payment-breakdown-title">Payment breakdown</h2><p>Source entries for the selected payment report period.</p></div><button class="dashboard-detail-close" type="button" data-report-breakdown-close aria-label="Close report breakdown">×</button></header>
         <div class="dashboard-detail-body">
+            <section class="dashboard-detail-section" data-report-breakdown-panel="overall" hidden>
+                <h3>Overall sales · net after costs</h3>
+                <p class="report-breakdown-explainer">Booking receipts after refunds, less Business Funds stock purchases and recorded costs for completed operations. This is not a full profit statement.</p>
+                <dl>
+                    <dt>Net booking payments</dt><dd>₱{{ number_format($financialMetrics['period_ledger']['net_collected'], 2) }}</dd>
+                    <dt>Inventory purchases</dt><dd>−₱{{ number_format($overallCosts['inventory'], 2) }}</dd>
+                    <dt>Operations costs</dt><dd>−₱{{ number_format($overallCosts['operations'], 2) }}</dd>
+                    <dt>Net after costs</dt><dd><strong>₱{{ number_format($overallNet, 2) }}</strong></dd>
+                </dl>
+            </section>
             <section class="dashboard-detail-section" data-report-breakdown-panel="paid" hidden>
                 <h3>Paid in period · ₱{{ number_format($financialMetrics['period_ledger']['paid'], 2) }}</h3>
                 @include('admin.partials.report-payment-ledger-table', ['statuses' => ['paid'], 'showNetImpact' => false, 'tableLabel' => 'Paid payment entries', 'emptyMessage' => 'No paid payment entries were recorded in this period.'])
