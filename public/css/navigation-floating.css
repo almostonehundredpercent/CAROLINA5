@@ -15,11 +15,11 @@
     min-height: var(--nav-height);
     margin: 12px auto 0;
     padding: 14px 28px;
-    border: 1px solid var(--nav-outline);
+    border: 0;
     border-radius: 20px;
     color: var(--nav-ink);
     background: var(--nav-glass);
-    box-shadow: 0 6px 24px rgba(0, 0, 0, .08);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .12);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
 }
@@ -31,9 +31,7 @@ html.dark-mode .nav.nav--floating.nav--over-hero.is-scrolled {
     --nav-glass: rgba(24, 24, 22, .85);
     --nav-solid: #181816;
     color: var(--nav-ink);
-    border-color: var(--nav-outline);
     background: var(--nav-glass);
-    box-shadow: 0 6px 24px rgba(0, 0, 0, .2);
 }
 
 .nav.nav--floating.nav--over-hero { margin-bottom: calc(-12px - var(--nav-height)); }
