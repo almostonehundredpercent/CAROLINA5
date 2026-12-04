@@ -1778,12 +1778,16 @@ class AdminController extends Controller
                 ->selectRaw('COALESCE(SUM(COALESCE(actual_cost, repair_cost)), 0) AS total')
                 ->value('total');
         }
-        $paymentGroups = Payment::with(['booking.user', 'booking.room'])->whereIn('status', ['paid', 'refunded'])->whereBetween('paid_at', [$paymentStart, $paymentEnd])->get()
-            ->groupBy(fn (Payment $payment) => $period === 'custom'
-                ? ($customWeeklyBuckets ? $customBucketKeyForDate($payment->paid_at) : $payment->paid_at->toDateString())
-                : ($period === 'today'
-                    ? $payment->paid_at->copy()->setTimezone('Asia/Manila')->format('Y-m-d H')
-                    : $this->reportKey($payment->paid_at, $period)));
+        $paymentGroups = $metric === 'payments'
+            ? Payment::with(['booking.user', 'booking.room'])
+                ->whereIn('status', ['paid', 'refunded'])
+                ->whereBetween('paid_at', [$paymentStart, $paymentEnd])->get()
+                ->groupBy(fn (Payment $payment) => $period === 'custom'
+                    ? ($customWeeklyBuckets ? $customBucketKeyForDate($payment->paid_at) : $payment->paid_at->toDateString())
+                    : ($period === 'today'
+                        ? $payment->paid_at->copy()->setTimezone('Asia/Manila')->format('Y-m-d H')
+                        : $this->reportKey($payment->paid_at, $period)))
+            : collect();
         $values = $keys->map(function (string $key) use ($grouped, $paymentGroups, $metric) {
             $items = $grouped->get($key, collect());
 
