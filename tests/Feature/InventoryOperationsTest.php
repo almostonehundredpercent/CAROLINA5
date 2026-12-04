@@ -194,6 +194,16 @@ test('room checklist picker renders each active room and only opens the selected
     $this->assertDatabaseHas('inventory_items', ['id' => $item, 'stock' => 2]);
     $this->assertDatabaseHas('room_inventory', ['room_id' => $second->id, 'inventory_item_id' => $item, 'quantity' => 2]);
     $this->get($url)->assertOk()->assertSee('Checkup test towel <strong>× 2</strong>', false);
+
+    $return = route('admin.rooms.checklist.return', $second);
+    $this->get($url)->assertOk()->assertSee($return);
+    $this->from($url)->post($return, ['item_id' => $item, 'amount' => 3])
+        ->assertRedirect($url)->assertSessionHasErrors('amount');
+    $this->from($url)->post($return, ['item_id' => $item, 'amount' => 1])
+        ->assertRedirect($url)->assertSessionHasNoErrors();
+    $this->assertDatabaseHas('inventory_items', ['id' => $item, 'stock' => 3]);
+    $this->assertDatabaseHas('room_inventory', ['room_id' => $second->id, 'inventory_item_id' => $item, 'quantity' => 1]);
+    $this->get($url)->assertOk()->assertSee('Checkup test towel <strong>× 1</strong>', false);
 });
 
 test('restock history opens recorded purchase details and preserves missing legacy prices', function () {

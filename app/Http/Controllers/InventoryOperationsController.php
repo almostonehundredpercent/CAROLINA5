@@ -385,16 +385,18 @@ class InventoryOperationsController extends Controller
                     ->where('movements.created_at', '<', $today->copy()->addDay()->utc())))
             ->where(fn ($query) => $query->where('movements.reason', 'like', 'Moved to room%')
                 ->orWhere('movements.reason', 'like', 'Opening room count (%')
-                ->orWhere('movements.reason', 'like', 'Checkup #% replenishment'))
+                ->orWhere('movements.reason', 'like', 'Checkup #% replenishment')
+                ->orWhere('movements.reason', 'like', 'Returned to stockroom%'))
             ->get(['movements.room_id', 'items.name', 'movements.stock_delta', 'movements.reason'])
             ->map(function ($movement) {
                 $movement->quantity = preg_match('/^Opening room count \((\d+)\)/', $movement->reason, $matches)
-                    ? (int) $matches[1] : max(0, -(int) $movement->stock_delta);
+                    ? (int) $matches[1] : -(int) $movement->stock_delta;
 
                 return $movement;
-            })->where('quantity', '>', 0)->groupBy('room_id')
+            })->groupBy('room_id')
             ->map(fn ($moves) => $moves->groupBy('name')->map(fn ($itemMoves) => $itemMoves->sum('quantity'))
-                ->sortKeys(SORT_NATURAL | SORT_FLAG_CASE));
+                ->filter(fn ($quantity) => $quantity > 0)->sortKeys(SORT_NATURAL | SORT_FLAG_CASE))
+            ->filter(fn ($items) => $items->isNotEmpty());
     }
 
     private function missingReportItems(Room $room, $rows, $supplies)
@@ -621,6 +623,15 @@ class InventoryOperationsController extends Controller
         $this->audit($request, 'room_item_inspected', $room->name.' · Item #'.$item.' · Present '.$data['observed'].' · Broken '.$data['broken'], $item);
 
         return back()->with('success', 'Inspection saved.');
+    }
+
+    public function returnInspectionItem(Request $request, Room $room)
+    {
+        abort_unless($room->is_active, 404);
+        $data = $request->validate(['item_id' => 'required|integer|exists:inventory_items,id', 'amount' => 'required|integer|min:1|max:1000000']);
+        $transfer = $request->duplicate(null, ['action' => 'return', 'room_id' => $room->id, 'amount' => $data['amount']]);
+
+        return $this->move($transfer, (int) $data['item_id']);
     }
 
     public function operations(Request $request, AdminController $admin)

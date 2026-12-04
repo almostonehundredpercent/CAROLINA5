@@ -59,7 +59,10 @@
                     <p class="room-assignment-empty">No items assigned today.</p>
                 @endif
                 @if($canAssignStock)
-                    <button class="room-assignment-add" type="button" aria-label="Assign stock to {{ $room->name }}" aria-haspopup="dialog" aria-controls="room-assign-{{ $room->id }}" onclick="document.getElementById(this.getAttribute('aria-controls')).showModal()">+</button>
+                    <div class="room-assignment-actions">
+                        <button class="room-assignment-add" type="button" aria-label="Assign stock to {{ $room->name }}" aria-haspopup="dialog" aria-controls="room-assign-{{ $room->id }}" onclick="document.getElementById(this.getAttribute('aria-controls')).showModal()">+</button>
+                        <button class="room-assignment-add" type="button" aria-label="Remove assigned stock from {{ $room->name }}" aria-haspopup="dialog" aria-controls="room-return-{{ $room->id }}" onclick="document.getElementById(this.getAttribute('aria-controls')).showModal()" @disabled(collect($rows)->isEmpty())>−</button>
+                    </div>
                 @endif
             </div>
             <div class="room-missing-prompt">
@@ -125,6 +128,30 @@
                     <form class="room-stock-dialog-actions" method="dialog"><button class="room-stock-dialog-cancel" type="submit" autofocus>Close</button></form>
                 @endif
             </dialog>
+            @if(collect($rows)->isNotEmpty())
+                <dialog id="room-return-{{ $room->id }}" class="ops-missing-quantity-dialog room-stock-dialog" aria-labelledby="room-return-title-{{ $room->id }}">
+                    <header class="room-stock-dialog-header">
+                        <h3 id="room-return-title-{{ $room->id }}">Remove assigned stock from {{ $room->name }}</h3>
+                        <p>Return items from this room to the stockroom.</p>
+                    </header>
+                    <form method="POST" action="{{ route('admin.rooms.checklist.return', $room) }}">
+                        @csrf
+                        <div class="room-stock-dialog-fields">
+                            <label>Assigned item<select class="room-stock-picker" name="item_id" required autofocus>
+                                <option value="" disabled selected>Choose assigned item</option>
+                                @foreach($rows as $row)
+                                    <option value="{{ $row->inventory_item_id }}">{{ $row->name }} · {{ $row->quantity }} in room</option>
+                                @endforeach
+                            </select></label>
+                            <label>Quantity<input type="number" name="amount" min="1" max="1000000" value="1" required></label>
+                        </div>
+                        <div class="room-stock-dialog-actions">
+                            <button class="room-stock-dialog-cancel" type="button" onclick="this.closest('dialog').close()">Cancel</button>
+                            <button type="submit">Return to stockroom</button>
+                        </div>
+                    </form>
+                </dialog>
+            @endif
         @endif
         <dialog id="room-missing-{{ $room->id }}" class="ops-missing-quantity-dialog room-missing-report-dialog" aria-labelledby="room-missing-title-{{ $room->id }}">
             <form method="POST" action="{{ route('admin.rooms.checklist.missing-report', $room) }}">
