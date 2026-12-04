@@ -603,8 +603,12 @@ class InventoryOperationsController extends Controller
             $reportSupplies = $this->reportableRoomSupplies($rooms->modelKeys());
             $missingHistory = $this->missingRecordsWithResolution()->whereIn('records.room_id', $rooms->modelKeys())
                 ->selectRaw('ROW_NUMBER() OVER (PARTITION BY records.room_id ORDER BY CASE WHEN resolutions.resolved_at IS NULL THEN 0 ELSE 1 END, records.inspected_at DESC, records.source, records.record_id DESC) AS room_rank');
-            $supplyCatalog = \App\Support\AdminPermissions::allows($request->user(), 'inventory')
-                ? DB::table('inventory_items')->where('category', 'amenities')->orderBy('name')->get() : collect();
+            $stockCatalog = \App\Support\AdminPermissions::allows($request->user(), 'inventory')
+                ? DB::table('inventory_items')
+                    ->where(fn ($items) => $items->where('category', 'amenities')->orWhere('stock', '>', 0))
+                    ->orderBy('name')->get()
+                : collect();
+            $supplyCatalog = $stockCatalog->where('category', 'amenities');
             return view('admin.inventory-operations', ['section' => 'checklists', 'rooms' => $rooms,
                 'room' => $room,
                 'conditionHistory' => $conditionHistory,
@@ -615,9 +619,7 @@ class InventoryOperationsController extends Controller
                 'todaysAssignmentsByRoom' => $this->todaysRoomAssignments($rooms->modelKeys()),
                 'reportItemsByRoom' => $rooms->mapWithKeys(fn ($room) => [$room->id => $this->missingReportItems($room, $rowsByRoom->get($room->id, []), $reportSupplies->get($room->id, []))]),
                 'suppliesByRoom' => $rooms->mapWithKeys(fn ($room) => [$room->id => $this->conditionSupplies($room, $supplyCatalog, $rowsByRoom->get($room->id, []))]),
-                'stockChoices' => \App\Support\AdminPermissions::allows($request->user(), 'inventory')
-                    ? DB::table('inventory_items')->where('stock', '>', 0)->orderBy('name')->get(['id', 'name', 'stock'])
-                    : collect()]);
+                'stockChoices' => $stockCatalog->where('stock', '>', 0)->values()]);
         }
         if ($request->query('view') === 'missing-items') {
             $supplies = CheckoutRoomCheckup::CHECKS['Supplies'];
