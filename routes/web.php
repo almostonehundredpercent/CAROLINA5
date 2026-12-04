@@ -53,9 +53,16 @@ Route::get('/sitemap.xml', function () {
     return response()->view('sitemap', compact('urls'))->header('Content-Type', 'application/xml');
 })->name('sitemap');
 Route::get('/health', function () {
+    $started = hrtime(true);
+    DB::connection()->getReadPdo();
+    $connected = hrtime(true);
     DB::select('select 1');
 
-    return response()->json(['status' => 'ok']);
+    return response()->json(['status' => 'ok'])->header('Server-Timing', sprintf(
+        'db_connect;dur=%.2F, db_probe;dur=%.2F',
+        ($connected - $started) / 1e6,
+        (hrtime(true) - $connected) / 1e6,
+    ));
 })->withoutMiddleware([
     \Illuminate\Session\Middleware\StartSession::class,
     \Illuminate\View\Middleware\ShareErrorsFromSession::class,

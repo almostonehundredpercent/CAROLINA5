@@ -48,7 +48,7 @@ test('admin response timing is numeric and limited to successful staff pages', f
         ->get($url)->assertOk();
     expect($response->headers->get('Server-Timing'))->toMatch('/^admin;dur=\d+\.\d{2}, db;dur=\d+\.\d{2}$/');
     expect($response->headers->hasCacheControlDirective('no-store'))->toBeTrue();
-    $this->get('/health')->assertOk()->assertHeaderMissing('Server-Timing');
+    expect($this->get('/health')->assertOk()->headers->get('Server-Timing'))->not->toContain('admin;');
 });
 
 test('guest detail loads room and payment records only for matching bookings', function () {
@@ -358,8 +358,9 @@ test('dashboard shift alerts and live inventory count the same current operation
 });
 
 test('deployment health checks reach the database without setting a session cookie', function () {
-    $this->get('/health')->assertOk()->assertExactJson(['status' => 'ok'])
+    $response = $this->get('/health')->assertOk()->assertExactJson(['status' => 'ok'])
         ->assertCookieMissing(config('session.cookie'));
+    expect($response->headers->get('Server-Timing'))->toMatch('/^db_connect;dur=\d+\.\d{2}, db_probe;dur=\d+\.\d{2}$/');
 });
 
 test('admin calendar includes timed checkout days and counts overlapping stays only once', function () {
