@@ -63,8 +63,8 @@
 #carolina-home-hero ~ .home-booking-wrap .home-booking-search { border-radius: 24px; }
 .carolina-hero-route { position: fixed; z-index: 9998; inset: 0; pointer-events: none; background: #27150c; }
 
-@keyframes carolina-drift { from { transform: scale(1.05); } to { transform: translate(var(--pan-x), var(--pan-y)) scale(1.15); } }
-@keyframes carolina-out { from { transform: scale(1); filter: blur(0); } to { transform: scale(1.12); filter: blur(6px); } }
+@keyframes carolina-drift { from { transform: scale(1.05); } to { transform: translate(var(--pan-x), var(--pan-y)) scale(1.10); } }
+@keyframes carolina-out { from { transform: scale(1); filter: blur(0); } to { transform: scale(1.08); filter: blur(2px); } }
 @keyframes carolina-curtain { from { clip-path: polygon(100% 0, 100% 0, 100% 100%, 120% 100%); } to { clip-path: polygon(-20% 0, 100% 0, 100% 100%, 0 100%); } }
 @keyframes carolina-glow { from { opacity: .12; } to { opacity: .47; } }
 @keyframes carolina-glint { 0%, 72%, 100% { opacity: .12; } 80% { opacity: .36; } 86% { opacity: .18; } 92% { opacity: .29; } }
