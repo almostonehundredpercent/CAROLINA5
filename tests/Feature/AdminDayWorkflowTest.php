@@ -57,7 +57,9 @@ test('today payments counts only paid entries within the Manila day and requires
     $route = route('admin.frontdesk.payments-total');
     $this->actingAsStaff(User::factory()->create(['staff_role' => 'front_desk']))->getJson($route)->assertForbidden();
     $this->actingAsStaff(User::factory()->create(['is_admin' => true]))->getJson($route)
-        ->assertOk()->assertJsonPath('total', '₱350.00');
+        ->assertOk()->assertJsonPath('total', '₱350.00')->assertJsonCount(1, 'payments');
+    $this->getJson(route('admin.frontdesk.payments-total', ['summary_only' => 1]))
+        ->assertOk()->assertJsonPath('total', '₱350.00')->assertJsonMissingPath('payments');
     $this->get(route('admin.frontdesk'))->assertOk()->assertSee('Payments collected today')->assertSee('₱350.00');
 });
 

@@ -806,11 +806,13 @@ class AdminController extends Controller
         return view('admin.walk_in', compact('rooms', 'walkInPricingData'));
     }
 
-    public function todayPayments()
+    public function todayPayments(Request $request)
     {
         $start = now('Asia/Manila')->startOfDay();
         $currentTime = now('Asia/Manila');
-        $payments = Payment::with(['booking.room', 'booking.user'])
+        $includeDetails = ! $request->boolean('summary_only');
+        $payments = Payment::query()
+            ->when($includeDetails, fn ($query) => $query->with(['booking.room', 'booking.user']))
             ->where('status', 'paid')
             ->where('paid_at', '>=', $start->copy()->utc())
             ->where('paid_at', '<', $start->copy()->addDay()->utc())
@@ -833,14 +835,14 @@ class AdminController extends Controller
             'percentage' => $change,
             'comparison' => $change === null ? ($collected == 0 ? 'No change vs yesterday' : 'No yesterday baseline') : ($change > 0 ? '↑ ' : ($change < 0 ? '↓ ' : '')) . number_format(abs($change), 1) . '% vs yesterday (same time)',
             'total' => '₱'.number_format((float) $payments->sum('amount'), 2),
-            'payments' => $payments->map(fn (Payment $payment) => [
+            ...($includeDetails ? ['payments' => $payments->map(fn (Payment $payment) => [
                 'time' => $payment->paid_at?->setTimezone('Asia/Manila')->format('g:i A') ?? '—',
                 'reference' => $payment->booking?->reference ?? '—',
                 'guest' => $payment->booking?->guest_name ?? $payment->booking?->user?->name ?? 'Guest',
                 'room' => $payment->booking?->room?->name ?? '—',
                 'method' => strtolower((string) $payment->method) === 'gcash' ? 'GCash' : ucfirst($payment->method ?? '—'),
                 'amount' => number_format((float) $payment->amount, 2),
-            ])->values(),
+            ])->values()] : []),
         ])->header('Cache-Control', 'no-store');
     }
 

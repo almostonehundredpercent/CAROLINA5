@@ -6,6 +6,7 @@
     const content = dialog?.querySelector('[data-frontdesk-payments-content]');
     const close = dialog?.querySelector('[data-frontdesk-payments-close]');
     let pending = false;
+    let needsDetails = false;
 
     function cell(tag, value) {
         const element = document.createElement(tag);
@@ -88,10 +89,16 @@
     }
 
     async function refresh(force = false) {
-        if ((!force && document.hidden) || pending) return;
+        if (!force && document.hidden) return;
+        if (pending) {
+            if (force) needsDetails = true;
+            return;
+        }
         pending = true;
         try {
-            const response = await fetch(card.dataset.todayPayments, { headers: { Accept: 'application/json' }, cache: 'no-store', signal: AbortSignal.timeout(8000) });
+            const url = new URL(card.dataset.todayPayments, window.location.href);
+            if (!dialog?.open) url.searchParams.set('summary_only', '1');
+            const response = await fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store', signal: AbortSignal.timeout(8000) });
             if (!response.ok || response.redirected) throw new Error('Payment details could not be loaded.');
             const data = await response.json();
             renderBreakdown(data);
@@ -99,6 +106,10 @@
             if (content && dialog?.open) content.textContent = 'Payment details could not be loaded. Try again.';
         } finally {
             pending = false;
+            if (needsDetails) {
+                needsDetails = false;
+                if (dialog?.open) refresh(true);
+            }
         }
     }
 
@@ -115,6 +126,6 @@
     });
     dialog?.addEventListener('close', () => card.focus({ preventScroll: true }));
     setInterval(refresh, 10000);
-    document.addEventListener('visibilitychange', refresh);
-    window.addEventListener('pageshow', refresh);
+    document.addEventListener('visibilitychange', () => refresh());
+    window.addEventListener('pageshow', () => refresh());
 })();
