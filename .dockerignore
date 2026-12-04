@@ -1,6 +1,8 @@
 .git
 .env
 node_modules
+public/build
+public/hot
 vendor
 storage/logs
 tmp

@@ -1,30 +1,67 @@
 @extends('layouts.app')
 
+@php
+    [$heroImage, $heroMobileImage, $heroImageBackground] = ['images/carolina-logo.jpg', 'images/carolina-logo.jpg', '#ffffff'];
+    $heroSecondaryLabel = auth()->check() ? 'My bookings' : 'Already booked?';
+    $heroSecondaryHref = auth()->check() ? route('bookings.index') : '#find-booking';
+@endphp
+
 @push('styles')
+<link rel="preload" as="image" href="{{ asset($heroImage) }}" @if($heroImage !== $heroMobileImage) imagesrcset="{{ asset($heroMobileImage) }} 900w, {{ asset($heroImage) }} 1800w" imagesizes="(max-width: 639px) 90vw, 45vw" @endif>
+@if(is_file(public_path('build/manifest.json')) || is_file(public_path('hot')))
+    @viteReactRefresh
+    @vite(['resources/js/hero.jsx'])
+@endif
 <link rel="stylesheet" href="{{ asset('css/home-premium.css') }}?v={{ filemtime(public_path('css/home-premium.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/promo-campaign.css') }}?v={{ filemtime(public_path('css/promo-campaign.css')) }}">
+<style>
+    #sculpture-hero-root { --carolina-hero-height: clamp(520px, 85svh, 780px); min-height: var(--carolina-hero-height); }
+    #sculpture-hero-root ~ .home-booking-wrap { margin-top: 0; }
+    .carolina-hero-static { box-sizing: border-box; height: var(--carolina-hero-height); display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 16px; padding: 80px clamp(20px, 3.2vw, 48px) 32px; background: #fff8ee; color: #28201a; }
+    .dark-mode .carolina-hero-static { background: #111110; color: #f1efea; }
+    .carolina-hero-static picture { min-height: 0; display: flex; justify-content: center; }
+    .carolina-hero-static img { display: block; max-width: 80%; max-height: 100%; object-fit: contain; }
+    .carolina-hero-static h1 { margin: 6px 0 12px; font-size: clamp(36px, 6.6vw, 96px); line-height: .94; }
+    .carolina-hero-static em { color: #a55e00; }
+    .dark-mode .carolina-hero-static em { color: #e3a449; }
+    .carolina-hero-static-links { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; }
+    .carolina-hero-static-links a:not(.button) { color: inherit; }
+    @media (min-width: 1024px) {
+        .carolina-hero-static > div { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: end; column-gap: 4vw; }
+        .carolina-hero-static .eyebrow { grid-column: 1 / -1; }
+        .carolina-hero-static-links { grid-column: 2; }
+    }
+    @media (max-width: 639px) {
+        #sculpture-hero-root { --carolina-hero-height: clamp(390px, 65svh, 460px); }
+        .carolina-hero-static { gap: 12px; padding-bottom: 40px; }
+    }
+</style>
 @endpush
 
 @section('content')
-<section class="hero home-hero">
-    <div class="home-hero-slideshow" data-interval="3000" role="region" aria-roledescription="carousel" aria-label="Photos of Carolina Transient House">
-        <img class="home-hero-slide is-active" src="{{ asset('images/home-hero/lobby-1-1800.jpg') }}" srcset="{{ asset('images/home-hero/lobby-1-900.jpg') }} 900w, {{ asset('images/home-hero/lobby-1-1800.jpg') }} 1800w" sizes="100vw" width="1800" height="1013" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
-        <img class="home-hero-slide" src="{{ asset('images/home-hero/lobby-2-1800.jpg') }}" srcset="{{ asset('images/home-hero/lobby-2-900.jpg') }} 900w, {{ asset('images/home-hero/lobby-2-1800.jpg') }} 1800w" sizes="100vw" width="1800" height="1013" alt="" aria-hidden="true" loading="lazy" decoding="async">
-        <img class="home-hero-slide" src="{{ asset('images/home-hero/lobby-3-1800.jpg') }}" srcset="{{ asset('images/home-hero/lobby-3-900.jpg') }} 900w, {{ asset('images/home-hero/lobby-3-1800.jpg') }} 1800w" sizes="100vw" width="1800" height="1013" alt="" aria-hidden="true" loading="lazy" decoding="async">
-    </div>
-    <div class="home-hero-glow" aria-hidden="true"></div>
-    <div class="hero-copy">
-        <span class="eyebrow">CAROLINA · TABACO CITY</span>
-        <h1>Stay well.<br>Spend less.</h1>
-        <p>Affordable bed &amp; breakfast and boarding-house stays in Tabaco City.</p>
-        <div class="home-hero-actions">
-            <a class="button home-hero-primary" href="{{ route('booking.start') }}"><span>Book now</span><span class="home-hero-arrow" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M3.5 10h12m-5-5 5 5-5 5" /></svg></span></a>
-            @auth<a class="home-hero-link" href="{{ route('bookings.index') }}">My bookings</a>@else<a class="home-hero-link" href="#find-booking">Already booked?</a>@endauth
+<div id="sculpture-hero-root"
+    data-primary-href="{{ route('booking.start') }}"
+    data-secondary-label="{{ $heroSecondaryLabel }}"
+    data-secondary-href="{{ $heroSecondaryHref }}"
+    data-sculpture-src="{{ asset($heroImage) }}"
+    data-mobile-src="{{ asset($heroMobileImage) }}"
+    data-image-background="{{ $heroImageBackground }}">
+    <section class="carolina-hero-static">
+        <picture>
+            @if($heroImage !== $heroMobileImage)<source media="(max-width: 639px)" srcset="{{ asset($heroMobileImage) }}">@endif
+            <img src="{{ asset($heroImage) }}" alt="Carolina Transient House round logo sign" fetchpriority="high">
+        </picture>
+        <div>
+            <p class="eyebrow">CAROLINA · TABACO CITY</p>
+            <h1>Stay well.<br><em>Spend less.</em></h1>
+            <p>Affordable bed &amp; breakfast and boarding-house stays in Tabaco City.</p>
+            <div class="carolina-hero-static-links">
+                <a class="button" href="{{ route('booking.start') }}">Book now</a>
+                <a href="{{ $heroSecondaryHref }}">{{ $heroSecondaryLabel }}</a>
+            </div>
         </div>
-        <div class="home-hero-details" aria-label="Carolina stay highlights"><span><b>18</b> stay options</span><span><b>4.8</b> guest rating</span><span><b>24/7</b> booking access</span></div>
-    </div>
-</section>
-<script src="{{ asset('js/home-hero-slideshow.js') }}?v={{ filemtime(public_path('js/home-hero-slideshow.js')) }}" defer></script>
+    </section>
+</div>
 
 <style>.home-room-carousel{display:flex;gap:25px;overflow-x:auto;padding:2px 2px 16px;scroll-snap-type:x mandatory;scrollbar-width:none}.home-room-carousel::-webkit-scrollbar{display:none}.home-room-carousel .room-card{flex:0 0 calc((100% - 50px)/3);min-width:0;scroll-snap-align:start}@media(max-width:800px){.home-room-carousel{gap:16px;padding-bottom:13px}.home-room-carousel .room-card{flex-basis:84%}}</style>
 <section class="home-booking-wrap" aria-label="Find available rooms">

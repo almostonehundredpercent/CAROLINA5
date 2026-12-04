@@ -109,29 +109,30 @@ test('homepage prioritizes its hero image and defers below-the-fold room cards',
     @$document->loadHTML('<?xml encoding="UTF-8"?>'.$response->getContent());
     $xpath = new DOMXPath($document);
 
-    expect($xpath->evaluate('count(//head/link[@rel="preload"][@as="image"][@imagesrcset])'))->toBe(1.0)
-        ->and($xpath->evaluate('string(//head/link[@rel="preload"][@as="image"]/@imagesrcset)'))->toContain('lobby-1-900.jpg', 'lobby-1-1800.jpg')
+    expect($xpath->evaluate('count(//head/link[@rel="preload"][@as="image"])'))->toBe(1.0)
+        ->and($xpath->evaluate('string(//head/link[@rel="preload"][@as="image"]/@href)'))->toBe(asset('images/carolina-logo.jpg'))
         ->and($xpath->evaluate('count(//picture[@class="brand-logo-picture"]/source[@type="image/webp"][@srcset])'))->toBe(2.0)
         ->and($xpath->evaluate('count(//head/link[contains(@href, "home-premium.css")])'))->toBe(1.0)
         ->and($xpath->evaluate('string(//div[contains(@class, "home-room-carousel")]//img[1]/@loading)'))->toBe('lazy')
         ->and($xpath->evaluate('string(//div[contains(@class, "home-room-carousel")]//img[1]/@fetchpriority)'))->not->toBe('high');
 });
 
-test('homepage hero rotates the three local Carolina photos without upscaled fake 4K variants', function () {
-    $html = $this->get(route('home'))->assertOk()->getContent();
-    $document = new DOMDocument;
-    @$document->loadHTML('<?xml encoding="UTF-8"?>'.$html);
-    $xpath = new DOMXPath($document);
-    $slides = $xpath->query('//section[contains(concat(" ", normalize-space(@class), " "), " home-hero ")]//img[contains(concat(" ", normalize-space(@class), " "), " home-hero-slide ")]');
+test('homepage keeps usable hero links before React loads', function (bool $signedIn, string $label) {
+    if ($signedIn) {
+        $this->actingAs(User::factory()->create());
+    }
+    $href = $signedIn ? route('bookings.index') : '#find-booking';
+    $this->get(route('home'))->assertOk()
+        ->assertSee('data-primary-href="'.route('booking.start').'"', false)
+        ->assertSee('data-secondary-href="'.$href.'"', false)
+        ->assertSee('data-secondary-label="'.$label.'"', false)
+        ->assertSee('href="'.$href.'">'.$label.'</a>', false);
+})->with([[false, 'Already booked?'], [true, 'My bookings']]);
 
-    expect($slides)->toHaveCount(3)
-        ->and($xpath->evaluate('count(//section[contains(concat(" ", normalize-space(@class), " "), " home-hero ")]//*[contains(concat(" ", normalize-space(@class), " "), " home-hero-controls ")])'))->toBe(0.0);
-
-    foreach (['lobby-1', 'lobby-2', 'lobby-3'] as $index => $name) {
+test('homepage retains the original Carolina lobby photo files', function () {
+    foreach (['lobby-1', 'lobby-2', 'lobby-3'] as $name) {
         $image = getimagesize(public_path("images/home-hero/{$name}-1800.jpg"));
-        expect($image[0])->toBe(1800)
-            ->and($slides->item($index)->getAttribute('srcset'))->toContain("{$name}-900.jpg 900w", "{$name}-1800.jpg 1800w")
-            ->and($slides->item($index)->getAttribute('srcset'))->not->toContain('-4k.jpg');
+        expect($image[0])->toBe(1800);
     }
 });
 

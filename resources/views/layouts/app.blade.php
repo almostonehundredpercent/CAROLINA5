@@ -12,9 +12,6 @@
     <script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@type' => 'LodgingBusiness', 'name' => 'Carolina Transient House', 'url' => url('/'), 'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Tabaco City', 'addressRegion' => 'Albay', 'addressCountry' => 'PH'] ], JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE) !!}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    @if(request()->routeIs('home'))
-        <link rel="preload" as="image" href="{{ asset('images/home-hero/lobby-1-1800.jpg') }}" imagesrcset="{{ asset('images/home-hero/lobby-1-900.jpg') }} 900w, {{ asset('images/home-hero/lobby-1-1800.jpg') }} 1800w" imagesizes="100vw" fetchpriority="high">
-    @endif
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
     @if(request()->routeIs('home', 'rooms.index'))
         <script src="{{ asset('js/scroll-reveal.js') }}?v={{ filemtime(public_path('js/scroll-reveal.js')) }}" defer></script>
@@ -198,7 +195,7 @@
             const toggle = document.querySelector('.menu-toggle');
             const navigation = document.querySelector('#primary-navigation');
             const glassHeader = document.querySelector('.nav--over-hero');
-            const homeHero = document.querySelector('.home-hero');
+            const homeHero = document.getElementById('sculpture-hero-root');
             if (glassHeader && homeHero) {
                 const updateGlassHeader = () => glassHeader.classList.toggle('is-scrolled', window.scrollY > 24 || homeHero.getBoundingClientRect().bottom <= glassHeader.offsetHeight);
                 updateGlassHeader();
