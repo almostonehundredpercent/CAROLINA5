@@ -13,37 +13,27 @@
 <style>
     #carolina-home-hero {
         --lobby-photo: url('{{ asset('images/home-hero/lobby-bg-2400.jpg') }}');
-        position: relative; isolation: isolate; overflow: hidden; height: 100svh; min-height: 620px; background: #201812;
+        position: relative; isolation: isolate; overflow: hidden; height: 100svh; min-height: 600px; background: #201812;
     }
     #carolina-home-hero::before, #carolina-home-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; }
-    #carolina-home-hero::before { background: var(--lobby-photo) left top / cover no-repeat; filter: brightness(.7); }
-    #carolina-home-hero::after {
-        background: linear-gradient(to top, rgba(10,8,6,.75), transparent 55%),
-            linear-gradient(90deg, rgba(10,8,6,.78), rgba(10,8,6,.55) 45%, rgba(10,8,6,.30));
-    }
-    #carolina-home-hero ~ .home-booking-wrap { width: min(1320px, calc(100% - 32px)); margin-top: 0; }
-    .carolina-hero-static { width: min(1320px, calc(100% - 32px)); height: 100%; margin-inline: auto; display: grid; align-content: end; padding-block: 100px 28px; color: #fff; }
-    .carolina-hero-static h1 { margin: 6px 0 0; font-size: clamp(36px, 6.6vw, 96px); line-height: .94; }
+    #carolina-home-hero::before { background: var(--lobby-photo) right center / cover no-repeat; filter: brightness(.7); }
+    #carolina-home-hero::after { background: linear-gradient(90deg, rgba(10,8,6,.78), rgba(10,8,6,.55) 45%, rgba(10,8,6,.30)); }
+    #carolina-home-hero ~ .home-booking-wrap { margin-top: -24px; }
+    .carolina-hero-static { height: 100%; display: grid; align-content: end; padding: 100px clamp(20px, 3.2vw, 48px) 52px; color: #fff; }
+    .carolina-hero-static h1 { margin: 6px 0 12px; font-size: clamp(36px, 6.6vw, 96px); line-height: .94; }
     .carolina-hero-static em, .carolina-hero-static .eyebrow { color: #f5a524; }
     .carolina-hero-static p { color: inherit; }
-    .carolina-hero-summary { max-width: 420px; width: 100%; }
-    .carolina-hero-summary p { margin: 0 0 16px; }
     .carolina-hero-static-links { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; }
     .carolina-hero-static-links a:not(.button) { color: inherit; }
-    @media (min-width: 801px) {
-        .carolina-hero-static { grid-template-columns: minmax(0, 1fr) minmax(0, 420px); align-items: end; gap: 32px; padding-bottom: 78px; }
-        .carolina-hero-summary { justify-self: end; }
+    @media (min-width: 1024px) {
+        .carolina-hero-static > div { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: end; column-gap: 4vw; }
+        .carolina-hero-static .eyebrow { grid-column: 1 / -1; }
+        .carolina-hero-static-links { grid-column: 2; }
     }
-    @media (min-width: 1051px) {
-        #carolina-home-hero { height: calc(100svh - 54px); }
-        #carolina-home-hero::before { background-size: max(110%, calc((100svh - 54px) * 16 / 9)) auto; }
-        #carolina-home-hero ~ .home-booking-wrap { margin-top: -48px; }
-    }
-    @media (max-width: 800px) { .carolina-hero-static { gap: 16px; } }
     @media (max-width: 639px) {
-        #carolina-home-hero { --lobby-photo: url('{{ asset('images/home-hero/lobby-bg-1200.webp') }}'); height: calc(100svh - 20px); }
-        #carolina-home-hero::before { background-position: 57% top; bottom: 27%; mask-image: linear-gradient(#000 75%, transparent); }
-        .carolina-hero-static { gap: 12px; }
+        #carolina-home-hero { --lobby-photo: url('{{ asset('images/home-hero/lobby-bg-1200.webp') }}'); }
+        #carolina-home-hero::before { background-position: 57% center; }
+        .carolina-hero-static { gap: 12px; padding-bottom: 40px; }
     }
 </style>
 @endpush
@@ -54,8 +44,6 @@
         <div>
             <p class="eyebrow">CAROLINA · TABACO CITY</p>
             <h1>Stay well.<br><em>Spend less.</em></h1>
-        </div>
-        <div class="carolina-hero-summary">
             <p>Affordable bed &amp; breakfast and boarding-house stays in Tabaco City.</p>
             <div class="carolina-hero-static-links">
                 <a class="button" href="{{ route('booking.start') }}">Book now</a>
