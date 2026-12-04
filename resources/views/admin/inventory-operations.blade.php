@@ -344,12 +344,14 @@
                     </{{ $cellTag }}>@elseif($status === 'complete')
                     <{{ $cellTag }} class="ops-queue-actions">
                         @if(in_array($job->kind, ['maintenance', 'repair'], true) && $job->completed_at)
+                            <div class="ops-queue-closeout-details">
                             <small><strong>Verified cause:</strong> {{ $job->verified_cause ?: 'Not recorded' }}</small>
                             <small><strong>Repair:</strong> {{ $job->repair_performed ?: 'Not recorded' }}</small>
                             @php
                                 $repairCost = $job->actual_cost ?? ($job->repair_cost ?? null);
                             @endphp
                             @if($repairCost !== null)<small><strong>Actual cost:</strong> ₱{{ number_format((float) $repairCost, 2) }}@if($job->purchase_source) · {{ $job->purchase_source }}@endif</small>@endif
+                            </div>
                         @endif
                         <form method="POST" action="{{ route('admin.room-operations.archive', $job->id) }}">@csrf @method('PATCH')
                         <button type="submit" class="ops-link" aria-label="Archive work order {{ $job->id }}">Archive</button>
