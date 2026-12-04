@@ -456,8 +456,9 @@
                                 @endphp
                                 <input type="radio" name="room_id" value="{{ $option->id }}" data-busy-windows="{{ $windows->values()->toJson() }}" @checked((string) old('room_id', request('room_id')) === (string) $option->id) required>
                                 <span class="ops-room-tile">
-                                    <span class="ops-room-top"><strong>{{ preg_match('/\d+/', $option->name, $number) ? $number[0] : $loop->iteration }}</strong><small>{{ $status === 'reserved' ? 'Booked soon' : ucfirst($status) }}</small></span>
-                                    <span class="ops-room-bottom"><span>{{ $option->name }}</span><span class="ops-room-selected" aria-hidden="true">✓ Selected</span></span>
+                                    <strong class="ops-room-number" aria-hidden="true">{{ preg_match('/\d+/', $option->name, $number) ? $number[0] : $loop->iteration }}</strong>
+                                    <span class="ops-room-bottom"><span>{{ $option->name }}</span></span>
+                                    <small class="ops-room-status">{{ $status === 'reserved' ? 'Booked soon' : ucfirst($status) }}</small>
                                 </span>
                             </label>
                         @empty

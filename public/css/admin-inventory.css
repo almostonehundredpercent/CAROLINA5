@@ -93,7 +93,15 @@ html.dark-mode .ops-page .ops-work-type { background: #2b2019; color: #fff8f1; }
 .ops-page .ops-work-type:hover { border-color: #c97900; }
 .ops-page .ops-work-type:has(input:checked) { background: #fff0dc; border-color: #b96917; color: #713805; }
 html.dark-mode .ops-page .ops-work-type:has(input:checked) { background: #452a17; border-color: #d99349; color: #ffe1b8; }
-.ops-room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr)); gap: 12px; }
+.ops-room-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 9px; }
+@media(max-width:1000px) { .ops-room-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media(max-width:600px) { .ops-room-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+.ops-room-choice[data-status] { --room-fill:#fae9e6; --room-status-ink:#912c24; }
+.ops-room-choice[data-status="available"] { --room-fill:#eaf4ec; --room-status-ink:#265f3d; }
+.ops-room-choice[data-status="reserved"] { --room-fill:#fff0dc; --room-status-ink:#854200; }
+html.dark-mode .ops-room-choice[data-status] { --room-fill:#3d2726; --room-status-ink:#ffaaa0; }
+html.dark-mode .ops-room-choice[data-status="available"] { --room-fill:#20372a; --room-status-ink:#a4ddbb; }
+html.dark-mode .ops-room-choice[data-status="reserved"] { --room-fill:#3c2c1b; --room-status-ink:#ffd098; }
 .ops-page .ops-room-choice { position: relative; display: block; cursor: pointer; --room-accent: #b34537; }
 .ops-page .ops-room-choice[data-status="available"] { --room-accent: #398656; }
 .ops-page .ops-room-choice[data-status="reserved"] { --room-accent: #bd780b; }
@@ -185,6 +193,19 @@ html.dark-mode .ops-room-choice input:checked + .ops-room-tile {
 .ops-room-choice input:checked + .ops-room-tile .ops-room-selected { display: inline-block; }
 html.dark-mode .ops-room-selected { background: #ffd191; color: #412208; }
 .ops-room-choice input:focus-visible + .ops-room-tile { outline: 2px solid #c97900; outline-offset: 2px; }
+.ops-page .ops-room-choice .ops-room-tile {
+    height:100%; min-height:90px; box-sizing:border-box; padding:11px;
+    grid-template-rows:auto 1fr auto; align-items:end; gap:4px;
+    border:1px solid var(--line); border-radius:14px;
+    background:var(--room-fill); color:var(--ink);
+    box-shadow:0 2px 6px #261a171a,0 6px 14px #261a170d;
+    overflow-wrap:anywhere;
+}
+.ops-page .ops-room-choice:hover .ops-room-tile { border-color:var(--room-accent); box-shadow:0 4px 12px #261a1733; }
+.ops-page .ops-room-choice input:checked + .ops-room-tile { border-color:var(--orange-dark); box-shadow:0 0 0 1px var(--orange-dark),0 4px 12px #261a1733; }
+.ops-room-number { font-size:1.875rem; font-weight:800; line-height:1; letter-spacing:-.04em; }
+.ops-room-bottom { font-size:.8rem; font-weight:700; }
+.ops-room-status { color:var(--room-status-ink); font-size:.625rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
 .ops-work-table .ops-job-status{font-weight:700;padding:6px 10px}
 .ops-work-table .ops-job-status[data-status="pending"]{background:#fff1d7;border-color:#dbb773;color:#7c4b05}
 .ops-work-table .ops-job-status[data-status="in_progress"]{background:#fff0ec;border-color:#dfa69d;color:#963729}
