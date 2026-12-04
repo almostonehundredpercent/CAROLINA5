@@ -247,7 +247,6 @@
         @foreach($jobsByStatus->sortBy(fn ($group, $status) => array_search($status, ['in_progress', 'pending', 'complete', 'archived', 'all'], true)) as $status => $group)
         <section id="work-table-{{ $status }}" data-work-status="{{ $status }}">
         <h3 class="ops-queue-lane-title" id="work-status-{{ $status }}">
-            <span aria-hidden="true">{{ ['in_progress' => '◐', 'pending' => '◷', 'complete' => '✓'][$status] ?? '' }}</span>
             {{ $status === 'complete' ? 'Completed' : $group['label'] }}
             <span class="ops-queue-lane-count">{{ number_format($group['jobs']->total()) }}</span>
         </h3>
