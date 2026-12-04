@@ -1,5 +1,5 @@
 @php
-    $catalog = \Illuminate\Support\Facades\DB::table('inventory_items')->whereIn('category', ['equipment', 'amenities'])->orderBy('name')->get();
+    $catalog = $roomInclusionCatalog;
     $equipment = collect(['Air conditioner', 'Electric fan', 'TV', 'Refrigerator'])->merge($catalog->where('category', 'equipment')->pluck('name'))->unique()->values();
     $amenities = collect(['Free Wi-Fi', 'Towel', 'Hygiene kit', 'Bottled mineral water', 'Tissue'])->merge($catalog->where('category', 'amenities')->pluck('name'))->merge($room->amenities ?? [])->diff($equipment)->unique()->values();
     $selected = collect($room->amenities ?? [])->map(fn ($value) => mb_strtolower(trim($value)));

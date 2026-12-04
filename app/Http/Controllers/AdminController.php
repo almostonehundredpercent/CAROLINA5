@@ -1073,7 +1073,11 @@ class AdminController extends Controller
             return view('admin.room-board', compact('rooms'));
         }
 
-        return view('admin.rooms', compact('rooms'));
+        $roomInclusionCatalog = request()->user()->isAdmin()
+            ? DB::table('inventory_items')->whereIn('category', ['equipment', 'amenities'])->orderBy('name')->get(['category', 'name'])
+            : collect();
+
+        return view('admin.rooms', compact('rooms', 'roomInclusionCatalog'));
     }
 
     public function createRoom(Request $request)
@@ -1392,7 +1396,6 @@ class AdminController extends Controller
         $period = $request->string('period', 'daily')->value();
         abort_unless(in_array($period, ['daily', 'weekly', 'monthly', 'yearly'], true), 404);
 
-        [$chartLabels, $chartValues] = $this->bookingChartData($period);
         $rooms = $this->roomsWithDisplayStatus();
         $occupiedRoomDetails = $rooms->where('display_status', 'occupied')->values();
         $reservedRoomDetails = $rooms->where('display_status', 'reserved')->values();
@@ -1420,9 +1423,6 @@ class AdminController extends Controller
         }
 
         return view('admin.bookings', [
-            'period' => $period,
-            'chartLabels' => $chartLabels,
-            'chartValues' => $chartValues,
             'occupiedRooms' => $occupiedRoomDetails->count(),
             'reservedRooms' => $reservedRoomDetails->count(),
             'availableRooms' => $availableRoomDetails->count(),
@@ -1431,12 +1431,8 @@ class AdminController extends Controller
             'reservedRoomDetails' => $reservedRoomDetails,
             'availableRoomDetails' => $availableRoomDetails,
             'unavailableRoomDetails' => $unavailableRoomDetails,
-            'newCustomers' => Booking::with(['user', 'room'])->latest()->take(5)->get(),
             'individualBookings' => $bookingQuery->paginate($perPage, ['*'], 'booking_page')->withQueryString(),
-            'arrivalsToday' => Booking::with('room')->where('status', 'confirmed')->whereDate('check_in', PropertyTime::today())->whereNull('checked_in_at')->where('check_in_at', '<=', PropertyTime::now())->get(),
-            'departuresToday' => Booking::with('room')->whereNotNull('checked_in_at')->whereNull('checked_out_at')->whereDate('check_out', '<=', PropertyTime::today())->get(),
             'propertyNow' => PropertyTime::now(),
-            'recentActivity' => ActivityLog::with(['booking.room', 'user'])->latest()->take(8)->get(),
         ]);
     }
 
