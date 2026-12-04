@@ -87,13 +87,13 @@ class RoomReadinessDecisionSupport
 
     private function latestDepartures(Collection $roomIds): Collection
     {
-        return Booking::whereIn('room_id', $roomIds)->whereNotNull('checked_out_at')
-            ->whereNotExists(fn ($newer) => $newer->selectRaw('1')->from('bookings as later_booking')
-                ->whereColumn('later_booking.room_id', 'bookings.room_id')
-                ->where(fn ($later) => $later->whereColumn('later_booking.checked_out_at', '>', 'bookings.checked_out_at')
-                    ->orWhere(fn ($sameTime) => $sameTime->whereColumn('later_booking.checked_out_at', 'bookings.checked_out_at')
-                        ->whereColumn('later_booking.id', '>', 'bookings.id'))))
-            ->get(['id', 'room_id', 'checked_out_at', 'check_out_at', 'check_out'])->keyBy('room_id');
+        $columns = ['id', 'room_id', 'checked_out_at', 'check_out_at', 'check_out'];
+        $ranked = Booking::whereIn('room_id', $roomIds)->whereNotNull('checked_out_at')
+            ->select($columns)
+            ->selectRaw('ROW_NUMBER() OVER (PARTITION BY room_id ORDER BY checked_out_at DESC, id DESC) AS departure_rank');
+
+        return Booking::query()->fromSub($ranked, 'ranked_departures')
+            ->where('departure_rank', 1)->get($columns)->keyBy('room_id');
     }
 
     private function workWindows(Collection $roomIds, Carbon $now): Collection
