@@ -35,7 +35,6 @@ html.dark-mode .nav.nav--floating.nav--over-hero.is-scrolled {
 }
 
 .nav.nav--floating.nav--over-hero { margin-bottom: calc(-12px - var(--nav-height)); }
-.nav--floating.nav--over-hero + main #sculpture-hero-root { padding-top: 16px; }
 .nav.nav--floating .brand.brand--heritage { color: inherit; }
 .nav.nav--floating .brand--heritage .brand-wordmark small { color: inherit; opacity: .8; }
 .nav.nav--floating #primary-navigation {

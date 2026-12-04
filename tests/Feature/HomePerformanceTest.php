@@ -109,24 +109,27 @@ test('homepage prioritizes its hero image and defers below-the-fold room cards',
     @$document->loadHTML('<?xml encoding="UTF-8"?>'.$response->getContent());
     $xpath = new DOMXPath($document);
 
-    expect($xpath->evaluate('count(//head/link[@rel="preload"][@as="image"])'))->toBe(1.0)
-        ->and($xpath->evaluate('string(//head/link[@rel="preload"][@as="image"]/@href)'))->toBe(asset('images/home-hero/carolina-logo-1200.webp'))
+    expect($xpath->evaluate('count(//head/link[@rel="preload"][@as="image"][@media])'))->toBe(2.0)
+        ->and($xpath->evaluate('count(//head/link[@rel="preload"][contains(@href, "/lobby-bg-")])'))->toBe(2.0)
         ->and($xpath->evaluate('count(//picture[@class="brand-logo-picture"]/source[@type="image/webp"][@srcset])'))->toBe(2.0)
         ->and($xpath->evaluate('count(//head/link[contains(@href, "home-premium.css")])'))->toBe(1.0)
         ->and($xpath->evaluate('string(//div[contains(@class, "home-room-carousel")]//img[1]/@loading)'))->toBe('lazy')
         ->and($xpath->evaluate('string(//div[contains(@class, "home-room-carousel")]//img[1]/@fetchpriority)'))->not->toBe('high');
 });
 
-test('homepage keeps usable hero links before React loads', function (bool $signedIn, string $label) {
+test('homepage renders both hero links without a logo overlay', function (bool $signedIn, string $label) {
     if ($signedIn) {
         $this->actingAs(User::factory()->create());
     }
     $href = $signedIn ? route('bookings.index') : '#find-booking';
-    $this->get(route('home'))->assertOk()
-        ->assertSee('data-primary-href="'.route('booking.start').'"', false)
-        ->assertSee('data-secondary-href="'.$href.'"', false)
-        ->assertSee('data-secondary-label="'.$label.'"', false)
-        ->assertSee('href="'.$href.'">'.$label.'</a>', false);
+    $response = $this->get(route('home'))->assertOk();
+    $document = new DOMDocument;
+    @$document->loadHTML($response->getContent());
+    $xpath = new DOMXPath($document);
+    $hero = '//*[@id="carolina-home-hero"]';
+    expect($xpath->evaluate('string('.$hero.'//a[normalize-space()="Book now"]/@href)'))->toBe(route('booking.start'))
+        ->and($xpath->evaluate('string('.$hero.'//a[normalize-space()="'.$label.'"]/@href)'))->toBe($href)
+        ->and($xpath->evaluate('count('.$hero.'//img | '.$hero.'//canvas)'))->toBe(0.0);
 })->with([[false, 'Already booked?'], [true, 'My bookings']]);
 
 test('homepage retains the original Carolina lobby photo files', function () {

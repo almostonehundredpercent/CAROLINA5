@@ -1,68 +1,46 @@
 @extends('layouts.app')
 
 @php
-    [$heroImage, $heroMobileImage, $heroImageBackground] = ['images/home-hero/carolina-logo-1200.webp', 'images/home-hero/carolina-logo-700.webp', ''];
     $heroSecondaryLabel = auth()->check() ? 'My bookings' : 'Already booked?';
     $heroSecondaryHref = auth()->check() ? route('bookings.index') : '#find-booking';
 @endphp
 
 @push('styles')
-<link rel="preload" as="image" href="{{ asset($heroImage) }}" @if($heroImage !== $heroMobileImage) imagesrcset="{{ asset($heroMobileImage) }} 700w, {{ asset($heroImage) }} 1200w" imagesizes="(max-width: 639px) 90vw, 45vw" @endif>
-@if(is_file(public_path('build/manifest.json')) || is_file(public_path('hot')))
-    @viteReactRefresh
-    @vite(['resources/js/hero.jsx'])
-@endif
+<link rel="preload" as="image" href="{{ asset('images/home-hero/lobby-bg-1200.webp') }}" media="(max-width: 639px)">
+<link rel="preload" as="image" href="{{ asset('images/home-hero/lobby-bg-2400.jpg') }}" media="(width > 639px)">
 <link rel="stylesheet" href="{{ asset('css/home-premium.css') }}?v={{ filemtime(public_path('css/home-premium.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/promo-campaign.css') }}?v={{ filemtime(public_path('css/promo-campaign.css')) }}">
 <style>
-    #sculpture-hero-root {
-        --carolina-hero-height: calc(max(600px, 100svh) - 16px);
+    #carolina-home-hero {
         --lobby-photo: url('{{ asset('images/home-hero/lobby-bg-2400.jpg') }}');
         position: relative; isolation: isolate; overflow: hidden; height: 100svh; min-height: 600px; background: #201812;
     }
-    #sculpture-hero-root::before, #sculpture-hero-root::after { content: ""; position: absolute; inset: 0; z-index: -1; }
-    #sculpture-hero-root::before { background: var(--lobby-photo) right center / cover no-repeat; filter: brightness(.7); }
-    #sculpture-hero-root::after { background: linear-gradient(90deg, rgba(10,8,6,.78), rgba(10,8,6,.55) 45%, rgba(10,8,6,.30)); }
-    #sculpture-hero-root ~ .home-booking-wrap { margin-top: -24px; }
-    #sculpture-hero-root .sh-btn { color: #21160e; }
-    #sculpture-hero-root :is(.sh-credit, .sh-eyebrow, .sh-body) { color: #fff; opacity: .92; }
-    #sculpture-hero-root .sh-credit { bottom: 27px; }
-    .carolina-hero-static { box-sizing: border-box; height: var(--carolina-hero-height); display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 16px; padding: 100px clamp(20px, 3.2vw, 48px) 52px; color: #fff; }
-    .carolina-hero-static picture { min-height: 0; display: flex; justify-content: center; }
-    .carolina-hero-static img { display: block; max-width: 80%; max-height: 100%; object-fit: contain; }
+    #carolina-home-hero::before, #carolina-home-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; }
+    #carolina-home-hero::before { background: var(--lobby-photo) right center / cover no-repeat; filter: brightness(.7); }
+    #carolina-home-hero::after { background: linear-gradient(90deg, rgba(10,8,6,.78), rgba(10,8,6,.55) 45%, rgba(10,8,6,.30)); }
+    #carolina-home-hero ~ .home-booking-wrap { margin-top: -24px; }
+    .carolina-hero-static { height: 100%; display: grid; align-content: end; padding: 100px clamp(20px, 3.2vw, 48px) 52px; color: #fff; }
     .carolina-hero-static h1 { margin: 6px 0 12px; font-size: clamp(36px, 6.6vw, 96px); line-height: .94; }
     .carolina-hero-static em, .carolina-hero-static .eyebrow { color: #f5a524; }
     .carolina-hero-static p { color: inherit; }
     .carolina-hero-static-links { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; }
     .carolina-hero-static-links a:not(.button) { color: inherit; }
     @media (min-width: 1024px) {
-        .carolina-hero-static picture { width: 56%; }
         .carolina-hero-static > div { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: end; column-gap: 4vw; }
         .carolina-hero-static .eyebrow { grid-column: 1 / -1; }
         .carolina-hero-static-links { grid-column: 2; }
     }
     @media (max-width: 639px) {
-        #sculpture-hero-root { --lobby-photo: url('{{ asset('images/home-hero/lobby-bg-1200.webp') }}'); }
-        #sculpture-hero-root::before { background-position: 57% center; }
-        .carolina-hero-static picture { max-width: 176px; margin-inline: auto; }
+        #carolina-home-hero { --lobby-photo: url('{{ asset('images/home-hero/lobby-bg-1200.webp') }}'); }
+        #carolina-home-hero::before { background-position: 57% center; }
         .carolina-hero-static { gap: 12px; padding-bottom: 40px; }
     }
 </style>
 @endpush
 
 @section('content')
-<div id="sculpture-hero-root"
-    data-primary-href="{{ route('booking.start') }}"
-    data-secondary-label="{{ $heroSecondaryLabel }}"
-    data-secondary-href="{{ $heroSecondaryHref }}"
-    data-sculpture-src="{{ asset($heroImage) }}"
-    data-mobile-src="{{ asset($heroMobileImage) }}"
-    data-image-background="{{ $heroImageBackground }}">
+<div id="carolina-home-hero">
     <section class="carolina-hero-static">
-        <picture>
-            @if($heroImage !== $heroMobileImage)<source media="(max-width: 639px)" srcset="{{ asset($heroMobileImage) }}">@endif
-            <img src="{{ asset($heroImage) }}" alt="Carolina Transient House round logo" fetchpriority="high">
-        </picture>
         <div>
             <p class="eyebrow">CAROLINA · TABACO CITY</p>
             <h1>Stay well.<br><em>Spend less.</em></h1>

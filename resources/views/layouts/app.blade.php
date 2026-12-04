@@ -202,7 +202,7 @@
             const toggle = document.querySelector('.menu-toggle');
             const navigation = document.querySelector('#primary-navigation');
             const glassHeader = document.querySelector('.nav--over-hero');
-            const homeHero = document.getElementById('sculpture-hero-root');
+            const homeHero = document.getElementById('carolina-home-hero');
             if (glassHeader && homeHero) {
                 const updateGlassHeader = () => glassHeader.classList.toggle('is-scrolled', window.scrollY > 24 || homeHero.getBoundingClientRect().bottom <= glassHeader.offsetHeight);
                 updateGlassHeader();
