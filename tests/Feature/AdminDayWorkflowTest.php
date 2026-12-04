@@ -10,6 +10,36 @@ use App\Support\PropertyTime;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 
+test('guest message polling skips old details without dropping unread counts', function () {
+    $db = \Illuminate\Support\Facades\DB::connection();
+    $room = adminDayRoom('polling-room');
+    $booking = adminDayBooking($room, User::factory()->create());
+    $thread = $db->table('guest_issue_threads')->insertGetId(['room_id' => $room->id, 'booking_id' => $booking->id]);
+    $send = fn ($message) => $db->table('guest_issue_messages')->insertGetId([
+        'thread_id' => $thread, 'sender_type' => 'guest', 'message' => $message,
+    ]);
+    $first = $send('First message');
+    $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
+    $url = route('admin.today.guest-issues.summary');
+    $this->getJson($url)->assertOk()->assertJsonPath('latest.id', $first);
+
+    $db->enableQueryLog();
+    try {
+        $db->flushQueryLog();
+        $this->getJson($url.'?after_id='.$first)->assertOk()
+            ->assertJsonPath('unread_count', 1)->assertJsonPath('latest', null);
+        expect(collect($db->getQueryLog())->pluck('query')->implode(' '))->not->toContain('from "bookings"', 'from "rooms"');
+    } finally {
+        $db->disableQueryLog();
+        $db->flushQueryLog();
+    }
+
+    $second = $send('New message');
+    $this->getJson($url.'?after_id='.$first)->assertOk()
+        ->assertJsonPath('unread_count', 1)->assertJsonPath('latest.id', $second)
+        ->assertJsonPath('latest.message', 'New message');
+});
+
 test('admin response timing is numeric and limited to successful staff pages', function () {
     $url = route('admin.calendar');
     $this->get($url)->assertRedirect()->assertHeaderMissing('Server-Timing');
