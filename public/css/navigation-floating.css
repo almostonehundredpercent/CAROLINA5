@@ -38,6 +38,20 @@ html.dark-mode .nav.nav--floating.nav--over-hero.is-scrolled {
 }
 
 .nav.nav--floating.nav--over-hero { margin-bottom: calc(-12px - var(--nav-height)); }
+/* The dark lobby backdrop can show through more clearly before scrolling. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    @media not (prefers-reduced-transparency: reduce) {
+        .nav.nav--floating.nav--over-hero:not(.is-scrolled) {
+            --nav-ink: #fff8ee;
+            --nav-inverse: #181816;
+            --nav-glass: rgba(24, 22, 20, .22);
+            --nav-sheen: rgba(255, 255, 255, .13);
+            --nav-rim: rgba(255, 255, 255, .32);
+            -webkit-backdrop-filter: blur(9px) saturate(145%);
+            backdrop-filter: blur(9px) saturate(145%);
+        }
+    }
+}
 .nav.nav--floating .brand.brand--heritage { color: inherit; }
 .nav.nav--floating .brand--heritage .brand-wordmark small { color: inherit; opacity: .8; }
 .nav.nav--floating #primary-navigation {
