@@ -1,62 +1,16 @@
 @extends('layouts.app')
 
-@php
-    $heroSecondaryLabel = auth()->check() ? 'My bookings' : 'Already booked?';
-    $heroSecondaryHref = auth()->check() ? route('bookings.index') : '#find-booking';
-@endphp
-
 @push('styles')
-<link rel="preload" as="image" href="{{ asset('images/home-hero/lobby-bg-1200.webp') }}" media="(max-width: 639px)">
-<link rel="preload" as="image" href="{{ asset('images/home-hero/lobby-bg-2400.jpg') }}" media="(width > 639px)">
+<link rel="preload" as="image" type="image/webp" href="{{ asset('images/hero/hero-1-mobile.webp') }}" media="(max-width: 768px)" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" href="{{ asset('images/hero/hero-1-desktop.webp') }}" media="(width > 768px)" fetchpriority="high">
 <link rel="stylesheet" href="{{ asset('css/home-premium.css') }}?v={{ filemtime(public_path('css/home-premium.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/promo-campaign.css') }}?v={{ filemtime(public_path('css/promo-campaign.css')) }}">
-<style>
-    #carolina-home-hero {
-        --lobby-photo: url('{{ asset('images/home-hero/lobby-bg-2400.jpg') }}');
-        position: relative; isolation: isolate; overflow: hidden; height: 100svh; min-height: 600px; background: #201812;
-    }
-    #carolina-home-hero::before, #carolina-home-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; }
-    #carolina-home-hero::before { background: var(--lobby-photo) right center / cover no-repeat; filter: brightness(.7); }
-    #carolina-home-hero::after { background: linear-gradient(90deg, rgba(10,8,6,.78), rgba(10,8,6,.55) 45%, rgba(10,8,6,.30)); }
-    #carolina-home-hero ~ .home-booking-wrap { margin-top: -24px; }
-    .carolina-hero-static { width: min(1320px, calc(100% - 32px)); height: 100%; margin-inline: auto; display: grid; align-content: center; padding: 100px 28px 52px; color: #fff; }
-    .carolina-hero-static > div { width: min(100%, 580px); }
-    .carolina-hero-static h1 { margin: 6px 0 22px; font-size: clamp(36px, 6.6vw, 96px); line-height: .98; }
-    .carolina-hero-static em, .carolina-hero-static .eyebrow { color: #f5a524; }
-    .carolina-hero-static p { color: inherit; }
-    .carolina-hero-static h1 + p { max-width: 48ch; margin: 0 0 24px; }
-    .carolina-hero-static-links { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
-    #carolina-home-hero .carolina-hero-static-links .button { border-radius: 999px; min-width: 150px; justify-content: center; }
-    .carolina-hero-static-links .button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-    .carolina-hero-static-links a:not(.button) { color: inherit; }
-    #carolina-home-hero .home-hero-details { margin-top: clamp(30px, 6vw, 64px); color: rgba(255, 250, 242, .85); }
-    @media (max-width: 639px) {
-        #carolina-home-hero { --lobby-photo: url('{{ asset('images/home-hero/lobby-bg-1200.webp') }}'); }
-        #carolina-home-hero::before { background-position: 57% center; }
-        .carolina-hero-static { padding: 88px 16px 40px; }
-    }
-</style>
+<link rel="stylesheet" href="{{ asset('css/carolina-hero.css') }}?v={{ filemtime(public_path('css/carolina-hero.css')) }}">
 @endpush
 
 @section('content')
-<div id="carolina-home-hero">
-    <section class="carolina-hero-static">
-        <div>
-            <p class="eyebrow">CAROLINA · TABACO CITY</p>
-            <h1>Stay well.<br><em>Spend less.</em></h1>
-            <p>Affordable bed &amp; breakfast and boarding-house stays in Tabaco City.</p>
-            <div class="carolina-hero-static-links">
-                <a class="button" href="{{ route('booking.start') }}">Book now <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a>
-                <a href="{{ $heroSecondaryHref }}">{{ $heroSecondaryLabel }}</a>
-            </div>
-            <div class="home-hero-details" role="group" aria-label="Carolina stay highlights">
-                <span><b>18</b> stay options</span>
-                <span><b>4.8</b> guest rating</span>
-                <span><b>24/7</b> booking access</span>
-            </div>
-        </div>
-    </section>
-</div>
+@include('partials.carolina-hero')
+<script type="module" src="{{ asset('js/carolina-hero.js') }}?v={{ filemtime(public_path('js/carolina-hero.js')) }}"></script>
 
 <style>.home-room-carousel{display:flex;gap:25px;overflow-x:auto;padding:2px 2px 16px;scroll-snap-type:x mandatory;scrollbar-width:none}.home-room-carousel::-webkit-scrollbar{display:none}.home-room-carousel .room-card{flex:0 0 calc((100% - 50px)/3);min-width:0;scroll-snap-align:start}@media(max-width:800px){.home-room-carousel{gap:16px;padding-bottom:13px}.home-room-carousel .room-card{flex-basis:84%}}</style>
 <section class="home-booking-wrap" aria-label="Find available rooms">

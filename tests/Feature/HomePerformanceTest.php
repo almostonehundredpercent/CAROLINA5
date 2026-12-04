@@ -110,7 +110,7 @@ test('homepage prioritizes its hero image and defers below-the-fold room cards',
     $xpath = new DOMXPath($document);
 
     expect($xpath->evaluate('count(//head/link[@rel="preload"][@as="image"][@media])'))->toBe(2.0)
-        ->and($xpath->evaluate('count(//head/link[@rel="preload"][contains(@href, "/lobby-bg-")])'))->toBe(2.0)
+        ->and($xpath->evaluate('count(//head/link[@rel="preload"][contains(@href, "/hero/hero-1-")])'))->toBe(2.0)
         ->and($xpath->evaluate('count(//picture[@class="brand-logo-picture"]/source[@type="image/webp"][@srcset])'))->toBe(2.0)
         ->and($xpath->evaluate('count(//head/link[contains(@href, "home-premium.css")])'))->toBe(1.0)
         ->and($xpath->evaluate('string(//div[contains(@class, "home-room-carousel")]//img[1]/@loading)'))->toBe('lazy')
@@ -129,7 +129,9 @@ test('homepage renders both hero links without a logo overlay', function (bool $
     $hero = '//*[@id="carolina-home-hero"]';
     expect($xpath->evaluate('string('.$hero.'//a[normalize-space()="Book now"]/@href)'))->toBe(route('booking.start'))
         ->and($xpath->evaluate('string('.$hero.'//a[normalize-space()="'.$label.'"]/@href)'))->toBe($href)
-        ->and($xpath->evaluate('count('.$hero.'//img | '.$hero.'//canvas)'))->toBe(0.0);
+        ->and($xpath->evaluate('count('.$hero.'//canvas)'))->toBe(0.0)
+        ->and($xpath->evaluate('count('.$hero.'//img[not(ancestor::template)])'))->toBe(1.0)
+        ->and($xpath->evaluate('count('.$hero.'//template[@data-hero-template])'))->toBe(2.0);
 })->with([[false, 'Already booked?'], [true, 'My bookings']]);
 
 test('homepage retains the original Carolina lobby photo files', function () {
