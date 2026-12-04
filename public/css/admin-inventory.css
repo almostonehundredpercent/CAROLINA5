@@ -348,6 +348,19 @@ html.dark-mode .ops-inspection-choice[data-result="na"]:has(input:checked){backg
 .ops-queue-room-label{color:var(--ink);font-size:1.15rem;font-weight:800}
 .ops-queue-card-title>span:nth-child(2){color:var(--orange-dark);font-weight:700}
 .ops-queue-card-title small,.ops-queue-schedule{color:var(--muted);font-size:.8rem}
+.ops-queue-cards :is(.ops-queue-card-title small,.ops-queue-schedule,.ops-queue-timing){color:var(--ink);font-size:.875rem;line-height:1.45}
+[data-work-status="pending"] .ops-queue-cards article{grid-template-columns:minmax(0,1fr) minmax(0,auto) auto;gap:4px clamp(12px,2vw,24px);padding:12px 14px}
+[data-work-status="pending"] .ops-queue-card-title{grid-area:1 / 1 / span 2;align-self:center}
+[data-work-status="pending"] .ops-queue-schedule{grid-area:1 / 2;align-self:end}
+[data-work-status="pending"] .ops-queue-timing{grid-area:2 / 2;align-self:start}
+[data-work-status="pending"] .ops-queue-actions{grid-area:1 / 3 / span 2;justify-self:end}
+@media(max-width:650px){
+    [data-work-status="pending"] .ops-queue-cards article{grid-template-columns:minmax(0,1fr) auto;row-gap:6px}
+    [data-work-status="pending"] .ops-queue-card-title{grid-area:1 / 1 / 2 / -1}
+    [data-work-status="pending"] .ops-queue-schedule{grid-area:2 / 1}
+    [data-work-status="pending"] .ops-queue-timing{grid-area:3 / 1}
+    [data-work-status="pending"] .ops-queue-actions{grid-area:2 / 2 / span 2}
+}
 .ops-queue-actions small{display:block}
 .ops-queue-empty{margin:0;padding:12px;color:var(--muted)}
 [data-work-status="in_progress"] .ops-queue-cards article{grid-template-columns:minmax(0,1fr) minmax(0,.85fr) auto}
