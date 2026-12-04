@@ -10,9 +10,15 @@
     <meta property="og:type" content="website"><meta property="og:title" content="@yield('title', 'Carolina Transient House | Tabaco City')"><meta property="og:description" content="Reserve short and overnight stays in Tabaco City, Albay."><meta property="og:url" content="{{ url()->current() }}"><meta property="og:image" content="{{ asset('images/carolina-logo.jpg') }}">
     <meta name="twitter:card" content="summary_large_image">
     <script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@type' => 'LodgingBusiness', 'name' => 'Carolina Transient House', 'url' => url('/'), 'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Tabaco City', 'addressRegion' => 'Albay', 'addressCountry' => 'PH'] ], JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE) !!}</script>
+    @stack('home-image-preloads')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    @if(request()->routeIs('home'))
+        <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+        <noscript><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"></noscript>
+    @else
+        <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    @endif
     @if(request()->routeIs('home', 'rooms.index'))
         <script src="{{ asset('js/scroll-reveal.js') }}?v={{ filemtime(public_path('js/scroll-reveal.js')) }}" defer></script>
     @endif
@@ -21,6 +27,9 @@
             document.documentElement.classList.add('dark-mode');
         }
     </script>
+    @if(request()->routeIs('home') && (\Illuminate\Support\Facades\Vite::isRunningHot() || is_file(public_path('build/manifest.json'))))
+        @vite('resources/css/home.css')
+    @else
     <link rel="stylesheet" href="{{ asset('css/site.css') }}">
     <link rel="stylesheet" href="{{ asset('css/room-photo-orientation.css') }}?v={{ filemtime(public_path('css/room-photo-orientation.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/booking-context.css') }}?v={{ filemtime(public_path('css/booking-context.css')) }}">
@@ -36,6 +45,7 @@
     <link rel="stylesheet" href="{{ asset('css/site-back-button.css') }}?v={{ filemtime(public_path('css/site-back-button.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/theme-switch.css') }}?v={{ filemtime(public_path('css/theme-switch.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/navigation-floating.css') }}?v={{ filemtime(public_path('css/navigation-floating.css')) }}">
+    @endif
     <script src="{{ asset('js/theme-switch.js') }}?v={{ filemtime(public_path('js/theme-switch.js')) }}" defer></script>
 </head>
 <body>

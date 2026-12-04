@@ -12,7 +12,7 @@
                     <source media="(max-width: 768px)" type="image/webp" srcset="{{ asset("images/hero/hero-{$slide}-mobile.webp") }}">
                     <source media="(max-width: 768px)" srcset="{{ asset("images/hero/hero-{$slide}-mobile.jpg") }}">
                     <source type="image/webp" srcset="{{ asset("images/hero/hero-{$slide}-desktop.webp") }}">
-                    <img src="{{ asset("images/hero/hero-{$slide}-desktop.jpg") }}" alt="" decoding="async" @if($loop->first) fetchpriority="high" @endif>
+                    <img src="{{ asset("images/hero/hero-{$slide}-desktop.jpg") }}" alt="" decoding="async" @if($loop->first) fetchpriority="high" @else loading="lazy" @endif>
                 </picture>
                 <span class="carolina-hero-light carolina-hero-light--sign"></span>
                 <span class="carolina-hero-light carolina-hero-light--chandelier"></span>

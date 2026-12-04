@@ -1,8 +1,10 @@
 @extends('layouts.app')
 
-@push('styles')
+@push('home-image-preloads')
 <link rel="preload" as="image" type="image/webp" href="{{ asset('images/hero/hero-1-mobile.webp') }}" media="(max-width: 768px)" fetchpriority="high">
 <link rel="preload" as="image" type="image/webp" href="{{ asset('images/hero/hero-1-desktop.webp') }}" media="(width > 768px)" fetchpriority="high">
+@endpush
+@push('styles')
 <link rel="stylesheet" href="{{ asset('css/home-premium.css') }}?v={{ filemtime(public_path('css/home-premium.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/promo-campaign.css') }}?v={{ filemtime(public_path('css/promo-campaign.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/carolina-hero.css') }}?v={{ filemtime(public_path('css/carolina-hero.css')) }}">

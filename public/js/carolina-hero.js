@@ -7,6 +7,8 @@ if (hero) {
     const dots = [...controls.querySelectorAll('[data-hero-dot]')];
     const pause = controls.querySelector('[data-hero-pause]');
     const book = hero.querySelector('.carolina-hero-book');
+    const easing = getComputedStyle(hero).getPropertyValue('--ease-out').trim();
+    const curtain = getComputedStyle(hero).getPropertyValue('--ease-curtain').trim();
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     const pointer = matchMedia('(hover: hover) and (pointer: fine)');
     const frames = Array.from({ length: 65 }, (_, end) => ({
@@ -148,7 +150,7 @@ if (hero) {
     const rise = (node, delay, distance = 24, duration = 680) => {
         if (!node) return;
         intro.push(node.animate([{ transform: `translateY(${distance}px)`, opacity: 0 },
-            { transform: 'none', opacity: 1 }], { duration, delay, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }));
+            { transform: 'none', opacity: 1 }], { duration, delay, easing, fill: 'backwards' }));
     };
 
     function playIntro() {
@@ -158,7 +160,7 @@ if (hero) {
             { transform: 'scaleX(1)', opacity: 1, transformOrigin: 'left' }], { delay: 160, duration: 630, fill: 'backwards' }));
         copy.querySelectorAll('.carolina-hero-mask > *').forEach((word, index) => {
             intro.push(word.animate([{ transform: 'translateY(110%)' }, { transform: 'translateY(0)' }],
-                { delay: index === 2 ? 520 : 300 + index * 80, duration: 700, easing: 'cubic-bezier(.19,1,.22,1)', fill: 'backwards' }));
+                { delay: index === 2 ? 520 : 300 + index * 80, duration: 700, easing, fill: 'backwards' }));
         });
         const accent = copy.querySelector('.carolina-hero-shimmer');
         intro.push(accent.animate([
@@ -180,6 +182,9 @@ if (hero) {
             if (t < 1) requestAnimationFrame(count);
         }
         requestAnimationFrame(count);
+        Promise.allSettled(intro.map(animation => animation.finished)).then(() => {
+            hero.dispatchEvent(new Event('carolina:hero-intro-complete'));
+        });
     }
 
     let raf;
@@ -198,7 +203,7 @@ if (hero) {
         hero.style.setProperty('--hero-scroll', `${scroll * .4}px`);
         hero.style.setProperty('--hero-scroll-scale', 1 + progress * .06);
         hero.style.setProperty('--hero-copy-y', `${-progress * 64}px`);
-        hero.style.setProperty('--hero-copy-opacity', Math.max(0, 1 - progress * 1.7));
+        hero.style.setProperty('--hero-copy-opacity', 1 - progress * .05);
         if (x !== targetX || y !== targetY || scroll !== targetScroll) queue();
     }
     function queue() {
@@ -235,7 +240,7 @@ if (hero) {
         cover.setAttribute('aria-hidden', 'true');
         document.body.append(cover);
         const animation = cover.animate([{ clipPath: `circle(0 at ${point})` },
-            { clipPath: `circle(150vmax at ${point})` }], { duration: 420, easing: 'cubic-bezier(.77,0,.18,1)', fill: 'both' });
+            { clipPath: `circle(150vmax at ${point})` }], { duration: 420, easing: curtain, fill: 'both' });
         animation.finished.catch(() => {}).then(() => location.assign(book.href));
     });
     window.addEventListener('pageshow', () => {

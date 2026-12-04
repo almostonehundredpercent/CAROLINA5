@@ -2,6 +2,10 @@ const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const precisePointer = matchMedia('(hover: hover) and (pointer: fine)');
 const animations = new Set();
 const priceRuns = new Map();
+const hero = document.querySelector('#carolina-home-hero');
+const tokens = getComputedStyle(hero);
+const easing = tokens.getPropertyValue('--ease-out').trim();
+const curtain = tokens.getPropertyValue('--ease-curtain').trim();
 
 const animate = (element, frames, timing) => {
     if (motion.matches) return;
@@ -30,7 +34,7 @@ function revealHeading(heading) {
             mask.append(word);
             words.append(mask);
             animate(word, [{ transform: 'translateY(110%)' }, { transform: 'translateY(0)' }],
-                { duration: 620, delay: Math.min(360, index++ * 68), easing: 'cubic-bezier(.2,.75,.2,1)', fill: 'backwards' });
+                { duration: 620, delay: Math.min(360, index++ * 68), easing, fill: 'backwards' });
         }
         node.replaceWith(words);
     }
@@ -45,20 +49,29 @@ function countPrice(card) {
     const counter = document.createElement('span');
     counter.className = 'home-price-animated';
     counter.setAttribute('aria-hidden', 'true');
-    original.append(counter);
+    const value = document.createElement('span');
+    value.className = 'home-price-value';
+    value.append(...original.childNodes);
+    original.append(value, counter);
+    const finish = () => {
+        value.classList.remove('is-counting');
+        counter.remove();
+    };
+    value.classList.add('is-counting');
+    counter.textContent = '₱0';
     const format = new Intl.NumberFormat('en-PH');
     const start = performance.now();
     const tick = time => {
         const amount = Math.min(1, (time - start) / 650);
         if (motion.matches || amount >= 1) {
-            counter.remove();
+            finish();
             priceRuns.delete(counter);
             return;
         }
         counter.textContent = '₱' + format.format(Math.round(number * (1 - (1 - amount) ** 3)));
-        priceRuns.set(counter, requestAnimationFrame(tick));
+        priceRuns.set(counter, { frame: requestAnimationFrame(tick), finish });
     };
-    priceRuns.set(counter, requestAnimationFrame(tick));
+    priceRuns.set(counter, { frame: requestAnimationFrame(tick), finish });
 }
 
 const groups = document.querySelectorAll('.ber-promo-home, .home-rooms, .home-lookup, .home-benefits, .home-location, .home-reviews');
@@ -80,12 +93,12 @@ const observer = new IntersectionObserver(entries => {
                 animate(element, [
                     { transform: 'perspective(900px) translateY(40px) rotateX(5deg)', opacity: 0, filter: 'blur(8px)' },
                     { transform: 'none', opacity: 1, filter: 'none' },
-                ], { duration: 590, delay, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'backwards' });
+                ], { duration: 590, delay, easing, fill: 'backwards' });
             }
             const photo = element.querySelector('picture');
             if (photo) {
                 animate(photo, [{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0)' }],
-                    { duration: 740, delay, easing: 'cubic-bezier(.77,0,.18,1)', fill: 'backwards' });
+                    { duration: 740, delay, easing: curtain, fill: 'backwards' });
                 animate(photo.querySelector('img'), [{ transform: 'scale(1.15)' }, { transform: 'scale(1)' }],
                     { duration: 950, delay, easing: 'ease-out', fill: 'backwards' });
                 countPrice(element);
@@ -129,9 +142,12 @@ document.addEventListener('pointermove', event => {
         const x = Math.max(0, Math.min(1, (pointerEvent.clientX - rect.left) / rect.width));
         const y = Math.max(0, Math.min(1, (pointerEvent.clientY - rect.top) / rect.height));
         tilted.classList.add('home-scene-tilt');
-        tilted.style.setProperty('--home-hover-x', `${x * 100}%`);
-        tilted.style.setProperty('--home-hover-y', `${y * 100}%`);
-        tilted.style.transform = `perspective(900px) rotateX(${(0.5 - y) * 8}deg) rotateY(${(x - 0.5) * 8}deg)`;
+        const dx = x - .5;
+        const dy = y - .5;
+        const scale = 4 / Math.max(.5, Math.hypot(dx, dy));
+        tilted.style.setProperty('--home-hover-x', `${dx * 100}%`);
+        tilted.style.setProperty('--home-hover-y', `${dy * 100}%`);
+        tilted.style.transform = `perspective(900px) rotateX(${-dy * scale}deg) rotateY(${dx * scale}deg)`;
     });
 }, { passive: true });
 document.documentElement.addEventListener('pointerleave', clearTilt);
@@ -140,19 +156,20 @@ window.addEventListener('scroll', clearTilt, { passive: true });
 
 const search = document.querySelector('.home-booking-search');
 if (search && !motion.matches) {
-    setTimeout(() => {
-        if (search.contains(document.activeElement) || search.getBoundingClientRect().top >= window.innerHeight) return;
+    hero.addEventListener('carolina:hero-intro-complete', () => {
+        if (motion.matches || search.contains(document.activeElement)) return;
+        if (search.getBoundingClientRect().bottom < 0) return;
         animate(search, [{ transform: 'translateY(24px)', opacity: .72 },
             { transform: 'translateY(-4px)', opacity: 1, offset: .74 }, { transform: 'translateY(0)', opacity: 1 }],
-        { duration: 560, easing: 'cubic-bezier(.2,.75,.25,1)' });
-    }, 1800);
+        { duration: 560, easing });
+    }, { once: true });
 }
 motion.addEventListener('change', () => {
     if (!motion.matches) return;
     animations.forEach(animation => animation.cancel());
-    for (const [counter, frame] of priceRuns) {
+    for (const { frame, finish } of priceRuns.values()) {
         cancelAnimationFrame(frame);
-        counter.remove();
+        finish();
     }
     priceRuns.clear();
     clearTilt();

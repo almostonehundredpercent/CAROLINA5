@@ -112,7 +112,8 @@ test('homepage prioritizes its hero image and defers below-the-fold room cards',
     expect($xpath->evaluate('count(//head/link[@rel="preload"][@as="image"][@media])'))->toBe(2.0)
         ->and($xpath->evaluate('count(//head/link[@rel="preload"][contains(@href, "/hero/hero-1-")])'))->toBe(2.0)
         ->and($xpath->evaluate('count(//picture[@class="brand-logo-picture"]/source[@type="image/webp"][@srcset])'))->toBe(2.0)
-        ->and($xpath->evaluate('count(//head/link[contains(@href, "home-premium.css")])'))->toBe(1.0)
+        ->and($xpath->evaluate('count(//head/link[@rel="stylesheet"][contains(@href, "home-premium.css") or contains(@href, "/build/assets/home-") or contains(@href, "/resources/css/home.css")])'))->toBe(1.0)
+        ->and($xpath->evaluate('count(//template[@data-hero-template]//img[@loading="lazy"])'))->toBe(2.0)
         ->and($xpath->evaluate('string(//div[contains(@class, "home-room-carousel")]//img[1]/@loading)'))->toBe('lazy')
         ->and($xpath->evaluate('string(//div[contains(@class, "home-room-carousel")]//img[1]/@fetchpriority)'))->not->toBe('high');
 });
