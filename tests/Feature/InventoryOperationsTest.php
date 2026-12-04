@@ -66,6 +66,10 @@ test('stockroom shows room assignment details in every category', function () {
         'missing_quantity' => 1, 'created_at' => '2026-12-01 05:00:00']);
     $this->get(route('admin.inventory'))->assertOk()
         ->assertSee('<td>Assignment test room</td><td>2<small>1 missing</small></td>', false);
+    DB::table('room_inventory')->where('room_id', $room->id)->where('inventory_item_id', $ids[0])
+        ->update(['observed' => 1, 'inspected_at' => '2026-12-01 06:00:00']);
+    $this->get(route('admin.inventory'))->assertOk()
+        ->assertSee('<td>Assignment test room</td><td>1<small>2 missing</small></td>', false);
     $this->assertDatabaseHas('room_inventory', ['room_id' => $room->id, 'inventory_item_id' => $ids[0], 'quantity' => 3]);
 });
 

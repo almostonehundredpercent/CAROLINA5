@@ -46,14 +46,27 @@ class InventoryOperationsController extends Controller
             ->whereIn('records.room_id', $roomAssignments->pluck('room_id')->unique()->values())
             ->orderByDesc('records.inspected_at')->orderByDesc('records.record_id')
             ->get(['records.*', 'resolutions.outcome', 'resolutions.resolved_at'])->groupBy('room_id');
-        $roomAssignments = $roomAssignments->map(function ($assignment) use ($shortages, $itemNames) {
+        // Index the first (newest) record for each identity once per room.
+        $latestShortages = $shortages->map(function ($records) {
+            $byIdentity = [];
+            foreach ($records->values() as $rank => $record) {
+                $identity = $record->item_id !== null
+                    ? 'id:'.(int) $record->item_id
+                    : 'name:'.$this->assignmentItemKey($record->item_name, $record->checkup_id !== null);
+                $byIdentity[$identity] ??= ['rank' => $rank, 'record' => $record];
+            }
+
+            return $byIdentity;
+        });
+        $roomAssignments = $roomAssignments->map(function ($assignment) use ($latestShortages, $itemNames) {
             $name = $this->assignmentItemKey($itemNames[$assignment->inventory_item_id]);
-            $matching = $shortages->get($assignment->room_id, collect())->filter(fn ($record) => $record->item_id !== null
-                ? (int) $record->item_id === (int) $assignment->inventory_item_id
-                : $this->assignmentItemKey($record->item_name, $record->checkup_id !== null) === $name);
+            $roomShortages = $latestShortages->get($assignment->room_id, []);
+            $byId = $roomShortages['id:'.(int) $assignment->inventory_item_id] ?? null;
+            $byName = $roomShortages['name:'.$name] ?? null;
             // Each report describes a shortage, not a new stock movement. Use the latest
             // observation so an inspection and a missing report cannot deduct the same units twice.
-            $latest = $matching->first();
+            $latest = (($byId['rank'] ?? PHP_INT_MAX) < ($byName['rank'] ?? PHP_INT_MAX)
+                ? $byId : $byName)['record'] ?? null;
             $missing = $latest && (!$latest->resolved_at || $latest->outcome === 'lost')
                 ? min((int) $assignment->quantity, (int) $latest->missing_quantity) : 0;
             $assignment->missing_quantity = $missing;
