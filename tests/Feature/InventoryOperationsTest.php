@@ -151,7 +151,9 @@ test('room checklist picker renders each active room and only opens the selected
         'rate_label' => 'per stay', 'is_active' => true,
     ]));
     [$first, $second] = $rooms->all();
-    $response = $this->get(route('admin.room-operations', ['view' => 'checklists', 'room_id' => $second->id]))
+    $url = route('admin.room-operations', ['view' => 'checklists', 'room_id' => $second->id]);
+    $item = DB::table('inventory_items')->insertGetId(['name' => 'Checkup test towel', 'category' => 'amenities', 'unit' => 'Piece', 'stock' => 4, 'minimum' => 0]);
+    $response = $this->get($url)
         ->assertOk()->assertSee('room-checklist-picker.js');
     $document = new DOMDocument;
     @$document->loadHTML($response->getContent());
@@ -160,6 +162,12 @@ test('room checklist picker renders each active room and only opens the selected
     expect($xpath->query('//section[@id="room-inspection-'.$first->id.'" and @hidden]')->length)->toBe(1);
     expect($xpath->query('//section[@id="room-inspection-'.$second->id.'" and not(@hidden)]')->length)->toBe(1);
     expect($xpath->query('//a[@aria-controls="room-inspection-'.$second->id.'" and @aria-current="true"]')->length)->toBe(1);
+    expect($xpath->query('//button[@aria-controls="room-assign-'.$second->id.'"]')->length)->toBe(1);
+    $this->from($url)->post(route('admin.rooms.checklist.assign', $second), ['item_id' => $item, 'amount' => 2])
+        ->assertRedirect($url)->assertSessionHasNoErrors();
+    $this->assertDatabaseHas('inventory_items', ['id' => $item, 'stock' => 2]);
+    $this->assertDatabaseHas('room_inventory', ['room_id' => $second->id, 'inventory_item_id' => $item, 'quantity' => 2]);
+    $this->get($url)->assertOk()->assertSee('Checkup test towel <strong>× 2</strong>', false);
 });
 
 test('restock history opens recorded purchase details and preserves missing legacy prices', function () {

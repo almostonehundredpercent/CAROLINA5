@@ -1,5 +1,6 @@
 @php
     $latest = $history->first();
+    $canAssignStock = $room->is_active && \App\Support\AdminPermissions::allows(auth()->user(), 'inventory');
     $findings = collect($latest ? json_decode($latest->checks, true) : [])->whereIn('status', ['attention', 'missing', 'broken']);
     $itemIssues = collect($rows)->filter(fn ($row) => $row->inspected_at && (($row->observed !== null && $row->observed < $row->quantity) || $row->broken > 0))->count();
 @endphp
@@ -50,6 +51,9 @@
                 @else
                     <p>No items assigned today.</p>
                 @endif
+                @if($canAssignStock)
+                    <button type="button" aria-label="Assign stock to {{ $room->name }}" aria-haspopup="dialog" aria-controls="room-assign-{{ $room->id }}" onclick="document.getElementById(this.getAttribute('aria-controls')).showModal()">+</button>
+                @endif
             </div>
             <div class="room-missing-prompt">
                 <div><strong>Report Missing Items</strong><p>Did you find any missing items during the inspection?</p></div>
@@ -86,6 +90,26 @@
                 @endif
             <button type="submit">Save inspection</button>
         </form>
+        @if($canAssignStock)
+            <dialog id="room-assign-{{ $room->id }}" class="ops-missing-quantity-dialog" aria-labelledby="room-assign-title-{{ $room->id }}">
+                <h3 id="room-assign-title-{{ $room->id }}">Assign stock to {{ $room->name }}</h3>
+                @if($stockChoices->isNotEmpty())
+                    <form class="ops-form" method="POST" action="{{ route('admin.rooms.checklist.assign', $room) }}">
+                        @csrf
+                        <label>Item<select name="item_id" required><option value="">Choose stock item</option>
+                            @foreach($stockChoices as $item)
+                                <option value="{{ $item->id }}">{{ $item->name }} · {{ $item->stock }} in stock</option>
+                            @endforeach
+                        </select></label>
+                        <label>Quantity<input type="number" name="amount" min="1" max="1000000" value="1" required></label>
+                        <button type="submit">Assign item</button>
+                    </form>
+                @else
+                    <p>No items are available in the stockroom.</p>
+                @endif
+                <form method="dialog"><button type="submit">Close</button></form>
+            </dialog>
+        @endif
         <dialog id="room-missing-{{ $room->id }}" class="ops-missing-quantity-dialog room-missing-report-dialog" aria-labelledby="room-missing-title-{{ $room->id }}">
             <form method="POST" action="{{ route('admin.rooms.checklist.missing-report', $room) }}">
                 @csrf
