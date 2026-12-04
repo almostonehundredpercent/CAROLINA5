@@ -40,8 +40,8 @@
                 @endforeach
             </div>
             <div class="room-inspection-action-grid">
-            <div class="room-missing-prompt">
-                <div><strong>Assigned Items</strong><p>Items added to this room today</p></div>
+            <div class="room-missing-prompt room-assignment-prompt">
+                <strong>Assigned Items <small>· Today</small></strong>
                 @if($assignmentsToday = $todaysAssignmentsByRoom->get($room->id))
                     <ul class="room-assigned-today">
                         @foreach($assignmentsToday as $name => $quantity)
@@ -49,10 +49,10 @@
                         @endforeach
                     </ul>
                 @else
-                    <p>No items assigned today.</p>
+                    <p class="room-assignment-empty">No items assigned today.</p>
                 @endif
                 @if($canAssignStock)
-                    <button type="button" aria-label="Assign stock to {{ $room->name }}" aria-haspopup="dialog" aria-controls="room-assign-{{ $room->id }}" onclick="document.getElementById(this.getAttribute('aria-controls')).showModal()">+</button>
+                    <button class="room-assignment-add" type="button" aria-label="Assign stock to {{ $room->name }}" aria-haspopup="dialog" aria-controls="room-assign-{{ $room->id }}" onclick="document.getElementById(this.getAttribute('aria-controls')).showModal()">+</button>
                 @endif
             </div>
             <div class="room-missing-prompt">
