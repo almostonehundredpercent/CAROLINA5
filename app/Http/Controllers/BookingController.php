@@ -134,7 +134,16 @@ class BookingController extends Controller
             return response()->json(['available' => $available])->header('Cache-Control', 'no-store');
         }
 
-        return response()->json(['ranges' => $this->blockedRanges($room)->values(), 'slots' => $this->hourlyBlockedSlots($room)->values()])
+        $now = PropertyTime::now();
+        $bookings = $room->bookings()->blocking()
+            ->where('check_out', '>=', $now->copy()->startOfDay()->subHours(Booking::CLEANING_HOURS)->toDateString())
+            ->orderBy('check_in')->get(['check_in', 'check_out', 'check_in_at', 'check_out_at', 'booking_type', 'nights']);
+        $blocks = $this->calendarBlocks($room);
+
+        return response()->json([
+            'ranges' => $this->blockedRanges($room, $bookings->filter(fn (Booking $booking) => $booking->check_out->toDateString() >= $now->toDateString()), $blocks)->values(),
+            'slots' => $this->hourlyBlockedSlots($room, $bookings, $blocks)->values(),
+        ])
             ->header('Cache-Control', 'private, no-store');
     }
 
@@ -162,33 +171,38 @@ class BookingController extends Controller
         ])->header('Cache-Control', 'no-store');
     }
 
-    private function blockedRanges(Room $room)
+    private function calendarBlocks(Room $room)
     {
-        $ranges = $room->bookings()
+        return $room->blocks()->whereNull('completed_at')
+            ->where(fn ($active) => $active->whereNull('hold_expires_at')->orWhere('hold_expires_at', '>', now()))
+            ->where('ends_at', '>', PropertyTime::now())->get(['starts_at', 'ends_at']);
+    }
+
+    private function blockedRanges(Room $room, $bookings = null, $blocks = null)
+    {
+        $ranges = ($bookings ?? $room->bookings()
             ->blocking()
             ->whereDate('check_out', '>=', Carbon::now('Asia/Manila')->toDateString())
             ->orderBy('check_in')
-            ->get(['check_in', 'check_out'])
+            ->get(['check_in', 'check_out']))
             ->map(fn (Booking $booking) => [
                 'start' => $booking->check_in->toDateString(),
                 'end' => $booking->check_out->toDateString(),
             ]);
-        $room->blocks()->whereNull('completed_at')
-            ->where(fn ($active) => $active->whereNull('hold_expires_at')->orWhere('hold_expires_at', '>', now()))
-            ->where('ends_at', '>', PropertyTime::now())->get()
+        ($blocks ?? $this->calendarBlocks($room))
             ->each(fn (RoomBlock $block) => $ranges->push(['start' => $block->starts_at->toDateString(), 'end' => $block->ends_at->copy()->addDay()->toDateString()]));
 
         return $ranges;
 
     }
 
-    private function hourlyBlockedSlots(Room $room)
+    private function hourlyBlockedSlots(Room $room, $bookings = null, $blocks = null)
     {
-        $slots = $room->bookings()
+        $slots = ($bookings ?? $room->bookings()
             ->blocking()
             ->whereDate('check_out', '>=', PropertyTime::now()->startOfDay()->subHours(Booking::CLEANING_HOURS)->toDateString())
             ->orderBy('check_in')
-            ->get()
+            ->get())
             ->map(function (Booking $booking) {
                 $start = $booking->check_in_at ?? $booking->check_in->copy()->startOfDay();
                 $end = $booking->check_out_at ?? $booking->check_out->copy()->startOfDay();
@@ -201,9 +215,7 @@ class BookingController extends Controller
                     'nights' => $booking->nights,
                 ];
             });
-        $room->blocks()->whereNull('completed_at')
-            ->where(fn ($active) => $active->whereNull('hold_expires_at')->orWhere('hold_expires_at', '>', now()))
-            ->where('ends_at', '>', PropertyTime::now())->get()
+        ($blocks ?? $this->calendarBlocks($room))
             ->each(fn (RoomBlock $block) => $slots->push(['start' => $block->starts_at->toIso8601String(), 'end' => $block->ends_at->toIso8601String()]));
 
         return $slots;

@@ -327,11 +327,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 days.append(button);
             }
         };
+        let loading = false;
         const load = async () => {
-            if (loaded) return;
+            if (loaded || loading) return;
+            loading = true;
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 45000);
+            const slow = setTimeout(() => { detail.textContent = 'Still waiting for the room schedule…'; }, 4000);
             detail.textContent = 'Loading this room’s schedule…';
             try {
-                const response = await fetch(card.dataset.availabilityUrl, { headers: { Accept: 'application/json' }, cache: 'no-store', signal: AbortSignal.timeout(12000) });
+                const response = await fetch(card.dataset.availabilityUrl, { headers: { Accept: 'application/json' }, cache: 'no-store', signal: controller.signal });
                 if (response.status === 429) throw new Error('rate-limited');
                 if (!response.ok) throw new Error('Availability unavailable');
                 const data = await response.json();
@@ -344,6 +349,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 detail.textContent = error.message === 'rate-limited'
                     ? 'Too many availability checks. Please wait a minute and try again.'
                     : 'This room’s availability could not be loaded. Please try again.';
+                const retry = document.createElement('button');
+                retry.type = 'button';
+                retry.textContent = 'Try again';
+                retry.addEventListener('click', load);
+                detail.append(retry);
+            } finally {
+                clearTimeout(timeout);
+                clearTimeout(slow);
+                loading = false;
             }
         };
         toggle.addEventListener('click', () => {
