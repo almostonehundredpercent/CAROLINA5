@@ -38,6 +38,24 @@ body {
     top: 0;
     height: 100vh;
 }
+@media (min-width: 701px) {
+    .admin-shell > .admin-sidebar {
+        box-sizing: border-box;
+        min-height: 0;
+        height: 100vh;
+        height: 100dvh;
+        align-self: flex-start;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+        scrollbar-gutter: stable;
+    }
+    .admin-shell > .admin-sidebar > * { flex-shrink: 0; }
+}
+@media (min-width: 701px) and (max-height: 760px) and (pointer: fine) {
+    .admin-shell > .admin-sidebar .admin-brand { margin-bottom: .75rem !important; }
+    .admin-shell > .admin-sidebar .admin-nav > a,
+    .admin-shell > .admin-sidebar .admin-nav .admin-ops-menu summary { min-height: 38px; padding-block: 6px; }
+}
 .admin-brand {
     color: #fff;
     text-decoration: none;

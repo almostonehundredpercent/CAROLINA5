@@ -10,6 +10,24 @@ let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser?.close(); });
 
+test('short laptop sidebars scroll independently to the final navigation link', async () => {
+    const page = await browser.newPage();
+    try {
+        for (const viewport of [{width:1280,height:600},{width:1366,height:650},{width:1024,height:480}]) {
+            await page.setViewportSize(viewport);
+            await page.setContent(`<style>${stylesheet}</style><div class="admin-shell"><aside class="admin-sidebar">
+                <nav class="admin-nav">${Array.from({length:24}, (_, i) => `<a href="#section-${i}">Section ${i}</a>`).join('')}</nav>
+                </aside><main class="admin-main">Dashboard</main></div>`);
+            await page.getByRole('link', {name:'Section 23', exact:true}).focus();
+            const result = await page.locator('.admin-sidebar').evaluate(aside => ({
+                scroll:aside.scrollTop, bottom:aside.querySelector('a:last-child').getBoundingClientRect().bottom,
+                height:innerHeight, pageScroll:scrollY
+            }));
+            assert.ok(result.scroll > 0 && result.bottom <= result.height && result.pageScroll === 0, JSON.stringify(result));
+        }
+    } finally { await page.close(); }
+});
+
 function pageMarkup(dark = false) {
     return `<!doctype html><html class="${dark ? 'dark-mode' : ''}"><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>${stylesheet}</style></head><body>
         <div class="admin-shell"><aside class="admin-sidebar">
