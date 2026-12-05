@@ -908,6 +908,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const addReviewItem = (label, value, wide = false) => {
         if (!value) return;
         const item = document.createElement('div'); item.className = `booking-review-item${wide ? ' booking-review-item--wide' : ''}`;
+        if (label === 'Current estimate') item.classList.add('booking-review-estimate');
+        if (['Room', 'Check-in', 'Guests'].includes(label)) item.classList.add('booking-review-key');
         const term = document.createElement('dt'); term.textContent = label;
         const description = document.createElement('dd'); description.textContent = value;
         item.append(term, description); reviewGrid.append(item);
