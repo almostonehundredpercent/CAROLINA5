@@ -20,17 +20,17 @@
     border: 0;
     border-radius: 20px;
     color: var(--nav-ink);
-    background: linear-gradient(165deg, var(--nav-sheen), transparent 66%), var(--nav-glass);
-    box-shadow: inset 0 0 0 1px var(--nav-rim), inset 0 1px 2px var(--nav-rim), 0 8px 28px rgba(0, 0, 0, .15);
-    -webkit-backdrop-filter: blur(14px) saturate(135%);
-    backdrop-filter: blur(14px) saturate(135%);
+    background: linear-gradient(165deg, var(--nav-sheen), transparent 24%), var(--nav-glass);
+    box-shadow: inset 0 0 0 1px var(--nav-rim), inset 0 1px rgba(255, 255, 255, .28), 0 6px 20px rgba(0, 0, 0, .13);
+    -webkit-backdrop-filter: blur(6px) saturate(115%);
+    backdrop-filter: blur(6px) saturate(115%);
 }
 
 html.dark-mode .nav.nav--floating,
 html.dark-mode .nav.nav--floating.nav--over-hero.is-scrolled {
     --nav-ink: #f8f1e8;
     --nav-inverse: #181816;
-    --nav-glass: rgba(24, 24, 22, .59);
+    --nav-glass: rgba(24, 24, 22, .53);
     --nav-sheen: rgba(255, 255, 255, .11);
     --nav-rim: rgba(255, 255, 255, .18);
     --nav-solid: #181816;
@@ -42,14 +42,14 @@ html.dark-mode .nav.nav--floating.nav--over-hero.is-scrolled {
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     @media not (prefers-reduced-transparency: reduce) {
         .nav.nav--floating.nav--over-hero:not(.is-scrolled) {
-            --nav-glass: rgba(249, 246, 241, .55);
+            --nav-glass: rgba(249, 246, 241, .51);
             --nav-sheen: rgba(255, 255, 255, .13);
             --nav-rim: rgba(255, 255, 255, .32);
-            -webkit-backdrop-filter: blur(9px) saturate(145%);
-            backdrop-filter: blur(9px) saturate(145%);
+            -webkit-backdrop-filter: blur(3px) saturate(112%);
+            backdrop-filter: blur(3px) saturate(112%);
         }
         html.dark-mode .nav.nav--floating.nav--over-hero:not(.is-scrolled) {
-            --nav-glass: rgba(24, 22, 20, .48);
+            --nav-glass: rgba(24, 22, 20, .39);
             --nav-sheen: rgba(255, 255, 255, .09);
         }
     }
