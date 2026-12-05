@@ -56,7 +56,7 @@
         <span class="network-loader-label">Updating availability…</span>
         <span class="network-loader-track" aria-hidden="true"><i></i></span>
     </div>
-    <header class="nav nav--floating{{ request()->routeIs('home', 'rooms.index') ? ' nav--over-hero' : '' }}">
+    <header class="nav nav--floating{{ request()->routeIs('home', 'rooms.index', 'bookings.lookup') ? ' nav--over-hero' : '' }}">
         <a class="brand brand--heritage" href="{{ route('home') }}">
             <picture class="brand-logo-picture"><source type="image/webp" srcset="{{ asset('images/carolina-logo-256.webp') }}"><img class="brand-logo" src="{{ asset('images/carolina-logo.jpg') }}" alt=""></picture><span class="brand-wordmark">Carolina <small>TRANSIENT HOUSE</small></span>
         </a>
@@ -107,7 +107,7 @@
             <div class="flash success">{{ session('success') }}</div>
         @endif
         @if($errors->any())
-            <div class="flash error">{{ $errors->first() }}</div>
+            <div class="flash error" @if(request()->routeIs('bookings.lookup')) id="lookup-error" role="alert" @endif>{{ $errors->first() }}</div>
         @endif
 
         @yield('content')
@@ -181,12 +181,20 @@
             const toggle = document.querySelector('.menu-toggle');
             const navigation = document.querySelector('#primary-navigation');
             const glassHeader = document.querySelector('.nav--over-hero');
-            const homeHero = document.querySelector('#carolina-home-hero, .rooms-catalogue');
+            const homeHero = document.querySelector('#carolina-home-hero, .rooms-catalogue, .lookup-lobby');
             if (glassHeader && homeHero) {
-                const updateGlassHeader = () => glassHeader.classList.toggle('is-scrolled', window.scrollY > (homeHero.matches('.rooms-catalogue') ? 80 : 24) || homeHero.getBoundingClientRect().bottom <= glassHeader.offsetHeight);
+                const updateGlassHeader = () => glassHeader.classList.toggle('is-scrolled', window.scrollY > (homeHero.matches('#carolina-home-hero') ? 24 : 80) || homeHero.getBoundingClientRect().bottom <= glassHeader.offsetHeight);
                 updateGlassHeader();
                 window.addEventListener('scroll', updateGlassHeader, { passive: true });
             }
+            navigation?.querySelector('a[href="{{ route('bookings.lookup') }}"]')?.addEventListener('click', event => {
+                if (!event.detail || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                try {
+                    sessionStorage.setItem('carolina-lookup-origin', JSON.stringify({
+                        x: event.clientX / innerWidth, y: event.clientY / innerHeight, at: Date.now()
+                    }));
+                } catch {}
+            });
             document.querySelectorAll('.password-toggle').forEach((button) => {
                 button.addEventListener('click', () => {
                     const input = button.closest('.password-field')?.querySelector('input');

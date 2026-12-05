@@ -1,0 +1,219 @@
+main:has(> .lookup-lobby) { position:relative; background:var(--bg-2); }
+.auth-page.booking-lookup-page.lookup-lobby {
+    --lookup-image:url('../images/hero/find-booking-bg.webp');
+    --lookup-tint:rgb(247 239 230 / .88);
+    --lookup-clear:rgb(247 239 230 / .48);
+    --lookup-card:rgb(255 255 255 / .78);
+    --lookup-input:#fffaf3;
+    --lookup-error-text:#8c2a22;
+    --lookup-error-fill:#fdecea;
+    --lookup-error-border:rgb(176 48 40 / .35);
+    --lookup-ring:rgb(135 72 12 / .17);
+    position:relative;
+    display:grid;
+    grid-template-columns:minmax(0,555px) minmax(0,550px);
+    justify-content:center;
+    align-items:center;
+    gap:clamp(24px,5vw,78px);
+    min-height:100svh;
+    padding:clamp(118px,15vh,155px) max(16px,calc((100% - 1320px) / 2)) 65px;
+    color:var(--text);
+    background:linear-gradient(150deg,var(--bg),var(--bg-2));
+}
+.dark-mode .auth-page.booking-lookup-page.lookup-lobby {
+    --lookup-tint:rgb(20 10 8 / .97);
+    --lookup-clear:rgb(20 10 8 / .56);
+    --lookup-card:rgb(255 255 255 / .06);
+    --lookup-input:rgb(255 255 255 / .07);
+    --lookup-error-text:#ffeae3;
+    --lookup-error-fill:rgb(220 80 70 / .14);
+    --lookup-error-border:rgb(240 120 110 / .45);
+    --lookup-ring:rgb(255 197 101 / .19);
+    background:linear-gradient(150deg,var(--bg),var(--bg-2));
+}
+.auth-page.booking-lookup-page.lookup-lobby::before {
+    inset:-2% -2% 0;
+    z-index:-2;
+    width:auto;
+    aspect-ratio:auto;
+    border:0;
+    border-radius:0;
+    box-shadow:none;
+    background:linear-gradient(90deg,var(--lookup-tint) 25%,var(--lookup-clear)),
+        var(--lookup-image) center / cover;
+    mask-image:linear-gradient(#000 68%,transparent);
+    translate:var(--lookup-x,0px) var(--lookup-y,0px);
+}
+.auth-page.booking-lookup-page.lookup-lobby::after {
+    inset:auto -8% -22% auto;
+    z-index:-1;
+    width:clamp(260px,44vw,620px);
+    color:var(--home-amber);
+    opacity:.16;
+    border:1px solid currentColor;
+    box-shadow:inset 0 0 0 12px transparent,inset 0 0 0 13px currentColor;
+    background:radial-gradient(circle at 50% 7%,currentColor 2px,transparent 3px),
+        radial-gradient(circle at 93% 50%,currentColor 2px,transparent 3px),
+        radial-gradient(circle at 50% 93%,currentColor 2px,transparent 3px),
+        radial-gradient(circle at 7% 50%,currentColor 2px,transparent 3px);
+    translate:var(--ring-x,0px) var(--ring-y,0px);
+}
+.lookup-lobby .auth-card {
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    width:100%;
+    max-width:none;
+    min-width:0;
+    margin:0;
+    padding:clamp(20px,4vw,44px);
+    border:1px solid var(--border);
+    border-radius:28px;
+    background:var(--lookup-card);
+    backdrop-filter:blur(14px);
+    box-shadow:inset 0 1px 0 rgb(255 255 255 / .22),var(--home-shadow);
+    color:var(--text);
+}
+.lookup-lobby .auth-card::before {
+    content:'';
+    position:absolute;
+    top:0;
+    inset-inline:22px;
+    height:1px;
+    background:radial-gradient(ellipse at var(--edge-x,50%) 50%,var(--amber-light),transparent 65%);
+    pointer-events:none;
+}
+.lookup-lobby .auth-card :is(h1,p,label) { margin:0; }
+.lookup-lobby .auth-card h1 { color:var(--text); font:700 clamp(2.2rem,4.4vw,4rem)/1.06 var(--display); letter-spacing:-.045em; }
+.lookup-lobby .auth-card :is(h1 em,.eyebrow) { color:var(--home-amber); }
+.lookup-lobby .auth-card > p:not(.lookup-help) { color:var(--text); max-width:44ch; opacity:.83; }
+.lookup-lobby .auth-card .lookup-back-link { align-self:flex-start; border:1px solid var(--border); border-radius:999px; color:var(--text); background:var(--surface); }
+.lookup-lobby .lookup-back-link svg { color:var(--home-amber); }
+.lookup-lobby .auth-card label { position:relative; display:grid; gap:6px; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; color:var(--text); }
+.lookup-lobby .auth-card label:not(.lookup-invalid)::after { content:''; position:absolute; bottom:3px; inset-inline:13px; height:1px; background:var(--amber); transform:scaleX(0); transform-origin:left; pointer-events:none; }
+.lookup-lobby .auth-card label:focus-within::after { transform:scaleX(1); }
+.lookup-lobby .auth-card label:focus-within { color:var(--home-amber); }
+.lookup-lobby .auth-card input {
+    box-sizing:border-box;
+    width:100%;
+    min-height:52px;
+    margin:0;
+    padding:0 14px;
+    border:1px solid var(--border);
+    border-radius:14px;
+    background:var(--lookup-input);
+    color:var(--text);
+    font-size:16px;
+}
+.lookup-lobby .auth-card input[name='reference'] { font-family:ui-monospace,monospace; letter-spacing:.08em; text-transform:uppercase; }
+.lookup-lobby .auth-card input:focus { outline:1px solid var(--amber); box-shadow:0 0 0 3px var(--lookup-ring); border-color:var(--amber); }
+.lookup-lobby .auth-card label.lookup-invalid { color:var(--lookup-error-text); }
+.lookup-lobby .auth-card label.lookup-invalid input { border-color:var(--lookup-error-border); box-shadow:0 0 0 3px var(--lookup-error-border); }
+.lookup-lobby .auth-card > .lookup-help {
+    order:1;
+    padding:11px 13px;
+    border:1px solid var(--border);
+    border-radius:14px;
+    color:var(--text);
+    background:var(--surface);
+    font-size:.84rem;
+}
+.lookup-lobby .lookup-help a { color:var(--home-amber); text-decoration:underline; }
+.lookup-lobby .lookup-help::before { content:''; display:inline-block; height:.94em; width:.94em; margin-right:.4em; background:var(--home-amber); vertical-align:-.12em; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14 21v-8h3l.5-3H14V8c0-1 .4-2 2-2h2V3h-3c-3 0-5 2-5 5v2H7v3h3v8z'/%3E%3C/svg%3E") center/contain no-repeat; }
+.lookup-lobby .auth-card > .button {
+    min-height:52px;
+    width:100%;
+    border-radius:999px;
+    background:var(--primary);
+    color:#211305;
+    font-size:16px;
+    font-weight:750;
+    justify-content:center;
+    position:relative;
+}
+.lookup-lobby .button > span[aria-hidden] { margin-inline-start:.5em; }
+.lookup-lobby .button.is-submitting > span { opacity:.54; }
+.lookup-lobby .button.is-submitting::before {
+    content:'';
+    width:1em;
+    height:1em;
+    margin-inline-end:.45em;
+    border:2px solid currentColor;
+    border-inline-end-color:transparent;
+    border-radius:50%;
+}
+body:has(.lookup-lobby) #lookup-error {
+    position:absolute;
+    z-index:2;
+    top:92px;
+    inset-inline:16px;
+    width:max-content;
+    max-width:calc(100% - 32px);
+    margin:0 auto;
+    padding:8px 14px;
+    border-radius:16px;
+    border:1px solid rgb(176 48 40 / .35);
+    background:#fdecea;
+    color:#8c2a22;
+}
+.dark-mode body:has(.lookup-lobby) #lookup-error { border-color:rgb(240 120 110 / .45); background:linear-gradient(rgb(220 80 70 / .14),rgb(220 80 70 / .14)),var(--dark-bg); color:#ffeae3; }
+#lookup-error::before { content:'!'; display:inline-grid; place-items:center; width:1.15em; height:1.15em; margin-right:.45em; border:1px solid; border-radius:50%; font-weight:800; }
+main:has(> #lookup-error) .auth-page.booking-lookup-page.lookup-lobby { padding-top:max(165px,19vh); }
+.lookup-lobby :is(a,button):focus-visible { outline:2px solid var(--amber); outline-offset:4px; }
+.lookup-lobby .lookup-photo {
+    position:relative;
+    height:100%;
+    min-height:440px;
+    align-self:stretch;
+    border:1px solid rgb(212 132 0 / .6);
+    border-radius:28px;
+    overflow:hidden;
+    box-shadow:0 18px 45px rgb(67 38 12 / .23);
+    background:var(--bg);
+}
+.lookup-photo::before,.lookup-photo::after { content:''; position:absolute; inset:0; }
+.lookup-photo::before { background:url('../images/hero/find-booking-mobile.webp') 60% 46% / cover; }
+.lookup-photo::after { opacity:0; background:linear-gradient(115deg,transparent 37%,rgb(255 223 160 / .33),transparent 63%); }
+@media (max-width: 940px) {
+    .auth-page.booking-lookup-page.lookup-lobby { grid-template-columns:minmax(0,555px); align-content:center; }
+    .lookup-lobby .lookup-photo { display:none; }
+}
+@media (max-width:760px) {
+    .auth-page.booking-lookup-page.lookup-lobby { --lookup-image:url('../images/hero/find-booking-mobile.webp'); }
+}
+@media (prefers-reduced-motion:no-preference) {
+    .lookup-lobby.lookup-is-visible::before { animation:lookup-drift 30s ease-in-out infinite alternate; }
+    .lookup-lobby.lookup-is-visible::after { animation:lookup-spin 90s linear infinite; }
+    .lookup-lobby.lookup-is-visible .lookup-photo::after { animation:lookup-brass 9s ease-in-out infinite; }
+    .lookup-lobby.lookup-is-paused::before,.lookup-lobby.lookup-is-paused::after,.lookup-lobby.lookup-is-paused .lookup-photo::after { animation-play-state:paused; }
+    .lookup-photo::before { animation:lookup-photo-in .8s var(--ease-out) both; }
+    .lookup-lobby .auth-card { animation:lookup-card-in .65s var(--ease-out) both; }
+    .lookup-lobby .auth-card > * { animation:lookup-rise .45s var(--ease-out) calc(.1s + var(--step,0) * .075s) backwards; }
+    .lookup-lobby .auth-card > :nth-child(2) { --step:1; }
+    .lookup-lobby .auth-card > :nth-child(3) { --step:2; }
+    .lookup-lobby .auth-card > :nth-child(4) { --step:3; }
+    .lookup-lobby .auth-card > :nth-child(5) { --step:4; }
+    .lookup-lobby .auth-card > :nth-child(6) { --step:5; }
+    .lookup-lobby .auth-card > .button { --step:6; }
+    .lookup-lobby .auth-card > .lookup-help { --step:7; }
+    .lookup-lobby h1 em { display:inline-block; animation:lookup-word .55s var(--ease-out) .32s backwards,lookup-glint .8s ease .9s both; }
+    .lookup-lobby :is(.lookup-back-link svg,.button span[aria-hidden]) { display:inline-block; transition:transform .24s var(--ease-out); }
+    .lookup-lobby .lookup-back-link:hover svg { transform:translateX(-4px); }
+    .lookup-lobby .button:hover span[aria-hidden] { transform:translateX(4px); }
+    .lookup-lobby .button:active { scale:.98; }
+    .lookup-lobby .auth-card > .button { translate:var(--magnet-x,0px) var(--magnet-y,0px); transition:translate .16s var(--ease-out),scale .16s var(--ease-out); }
+    .lookup-lobby .auth-card label::after { transition:transform .22s var(--ease-out); }
+    .lookup-lobby .button.is-submitting::before { animation:lookup-spin .7s linear infinite; }
+    body:has(.lookup-lobby) #lookup-error { animation:lookup-alert .3s var(--ease-out) both; }
+    .lookup-lobby label.lookup-invalid input { animation:lookup-shake .3s .55s both; }
+}
+@keyframes lookup-drift { from { transform:scale(1.05) translateX(-1%); } to { transform:scale(1.12) translateX(1%); } }
+@keyframes lookup-spin { to { transform:rotate(1turn); } }
+@keyframes lookup-brass { 0%,65%,100% { opacity:0; transform:translateX(-100%); } 75% { opacity:.7; } 95% { opacity:0; transform:translateX(100%); } }
+@keyframes lookup-photo-in { from { transform:scale(1.15); clip-path:inset(0 100% 0 0); } to { transform:none; clip-path:inset(0); } }
+@keyframes lookup-card-in { from { opacity:0; transform:perspective(700px) translateY(40px) rotateX(4deg); filter:blur(10px); } to { opacity:1; transform:none; filter:none; } }
+@keyframes lookup-rise { from { opacity:0; transform:translateY(10px); } }
+@keyframes lookup-alert { from { opacity:0; transform:translateY(-8px); } }
+@keyframes lookup-word { from { opacity:0; clip-path:inset(100% 0 0); transform:translateY(12px); } }
+@keyframes lookup-glint { 50% { filter:brightness(1.24); } }
+@keyframes lookup-shake { 20%,60% { transform:translateX(4px); } 40%,80% { transform:translateX(-4px); } }
