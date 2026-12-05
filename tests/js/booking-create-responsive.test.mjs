@@ -12,8 +12,9 @@ const [view, baseStyles, paletteStyles] = await Promise.all([
 const bookingStyles = [...view.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(match => match[1]).join('\n');
 const estimateScript = view.match(/<script>\s*(document.addEventListener\('DOMContentLoaded', \(\) => \{\s*const total = document.getElementById\('booking-summary-total'[\s\S]*?)<\/script>/)?.[1];
 const bookingBackScript = view.match(/<script id="booking-review-back-navigation">([\s\S]*?)<\/script>/)?.[1] ?? '';
-const layout = await readFile(new URL('../../resources/views/layouts/app.blade.php', import.meta.url), 'utf8');
-const loaderScript = layout.match(/\(\(\) => \{\s*const loader = document.getElementById\('page-loader'\)[\s\S]*?window.addEventListener\('pageshow', hide\);\s*\}\)\(\);/)?.[0];
+const loaderScript = (await readFile(new URL('../../public/js/loading-progress.js', import.meta.url), 'utf8')).replace(/^export /gm, '');
+const loaderMarkup = (await readFile(new URL('../../resources/views/partials/loading-progress.blade.php', import.meta.url), 'utf8'))
+    .split('<script>')[0].replace(/\{\{[^}]+\}\}/g, '');
 const datePickerScript = view.match(/const ranges = @json\(\$blockedRanges\);\s*([\s\S]*?)\s*const updatePropertyDate =/)?.[1];
 let browser;
 
@@ -65,8 +66,7 @@ async function render(viewport) {
 test('closing the payment success dialog does not start the page loader', async () => {
     const page = await browser.newPage();
     try {
-        await page.setContent(`<div id="page-loader"><span id="page-loader-title"></span><span id="page-loader-message"></span></div>
-            <div id="network-loader"></div>
+        await page.setContent(`${loaderMarkup}
             <dialog><form method="dialog"><button>Close confirmation</button></form></dialog>
             <script>${loaderScript}\ndocument.querySelector('dialog').showModal();</script>`);
         await page.getByRole('button', {name: 'Close confirmation'}).click();
@@ -77,12 +77,100 @@ test('closing the payment success dialog does not start the page loader', async 
     }
 });
 
+test('overlay skips a fast completion and restores focus after an error is dismissed', async () => {
+    const page = await browser.newPage({ reducedMotion:'reduce' });
+    try {
+        await page.clock.install();
+        await page.setContent(`${loaderMarkup}<main><button id="return-focus">Back</button></main><script>${loaderScript}</script>`);
+        const overlay = page.locator('#page-loader');
+        await page.locator('#return-focus').focus();
+        await page.evaluate(() => {
+            LoadingProgress.start();
+            LoadingProgress.done();
+        });
+        await page.clock.fastForward(600);
+        assert.equal(await overlay.isHidden(), true);
+        await page.evaluate(() => LoadingProgress.start());
+        await page.clock.fastForward(260);
+        assert.equal(await overlay.isVisible(), true);
+        assert.equal(await overlay.getByRole('progressbar').getAttribute('aria-valuenow'), null);
+        assert.equal(await page.locator('main').getAttribute('aria-hidden'), 'true');
+        await page.keyboard.press('Escape');
+        assert.equal(await overlay.isVisible(), true);
+        await page.evaluate(() => LoadingProgress.fail('Taking longer than expected.', () => {}));
+        await page.keyboard.press('Tab');
+        assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Cancel');
+        await page.keyboard.press('Tab');
+        assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Try again');
+        await page.keyboard.press('Escape');
+        assert.equal(await overlay.isHidden(), true);
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'return-focus');
+        assert.equal(await page.locator('main').getAttribute('aria-hidden'), null);
+    } finally {
+        await page.close();
+    }
+});
+
+test('fetch streams only report measured bytes and still return the original response', async () => {
+    const page = await browser.newPage({ reducedMotion:'reduce' });
+    try {
+        await page.clock.install();
+        await page.setContent(`${loaderMarkup}<script>
+            window.fetch = () => new Promise(resolve => { window.respond = resolve; });
+            ${loaderScript}
+        </script>`);
+        const progress = page.locator('#network-loader [role=progressbar]');
+        await page.evaluate(() => { window.received = fetch('/measured').then(response => response.text()); });
+        await page.clock.fastForward(260);
+        assert.equal(await progress.getAttribute('aria-valuenow'), null);
+        await page.evaluate(() => {
+            respond(new Response(new ReadableStream({ start(controller) { window.download = controller; } }), {
+                headers:{ 'Content-Length':'4' },
+            }));
+            download.enqueue(new TextEncoder().encode('ab'));
+        });
+        await page.waitForFunction(() => document.querySelector('#network-loader [role=progressbar]').getAttribute('aria-valuenow') === '50');
+        await page.evaluate(() => { download.enqueue(new TextEncoder().encode('cd')); download.close(); });
+        assert.equal(await page.evaluate(() => received), 'abcd');
+        await page.waitForFunction(() => document.querySelector('#network-loader [role=progressbar]').getAttribute('aria-valuenow') === '100');
+        await page.evaluate(() => { window.received = fetch('/unknown').then(response => response.text()); respond(new Response('ok')); });
+        assert.equal(await page.evaluate(() => received), 'ok');
+        assert.equal(await progress.getAttribute('aria-valuenow'), null);
+        await page.evaluate(() => { window.received = fetch('/failed'); respond(new Response('error', { status:500 })); });
+        assert.equal(await page.evaluate(async () => (await received).status), 500);
+        assert.equal(await page.locator('.network-loader-stage').textContent(), 'Something went wrong.');
+    } finally {
+        await page.close();
+    }
+});
+
+test('slow GET navigation remains indeterminate and offers retry after 25 seconds', async () => {
+    const page = await browser.newPage();
+    try {
+        await page.route('https://booking.test/**', route => route.fulfill({ contentType:'text/html', body:
+            route.request().url().endsWith('/start')
+                ? `${loaderMarkup}<iframe name="destination"></iframe><a href="/rooms" target="destination">Rooms</a><script>${loaderScript}</script>`
+                : '<p>Destination</p>' }));
+        await page.goto('https://booking.test/start');
+        await page.clock.install();
+        await page.getByRole('link', { name:'Rooms' }).click({ noWaitAfter:true });
+        await page.clock.fastForward(4000);
+        assert.match(await page.locator('.loader-stage').textContent(), /Waking the server/);
+        assert.equal(await page.locator('.loader-mark').getAttribute('aria-valuenow'), null);
+        await page.clock.fastForward(21000);
+        assert.match(await page.locator('.loader-stage').textContent(), /Still trying/);
+        assert.equal(await page.getByRole('button', { name:'Try again' }).isVisible(), true);
+    } finally {
+        await page.close();
+    }
+});
+
 test('cancellation only shows the loading overlay after Yes submits the form', async () => {
     const page = await browser.newPage();
     try {
         const dialogScript = await readFile(new URL('../../public/js/booking-cancel-dialog.js', import.meta.url), 'utf8');
-        await page.setContent(`<div id="page-loader"><span id="page-loader-title"></span><span id="page-loader-message"></span></div>
-            <div id="network-loader"></div>
+        await page.clock.install();
+        await page.setContent(`${loaderMarkup}
             <form data-booking-cancel-confirm target="result"><button>Cancel booking</button></form>
             <iframe name="result"></iframe>
             <dialog data-booking-cancel-dialog><button data-booking-cancel-accept>Yes</button><button data-booking-cancel-close>No</button></dialog>
@@ -93,6 +181,7 @@ test('cancellation only shows the loading overlay after Yes submits the form', a
         assert.equal(await loading(), false);
         await page.getByRole('button', {name: 'Cancel booking'}).click();
         await page.getByRole('button', {name: 'Yes', exact: true}).click();
+        await page.clock.fastForward(260);
         assert.equal(await loading(), true);
     } finally {
         await page.close();
@@ -125,8 +214,7 @@ test('header back button returns from review to reservation details without a du
         page.on('pageerror', error => errors.push(error.message));
         assert.ok(loaderScript);
         await page.setContent(`<body>
-            <div id="page-loader"><span id="page-loader-title"></span><span id="page-loader-message"></span></div>
-            <div id="network-loader"></div>
+            ${loaderMarkup}
             <a id="booking-heading-back" href="/book">Back to previous page</a>
             <section id="booking-entry-fields" hidden>
                 <input name="guest_name" value="Maria Santos">

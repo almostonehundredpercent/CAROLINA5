@@ -47,15 +47,11 @@
     <link rel="stylesheet" href="{{ asset('css/navigation-floating.css') }}?v={{ filemtime(public_path('css/navigation-floating.css')) }}">
     @endif
     <script src="{{ asset('js/theme-switch.js') }}?v={{ filemtime(public_path('js/theme-switch.js')) }}" defer></script>
+    <link rel="stylesheet" href="{{ asset('css/loading-progress.css') }}?v={{ filemtime(public_path('css/loading-progress.css')) }}">
+    <script type="module" src="{{ asset('js/loading-progress.js') }}?v={{ filemtime(public_path('js/loading-progress.js')) }}"></script>
 </head>
 <body>
-    <div class="page-loader" id="page-loader" role="status" aria-live="polite" aria-label="Loading">
-        <div class="page-loader-card"><div class="loader-mark" aria-hidden="true"></div><b id="page-loader-title">Preparing your stay</b><p id="page-loader-message">Just a moment…</p></div>
-    </div>
-    <div class="network-loader" id="network-loader" role="status" aria-live="polite">
-        <span class="network-loader-label">Updating availability…</span>
-        <span class="network-loader-track" aria-hidden="true"><i></i></span>
-    </div>
+    @include('partials.loading-progress')
     <header class="nav nav--floating{{ request()->routeIs('home', 'rooms.index', 'rooms.show', 'bookings.lookup', 'about', 'contact', 'login') ? ' nav--over-hero' : '' }}">
         <a class="brand brand--heritage" href="{{ route('home') }}">
             <picture class="brand-logo-picture"><source type="image/webp" srcset="{{ asset('images/carolina-logo-256.webp') }}"><img class="brand-logo" src="{{ asset('images/carolina-logo.jpg') }}" alt=""></picture><span class="brand-wordmark">Carolina <small>TRANSIENT HOUSE</small></span>
@@ -115,68 +111,6 @@
     @stack('late-styles')
     @include('partials.site-footer')
     <script>
-        (() => {
-            const loader = document.getElementById('page-loader');
-            const title = document.getElementById('page-loader-title');
-            const message = document.getElementById('page-loader-message');
-            const network = document.getElementById('network-loader');
-            let networkRequests = 0;
-            let networkTimer;
-            let networkHideTimer;
-            let networkFailed = false;
-            const show = (heading = 'Preparing your stay', detail = 'Just a moment…') => { title.textContent = heading; message.textContent = detail; loader.classList.add('is-visible'); };
-            const hide = () => loader.classList.remove('is-visible');
-            window.CarolinaLoading = { show, hide };
-            document.addEventListener('click', (event) => {
-                if (event.defaultPrevented) return;
-                const link = event.target.closest('a[href]');
-                if (!link || link.target === '_blank' || link.hasAttribute('download') || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                const destination = new URL(link.href, window.location.href);
-                if (destination.origin !== window.location.origin || destination.href === window.location.href || destination.hash && destination.pathname === window.location.pathname) return;
-                show('Opening your next step', 'Getting everything ready…');
-            });
-            document.addEventListener('submit', (event) => {
-                if (event.defaultPrevented) return;
-                const form = event.target;
-                if (!(form instanceof HTMLFormElement) || form.dataset.noLoading !== undefined) return;
-                const submitter = event.submitter;
-                if ((submitter?.getAttribute('formmethod')?.toLowerCase() ?? form.method) === 'dialog') return;
-                const copy = submitter?.dataset.loadingText || (form.matches('.booking-form form') ? 'Saving your reservation…' : 'Saving your changes…');
-                show('Please wait', copy);
-            });
-            const originalFetch = window.fetch.bind(window);
-            window.fetch = (...args) => {
-                if (args[0] === '/deployment-version') return originalFetch(...args);
-                if (!networkRequests) {
-                    clearTimeout(networkHideTimer);
-                    network.classList.remove('is-complete');
-                    networkFailed = false;
-                    networkTimer = setTimeout(() => network.classList.add('is-visible'), 220);
-                }
-                networkRequests += 1;
-                return originalFetch(...args).then(response => {
-                    networkFailed ||= !response.ok;
-                    return response;
-                }, error => {
-                    networkFailed = true;
-                    throw error;
-                }).finally(() => {
-                    if (--networkRequests) return;
-                    clearTimeout(networkTimer);
-                    if (networkFailed || !network.classList.contains('is-visible')) {
-                        network.classList.remove('is-visible');
-                        return;
-                    }
-                    network.classList.add('is-complete');
-                    networkHideTimer = setTimeout(() => {
-                        network.classList.remove('is-visible');
-                        networkHideTimer = setTimeout(() => network.classList.remove('is-complete'), 180);
-                    }, 550);
-                });
-            };
-            window.addEventListener('pageshow', hide);
-        })();
-
         document.addEventListener('DOMContentLoaded', () => {
             const toggle = document.querySelector('.menu-toggle');
             const navigation = document.querySelector('#primary-navigation');
