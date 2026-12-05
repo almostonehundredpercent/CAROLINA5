@@ -225,15 +225,28 @@ class AdminController extends Controller
             $checkedIn = DB::transaction(function () use ($booking) {
                 $room = Room::whereKey($booking->room_id)->lockForUpdate()->firstOrFail();
                 $locked = Booking::whereKey($booking->id)->lockForUpdate()->firstOrFail();
-                abort_if($locked->status !== 'confirmed' || $locked->checked_out_at, 422, 'Only confirmed bookings can be checked in.');
-                abort_if($locked->cancellation_request_status === 'requested', 422, 'Resolve the guest’s cancellation request before checking them in.');
+                if ($locked->checked_out_at) {
+                    throw ValidationException::withMessages(['check_in' => 'Check-in blocked: this guest has already checked out.']);
+                }
+                if ($locked->status !== 'confirmed') {
+                    throw ValidationException::withMessages(['check_in' => 'Check-in blocked: only confirmed bookings can be checked in.']);
+                }
+                if ($locked->cancellation_request_status === 'requested') {
+                    throw ValidationException::withMessages(['check_in' => 'Check-in blocked: resolve the guest’s pending cancellation request first.']);
+                }
                 $now = PropertyTime::now();
-                abort_if($locked->check_in_at && $locked->check_in_at->gt($now), 422, 'This guest cannot be checked in before the scheduled arrival time.');
+                if ($locked->check_in_at && $locked->check_in_at->gt($now)) {
+                    throw ValidationException::withMessages(['check_in' => 'Check-in blocked: the scheduled arrival time has not arrived yet.']);
+                }
                 $previousGuestIsStillInHouse = $room->bookings()->whereKeyNot($locked->id)
                     ->whereNotNull('checked_in_at')->whereNull('checked_out_at')->exists();
                 $cleaningInProgress = $room->blocks()->where('status', 'cleaning')
                     ->overlapping($now, $now->copy()->addSecond())->exists();
-                abort_if($previousGuestIsStillInHouse || $cleaningInProgress, 422, 'This room is still occupied or being cleaned. Check in the guest when the room is ready.');
+                if ($previousGuestIsStillInHouse || $cleaningInProgress) {
+                    throw ValidationException::withMessages(['check_in' => $previousGuestIsStillInHouse
+                        ? 'Check-in blocked: the previous guest is still checked in. Check in this guest when the room is ready.'
+                        : 'Check-in blocked: the room is still being cleaned. Check in the guest when the room is ready.']);
+                }
                 $locked->update(['checked_in_at' => $now, 'status' => 'confirmed']);
 
                 return $locked;

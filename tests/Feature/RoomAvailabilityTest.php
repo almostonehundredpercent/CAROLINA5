@@ -173,7 +173,8 @@ test('staff cannot check in an existing arrival while cleaning from a late check
     $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
 
     $this->post(route('admin.bookings.check-in', $booking), ['action' => 'check_in'])
-        ->assertUnprocessable();
+        ->assertRedirect()
+        ->assertSessionHasErrors(['check_in' => 'Check-in blocked: the room is still being cleaned. Check in the guest when the room is ready.']);
     expect($booking->fresh()->checked_in_at)->toBeNull();
 
     $this->travel(30)->minutes();
