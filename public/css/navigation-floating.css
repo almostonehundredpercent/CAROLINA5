@@ -133,8 +133,21 @@ html.dark-mode .nav.nav--floating.nav--over-hero.is-scrolled {
         border-radius: 16px;
         box-shadow: 0 6px 24px rgba(0, 0, 0, .12);
     }
-    .nav.nav--floating #primary-navigation .nav-theme-toggle { margin: 5px auto; }
-    .nav.nav--floating #primary-navigation .nav-theme-toggle::before { content: ""; position: absolute; inset: -5px; }
+    .nav.nav--floating #primary-navigation .nav-theme-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        width: 100%;
+        min-width: 0;
+        height: auto;
+        min-height: 44px;
+        margin: 0;
+        padding: 0 16px;
+        border-radius: 999px;
+        font: inherit;
+    }
+    .nav.nav--floating #primary-navigation .nav-theme-icon { flex: none; }
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
