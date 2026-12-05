@@ -103,6 +103,16 @@ test('live room availability responses remain uncached', function () {
     }
 });
 
+test('public availability never writes checkout session cookies and reports invalid dates as JSON', function () {
+    $room = availabilityTestRoom();
+    foreach ([[], ['start' => 'invalid']] as $query) {
+        $response = $this->get(route('rooms.availability', ['room' => $room] + $query));
+        $response->assertStatus($query ? 422 : 200);
+        expect($response->headers->getCookies())->toBe([]);
+        if ($query) $response->assertJsonValidationErrors(['start', 'end']);
+    }
+});
+
 function availabilityTestBooking(Room $room, Carbon $start, Carbon $end): Booking
 {
     return Booking::create([

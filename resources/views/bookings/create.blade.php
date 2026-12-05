@@ -861,8 +861,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (run !== sequence) return false;
             status.textContent = result.available ? '✓ Available now. We will reserve this time when you submit.' : result.reason === 'past' ? 'That check-in date or time has already passed. Choose a future date or time.' : 'This stay overlaps an existing reservation or room operation. Choose another date or time.';
             return result.available;
-        } catch {
-            if (run === sequence) status.textContent = 'We could not refresh availability. Please try again.';
+        } catch (error) {
+            if (run === sequence) status.textContent = error.message === 'rate-limited'
+                ? 'Too many availability checks. Wait a minute, then try again.'
+                : 'We could not refresh availability. Please try again.';
             return false;
         }
     };
@@ -879,6 +881,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const options = {headers:{Accept:'application/json'},cache:'no-store',signal:controller.signal};
             let response = await fetch(url, options);
             if ([502, 503, 504].includes(response.status)) response = await fetch(url, options);
+            if (response.status === 429) throw new Error('rate-limited');
             if (!response.ok) throw new Error('Availability unavailable');
             const result = await response.json();
             if (typeof result?.available !== 'boolean') throw new Error('Invalid availability response');
@@ -929,13 +932,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const estimate = document.getElementById(hourly ? 'hourly-total' : 'date-deposit-preview')?.textContent?.trim();
         if (estimate) addReviewItem('Current estimate', estimate, true);
     };
+    let selectionTimer;
     form.addEventListener('change', event => {
-        if (['booking_type', 'check_in', 'check_out', 'hourly_date', 'check_in_time', 'hours'].includes(event.target.name)) void check();
+        if (!['booking_type', 'check_in', 'check_out', 'hourly_date', 'check_in_time', 'hours'].includes(event.target.name)) return;
+        ++sequence;
+        clearTimeout(selectionTimer);
+        selectionTimer = setTimeout(() => { void check(); }, 400);
     }, true);
     check();
     form.addEventListener('submit', async event => {
         if (allowed) return;
         event.preventDefault(); event.stopImmediatePropagation(); submit.disabled = true;
+        clearTimeout(selectionTimer);
         if (await check()) {
             if (reviewPanel.hidden) {
                 buildReview(); entryFields.hidden = true; reviewPanel.hidden = false;

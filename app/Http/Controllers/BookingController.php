@@ -108,11 +108,16 @@ class BookingController extends Controller
     public function availability(Request $request, Room $room)
     {
         if ($request->filled('start')) {
-            $data = $request->validate([
+            $validator = \Illuminate\Support\Facades\Validator::make($request->all(), [
                 'start' => 'required|date',
                 'end' => 'required|date|after:start',
                 'booking_type' => 'sometimes|in:dates,hourly',
             ]);
+            if ($validator->fails()) {
+                return response()->json(['message' => $validator->errors()->first(), 'errors' => $validator->errors()], 422)
+                    ->header('Cache-Control', 'no-store');
+            }
+            $data = $validator->validated();
             $start = Carbon::parse($data['start']);
             $end = Carbon::parse($data['end']);
             $bookingType = $data['booking_type'] ?? 'dates';

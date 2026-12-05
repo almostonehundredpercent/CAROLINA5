@@ -75,7 +75,13 @@ Route::get('/rooms', [RoomController::class, 'index'])->name('rooms.index');
 Route::view('/about', 'about')->name('about');
 Route::get('/contact', [ContactController::class, 'show'])->name('contact');
 Route::get('/rooms/{room:slug}', [RoomController::class, 'show'])->name('rooms.show');
-Route::get('/rooms/{room:slug}/availability', [BookingController::class, 'availability'])->middleware('throttle:30,1')->name('rooms.availability');
+// This public read must not write a stale session while checkout saves a receipt.
+Route::get('/rooms/{room:slug}/availability', [BookingController::class, 'availability'])
+    ->withoutMiddleware([
+        \Illuminate\Session\Middleware\StartSession::class,
+        \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+        \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+    ])->middleware('throttle:30,1')->name('rooms.availability');
 Route::post('/rooms/{room:slug}/promo-quote', [BookingController::class, 'promoQuote'])->middleware('throttle:20,1')->name('rooms.promos.quote');
 Route::get('/booking-lookup', [BookingController::class, 'lookupForm'])->name('bookings.lookup');
 Route::get('/booking-lookup/{booking}', [BookingController::class, 'lookupResult'])->name('bookings.lookup.show');
