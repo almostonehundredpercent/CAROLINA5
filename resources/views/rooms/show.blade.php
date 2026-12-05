@@ -1,5 +1,12 @@
 @extends('layouts.app')
 @push('late-styles')
+<link rel="stylesheet" href="{{ asset('css/room-detail-transition.css') }}?v={{ filemtime(public_path('css/room-detail-transition.css')) }}">
+<style>
+@media (prefers-reduced-motion: no-preference) {
+    .room-detail-photo { view-transition-name: room-photo-{{ $room->id }}; }
+    .room-detail-photo + div h1 { view-transition-name: room-title-{{ $room->id }}; }
+}
+</style>
 <link rel="stylesheet" href="{{ asset('css/promo-campaign.css') }}?v={{ filemtime(public_path('css/promo-campaign.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/room-gallery.css') }}?v={{ filemtime(public_path('css/room-gallery.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/room-detail.css') }}?v={{ filemtime(public_path('css/room-detail.css')) }}">

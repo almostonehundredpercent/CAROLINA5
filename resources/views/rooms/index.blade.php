@@ -2,10 +2,21 @@
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/rooms-premium.css') }}?v={{ filemtime(public_path('css/rooms-premium.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/promo-campaign.css') }}?v={{ filemtime(public_path('css/promo-campaign.css')) }}">
+@unless($bookingMode)
+<link rel="stylesheet" href="{{ asset('css/carolina-home-sections.css') }}?v={{ filemtime(public_path('css/carolina-home-sections.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/rooms-catalogue.css') }}?v={{ filemtime(public_path('css/rooms-catalogue.css')) }}">
+<script type="module" src="{{ asset('js/lobby-voucher.js') }}?v={{ filemtime(public_path('js/lobby-voucher.js')) }}"></script>
+<script type="module" src="{{ asset('js/rooms-motion.js') }}?v={{ filemtime(public_path('js/rooms-motion.js')) }}"></script>
+@endunless
 @endpush
 @section('content')
 <style>.room-promo-badge{display:inline-flex;margin:8px 0 0;padding:6px 9px;border-radius:999px;background:#fff0d8;color:#a05200;font-size:.72rem;font-weight:800}.dark-mode .room-promo-badge{background:#4a3220;color:#ffd391}</style>
-<section class="page-hero rooms-hero"><div><h1>{{ $bookingMode ? 'Choose a room to book' : 'Our rooms' }}</h1><p>{{ $bookingMode ? 'Choose a room to continue straight to booking.' : 'Compare room details, amenities, and rates.' }}</p></div></section>
+<section class="page-hero rooms-hero{{ $bookingMode ? '' : ' rooms-catalogue' }}"><div>
+    @unless($bookingMode)
+        <nav class="rooms-breadcrumb" aria-label="Breadcrumb"><a href="{{ route('home') }}">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">Rooms</span></nav>
+    @endunless
+    <h1>@if($bookingMode){{ 'Choose a room to book' }}@else<span>Our</span> <em>rooms</em>@endif</h1><p>{{ $bookingMode ? 'Choose a room to continue straight to booking.' : 'Compare room details, amenities, and rates.' }}</p>
+</div></section>
 <section class="section compact rooms-results">
     @if($bookingMode)
     <form class="filter-bar rooms-search" method="GET" action="{{ route('booking.start') }}">
@@ -30,7 +41,7 @@
     @if($bookingMode)
         <p class="result-count">{{ $rooms->count() }} room{{ $rooms->count() === 1 ? '' : 's' }} listed. Availability is shown for {{ isset($filters['check_in']) ? 'your selected stay' : 'right now' }}; unavailable rooms remain visible so you can choose another stay.</p>
     @else
-        <p class="result-count">Browse details and rates for {{ $rooms->count() }} room options.</p>
+        <p class="result-count">Browse details and rates for <strong>{{ $rooms->count() }}</strong> room options.</p>
     @endif
     @php($roomPages = $rooms->chunk(6)->values())
     <div class="rooms-carousel" id="rooms-carousel">
@@ -39,7 +50,7 @@
                 <div class="rooms-page" role="group" data-room-page="{{ $pageIndex + 1 }}" aria-label="Rooms {{ $pageIndex * 6 + 1 }} to {{ min(($pageIndex + 1) * 6, $rooms->count()) }}">
                     <div class="room-grid">
                         @foreach($roomPage as $room)
-                            <article class="room-card rooms-card">
+                            <article class="room-card rooms-card" @unless($bookingMode) style="--room-card: room-card-{{ $room->id }}; --room-photo: room-photo-{{ $room->id }}; --room-title: room-title-{{ $room->id }}" @endunless>
                                 <picture>@if($roomWebpSrcset = $room->responsiveWebpSrcset())<source type="image/webp" srcset="{{ $roomWebpSrcset }}" sizes="(max-width: 650px) 82vw, (max-width: 900px) 45vw, 30vw">@endif<img src="{{ $room->versionedImageUrl() }}" alt="{{ $room->name }}" @if($room->slug === 'whole-house-panal-10-guests') onerror="this.onerror=null; const picture=this.closest('picture'); picture?.querySelectorAll('source').forEach(source=>source.remove()); this.removeAttribute('srcset'); this.src='{{ asset('images/rooms/room-5-angle-1.jpg') }}';" @endif @if($roomSrcset = $room->responsiveImageSrcset()) srcset="{{ $roomSrcset }}" sizes="(max-width: 650px) 82vw, (max-width: 900px) 45vw, 30vw" @endif @if(($pageIndex * 6 + $loop->index) > 2) loading="lazy" @endif decoding="async"></picture>
                                 <div class="room-card-body">
                                     <span>{{ $room->room_type }} · {{ $room->beds }} bed{{ $room->beds > 1 ? 's' : '' }} · {{ $room->booking_guest_limit }} guests</span>
@@ -68,7 +79,7 @@
                                         @if($room->promoCodes->isNotEmpty())<small class="room-promo-badge">{{ $room->promoCodes->first()->name }} · {{ $room->promoCodes->first()->code }}</small>@endif
                                         @include('rooms.partials.card-rating', ['room' => $room])
                                     </div>
-                                    <p>{{ Str::limit($room->description, 86) }}</p>
+                                    <p>{{ $bookingMode ? Str::limit($room->description, 86) : $room->description }}</p>
                                     @php($roomActionUrl = $bookingMode ? route('bookings.create', ['room' => $room] + $filters + (auth()->guest() ? ['guest' => 1] : [])) : route('rooms.show', ['room' => $room] + $filters))
                                     @php($roomActionLabel = $bookingMode ? ($room->availability_reason ? 'View other stay options' : 'Book this room') : 'View room details')
                                     <div class="rooms-card-footer"><strong><span>₱{{ number_format(\App\Support\StayPricing::startingPrice($room)) }}</span><small>Starting price · {{ \App\Support\StayPricing::startingPackageLabel($room) }}</small></strong><a class="button small" href="{{ $roomActionUrl }}">{{ $roomActionLabel }} <span aria-hidden="true">→</span></a></div>
@@ -148,7 +159,7 @@ document.addEventListener('DOMContentLoaded', () => {
         pageNumbers.append(button);
     });
 
-    const showPage = page => {
+    const updatePage = page => {
         currentPage = Math.max(1, Math.min(pages.length, page));
         pages.forEach((element, index) => { element.hidden = index + 1 !== currentPage; });
         const firstRoom = (currentPage - 1) * 6 + 1;
@@ -162,9 +173,31 @@ document.addEventListener('DOMContentLoaded', () => {
         previous.disabled = currentPage === 1;
         next.disabled = currentPage === pages.length;
     };
+    const catalogue = document.querySelector('.rooms-catalogue');
+    const track = document.getElementById('rooms-page-track');
+    let swap;
+    const showPage = page => {
+        if (page === currentPage) return;
+        if (!catalogue || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            updatePage(page);
+            return;
+        }
+        swap?.skipTransition();
+        track.style.minHeight = `${track.offsetHeight}px`;
+        document.documentElement.classList.add('rooms-page-swapping');
+        const transition = document.startViewTransition(() => updatePage(page));
+        swap = transition;
+        const cleanup = () => {
+            if (swap !== transition) return;
+            swap = undefined;
+            track.style.removeProperty('min-height');
+            document.documentElement.classList.remove('rooms-page-swapping');
+        };
+        transition.finished.then(cleanup, cleanup);
+    };
     previous.addEventListener('click', () => showPage(currentPage - 1));
     next.addEventListener('click', () => showPage(currentPage + 1));
-    showPage(currentPage);
+    updatePage(currentPage);
 });
 </script>
 <script>

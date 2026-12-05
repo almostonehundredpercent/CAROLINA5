@@ -1,3 +1,14 @@
+import './lobby-voucher.js';
+
+document.querySelector('.home-room-heading-actions > a')?.addEventListener('click', event => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !event.detail) return;
+    try {
+        sessionStorage.setItem('carolina-rooms-arrival', JSON.stringify({
+            x: event.clientX / innerWidth, y: event.clientY / innerHeight, at: Date.now()
+        }));
+    } catch { /* The Rooms page still opens when storage is unavailable. */ }
+});
+
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const precisePointer = matchMedia('(hover: hover) and (pointer: fine)');
 const animations = new Set();
@@ -113,23 +124,6 @@ groups.forEach(group => {
     observer.observe(group);
     group.querySelectorAll(cards).forEach(card => observer.observe(card));
 });
-
-const promo = document.querySelector('.ber-promo-home');
-if (promo) {
-    const marble = new URL('../images/promo/marble.webp', import.meta.url);
-    let requested = false;
-    new IntersectionObserver(([entry]) => {
-        promo.classList.toggle('promo-in-view', entry.isIntersecting);
-        if (!entry.isIntersecting || requested) return;
-        requested = true;
-        const image = new Image();
-        image.src = marble.href;
-        image.decode().then(() => {
-            promo.style.setProperty('--promo-marble', `url("${marble.href}")`);
-            promo.classList.add('promo-marble-ready');
-        }).catch(() => {});
-    }).observe(promo);
-}
 
 let tilted;
 let pointerFrame;
