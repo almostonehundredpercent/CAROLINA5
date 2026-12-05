@@ -1,4 +1,4 @@
-<section class="ber-promo ber-promo-rooms{{ ($bookingMode ?? false) ? '' : ' lobby-voucher lobby-voucher--compact' }}" aria-labelledby="rooms-ber-promo-title">
+<section class="ber-promo ber-promo-rooms lobby-voucher lobby-voucher--compact" aria-labelledby="rooms-ber-promo-title">
     <div class="ber-promo-layout">
         <div class="ber-promo-copy">
             <span class="ber-promo-kicker">Ber-Months Promo · Code CAROLINA</span>

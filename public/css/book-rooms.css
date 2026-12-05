@@ -1,0 +1,151 @@
+html:has(.page-book) { background:#f7efe6; }
+html.dark-mode:has(.page-book) { background:#1c110d; }
+body:has(> .page-book) { display:flex; flex-direction:column; min-height:100dvh; }
+.page-book { flex:1; --book-wash:rgb(247 239 230 / .94); --book-clear:rgb(247 239 230 / .26); --book-panel:rgb(255 250 243 / .96); --book-red:#8e3028; --book-red-wash:#fcebe7; --book-green:#23563b; --book-green-wash:#e5f2e8; }
+.dark-mode .page-book { --book-wash:rgb(20 10 8 / .96); --book-clear:rgb(20 10 8 / .28); --book-panel:rgb(37 24 17 / .98); --book-red:#ffc4bc; --book-red-wash:#4b2620; --book-green:#b8eac7; --book-green-wash:#203b2b; }
+.page-book .book-hero.rooms-hero { min-height:max(275px,38svh); padding-bottom:75px; color:var(--text); }
+.page-book .book-hero.rooms-hero::before {
+    background-image:url('../images/hero/book-header.webp');
+    background-position:center 43%;
+    translate:var(--book-photo-x,0px) var(--book-photo-y,0px);
+}
+.page-book .book-hero.rooms-hero::after {
+    background:linear-gradient(to top,var(--bg),transparent 45%),linear-gradient(90deg,var(--book-wash) 27%,var(--book-clear) 90%);
+}
+.page-book .book-hero.rooms-hero h1 em { color:var(--home-amber); }
+.page-book .book-hero.rooms-hero p { color:var(--text); }
+.page-book .book-search-dock {
+    position:sticky; top:103px; z-index:14;
+    margin:-47px 0 24px;
+}
+.page-book .book-search-summary { display:none; }
+.page-book .book-search-dock .rooms-search {
+    margin:0; padding:14px; border-radius:24px; border-color:var(--border);
+    background:var(--book-panel); box-shadow:var(--home-shadow); backdrop-filter:blur(14px);
+}
+.page-book .book-search-dock.is-stuck .rooms-search { padding:8px 12px; }
+.page-book .rooms-search > :is(.rooms-date-control,.rooms-choice,.rooms-time-field,.rooms-sort-control) {
+    border-color:var(--border); background:var(--surface); color:var(--text);
+}
+.page-book .rooms-search :is(.rooms-field-label,.rooms-date-copy > span) {
+    color:var(--home-amber); font-weight:750; letter-spacing:.06em; text-transform:uppercase;
+}
+.page-book .rooms-search :is(button,.rooms-date-copy b,.rooms-sort-menu small,.rooms-calendar-note,.rooms-calendar-week) { color:var(--text); }
+.page-book .rooms-search :is(.rooms-search-calendar,.rooms-choice-menu,.rooms-time-menu,.rooms-sort-menu) {
+    background:var(--book-panel); color:var(--text); border-color:var(--border); box-shadow:var(--home-shadow);
+}
+.page-book .rooms-search :is(.rooms-choice-menu,.rooms-time-menu,.rooms-sort-menu) button:hover {
+    background:color-mix(in srgb,var(--amber) 17%,var(--book-panel)); color:var(--text);
+}
+.page-book .rooms-search > .button,.page-book .rooms-search button.selected {
+    border-color:var(--amber); border-radius:999px; background:var(--primary); color:#241305;
+}
+.page-book :is(button,a):focus-visible { outline:2px solid var(--amber); outline-offset:3px; }
+.page-book .rooms-search > .button .rooms-action-icon { display:block; width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.65; }
+.page-book .rooms-results > .lobby-voucher .ber-promo-layout { gap:0; }
+.page-book .rooms-results > .lobby-voucher .ber-promo-copy strong:last-child { font-family:ui-monospace,monospace; }
+.page-book .rooms-results > .lobby-voucher .button { min-height:44px; background:var(--primary); color:#241305; }
+.page-book .rooms-carousel { padding-inline:0; }
+.page-book .room-grid { align-items:start; }
+.page-book .room-grid .rooms-card { min-height:0; }
+.page-book .rooms-card .room-card-body { height:auto; }
+.page-book .rooms-card-footer { display:grid; gap:10px; }
+.page-book .rooms-card-footer > strong { flex:none; }
+.page-book .rooms-card-footer .button { width:100%; justify-content:center; }
+.page-book .rooms-card:has(.room-availability-badge.is-unavailable) .rooms-card-footer .button {
+    border:1px solid var(--amber); background:var(--surface); color:var(--text);
+}
+.page-book .rooms-card:has(.room-availability-badge.is-unavailable) picture img { filter:saturate(.7); }
+.page-book .room-availability-line {
+    align-self:flex-start; display:inline-flex; flex-wrap:wrap; align-items:center; gap:.4em;
+    max-width:100%; padding:4px 8px; border:1px solid var(--border); border-radius:999px; margin:0;
+}
+.page-book .room-availability-line:has(.is-available) { color:var(--book-green); background:var(--book-green-wash); }
+.page-book .room-availability-line:has(.is-unavailable) { color:var(--book-red); background:var(--book-red-wash); }
+.page-book .room-availability-line :is(.room-availability-badge,small) { margin:0; padding:0; color:inherit; border:0; background:none; }
+.page-book .room-availability-line .is-available::before { content:''; display:inline-block; width:.48em; height:.48em; border-radius:50%; margin-inline-end:.45em; background:currentColor; vertical-align:.1em; }
+.page-book .room-card-social .card-rating { color:var(--text); }
+.page-book .room-card-social .card-rating span { color:var(--home-amber); }
+.page-book .room-card-availability {
+    position:relative; margin:0; border-color:var(--border); background:var(--surface);
+}
+.page-book .room-card-availability :is(.room-availability-toggle,.room-availability-toggle small) { color:var(--text); }
+.page-book .room-availability-toggle > span:last-child { border-color:var(--border); color:var(--home-amber); }
+.page-book .room-availability-panel { padding:0; }
+.page-book .room-availability-calendar {
+    padding:9px; border:1px solid var(--border); border-radius:18px; background:var(--book-panel); color:var(--text);
+}
+.page-book .room-availability-head b { color:var(--text); font:700 1rem/1.15 var(--display); }
+.page-book .room-availability-head button { width:36px; height:36px; background:var(--surface); color:var(--home-amber); border-color:var(--border); }
+.page-book .room-availability-week span { color:var(--text); opacity:.82; text-transform:uppercase; }
+.page-book .room-availability-day { position:relative; border-radius:50%; color:var(--text); background:transparent; }
+.page-book .room-availability-day[aria-current=date] { outline:1px solid var(--amber); outline-offset:-1px; }
+.page-book .room-availability-day.booked {
+    color:var(--book-red); background:repeating-linear-gradient(135deg,transparent 0 4px,rgb(180 68 54 / .19) 4px 5px),var(--book-red-wash);
+}
+.page-book .room-availability-day.booked::after { content:''; position:absolute; bottom:4px; left:calc(50% - 2px); width:4px; height:4px; border-radius:50%; background:currentColor; }
+.page-book .room-availability-day:is(:hover,.selected) { color:#241305; background-color:#f4ba67; outline-color:var(--amber); }
+.page-book .room-availability-day.booked:is(:hover,.selected) { background:repeating-linear-gradient(135deg,transparent 0 4px,rgb(130 38 21 / .21) 4px 5px),#f4ba67; }
+.page-book :is(.room-availability-detail,.room-availability-detail strong) { color:var(--text); }
+.page-book .room-availability-booked { background:var(--book-red-wash); color:var(--book-red); }
+.page-book .room-availability-legend { width:fit-content; padding:4px 8px; border-radius:999px; background:var(--surface); color:var(--text); border:1px solid var(--border); }
+.page-book .room-availability-legend i { background:repeating-linear-gradient(135deg,var(--book-red-wash) 0 2px,var(--book-red) 2px 3px); }
+.page-book .rooms-pagination :is(.rooms-page-summary,button:not([aria-current=page])) { color:var(--text); }
+.page-book .rooms-pagination button:not([aria-current=page]) { border-color:var(--border); background:var(--surface); }
+@media (min-width:768px) {
+    .page-book .rooms-carousel,.page-book .rooms-page-track,.page-book .rooms-page { overflow:visible; }
+    .page-book .book-search-dock.is-stuck .rooms-search { grid-template-columns:repeat(5,minmax(0,1fr)) minmax(120px,1fr); }
+    .page-book .book-search-dock.is-stuck .rooms-search > * { grid-column:auto; }
+    .page-book .book-search-dock.is-stuck .rooms-field-label { font-size:.60rem; }
+    .page-book .rooms-card:has(.room-availability-panel:not([hidden])) {
+        position:relative; z-index:5; overflow:visible; transform:none!important; animation:none!important;
+    }
+    .page-book .rooms-card:has(.room-availability-panel:not([hidden])) picture { border-radius:24px 24px 0 0; }
+    .page-book .room-grid:has(.room-availability-panel:not([hidden])) .rooms-card:not(:has(.room-availability-panel:not([hidden]))) { opacity:.55; }
+    .page-book .room-availability-panel {
+        position:absolute; z-index:6; top:calc(100% + 6px); inset-inline-start:0;
+        width:min(340px,100%); max-height:min(430px,62dvh); overflow:auto;
+        border-radius:18px; box-shadow:var(--home-shadow);
+    }
+}
+@media (max-width:767px) {
+    .page-book .book-hero.rooms-hero::before { background-image:url('../images/hero/book-header-mobile.webp'); }
+    .page-book .book-hero.rooms-hero { padding-bottom:65px; }
+    .page-book .book-search-dock,.page-book .book-search-dock.is-stuck { position:relative; top:auto; margin-top:-43px; }
+    .page-book .book-search-summary {
+        display:flex; width:100%; min-height:48px; align-items:center; justify-content:space-between; gap:8px;
+        padding:9px 16px; border:1px solid var(--border); border-radius:999px;
+        background:var(--book-panel); color:var(--text); box-shadow:var(--home-shadow); text-align:left; cursor:pointer;
+    }
+    .page-book .book-search-summary::after { content:'+'; color:var(--home-amber); }
+    .page-book .book-search-summary[aria-expanded=true]::after { content:'−'; }
+    .page-book .book-search-panel { display:grid; grid-template-rows:0fr; visibility:hidden; }
+    .page-book .book-search-inner { min-height:0; overflow:clip; }
+    .page-book .book-search-dock.is-open .book-search-panel { grid-template-rows:1fr; visibility:visible; }
+    .page-book .book-search-dock.is-open .book-search-inner { overflow:visible; }
+    .page-book .book-search-dock .rooms-search { margin-top:8px; }
+    .page-book .book-search-dock .rooms-search > :is(.rooms-date-control,.button) { grid-column:1/-1; }
+    .page-book .rooms-results .room-grid { grid-template-columns:minmax(0,1fr); }
+    .page-book .room-availability-panel:not([hidden]) { display:grid; grid-template-rows:1fr; }
+    .page-book .room-availability-calendar { min-height:0; overflow:hidden; }
+    .page-book .room-availability-days,.page-book .room-availability-week { grid-template-columns:repeat(7,minmax(40px,1fr)); gap:2px; }
+    .page-book .room-availability-day { min-height:40px; }
+    .page-book .room-availability-calendar { overflow-x:auto; }
+}
+@media (prefers-reduced-motion:no-preference) {
+    .page-book .rooms-search .rooms-action-icon { transition:transform .22s var(--ease-out); }
+    .page-book .rooms-search > .button:hover .rooms-action-icon { transform:translateX(4px); }
+    .page-book .rooms-card { transition:opacity .22s ease,transform .2s var(--ease-out); }
+    .page-book .rooms-card-footer .button:not(:focus-visible) { translate:var(--book-action-x,0px) var(--book-action-y,0px); }
+    .page-book .room-availability-panel:not([hidden]) { transform-origin:top center; animation:book-popover .25s var(--ease-out) both; }
+    .page-book .room-availability-line .is-available::before { animation:book-dot 2.4s ease-in-out infinite; }
+    .page-book .rooms-card:not(.book-card-in-view) .room-availability-line .is-available::before,
+    .page-book.book-motion-paused .room-availability-line .is-available::before { animation-play-state:paused; }
+    @media (max-width:767px) {
+        .page-book .book-search-panel { transition:grid-template-rows .25s var(--ease-out); }
+        .page-book .room-availability-panel:not([hidden]) { animation:book-calendar-expand .26s var(--ease-out) both; }
+    }
+}
+@keyframes book-popover { from { opacity:0; transform:scale(.96); filter:blur(6px); } }
+@keyframes book-calendar-expand { from { grid-template-rows:0fr; opacity:0; } to { grid-template-rows:1fr; opacity:1; } }
+@keyframes book-dot { 50% { transform:scale(1.28); opacity:.65; } }

@@ -2,23 +2,37 @@
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/rooms-premium.css') }}?v={{ filemtime(public_path('css/rooms-premium.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/promo-campaign.css') }}?v={{ filemtime(public_path('css/promo-campaign.css')) }}">
-@unless($bookingMode)
 <link rel="stylesheet" href="{{ asset('css/carolina-home-sections.css') }}?v={{ filemtime(public_path('css/carolina-home-sections.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/rooms-catalogue.css') }}?v={{ filemtime(public_path('css/rooms-catalogue.css')) }}">
 <script type="module" src="{{ asset('js/lobby-voucher.js') }}?v={{ filemtime(public_path('js/lobby-voucher.js')) }}"></script>
 <script type="module" src="{{ asset('js/rooms-motion.js') }}?v={{ filemtime(public_path('js/rooms-motion.js')) }}"></script>
-@endunless
+@if($bookingMode)
+<link rel="stylesheet" href="{{ asset('css/book-rooms.css') }}?v={{ filemtime(public_path('css/book-rooms.css')) }}">
+<script type="module" src="{{ asset('js/book-rooms.js') }}?v={{ filemtime(public_path('js/book-rooms.js')) }}"></script>
+<link rel="preload" as="image" href="{{ asset('images/hero/book-header.webp') }}" media="(min-width:768px)" fetchpriority="high">
+<link rel="preload" as="image" href="{{ asset('images/hero/book-header-mobile.webp') }}" media="(max-width:767px)" fetchpriority="high">
+@endif
 @endpush
 @section('content')
 <style>.room-promo-badge{display:inline-flex;margin:8px 0 0;padding:6px 9px;border-radius:999px;background:#fff0d8;color:#a05200;font-size:.72rem;font-weight:800}.dark-mode .room-promo-badge{background:#4a3220;color:#ffd391}</style>
-<section class="page-hero rooms-hero{{ $bookingMode ? '' : ' rooms-catalogue' }}"><div>
+<section class="page-hero rooms-hero rooms-catalogue{{ $bookingMode ? ' book-hero' : '' }}"><div>
     @unless($bookingMode)
         <nav class="rooms-breadcrumb" aria-label="Breadcrumb"><a href="{{ route('home') }}">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">Rooms</span></nav>
     @endunless
-    <h1>@if($bookingMode){{ 'Choose a room to book' }}@else<span>Our</span> <em>rooms</em>@endif</h1><p>{{ $bookingMode ? 'Choose a room to continue straight to booking.' : 'Compare room details, amenities, and rates.' }}</p>
+    <h1>@if($bookingMode)<span>Choose a room</span> <em>to book</em>@else<span>Our</span> <em>rooms</em>@endif</h1><p>{{ $bookingMode ? 'Choose a room to continue straight to booking.' : 'Compare room details, amenities, and rates.' }}</p>
 </div></section>
 <section class="section compact rooms-results">
     @if($bookingMode)
+    @php
+        $bookSearchKeys = ['check_in', 'stay', 'check_in_time', 'guests', 'sort'];
+        $bookSearchOpen = request()->anyFilled($bookSearchKeys) || $errors->hasAny($bookSearchKeys);
+        foreach ($bookSearchKeys as $bookSearchKey) {
+            $bookSearchOpen = $bookSearchOpen || filled(old($bookSearchKey));
+        }
+    @endphp
+    <div class="book-search-dock{{ $bookSearchOpen ? ' is-open' : '' }}">
+        <button class="book-search-summary" type="button" aria-expanded="{{ $bookSearchOpen ? 'true' : 'false' }}" aria-controls="book-search-panel">Check availability</button>
+        <div class="book-search-panel" id="book-search-panel"><div class="book-search-inner">
     <form class="filter-bar rooms-search" method="GET" action="{{ route('booking.start') }}">
         <input id="rooms-check-in" type="hidden" name="check_in" value="{{ $filters['check_in'] ?? '' }}">
         <div class="rooms-date-control" id="rooms-date-control"><button class="rooms-date-trigger" id="rooms-check-in-trigger" type="button" aria-expanded="false" aria-controls="rooms-search-calendar"><svg class="rooms-mobile-icon" data-room-icon="calendar" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg><span class="rooms-date-copy"><span>Check-in date</span><b>Choose date</b></span></button>
@@ -35,11 +49,13 @@
         <div class="rooms-sort-control" id="rooms-sort-control"><span class="rooms-field-label" id="rooms-sort-label"><svg class="rooms-mobile-icon" data-room-icon="sort" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"></path></svg><span>Sort by price</span></span><input id="rooms-sort" type="hidden" name="sort" value="{{ $roomSort }}"><button id="rooms-sort-trigger" type="button" aria-labelledby="rooms-sort-label rooms-sort-current" aria-expanded="false" aria-controls="rooms-sort-menu"><span id="rooms-sort-current">{{ ['recommended' => 'Recommended', 'price_asc' => 'Lowest first', 'price_desc' => 'Highest first'][$roomSort] ?? 'Recommended' }}</span></button><div class="rooms-sort-menu" id="rooms-sort-menu" role="group" aria-label="Sort by price" hidden>@foreach(['recommended' => ['Recommended', 'Best overall match'], 'price_asc' => ['Lowest first', 'Lower starting price to higher'], 'price_desc' => ['Highest first', 'Higher starting price to lower']] as $sortValue => [$sortLabel, $sortDescription])<button type="button" data-sort="{{ $sortValue }}" aria-pressed="{{ $roomSort === $sortValue ? 'true' : 'false' }}"><span>{{ $sortLabel }}</span><small>{{ $sortDescription }}</small><b class="rooms-sort-check" aria-hidden="true">✓</b></button>@endforeach</div></div>
         <button class="button">Check availability<svg class="rooms-action-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 4.5 4.5M8 10.5h5M10.5 8v5"></path></svg></button>
     </form>
+        </div></div>
+    </div>
 @endif
 
     @include('rooms.partials.promo-banner')
     @if($bookingMode)
-        <p class="result-count">{{ $rooms->count() }} room{{ $rooms->count() === 1 ? '' : 's' }} listed. Availability is shown for {{ isset($filters['check_in']) ? 'your selected stay' : 'right now' }}; unavailable rooms remain visible so you can choose another stay.</p>
+        <p class="result-count"><strong>{{ $rooms->count() }}</strong> room{{ $rooms->count() === 1 ? '' : 's' }} listed. Availability is shown for {{ isset($filters['check_in']) ? 'your selected stay' : 'right now' }}; unavailable rooms remain visible so you can choose another stay.</p>
     @else
         <p class="result-count">Browse details and rates for <strong>{{ $rooms->count() }}</strong> room options.</p>
     @endif
@@ -50,7 +66,7 @@
                 <div class="rooms-page" role="group" data-room-page="{{ $pageIndex + 1 }}" aria-label="Rooms {{ $pageIndex * 6 + 1 }} to {{ min(($pageIndex + 1) * 6, $rooms->count()) }}">
                     <div class="room-grid">
                         @foreach($roomPage as $room)
-                            <article class="room-card rooms-card" @unless($bookingMode) style="--room-card: room-card-{{ $room->id }}; --room-photo: room-photo-{{ $room->id }}; --room-title: room-title-{{ $room->id }}" @endunless>
+                            <article class="room-card rooms-card" style="--room-card: room-card-{{ $room->id }}; --room-photo: room-photo-{{ $room->id }}; --room-title: room-title-{{ $room->id }}">
                                 <picture>@if($roomWebpSrcset = $room->responsiveWebpSrcset())<source type="image/webp" srcset="{{ $roomWebpSrcset }}" sizes="(max-width: 650px) 82vw, (max-width: 900px) 45vw, 30vw">@endif<img src="{{ $room->versionedImageUrl() }}" alt="{{ $room->name }}" @if($room->slug === 'whole-house-panal-10-guests') onerror="this.onerror=null; const picture=this.closest('picture'); picture?.querySelectorAll('source').forEach(source=>source.remove()); this.removeAttribute('srcset'); this.src='{{ asset('images/rooms/room-5-angle-1.jpg') }}';" @endif @if($roomSrcset = $room->responsiveImageSrcset()) srcset="{{ $roomSrcset }}" sizes="(max-width: 650px) 82vw, (max-width: 900px) 45vw, 30vw" @endif @if(($pageIndex * 6 + $loop->index) > 2) loading="lazy" @endif decoding="async"></picture>
                                 <div class="room-card-body">
                                     <span>{{ $room->room_type }} · {{ $room->beds }} bed{{ $room->beds > 1 ? 's' : '' }} · {{ $room->booking_guest_limit }} guests</span>
@@ -79,7 +95,7 @@
                                         @if($room->promoCodes->isNotEmpty())<small class="room-promo-badge">{{ $room->promoCodes->first()->name }} · {{ $room->promoCodes->first()->code }}</small>@endif
                                         @include('rooms.partials.card-rating', ['room' => $room])
                                     </div>
-                                    <p>{{ $bookingMode ? Str::limit($room->description, 86) : $room->description }}</p>
+                                    <p>{{ $room->description }}</p>
                                     @php($roomActionUrl = $bookingMode ? route('bookings.create', ['room' => $room] + $filters + (auth()->guest() ? ['guest' => 1] : [])) : route('rooms.show', ['room' => $room] + $filters))
                                     @php($roomActionLabel = $bookingMode ? ($room->availability_reason ? 'View other stay options' : 'Book this room') : 'View room details')
                                     <div class="rooms-card-footer"><strong><span>₱{{ number_format(\App\Support\StayPricing::startingPrice($room)) }}</span><small>Starting price · {{ \App\Support\StayPricing::startingPackageLabel($room) }}</small></strong><a class="button small" href="{{ $roomActionUrl }}">{{ $roomActionLabel }} <span aria-hidden="true">→</span></a></div>
@@ -208,7 +224,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const labelTime = value => new Date(`${wallStamp(value)}Z`).toLocaleTimeString('en-PH', { timeZone: 'UTC', hour: 'numeric', minute: '2-digit' });
     const labelDate = value => new Date(`${value}T00:00:00`).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' });
 
-    const mobileViewport = window.matchMedia('(max-width: 650px)');
+    const mobileViewport = window.matchMedia('(max-width: 767px)');
     const roomCards = [...document.querySelectorAll('.room-card-availability')];
     const closeCalendar = card => {
         const panel = card.querySelector('.room-availability-panel');
@@ -233,6 +249,20 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
     mobileViewport.addEventListener('change', limitOpenCalendarsOnMobile);
+    if (document.querySelector('.page-book')) {
+        document.addEventListener('click', event => {
+            if (mobileViewport.matches) return;
+            roomCards.forEach(card => { if (!card.contains(event.target)) closeCalendar(card); });
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key !== 'Escape') return;
+            const openCards = roomCards.filter(card => !card.querySelector('.room-availability-panel').hidden);
+            const active = openCards.find(card => card.contains(document.activeElement)) || openCards.at(-1);
+            if (!active) return;
+            closeCalendar(active);
+            active.querySelector('.room-availability-toggle').focus({ preventScroll:true });
+        });
+    }
 
     roomCards.forEach(card => {
         const toggle = card.querySelector('.room-availability-toggle');
@@ -289,6 +319,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 button.type = 'button';
                 button.className = `room-availability-day${booked ? ' booked' : ''}${selectedDate === value ? ' selected' : ''}`;
                 button.dataset.date = value;
+                if (value === iso(today)) button.setAttribute('aria-current', 'date');
                 button.textContent = String(number);
                 button.setAttribute('aria-label', `${labelDate(value)}${booked ? ', unavailable' : ', no booking recorded'}`);
                 if (booked) button.title = 'Unavailable — reservation or room operation recorded';

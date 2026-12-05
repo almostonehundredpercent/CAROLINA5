@@ -5,10 +5,11 @@ const results = hero?.nextElementSibling;
 if (results && !motion.matches) {
     let origin;
     try {
-        origin = JSON.parse(sessionStorage.getItem('carolina-rooms-arrival'));
-        sessionStorage.removeItem('carolina-rooms-arrival');
+        const key = hero.classList.contains('book-hero') ? 'carolina-public-origin' : 'carolina-rooms-arrival';
+        origin = JSON.parse(sessionStorage.getItem(key));
+        sessionStorage.removeItem(key);
     } catch { /* Fall back to the curtain. */ }
-    const validOrigin = origin && Date.now() - origin.at < 15000 &&
+    const validOrigin = origin && (!origin.href || origin.href === location.href) && Date.now() - origin.at < 15000 &&
         [origin.x, origin.y].every(value => value >= 0 && value <= 1);
     const point = validOrigin ? `${origin.x * 100}% ${origin.y * 100}%` : null;
     hero.animate(

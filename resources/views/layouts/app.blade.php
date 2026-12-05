@@ -52,7 +52,7 @@
 </head>
 <body>
     @include('partials.loading-progress')
-    <header class="nav nav--floating{{ request()->routeIs('home', 'rooms.index', 'rooms.show', 'bookings.lookup', 'about', 'contact', 'login') ? ' nav--over-hero' : '' }}">
+    <header class="nav nav--floating{{ request()->routeIs('home', 'rooms.index', 'rooms.show', 'bookings.lookup', 'about', 'contact', 'login', 'booking.start') ? ' nav--over-hero' : '' }}">
         <a class="brand brand--heritage" href="{{ route('home') }}">
             <picture class="brand-logo-picture"><source type="image/webp" srcset="{{ asset('images/carolina-logo-256.webp') }}"><img class="brand-logo" src="{{ asset('images/carolina-logo.jpg') }}" alt=""></picture><span class="brand-wordmark">Carolina <small>TRANSIENT HOUSE</small></span>
         </a>
@@ -98,7 +98,7 @@
             @endauth
         </nav>
     </header>
-    <main>
+    <main{{ request()->routeIs('booking.start') ? ' class=page-book' : '' }}>
         @if(session('success'))
             <div class="flash success">{{ session('success') }}</div>
         @endif
@@ -132,7 +132,7 @@
             navigation?.addEventListener('click', event => {
                 const link = event.target.closest('a[href]');
                 if (!link || !event.detail || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                if (![ @json(route('about')), @json(route('contact')), @json(route('login')) ].includes(link.href)) return;
+                if (![ @json(route('about')), @json(route('contact')), @json(route('login')), @json(route('booking.start')) ].includes(link.href)) return;
                 try {
                     sessionStorage.setItem('carolina-public-origin', JSON.stringify({
                         href: link.href, x: event.clientX / innerWidth, y: event.clientY / innerHeight, at: Date.now()
