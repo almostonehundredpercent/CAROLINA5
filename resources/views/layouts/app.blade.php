@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>@yield('title', 'Carolina Transient House | Tabaco City')</title>
     <meta name="description" content="Reserve short and overnight stays with Carolina Transient House in Tabaco City, Albay.">
     <link rel="icon" type="image/png" href="{{ asset('images/carolina-favicon.png') }}">
@@ -50,7 +50,7 @@
     <link rel="stylesheet" href="{{ asset('css/loading-progress.css') }}?v={{ filemtime(public_path('css/loading-progress.css')) }}">
     <script type="module" src="{{ asset('js/loading-progress.js') }}?v={{ filemtime(public_path('js/loading-progress.js')) }}"></script>
 </head>
-<body>
+<body class="guest-layout">
     @include('partials.loading-progress')
     <header class="nav nav--floating{{ request()->routeIs('home', 'rooms.index', 'rooms.show', 'bookings.lookup', 'about', 'contact', 'login', 'booking.start', 'bookings.create') ? ' nav--over-hero' : '' }}">
         <a class="brand brand--heritage" href="{{ route('home') }}">
@@ -161,15 +161,64 @@
 
             if (!toggle || !navigation) return;
 
+            const phone = matchMedia('(max-width: 767px)');
+            const searchToggle = document.querySelector('.home-phone-search-toggle');
+            const syncSearch = () => { if (searchToggle) searchToggle.hidden = !phone.matches; };
+            syncSearch();
+            phone.addEventListener('change', syncSearch);
+            searchToggle?.addEventListener('click', () => {
+                const expanded = searchToggle.getAttribute('aria-expanded') === 'true';
+                searchToggle.setAttribute('aria-expanded', String(!expanded));
+                if (!expanded) document.querySelector('#home-date-trigger')?.focus();
+            });
+
+            const header = toggle.closest('header');
+            const inerted = new Set();
+            const syncPhoneMenu = () => {
+                const open = phone.matches && navigation.classList.contains('is-open');
+                if (open) {
+                    header.setAttribute('role', 'dialog');
+                    header.setAttribute('aria-modal', 'true');
+                    header.setAttribute('aria-label', 'Navigation');
+                    document.querySelectorAll('body.guest-layout > main, body.guest-layout > footer, header > .brand').forEach(element => {
+                        if (!element.inert) { element.inert = true; inerted.add(element); }
+                    });
+                } else {
+                    for (const element of inerted) element.inert = false;
+                    inerted.clear();
+                    for (const attribute of ['role', 'aria-modal', 'aria-label']) header.removeAttribute(attribute);
+                }
+            };
+            const closePhoneMenu = () => {
+                toggle.setAttribute('aria-expanded', 'false');
+                navigation.classList.remove('is-open');
+                syncPhoneMenu();
+                toggle.focus();
+            };
+            phone.addEventListener('change', closePhoneMenu);
+            header.addEventListener('keydown', event => {
+                if (!phone.matches || !navigation.classList.contains('is-open')) return;
+                if (event.key === 'Escape') { event.preventDefault(); closePhoneMenu(); }
+                if (event.key !== 'Tab') return;
+                const controls = [toggle, ...navigation.querySelectorAll('a[href], button:not(:disabled)')];
+                const next = controls.indexOf(document.activeElement) + (event.shiftKey ? -1 : 1);
+                if (next < 0 || next >= controls.length) {
+                    event.preventDefault();
+                    controls[(next + controls.length) % controls.length].focus();
+                }
+            });
+
             toggle.addEventListener('click', () => {
                 const open = toggle.getAttribute('aria-expanded') === 'true';
                 toggle.setAttribute('aria-expanded', String(!open));
                 navigation.classList.toggle('is-open', !open);
+                if (phone.matches) syncPhoneMenu();
             });
 
             navigation.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
                 toggle.setAttribute('aria-expanded', 'false');
                 navigation.classList.remove('is-open');
+                if (phone.matches) syncPhoneMenu();
             }));
         });
     </script>

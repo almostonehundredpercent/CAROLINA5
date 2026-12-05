@@ -87,3 +87,79 @@
     .carolina-hero-slide, .carolina-hero-slide img, .carolina-hero-light { animation: none !important; }
     .carolina-hero-stage, .carolina-hero-copy { transform: none; opacity: 1; }
 }
+@media (max-width: 767px) {
+    .guest-layout #carolina-home-hero {
+        --hero-ink: #fff8ee;
+        --hero-cover: linear-gradient(0deg, rgba(20,10,8,.96), rgba(20,10,8,.82) 44%, rgba(20,10,8,.12) 74%, rgba(20,10,8,.35));
+        --hero-floor: none;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: stretch;
+        box-sizing: border-box;
+        min-height: 100vh;
+        min-height: 100lvh;
+        padding-top: calc(72px + env(safe-area-inset-top));
+        padding-bottom: calc(100lvh - 100svh + env(safe-area-inset-bottom) + 12px);
+        background: #140a08;
+    }
+    .guest-layout .carolina-hero-copy {
+        width: 100%;
+        padding: 0 20px;
+        opacity: 1;
+        transform: none;
+    }
+    .guest-layout .carolina-hero-copy .eyebrow { font-size: .75rem; margin-bottom: 6px; }
+    .guest-layout .carolina-hero-copy h1 { font-size: clamp(2.1rem, min(11vw, 6.4svh), 3.4rem); line-height: 1.04; margin: 0 0 10px; }
+    .guest-layout .carolina-hero-copy .carolina-hero-description { font-size: .9375rem; line-height: 1.4; margin-bottom: 10px; }
+    .guest-layout .carolina-hero-actions { gap: 8px 12px; }
+    .guest-layout .carolina-hero-actions a { display: inline-flex; align-items: center; min-height: 48px; }
+    .guest-layout #carolina-home-hero .carolina-hero-book { min-width: 0; padding-inline: 16px; }
+    .guest-layout #carolina-home-hero .home-hero-details {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin-top: clamp(10px, 2svh, 20px);
+    }
+    .guest-layout #carolina-home-hero .home-hero-details span { font-size: .75rem; padding-inline: 8px; }
+    .guest-layout #carolina-home-hero .home-hero-details span:first-child { padding-left: 0; }
+    .guest-layout #carolina-home-hero .home-hero-details b { font-size: 1.125rem; }
+    .guest-layout .carolina-hero-stage, .guest-layout .carolina-hero-slide picture { transform: none; }
+    .guest-layout .carolina-hero-stage { bottom: 24%; }
+    .guest-layout .carolina-hero-controls:not([hidden]) {
+        position: static;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 6px;
+    }
+    .guest-layout .carolina-hero-controls button[data-hero-dot]::after { width: 8px; height: 8px; }
+    .guest-layout #carolina-home-hero ~ .home-booking-wrap {
+        margin-top: 0;
+        padding-top: 16px;
+    }
+    .guest-layout #carolina-home-hero ~ .home-booking-wrap::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: 0 calc((100% - 100vw) / 2) auto;
+        height: 96px;
+        pointer-events: none;
+        background: linear-gradient(#140a08, transparent);
+    }
+    .guest-layout .home-phone-search-toggle:not([hidden]) {
+        display: block;
+        width: 100%;
+        min-height: 48px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: var(--bg-2);
+        color: var(--text);
+        font: inherit;
+    }
+    .guest-layout .home-booking-wrap:has(.home-phone-search-toggle:not([hidden])[aria-expanded="false"]) #home-phone-search {
+        display: none;
+    }
+    .guest-layout .home-booking-wrap :is(.home-date-calendar,.home-select-list):not([hidden]) {
+        max-height: 70dvh;
+        overflow: auto;
+    }
+}
