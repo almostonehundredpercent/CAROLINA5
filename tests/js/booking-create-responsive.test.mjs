@@ -27,7 +27,7 @@ test('a stalled availability check lets the guest retry Continue to review', asy
         await page.clock.install();
         const script = [...view.matchAll(/<script>([\s\S]*?)<\/script>/g)]
             .map(match => match[1]).find(source => source.includes('const check = async ()'))
-            .replace(/@json\(route\('rooms\.availability', \$room\)\)/, '"https://booking.test/availability"')
+            .replace(/@json\(route\('rooms\.availability', \$room, false\)\)/, '"https://booking.test/availability"')
             .replace(/@json\(\$room->\w+\)/g, '""')
             .replace(/@json\(auth\(\)->user\(\)->\w+ \?\? ''\)/g, '""');
         await page.setContent(`<form><input name="check_in" value="2026-12-01"><input name="check_out" value="2026-12-02">
@@ -43,7 +43,9 @@ test('a stalled availability check lets the guest retry Continue to review', asy
         await page.locator('form').dispatchEvent('submit', {cancelable: true, bubbles: true});
         assert.equal(await page.evaluate(() => window.availabilityRequests), 1, 'review should reuse the in-flight check for the same stay');
         assert.match(await page.locator('#booking-availability-status').textContent(), /Checking your selected stay/);
-        await page.clock.fastForward(16000);
+        await page.clock.fastForward(5000);
+        assert.match(await page.locator('#booking-availability-status').textContent(), /Still checking/);
+        await page.clock.fastForward(41000);
         assert.match(await page.locator('#booking-availability-status').textContent(), /Please try again/);
         assert.equal(await page.locator('#booking-submit').isEnabled(), true);
     } finally {

@@ -869,15 +869,23 @@ document.addEventListener('DOMContentLoaded', () => {
     async function fetchAvailability(start, end, bookingType) {
         status.textContent = 'Checking your selected stay…';
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 12000);
+        const timeout = setTimeout(() => controller.abort(), 45000);
+        const slow = setTimeout(() => {
+            if (status.textContent === 'Checking your selected stay…') status.textContent = 'Still checking your selected stay…';
+        }, 4000);
         try {
-            const url = new URL(@json(route('rooms.availability', $room)));
+            const url = new URL(@json(route('rooms.availability', $room, false)), window.location.href);
             url.searchParams.set('start', start); url.searchParams.set('end', end); url.searchParams.set('booking_type', bookingType || 'dates');
-            const response = await fetch(url, {headers:{Accept:'application/json'},cache:'no-store',signal:controller.signal});
+            const options = {headers:{Accept:'application/json'},cache:'no-store',signal:controller.signal};
+            let response = await fetch(url, options);
+            if ([502, 503, 504].includes(response.status)) response = await fetch(url, options);
             if (!response.ok) throw new Error('Availability unavailable');
-            return await response.json();
+            const result = await response.json();
+            if (typeof result?.available !== 'boolean') throw new Error('Invalid availability response');
+            return result;
         } finally {
             clearTimeout(timeout);
+            clearTimeout(slow);
         }
     }
     const dateLabel = value => value ? new Date(`${value}T00:00:00`).toLocaleDateString('en-PH', {month:'short', day:'numeric', year:'numeric'}) : '';
