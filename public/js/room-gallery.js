@@ -18,6 +18,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const roomDetail = media.parentNode;
     const baseImage = originalImage.getAttribute('src');
     const sources = [...(picture?.querySelectorAll('source[srcset]') ?? [])].map(node => [node, node.getAttribute('srcset')]);
+    const phone = matchMedia('(max-width: 767px)');
+    const mobileSources = roomGallery.mobileSources ?? [];
     const hasMultipleImages = roomGallery.images.length > 1;
     const gallery = document.createElement('div');
     gallery.className = 'room-gallery';
@@ -170,13 +172,20 @@ document.addEventListener('DOMContentLoaded', () => {
             ? `${roomGallery.room} photo ${activeIndex + 1} of ${imageCount}`
             : `${roomGallery.room} photo`;
 
+        const mobileSet = phone.matches ? mobileSources[activeIndex] : '';
         for (const [node, srcset] of sources) {
-            if (activeIndex === 0) node.setAttribute('srcset', srcset);
+            if (mobileSet || activeIndex === 0) node.setAttribute('srcset', mobileSet || srcset);
             else node.removeAttribute('srcset');
         }
-        originalImage.src = activeIndex === 0 && picture ? baseImage : source;
+        if (!sources.length) {
+            if (mobileSet) originalImage.srcset = mobileSet;
+            else originalImage.removeAttribute('srcset');
+        }
+        if (originalImage.getAttribute('src') !== (activeIndex === 0 && picture ? baseImage : source)) {
+            originalImage.src = activeIndex === 0 && picture ? baseImage : source;
+        }
         originalImage.alt = imageLabel;
-        enlargedImage.src = source;
+        if (lightbox.open || !phone.matches) enlargedImage.src = source;
         enlargedImage.alt = imageLabel;
         openImage.setAttribute('aria-label', imageCount > 1
             ? `Enlarge ${roomGallery.room} photo ${activeIndex + 1} of ${imageCount}`
@@ -205,7 +214,7 @@ document.addEventListener('DOMContentLoaded', () => {
             button.setAttribute('aria-pressed', 'false');
 
             const thumbnail = document.createElement('img');
-            thumbnail.src = source;
+            thumbnail.src = (phone.matches && mobileSources[index]?.split(' ')[0]) || source;
             thumbnail.alt = '';
             thumbnail.loading = 'lazy';
             thumbnail.decoding = 'async';
@@ -301,6 +310,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     openImage.addEventListener('click', () => {
         lightbox.showModal();
+        if (phone.matches) enlargedImage.src = roomGallery.images[activeIndex];
         close.focus();
     });
     close.addEventListener('click', () => lightbox.close());

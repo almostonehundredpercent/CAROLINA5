@@ -1,7 +1,14 @@
 @extends('layouts.app')
+@php
+    $mobileGallerySrcset = static fn (?string $srcset): string => collect(explode(', ', $srcset ?? ''))
+        ->reject(fn ($candidate) => $candidate === '' || str_ends_with($candidate, ' 1200w'))->implode(', ');
+@endphp
 @push('home-image-preloads')
 @if($detailPreloadSrcset = $room->responsiveWebpSrcset())
-<link rel="preload" as="image" imagesrcset="{{ $detailPreloadSrcset }}" imagesizes="(max-width: 800px) 100vw, 50vw" type="image/webp" fetchpriority="high">
+@if($detailMobileSrcset = $mobileGallerySrcset($detailPreloadSrcset))
+<link rel="preload" as="image" imagesrcset="{{ $detailMobileSrcset }}" imagesizes="100vw" media="(max-width: 767px)" type="image/webp" fetchpriority="high">
+@endif
+<link rel="preload" as="image" imagesrcset="{{ $detailPreloadSrcset }}" imagesizes="(max-width: 800px) 100vw, 50vw" @if($detailMobileSrcset) media="(min-width: 768px)" @endif type="image/webp" fetchpriority="high">
 @else
 <link rel="preload" as="image" href="{{ $room->versionedImageUrl() }}" fetchpriority="high">
 @endif
@@ -26,7 +33,7 @@
 @section('content')
 <section class="room-detail room-detail-lobby">
     <x-site-back-link :href="route('rooms.index', request()->query())" label="Back to previous page" :history="true" class="room-detail-back" />
-    <picture class="room-detail-photo" data-room-type="{{ $room->room_type }}">@if($roomWebpSrcset = $room->responsiveWebpSrcset())<source type="image/webp" srcset="{{ $roomWebpSrcset }}" sizes="(max-width: 800px) 100vw, 50vw">@endif<img src="{{ $room->versionedImageUrl() }}" alt="{{ $room->name }}" fetchpriority="high" decoding="async"></picture>
+    <picture class="room-detail-photo" data-room-type="{{ $room->room_type }}">@if($roomWebpSrcset = $room->responsiveWebpSrcset())@if($detailMobileSrcset = $mobileGallerySrcset($roomWebpSrcset))<source media="(max-width: 767px)" type="image/webp" srcset="{{ $detailMobileSrcset }}" sizes="100vw">@endif<source type="image/webp" srcset="{{ $roomWebpSrcset }}" sizes="(max-width: 800px) 100vw, 50vw">@endif<img src="{{ $room->versionedImageUrl() }}" alt="{{ $room->name }}" fetchpriority="high" decoding="async"></picture>
     <div class="room-detail-copy">
         <span class="eyebrow">{{ $room->room_type }}</span>
         <h1>@if(preg_match('/^(.*?)(\d+)$/u', $room->name, $roomTitleParts)){{ $roomTitleParts[1] }}<em>{{ $roomTitleParts[2] }}</em>@else{{ $room->name }}@endif</h1>
@@ -117,7 +124,7 @@
     };
 @endphp
 @if (count($roomGalleryImages) > 0)
-    <script id="room-gallery-data" type="application/json">@json(['room' => $room->name, 'images' => $roomGalleryImages])</script>
+    <script id="room-gallery-data" type="application/json">@json(['room' => $room->name, 'images' => $roomGalleryImages, 'mobileSources' => collect($roomGalleryImages)->map(fn ($image) => $mobileGallerySrcset($room->responsiveWebpSrcset($image)))->values()])</script>
     <script src="{{ asset('js/room-gallery.js') }}?v={{ filemtime(public_path('js/room-gallery.js')) }}" defer></script>
 @endif
 @include('rooms.partials.refresh-on-property-day-change')

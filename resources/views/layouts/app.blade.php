@@ -3,6 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script>(function(){var d=document.documentElement,c=navigator.connection||{},p=new URLSearchParams(location.search).get('perf'),l=p==='lite'||c.saveData||/^(slow-2g|2g|3g)$/.test(c.effectiveType||'')||(navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);try{l=l||sessionStorage.getItem('carolina-perf')==='lite'}catch(e){}d.dataset.perf=p!=='full'&&l?'lite':'full';d.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'})();</script>
+    <link rel="stylesheet" media="(max-width: 767px)" href="{{ asset('css/guest-performance.css') }}?v={{ filemtime(public_path('css/guest-performance.css')) }}">
+    <script type="module" src="{{ asset('js/guest-performance.js') }}?v={{ filemtime(public_path('js/guest-performance.js')) }}"></script>
     <title>@yield('title', 'Carolina Transient House | Tabaco City')</title>
     <meta name="description" content="Reserve short and overnight stays with Carolina Transient House in Tabaco City, Albay.">
     <link rel="icon" type="image/png" href="{{ asset('images/carolina-favicon.png') }}">
@@ -50,7 +53,7 @@
     <link rel="stylesheet" href="{{ asset('css/loading-progress.css') }}?v={{ filemtime(public_path('css/loading-progress.css')) }}">
     <script type="module" src="{{ asset('js/loading-progress.js') }}?v={{ filemtime(public_path('js/loading-progress.js')) }}"></script>
 </head>
-<body>
+<body class="guest-layout">
     @include('partials.loading-progress')
     <header class="nav nav--floating{{ request()->routeIs('home', 'rooms.index', 'rooms.show', 'bookings.lookup', 'about', 'contact', 'login', 'booking.start', 'bookings.create') ? ' nav--over-hero' : '' }}">
         <a class="brand brand--heritage" href="{{ route('home') }}">

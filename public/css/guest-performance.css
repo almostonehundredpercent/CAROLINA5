@@ -1,0 +1,78 @@
+@media (max-width: 767px) {
+    .guest-layout .guest-map-placeholder:not([hidden]) {
+        display: grid;
+        place-items: center;
+        height: 300px;
+        background: var(--sand);
+    }
+    .guest-layout .guest-map-placeholder > button {
+        width: 48px;
+        height: 48px;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        background: var(--sand);
+        color: var(--ink);
+    }
+    @media (max-width: 650px) {
+        .guest-layout .guest-map-placeholder { height: 260px; }
+    }
+    .guest-layout .nav.nav--floating.nav--floating {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+    .guest-layout .room-gallery-stage { width: 100%; min-width: 0; grid-template-columns: minmax(0,1fr); }
+    .guest-layout .room-gallery-open { min-width: 0; max-width: 100%; }
+    .guest-layout #booking-availability-status { min-block-size: 5rem; }
+    @media (scripting: enabled) and (orientation: portrait) {
+        body.guest-layout:has(.checkout-lobby) {
+            --guest-summary-space: calc(74px + env(safe-area-inset-bottom));
+            padding-bottom: var(--guest-summary-space);
+        }
+        body.guest-layout:has(.checkout-lobby) .checkout-lobby .booking-summary {
+            position: fixed;
+            z-index: 22;
+            inset: auto 0 0;
+            width: 100%;
+            margin: 0;
+            padding: 0 0 env(safe-area-inset-bottom);
+            border-radius: 20px 20px 0 0;
+            background: var(--checkout-solid);
+        }
+        .guest-layout .checkout-lobby .booking-summary:has(.checkout-summary-toggle[hidden]) {
+            min-height: 54px;
+        }
+        .guest-layout .checkout-lobby .checkout-summary-toggle[aria-expanded="false"] + #checkout-summary-content {
+            display: none;
+        }
+    }
+
+    html[data-perf="lite"] .guest-layout :is(.nav.nav--floating, #primary-navigation) {
+        background: rgba(255,250,243,.94);
+        box-shadow: 0 3px 8px rgba(20,10,8,.15);
+    }
+    html.dark-mode[data-perf="lite"] .guest-layout :is(.nav.nav--floating, #primary-navigation) {
+        background: rgba(20,10,8,.9);
+    }
+    html[data-perf="lite"] .guest-layout *,
+    html[data-perf="lite"] .guest-layout *::before,
+    html[data-perf="lite"] .guest-layout *::after {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+        filter: none !important;
+        mix-blend-mode: normal !important;
+    }
+    html:is([data-perf="lite"],[data-motion="reduced"]) .guest-layout *,
+    html:is([data-perf="lite"],[data-motion="reduced"]) .guest-layout *::before,
+    html:is([data-perf="lite"],[data-motion="reduced"]) .guest-layout *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+        scroll-behavior: auto !important;
+    }
+    html[data-perf="lite"] .guest-layout :is(.carolina-hero-stage,.carolina-hero-copy,.carolina-hero-slide picture) { transform: none; }
+    html[data-perf="lite"] .guest-layout .carolina-hero-copy { opacity: 1; }
+    html[data-perf="lite"] .guest-layout :is(.carolina-hero-controls,.carolina-hero-light) { display: none !important; }
+    html[data-perf="lite"]::view-transition-group(*),
+    html[data-perf="lite"]::view-transition-old(*),
+    html[data-perf="lite"]::view-transition-new(*) { animation: none !important; }
+}

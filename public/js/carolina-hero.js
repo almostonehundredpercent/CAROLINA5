@@ -1,6 +1,9 @@
 const hero = document.querySelector('#carolina-home-hero');
 
-if (hero) {
+const phoneHero = matchMedia('(max-width: 767px)');
+const liteHero = () => phoneHero.matches && document.documentElement.dataset.perf === 'lite';
+
+if (hero && !liteHero()) {
     const stage = hero.querySelector('.carolina-hero-stage');
     const copy = hero.querySelector('.carolina-hero-copy');
     const controls = hero.querySelector('.carolina-hero-controls');
@@ -61,7 +64,7 @@ if (hero) {
     }
 
     function schedule() {
-        if (switching || reduce.matches || holds.size || !inView || document.hidden || timer !== undefined) return;
+        if (switching || liteHero() || reduce.matches || holds.size || !inView || document.hidden || timer !== undefined) return;
         started = performance.now();
         ring?.play();
         timer = setTimeout(() => {
@@ -80,7 +83,7 @@ if (hero) {
     }
 
     async function go(index) {
-        if (switching || index === active) return;
+        if (switching || liteHero() || index === active) return;
         switching = true;
         stopClock();
         try {
@@ -193,7 +196,7 @@ if (hero) {
     const lerp = (a, b) => Math.abs(b - a) < .08 ? b : a + (b - a) * .14;
     function render() {
         raf = undefined;
-        if (reduce.matches || !inView) return;
+        if (liteHero() || reduce.matches || !inView) return;
         x = lerp(x, targetX);
         y = lerp(y, targetY);
         scroll = lerp(scroll, targetScroll);
@@ -207,7 +210,7 @@ if (hero) {
         if (x !== targetX || y !== targetY || scroll !== targetScroll) queue();
     }
     function queue() {
-        if (!reduce.matches && inView && raf === undefined) raf = requestAnimationFrame(render);
+        if (!liteHero() && !reduce.matches && inView && raf === undefined) raf = requestAnimationFrame(render);
     }
     window.addEventListener('scroll', () => {
         targetScroll = Math.min(scrollY, hero.offsetHeight);
@@ -229,7 +232,7 @@ if (hero) {
     });
     book.addEventListener('pointerleave', () => { book.style.translate = ''; });
     book.addEventListener('click', event => {
-        if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || reduce.matches) return;
+        if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || reduce.matches || liteHero()) return;
         event.preventDefault();
         if (routePending) return;
         routePending = true;
@@ -260,6 +263,18 @@ if (hero) {
         schedule();
     }
     reduce.addEventListener('change', motionChanged);
+    new MutationObserver(() => {
+        if (!liteHero()) return;
+        stopClock();
+        ring?.cancel();
+        intro.forEach(animation => animation.cancel());
+        stage.querySelectorAll('[data-hero-slide]').forEach(slide => {
+            if (slide.dataset.heroSlide === '0') {
+                slide.classList.add('is-current');
+                slide.classList.remove('is-outgoing', 'is-revealing', 'is-drifting');
+            } else slide.remove();
+        });
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-perf'] });
     if (!reduce.matches) playIntro();
     motionChanged();
 }

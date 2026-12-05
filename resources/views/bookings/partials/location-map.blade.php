@@ -29,5 +29,15 @@
             <a class="booking-location-link" href="https://www.google.com/maps/dir/?api=1&destination={{ $mapQuery }}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.1 7-12a7 7 0 1 0-14 0c0 6.9 7 12 7 12Z"/><circle cx="12" cy="9" r="2.25"/></svg>Get directions</a>
         </div>
     </div>
-    <iframe title="Map to {{ $locationName }}" src="https://www.google.com/maps?q={{ $mapQuery }}&output=embed" loading="lazy" referrerpolicy="no-referrer" allowfullscreen></iframe>
+    @if(request()->routeIs('home', 'contact'))
+        <div class="guest-map-placeholder" data-guest-map hidden>
+            <button type="button" aria-label="Load map" hidden>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-5.1 7-12a7 7 0 1 0-14 0c0 6.9 7 12 7 12Z"/><circle cx="12" cy="9" r="2.25"/></svg>
+            </button>
+            <template><iframe title="Map to {{ $locationName }}" src="https://www.google.com/maps?q={{ $mapQuery }}&output=embed" loading="lazy" referrerpolicy="no-referrer" allowfullscreen></iframe></template>
+        </div>
+        <noscript><iframe title="Map to {{ $locationName }}" src="https://www.google.com/maps?q={{ $mapQuery }}&output=embed" loading="lazy" referrerpolicy="no-referrer" allowfullscreen></iframe></noscript>
+    @else
+        <iframe title="Map to {{ $locationName }}" src="https://www.google.com/maps?q={{ $mapQuery }}&output=embed" loading="lazy" referrerpolicy="no-referrer" allowfullscreen></iframe>
+    @endif
 </section>
