@@ -411,9 +411,16 @@
         message.classList.add('visible');
 
         const controller = new AbortController();
-        const timeout = window.setTimeout(() => controller.abort(), 20000);
+        // Laravel may check an existing provider session before creating one.
+        // Allow both upstream calls and the booking database work to finish.
+        const slow = window.setTimeout(() => {
+            message.textContent = 'Still waiting for secure checkout. Please keep this receipt open.';
+        }, 10000);
+        const timeout = window.setTimeout(() => controller.abort(), 65000);
+        let submitted = false;
 
         try {
+            submitted = true;
             const response = await fetch(form.action, {
                 method: 'POST',
                 body: new FormData(form),
@@ -421,7 +428,8 @@
                 headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
                 signal: controller.signal,
             });
-            const result = await response.json().catch(() => ({}));
+            const result = await response.json();
+            submitted = response.status >= 500;
 
             const checkoutUrl = typeof result.checkout_url === 'string' ? new URL(result.checkout_url) : null;
             if (!response.ok || !checkoutUrl || checkoutUrl.protocol !== 'https:' || !/(^|\.)paymongo\.com$/i.test(checkoutUrl.hostname)) {
@@ -446,17 +454,25 @@
                 }
             }, 8000);
         } catch (error) {
-            const timedOut = error.name === 'AbortError';
-            message.textContent = timedOut
-                ? 'PayMongo did not respond in time. Refresh this receipt before trying again.'
+            const uncertain = submitted || error.name === 'AbortError';
+            message.textContent = uncertain
+                ? 'We couldn’t confirm whether secure checkout opened. Refresh this receipt to check the latest status.'
                 : (error.message || 'We could not open the GCash checkout. Please try again.');
+            if (uncertain) {
+                const refresh = document.createElement('a');
+                refresh.href = window.location.href;
+                refresh.className = 'button button-outline';
+                refresh.textContent = 'Refresh receipt';
+                message.append(' ', refresh);
+            }
             message.classList.add('error');
-            label.textContent = timedOut ? 'Refresh receipt before retrying' : originalLabel;
-            arrow.hidden = timedOut;
-            button.disabled = timedOut;
+            label.textContent = uncertain ? 'Refresh receipt before retrying' : originalLabel;
+            arrow.hidden = uncertain;
+            button.disabled = uncertain;
             button.setAttribute('aria-busy', 'false');
         } finally {
             window.clearTimeout(timeout);
+            window.clearTimeout(slow);
         }
     });
 </script>
