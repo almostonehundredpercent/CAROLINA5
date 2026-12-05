@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
     const data = document.getElementById('room-gallery-data');
-    const originalImage = document.querySelector('.room-detail > img');
+    const originalImage = document.querySelector('.room-detail > img, .room-detail > picture > img');
 
     if (!data || !originalImage) return;
 
@@ -13,7 +13,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!Array.isArray(roomGallery.images) || roomGallery.images.length === 0) return;
 
-    const roomDetail = originalImage.parentNode;
+    const picture = originalImage.closest('picture');
+    const media = picture || originalImage;
+    const roomDetail = media.parentNode;
+    const baseImage = originalImage.getAttribute('src');
+    const sources = [...(picture?.querySelectorAll('source[srcset]') ?? [])].map(node => [node, node.getAttribute('srcset')]);
     const hasMultipleImages = roomGallery.images.length > 1;
     const gallery = document.createElement('div');
     gallery.className = 'room-gallery';
@@ -166,7 +170,11 @@ document.addEventListener('DOMContentLoaded', () => {
             ? `${roomGallery.room} photo ${activeIndex + 1} of ${imageCount}`
             : `${roomGallery.room} photo`;
 
-        originalImage.src = source;
+        for (const [node, srcset] of sources) {
+            if (activeIndex === 0) node.setAttribute('srcset', srcset);
+            else node.removeAttribute('srcset');
+        }
+        originalImage.src = activeIndex === 0 && picture ? baseImage : source;
         originalImage.alt = imageLabel;
         enlargedImage.src = source;
         enlargedImage.alt = imageLabel;
@@ -301,8 +309,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     lightbox.addEventListener('close', () => openImage.focus());
 
-    roomDetail.replaceChild(gallery, originalImage);
-    openImage.append(originalImage);
+    roomDetail.replaceChild(gallery, media);
+    openImage.append(media);
     stage.append(openImage);
     if (hasMultipleImages) stage.append(previous, next, count);
     gallery.append(stage);
