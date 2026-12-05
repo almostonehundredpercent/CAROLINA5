@@ -52,7 +52,7 @@
 </head>
 <body>
     @include('partials.loading-progress')
-    <header class="nav nav--floating{{ request()->routeIs('home', 'rooms.index', 'rooms.show', 'bookings.lookup', 'about', 'contact', 'login', 'booking.start') ? ' nav--over-hero' : '' }}">
+    <header class="nav nav--floating{{ request()->routeIs('home', 'rooms.index', 'rooms.show', 'bookings.lookup', 'about', 'contact', 'login', 'booking.start', 'bookings.create') ? ' nav--over-hero' : '' }}">
         <a class="brand brand--heritage" href="{{ route('home') }}">
             <picture class="brand-logo-picture"><source type="image/webp" srcset="{{ asset('images/carolina-logo-256.webp') }}"><img class="brand-logo" src="{{ asset('images/carolina-logo.jpg') }}" alt=""></picture><span class="brand-wordmark">Carolina <small>TRANSIENT HOUSE</small></span>
         </a>
@@ -115,7 +115,7 @@
             const toggle = document.querySelector('.menu-toggle');
             const navigation = document.querySelector('#primary-navigation');
             const glassHeader = document.querySelector('.nav--over-hero');
-            const homeHero = document.querySelector('#carolina-home-hero, .rooms-catalogue, .lookup-lobby, .room-detail-lobby, .public-lobby-hero');
+            const homeHero = document.querySelector('#carolina-home-hero, .rooms-catalogue, .lookup-lobby, .room-detail-lobby, .public-lobby-hero, .checkout-lobby .booking-page-heading');
             if (glassHeader && homeHero) {
                 const updateGlassHeader = () => glassHeader.classList.toggle('is-scrolled', window.scrollY > (homeHero.matches('#carolina-home-hero') ? 24 : 80) || homeHero.getBoundingClientRect().bottom <= glassHeader.offsetHeight);
                 updateGlassHeader();

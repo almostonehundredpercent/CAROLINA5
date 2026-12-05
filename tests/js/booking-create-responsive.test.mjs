@@ -18,6 +18,29 @@ const loaderMarkup = (await readFile(new URL('../../resources/views/partials/loa
 const datePickerScript = view.match(/const ranges = @json\(\$blockedRanges\);\s*([\s\S]*?)\s*const updatePropertyDate =/)?.[1];
 let browser;
 
+test('mobile summary mirrors the existing total and closes when review opens', async () => {
+    const page = await browser.newPage({ viewport:{width:390,height:844}, reducedMotion:'reduce' });
+    try {
+        const script = await readFile(new URL('../../public/js/checkout-lobby.js', import.meta.url), 'utf8');
+        const css = await readFile(new URL('../../public/css/checkout-lobby.css', import.meta.url), 'utf8');
+        await page.setContent(`<style>${css}</style><section class="booking-page checkout-lobby">
+            <section id="booking-review-panel" hidden>Review</section>
+            <aside class="booking-summary"><button class="checkout-summary-toggle" aria-expanded="false" hidden>Room 1 <span></span></button>
+            <div id="checkout-summary-content"><strong id="booking-summary-total">₱350</strong></div></aside>
+            </section><script>${script}</script>`);
+        const toggle = page.locator('.checkout-summary-toggle');
+        await toggle.click();
+        assert.equal(await page.locator('#checkout-summary-content').isVisible(), true);
+        await page.evaluate(() => {
+            document.querySelector('#booking-summary-total').textContent = '₱450';
+            document.querySelector('#booking-review-panel').hidden = false;
+        });
+        assert.match(await toggle.textContent(), /₱450/);
+        assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+        assert.equal(await page.locator('#checkout-summary-content').isHidden(), true);
+    } finally { await page.close(); }
+});
+
 before(async () => { browser = await chromium.launch({ headless: true }); });
 after(async () => { await browser?.close(); });
 

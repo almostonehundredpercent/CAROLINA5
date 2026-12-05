@@ -1,4 +1,13 @@
 @extends('layouts.app')
+@push('styles')
+<link rel="preload" as="image" href="{{ asset('images/hero/checkout-header.webp') }}" media="(min-width:761px)" fetchpriority="high">
+<link rel="preload" as="image" href="{{ asset('images/hero/checkout-header-mobile.webp') }}" media="(max-width:760px)" fetchpriority="high">
+<link rel="stylesheet" href="{{ asset('css/carolina-home-sections.css') }}?v={{ filemtime(public_path('css/carolina-home-sections.css')) }}">
+<script type="module" src="{{ asset('js/checkout-lobby.js') }}?v={{ filemtime(public_path('js/checkout-lobby.js')) }}"></script>
+@endpush
+@push('late-styles')
+<link rel="stylesheet" href="{{ asset('css/checkout-lobby.css') }}?v={{ filemtime(public_path('css/checkout-lobby.css')) }}">
+@endpush
 
 @section('content')
 <style>
@@ -146,11 +155,11 @@
     .dark-mode .promo-entry>summary::after { color:#FFE6C2; }
     .dark-mode .promo-entry>summary:hover { background:#63300D; }
 </style>
-<section class="booking-page">
+<section class="booking-page checkout-lobby">
     <header class="booking-page-heading">
         <x-site-back-link id="booking-heading-back" :href="route('booking.start', $bookingSearch)" label="Back to previous page" class="booking-heading-back" />
         <span class="eyebrow">RESERVATION DETAILS</span>
-        <h1>Complete your booking.</h1>
+        <h1>Complete <em>your booking.</em></h1>
         <p>Choose your stay details and guest information.</p>
     </header>
     <div class="booking-form">
@@ -314,6 +323,8 @@
     </div>
 
     <aside class="booking-summary" aria-label="Selected room summary">
+        <button class="checkout-summary-toggle" type="button" aria-controls="checkout-summary-content" aria-expanded="false" hidden>{{ $room->name }} <span aria-hidden="true"></span></button>
+        <div id="checkout-summary-content">
         <div class="booking-summary-head">
             <span class="booking-summary-kicker">Your selected room</span>
         </div>
@@ -342,6 +353,7 @@
             <span>Estimated total</span>
             <strong id="booking-summary-total" data-night-rate="{{ $room->price_per_night }}" data-hourly-rate="{{ $room->price_per_night / 24 }}" data-package-rate="{{ $room->rental_hours ? $room->price_per_night : '' }}" data-package-hours="{{ $room->rental_hours ?: '' }}">Choose dates</strong>
             <small id="booking-summary-period">Choose your stay to see an estimate.</small>
+        </div>
         </div>
     </aside>
 </section>
