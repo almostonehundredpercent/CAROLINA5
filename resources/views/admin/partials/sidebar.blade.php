@@ -33,6 +33,9 @@
     .admin-nav .admin-ops-submenu { display:grid; gap:3px; margin:4px 0 6px 22px; padding-inline-start:8px; border-inline-start:1px solid var(--line); }
     .admin-nav .admin-ops-submenu > a { width:auto; min-width:0; min-height:34px; padding:6px 10px; font-size:.8125rem; }
 </style>
+@if(request()->routeIs('admin.dashboard', 'admin.frontdesk', 'admin.bookings', 'admin.calendar', 'admin.rooms', 'admin.rooms.checklist', 'admin.room-operations', 'admin.room-operations.damage', 'admin.inventory', 'admin.reports', 'admin.reports.equipment'))
+    <link rel="stylesheet" href="{{ asset('css/admin-warm.css') }}?v={{ filemtime(public_path('css/admin-warm.css')) }}">
+@endif
 <aside class="admin-sidebar">
     <a class="admin-brand" href="{{ route('home') }}"><img src="{{ asset('images/carolina-logo.jpg') }}" alt="Carolina logo"><b>Carolina</b><small>TRANSIENT HOUSE</small></a>
     <nav class="admin-nav" aria-label="Staff navigation">
