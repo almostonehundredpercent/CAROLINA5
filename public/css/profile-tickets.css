@@ -17,24 +17,22 @@
     margin-inline-end: 7px;
 }
 .profile-tickets .booking-list > .booking-row {
-    --ticket-accent: #d48400;
-    --ticket-divider: color-mix(in srgb,var(--ticket-accent) 44%,transparent);
+    --ticket-divider: color-mix(in srgb,#d48400 40%,transparent);
     display: grid;
     grid-template-columns: 140px minmax(0,1fr) minmax(220px,31%);
     align-items: start;
     gap: 16px;
     padding: 20px;
     min-width: 0;
-    border: 1px solid var(--profile-line);
-    border-inline-start: 4px solid var(--ticket-accent);
+    border: 1px solid var(--border,var(--profile-line));
     border-radius: 24px;
+    overflow: clip;
     background: var(--profile-glass);
     color: var(--profile-ink);
     backdrop-filter: blur(8px);
     content-visibility: auto;
     contain-intrinsic-size: auto 260px;
 }
-.profile-tickets .booking-row:is([data-status="expired"],[data-status="cancelled"]) { --ticket-accent: #b56b60; }
 .profile-tickets .booking-row > picture { display: block; aspect-ratio: 4/3; overflow: hidden; border-radius: 16px; }
 .profile-tickets .booking-row > picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .profile-tickets .booking-row:is([data-status="expired"],[data-status="cancelled"]) > picture img { filter: saturate(.55); }
@@ -167,6 +165,11 @@
     .profile-tickets .booking-details h3 { font-size: 1.25rem; }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    html:not([data-perf="lite"]):not([data-motion="reduced"]) .profile-tickets .booking-list > .booking-row:hover {
+        transform: translateY(-2px);
+        border-color: color-mix(in srgb,var(--profile-line),var(--profile-ink) 18%);
+        box-shadow: 0 6px 18px rgba(35,20,10,.13);
+    }
     html:not([data-perf="lite"]):not([data-motion="reduced"]) .profile-tickets .booking-row > picture img { transition: transform .45s; }
     html:not([data-perf="lite"]):not([data-motion="reduced"]) .profile-tickets .booking-row:hover > picture img { transform: scale(1.05); }
     html:not([data-perf="lite"]):not([data-motion="reduced"]) .profile-tickets .booking-actions > :hover::after { transform: translateX(3px); }

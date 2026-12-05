@@ -73,33 +73,24 @@
 .customer-profile-action small { color: var(--muted); font-size: .76rem; }
 
 .customer-profile-tabs {
-    display: flex;
-    flex-wrap: wrap;
+    display: inline-flex;
     gap: 5px;
     width: fit-content;
     max-width: 100%;
     margin: 4px 0 18px;
-    padding: 5px;
+    padding: 4px;
     border: 1px solid var(--customer-profile-border);
     border-radius: 999px;
     background: var(--customer-profile-raised);
 }
 
 .customer-profile-tabs a {
-    padding: 9px 14px;
+    padding: 0 18px;
     border-radius: 999px;
     color: var(--muted);
     font-size: .8rem;
     font-weight: 700;
     text-decoration: none;
-}
-
-.customer-profile-tabs a[aria-current="page"],
-.customer-profile-tabs a:hover,
-.customer-profile-tabs a:focus-visible {
-    background: var(--customer-profile-surface);
-    color: var(--ink);
-    box-shadow: 0 2px 8px rgba(41, 29, 18, .08);
 }
 
 .customer-profile-information {
@@ -222,7 +213,7 @@
 
 @media (max-width: 520px) {
     .customer-profile-hero h1 { font-size: 2.25rem; }
-    .customer-profile-tabs { width: 100%; border-radius: 13px; }
+    .customer-profile-tabs { width: 100%; }
     .customer-profile-tabs a { flex: 1 1 auto; text-align: center; }
     .customer-profile-card-heading,
     .customer-profile-section-heading { align-items: flex-start; flex-direction: column; }

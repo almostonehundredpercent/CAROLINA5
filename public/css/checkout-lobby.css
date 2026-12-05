@@ -63,8 +63,8 @@ main:has(> .checkout-lobby) { flex:1; background:linear-gradient(var(--bg),var(-
 .checkout-lobby .booking-form :is([aria-invalid=true],input:user-invalid) { border-color:var(--checkout-error); box-shadow:0 0 0 3px rgb(182 61 49 / .18); }
 .checkout-lobby .booking-form .booking-field-error { color:var(--checkout-error); }
 .checkout-lobby input[type=checkbox] { accent-color:var(--amber-deep); }
-.checkout-lobby .hourly-booked-summary { border-inline-start:3px solid var(--amber); color:var(--checkout-error); background:var(--checkout-error-bg); }
-.checkout-lobby .hourly-booked-summary.is-clear { color:var(--text); background:var(--surface); border-inline-start:3px solid #47845e; }
+.checkout-lobby .hourly-booked-summary { color:var(--checkout-error); background:var(--checkout-error-bg); }
+.checkout-lobby .hourly-booked-summary.is-clear { color:var(--text); background:var(--surface); }
 .checkout-lobby .hourly-booked-summary.is-clear p::before { content:'✓ '; color:#47845e; }
 .checkout-lobby .booking-summary-total,.checkout-lobby .hourly-rental #hourly-total,.checkout-lobby .booking-review-grid .booking-review-estimate {
     border:1px dashed color-mix(in srgb,var(--amber) 58%,transparent); border-radius:16px;
@@ -157,7 +157,7 @@ body:has(.checkout-lobby) #network-loader { inset-inline:auto max(20px,env(safe-
     border-radius:50%; background:var(--home-amber); vertical-align:.1em;
 }
 .checkout-lobby .booking-review-panel .booking-review-note {
-    padding:13px 15px; border:1px solid var(--border); border-inline-start:3px solid var(--amber);
+    padding:13px 15px; border:1px solid var(--border);
     border-radius:14px; background:var(--checkout-solid); color:var(--text); line-height:1.55;
 }
 .checkout-lobby .booking-review-note::before { content:'ⓘ '; color:var(--home-amber); }

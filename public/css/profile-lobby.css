@@ -140,32 +140,46 @@ body:has(.profile-lobby) .nav.nav--floating #primary-navigation { --nav-solid: #
 .profile-lobby .customer-profile-tabs {
     position: relative;
     isolation: isolate;
-    display: grid;
-    grid-template-columns: minmax(0,auto) minmax(0,auto);
+    display: inline-flex;
+    padding: 4px;
     border-radius: 999px;
+    border: 1px solid var(--border,var(--profile-line));
+    background: var(--surface,var(--profile-glass));
 }
 .profile-lobby .customer-profile-tabs a {
     display: grid;
     place-items: center;
-    min-height: 44px;
+    position: relative;
+    z-index: 1;
+    min-height: 40px;
+    min-width: 0;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
     text-align: center;
     color: var(--profile-muted);
 }
-.profile-lobby .customer-profile-tabs a[aria-current="page"] { color: var(--profile-gold); }
-.profile-lobby .customer-profile-tabs.is-measured a { background: transparent; box-shadow: none; }
+.profile-lobby .customer-profile-tabs a:is([aria-current="page"],[aria-selected="true"]) { color: #8a4f00; }
+.dark-mode .profile-lobby .customer-profile-tabs a:is([aria-current="page"],[aria-selected="true"]) { color: var(--profile-gold); }
+.profile-lobby .customer-profile-tabs:not(.is-measured) a:is([aria-current="page"],[aria-selected="true"]) { background: rgba(212,132,0,.20); }
+.profile-lobby .customer-profile-tabs a:focus-visible { outline-offset: 2px; }
 .profile-lobby .profile-tab-indicator {
     position: absolute;
-    inset: 5px auto 5px 0;
-    width: 1px;
-    z-index: -1;
+    inset: 4px auto 4px 4px;
+    width: var(--tab-w,0px);
+    z-index: 0;
     border-radius: 999px;
     opacity: 0;
-    background: color-mix(in srgb,#d48400 17%,transparent);
-    transform: translateX(var(--profile-tab-x,0px)) scaleX(var(--profile-tab-size,1));
-    transform-origin: left;
-    transition: transform .32s cubic-bezier(.34,1.56,.64,1), opacity .15s;
+    background: linear-gradient(135deg,rgba(240,160,32,.30),rgba(212,132,0,.20));
+    box-shadow: inset 0 0 0 1px rgba(212,132,0,.35);
+    transform: translateX(var(--tab-x,0px));
+    pointer-events: none;
 }
 .profile-lobby .is-measured .profile-tab-indicator { opacity: 1; }
+.profile-lobby .is-measured.is-ready .profile-tab-indicator {
+    transition: transform .32s cubic-bezier(.22,1,.36,1), width .32s cubic-bezier(.22,1,.36,1);
+}
 .profile-lobby .customer-profile-information {
     position: relative;
     border-radius: 28px;
@@ -261,9 +275,6 @@ body:has(.profile-lobby) .nav.nav--floating #primary-navigation { --nav-solid: #
 }
 @media (hover: hover) and (pointer: fine) {
     .profile-lobby .customer-profile-action:hover::after { transform: translateX(3px) rotate(45deg); }
-    html:not([data-perf="lite"]):not([data-motion="reduced"]) .profile-lobby .customer-profile-action:hover {
-        background-image: radial-gradient(circle at var(--profile-x,50%) var(--profile-y,50%),rgba(212,132,0,.16),transparent 65%);
-    }
 }
 @media (max-width: 767px) {
     .profile-lobby { --profile-photo: url('../images/hero/checkout-header-mobile.webp'); }
@@ -271,14 +282,15 @@ body:has(.profile-lobby) .nav.nav--floating #primary-navigation { --nav-solid: #
     .profile-lobby .profile-avatar { width: 56px; font-size: 1.75rem; }
     .profile-lobby .customer-profile-head h1 { font-size: clamp(1.75rem,7vw,3.4rem); }
     .profile-lobby :is(.customer-profile-actions,.customer-profile-form-grid) { grid-template-columns: minmax(0,1fr); }
-    .profile-lobby .customer-profile-tabs { width: 100%; grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+    .profile-lobby .customer-profile-tabs { width: 100%; }
+    .profile-lobby .customer-profile-tabs a { flex: 1 1 0; padding-inline: 8px; }
     .profile-lobby .customer-profile-information button { width: 100%; }
 }
 html:is([data-perf="lite"],[data-motion="reduced"]) .profile-lobby .customer-profile-information {
     backdrop-filter: none;
     background-color: var(--profile-bg-2);
 }
-html:is([data-perf="lite"],[data-motion="reduced"]) .profile-lobby .profile-tab-indicator { transition: opacity .15s; }
+html:is([data-perf="lite"],[data-motion="reduced"]) .profile-lobby .is-measured.is-ready .profile-tab-indicator { transition: none; }
 @media (prefers-reduced-motion: reduce) {
     .profile-lobby *, .profile-lobby *::before, .profile-lobby *::after { animation: none !important; transition: none !important; }
 }
