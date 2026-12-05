@@ -17,11 +17,12 @@ if (scene) {
 
     let origin;
     try {
-        origin = JSON.parse(sessionStorage.getItem('carolina-lookup-origin'));
-        sessionStorage.removeItem('carolina-lookup-origin');
+        const key = scene.matches('.sign-in-page') ? 'carolina-public-origin' : 'carolina-lookup-origin';
+        origin = JSON.parse(sessionStorage.getItem(key));
+        sessionStorage.removeItem(key);
     } catch { /* No saved origin: use the curtain. */ }
-    if (!reduce.matches && scene.animate && !document.getElementById('lookup-error')) {
-        const valid = origin && Date.now() - origin.at < 15000 &&
+    if (!reduce.matches && scene.animate && !document.querySelector('#lookup-error, #signin-error')) {
+        const valid = origin && (!origin.href || origin.href === location.href) && Date.now() - origin.at < 15000 &&
             [origin.x, origin.y].every(value => value >= 0 && value <= 1);
         const point = valid ? `${origin.x * 100}% ${origin.y * 100}%` : null;
         scene.animate(

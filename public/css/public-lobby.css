@@ -1,0 +1,151 @@
+main:has(> .public-lobby-hero) {
+    color:var(--text);
+    background:radial-gradient(ellipse at 90% 33%,rgb(212 132 0 / .12),transparent 38%),
+        linear-gradient(var(--bg),var(--bg-2) 46%,var(--bg) 75%,var(--bg-2));
+}
+.about-page-hero { --lobby-image:url('../images/hero/about-header.webp'); }
+.contact-page-hero { --lobby-image:url('../images/hero/contact-header.webp'); }
+.page-hero.slim.public-lobby-hero {
+    position:relative;
+    isolation:isolate;
+    display:grid;
+    align-items:end;
+    min-height:max(340px,45svh);
+    margin:0;
+    padding:112px 0 56px;
+    overflow:hidden;
+    text-align:left;
+    color:var(--text);
+    background:var(--bg);
+    --lobby-wash:rgb(247 239 230 / .97);
+    --lobby-clear:rgb(247 239 230 / .27);
+}
+.dark-mode .page-hero.slim.public-lobby-hero {
+    --lobby-wash:rgb(20 10 8 / .96);
+    --lobby-clear:rgb(20 10 8 / .34);
+}
+.public-lobby-hero::before {
+    content:'';
+    position:absolute;
+    z-index:-2;
+    inset:-2%;
+    background:linear-gradient(90deg,var(--lobby-wash) 24%,var(--lobby-clear)),var(--lobby-image) center 44% / cover;
+    translate:var(--lobby-x,0px) var(--lobby-y,0px);
+}
+.page-hero.public-lobby-hero::after {
+    content:'';
+    position:absolute;
+    display:block;
+    z-index:-1;
+    inset:0;
+    background:linear-gradient(to top,var(--bg),transparent 32%);
+    pointer-events:none;
+}
+.public-lobby-hero > :is(.about-hero-inner,.contact-hero-inner),
+.public-lobby-hero + .section { width:min(1320px,calc(100% - 32px)); max-width:none; margin-inline:auto; }
+.public-lobby-hero > :is(.about-hero-inner,.contact-hero-inner) { padding:0; }
+.public-lobby-hero h1 { color:var(--text); font:700 clamp(3rem,6vw,5.75rem)/.98 var(--display); letter-spacing:-.055em; }
+.public-lobby-hero h1 > * { display:inline-block; }
+.public-lobby-hero :is(h1 em,.eyebrow,aside > span),
+.public-lobby-hero + .section :is(.eyebrow,h2 em) { color:var(--home-amber); }
+.public-lobby-hero :is(p,aside > strong,aside > small) { color:var(--text); }
+.public-lobby-hero :is(.about-hero-note,.contact-hero-note) {
+    padding:18px 22px;
+    border:1px solid var(--border);
+    border-inline-start:3px solid var(--amber);
+    border-radius:18px;
+    background:color-mix(in srgb,var(--bg) 94%,transparent);
+    backdrop-filter:blur(12px);
+    box-shadow:var(--home-shadow);
+}
+.public-lobby-hero + .section { padding:28px 0 78px; color:var(--text); }
+.public-lobby-hero + .section :is(h2,h3) { color:var(--text); font-family:var(--display); }
+.public-lobby-hero + .section :is(p,small,.contact-method-label,.contact-method-card strong) { color:var(--text); }
+.public-lobby-hero + .section :is(a,button):focus-visible { outline:2px solid var(--amber); outline-offset:4px; }
+.public-lobby-hero + .section :is(.about-feature-card,.contact-method-card,.booking-location) {
+    position:relative;
+    isolation:isolate;
+    overflow:hidden;
+    border-radius:24px;
+    border:1px solid var(--border);
+    background:var(--surface);
+    box-shadow:var(--home-shadow);
+}
+.about-page .about-feature-card::after,.contact-page .contact-method-card::after {
+    content:'';
+    position:absolute;
+    z-index:-1;
+    inset:0;
+    opacity:0;
+    background:radial-gradient(circle at var(--glow-x,50%) var(--glow-y,50%),rgb(212 132 0 / .23),transparent 65%);
+    pointer-events:none;
+}
+.about-page .about-feature-card:nth-child(2)::before {
+    content:'';
+    position:absolute;
+    z-index:-1;
+    inset:0 0 auto auto;
+    width:55%;
+    height:70%;
+    background:url('../images/promo/marble.webp') center / cover;
+    opacity:.22;
+    mask-image:linear-gradient(225deg,#000,transparent 70%);
+}
+.about-page .about-feature-card .about-feature-number {
+    display:block; width:fit-content; height:auto; margin-bottom:15px; padding:0 0 8px;
+    border:0; border-bottom:1px solid var(--amber); border-radius:0;
+    background:none; color:var(--home-amber);
+    font:700 clamp(2.5rem,5vw,4.5rem)/1 var(--display);
+}
+.about-page .about-visit-card.lobby-voucher { display:block; max-width:none; }
+.about-visit-card .about-visit-actions { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:10px; padding:15px; }
+.about-visit-card .about-visit-actions > a { min-height:44px; width:100%; }
+html body .contact-page .contact-address-card.lobby-voucher { margin:0; padding:clamp(22px,4vw,45px); mask-image:none; }
+.contact-page :is(.contact-method-icon,.contact-location-icon) {
+    border:1px solid rgb(212 132 0 / .28); border-radius:50%; background:color-mix(in srgb,var(--amber) 15%,var(--bg));
+    color:var(--home-amber);
+}
+.contact-page .contact-method-external { color:var(--home-amber); }
+.contact-page .booking-location { border-radius:28px; border-color:rgb(212 132 0 / .38); }
+.contact-page .booking-location-copy p { font-size:.82rem; }
+.contact-page .booking-location iframe { filter:sepia(.15) saturate(.9) hue-rotate(-8deg); }
+.dark-mode .contact-page .booking-location iframe { filter:none; }
+.public-lobby-hero + .section :is(.button,.booking-location-link) {
+    min-height:44px;
+    border-radius:999px;
+    background:var(--primary);
+    color:#241305;
+}
+.public-lobby-hero + .section :is(.button-outline,.booking-location-link.is-secondary) { border:1px solid var(--amber); background:var(--surface); color:var(--text); }
+.auth-page.sign-in-page.lookup-lobby { --lookup-image:url('../images/hero/signin-bg.webp'); }
+.sign-in-page.lookup-lobby .lookup-photo::before { background-image:url('../images/hero/signin-bg-mobile.webp'); }
+.sign-in-page.lookup-lobby .auth-card .password-field { position:relative; display:block; }
+.sign-in-page.lookup-lobby .auth-card .password-field input { padding-inline-end:77px; }
+.sign-in-page.lookup-lobby .auth-card .password-toggle { color:var(--home-amber); background:none; border:0; }
+.sign-in-page.lookup-lobby .auth-card .auth-switch { color:var(--text); }
+.sign-in-page.lookup-lobby .auth-card .auth-switch a { color:var(--home-amber); text-underline-offset:3px; }
+@media (max-width:760px) {
+    .about-page-hero { --lobby-image:url('../images/hero/about-header-mobile.webp'); }
+    .contact-page-hero { --lobby-image:url('../images/hero/contact-header-mobile.webp'); }
+    .auth-page.sign-in-page.lookup-lobby { --lookup-image:url('../images/hero/signin-bg-mobile.webp'); }
+    .public-lobby-hero > :is(.about-hero-inner,.contact-hero-inner) { gap:18px; grid-template-columns:1fr; }
+    .about-visit-card .ber-promo-layout { grid-template-rows:auto auto; }
+}
+@media (prefers-reduced-motion:no-preference) {
+    .public-lobby-hero::before { animation:public-lobby-zoom 27s ease-in-out infinite alternate; }
+    .public-lobby-hero.is-paused::before { animation-play-state:paused; }
+    .public-lobby-hero h1 > * { animation:public-lobby-rise .65s var(--ease-out) both; }
+    .public-lobby-hero h1 em { animation:public-lobby-rise .65s var(--ease-out) .13s both,public-lobby-glint .8s ease .82s both; }
+    .public-lobby-hero + .section :is(.about-feature-card,.contact-method-card,.contact-method-external) { transition:transform .22s var(--ease-out); }
+    .public-lobby-hero + .section :is(.about-feature-card,.contact-method-card):hover { transform:perspective(850px) translateY(-3px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)); }
+    .public-lobby-hero + .section :is(.about-feature-card,.contact-method-card):hover::after { opacity:1; }
+    .contact-method-card:hover .contact-method-external { transform:translateX(4px); }
+    .contact-method-card:active { scale:.98; }
+    .public-lobby-hero + .section .button:not(.button-outline) { translate:var(--magnet-x,0px) var(--magnet-y,0px); }
+}
+@media (prefers-reduced-motion:reduce) {
+    .public-lobby-hero + .section :is(.contact-method-card,.about-feature-card):hover { transform:none; }
+}
+@keyframes public-lobby-zoom { from { transform:scale(1.035); } to { transform:scale(1.12) translateX(1%); } }
+@keyframes public-lobby-rise { from { transform:translateY(18px); opacity:0; clip-path:inset(100% 0 0); } to { transform:none; opacity:1; clip-path:inset(0); } }
+@keyframes public-lobby-glint { 50% { filter:brightness(1.25); } }

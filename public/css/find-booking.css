@@ -1,5 +1,5 @@
 main:has(> .lookup-lobby) { position:relative; background:var(--bg-2); }
-.auth-page.booking-lookup-page.lookup-lobby {
+.auth-page:is(.booking-lookup-page,.sign-in-page).lookup-lobby {
     --lookup-image:url('../images/hero/find-booking-bg.webp');
     --lookup-tint:rgb(247 239 230 / .88);
     --lookup-clear:rgb(247 239 230 / .48);
@@ -20,7 +20,7 @@ main:has(> .lookup-lobby) { position:relative; background:var(--bg-2); }
     color:var(--text);
     background:linear-gradient(150deg,var(--bg),var(--bg-2));
 }
-.dark-mode .auth-page.booking-lookup-page.lookup-lobby {
+.dark-mode .auth-page:is(.booking-lookup-page,.sign-in-page).lookup-lobby {
     --lookup-tint:rgb(20 10 8 / .97);
     --lookup-clear:rgb(20 10 8 / .56);
     --lookup-card:rgb(255 255 255 / .06);
@@ -31,7 +31,7 @@ main:has(> .lookup-lobby) { position:relative; background:var(--bg-2); }
     --lookup-ring:rgb(255 197 101 / .19);
     background:linear-gradient(150deg,var(--bg),var(--bg-2));
 }
-.auth-page.booking-lookup-page.lookup-lobby::before {
+.auth-page:is(.booking-lookup-page,.sign-in-page).lookup-lobby::before {
     inset:-2% -2% 0;
     z-index:-2;
     width:auto;
@@ -44,7 +44,7 @@ main:has(> .lookup-lobby) { position:relative; background:var(--bg-2); }
     mask-image:linear-gradient(#000 68%,transparent);
     translate:var(--lookup-x,0px) var(--lookup-y,0px);
 }
-.auth-page.booking-lookup-page.lookup-lobby::after {
+.auth-page:is(.booking-lookup-page,.sign-in-page).lookup-lobby::after {
     inset:auto -8% -22% auto;
     z-index:-1;
     width:clamp(260px,44vw,620px);
@@ -142,7 +142,7 @@ main:has(> .lookup-lobby) { position:relative; background:var(--bg-2); }
     border-inline-end-color:transparent;
     border-radius:50%;
 }
-body:has(.lookup-lobby) #lookup-error {
+body:has(.lookup-lobby) :is(#lookup-error,#signin-error) {
     position:absolute;
     z-index:2;
     top:92px;
@@ -156,9 +156,9 @@ body:has(.lookup-lobby) #lookup-error {
     background:#fdecea;
     color:#8c2a22;
 }
-.dark-mode body:has(.lookup-lobby) #lookup-error { border-color:rgb(240 120 110 / .45); background:linear-gradient(rgb(220 80 70 / .14),rgb(220 80 70 / .14)),var(--dark-bg); color:#ffeae3; }
-#lookup-error::before { content:'!'; display:inline-grid; place-items:center; width:1.15em; height:1.15em; margin-right:.45em; border:1px solid; border-radius:50%; font-weight:800; }
-main:has(> #lookup-error) .auth-page.booking-lookup-page.lookup-lobby { padding-top:max(165px,19vh); }
+.dark-mode body:has(.lookup-lobby) :is(#lookup-error,#signin-error) { border-color:rgb(240 120 110 / .45); background:linear-gradient(rgb(220 80 70 / .14),rgb(220 80 70 / .14)),var(--dark-bg); color:#ffeae3; }
+:is(#lookup-error,#signin-error)::before { content:'!'; display:inline-grid; place-items:center; width:1.15em; height:1.15em; margin-right:.45em; border:1px solid; border-radius:50%; font-weight:800; }
+main:has(> :is(#lookup-error,#signin-error)) .auth-page:is(.booking-lookup-page,.sign-in-page).lookup-lobby { padding-top:max(165px,19vh); }
 .lookup-lobby :is(a,button):focus-visible { outline:2px solid var(--amber); outline-offset:4px; }
 .lookup-lobby .lookup-photo {
     position:relative;
@@ -175,11 +175,11 @@ main:has(> #lookup-error) .auth-page.booking-lookup-page.lookup-lobby { padding-
 .lookup-photo::before { background:url('../images/hero/find-booking-mobile.webp') 60% 46% / cover; }
 .lookup-photo::after { opacity:0; background:linear-gradient(115deg,transparent 37%,rgb(255 223 160 / .33),transparent 63%); }
 @media (max-width: 940px) {
-    .auth-page.booking-lookup-page.lookup-lobby { grid-template-columns:minmax(0,555px); align-content:center; }
+    .auth-page:is(.booking-lookup-page,.sign-in-page).lookup-lobby { grid-template-columns:minmax(0,555px); align-content:center; }
     .lookup-lobby .lookup-photo { display:none; }
 }
 @media (max-width:760px) {
-    .auth-page.booking-lookup-page.lookup-lobby { --lookup-image:url('../images/hero/find-booking-mobile.webp'); }
+    .auth-page:is(.booking-lookup-page,.sign-in-page).lookup-lobby { --lookup-image:url('../images/hero/find-booking-mobile.webp'); }
 }
 @media (prefers-reduced-motion:no-preference) {
     .lookup-lobby.lookup-is-visible::before { animation:lookup-drift 30s ease-in-out infinite alternate; }
@@ -204,7 +204,7 @@ main:has(> #lookup-error) .auth-page.booking-lookup-page.lookup-lobby { padding-
     .lookup-lobby .auth-card > .button { translate:var(--magnet-x,0px) var(--magnet-y,0px); transition:translate .16s var(--ease-out),scale .16s var(--ease-out); }
     .lookup-lobby .auth-card label::after { transition:transform .22s var(--ease-out); }
     .lookup-lobby .button.is-submitting::before { animation:lookup-spin .7s linear infinite; }
-    body:has(.lookup-lobby) #lookup-error { animation:lookup-alert .3s var(--ease-out) both; }
+    body:has(.lookup-lobby) :is(#lookup-error,#signin-error) { animation:lookup-alert .3s var(--ease-out) both; }
     .lookup-lobby label.lookup-invalid input { animation:lookup-shake .3s .55s both; }
 }
 @keyframes lookup-drift { from { transform:scale(1.05) translateX(-1%); } to { transform:scale(1.12) translateX(1%); } }

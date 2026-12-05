@@ -3,12 +3,13 @@
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/about-page.css') }}?v={{ filemtime(public_path('css/about-page.css')) }}">
 @endpush
+@include('partials.public-lobby-assets', ['lobbyImage' => 'about-header'])
 @section('content')
-<section class="page-hero slim about-page-hero">
+<section class="page-hero slim about-page-hero public-lobby-hero">
     <div class="about-hero-inner">
         <div class="about-hero-copy">
             <span class="eyebrow">CAROLINA · TABACO CITY</span>
-            <h1>Stay well.<br>Spend less.</h1>
+            <h1><span>Stay well.</span><br><em>Spend less.</em></h1>
             <p>Affordable bed-and-breakfast and boarding-house stays in Tabaco City, Albay.</p>
         </div>
         <aside class="about-hero-note">
@@ -21,7 +22,7 @@
 
 <section class="section compact about-page">
     <div class="about-intro">
-        <div><span class="eyebrow">A LITTLE MORE COMFORT</span><h2>A practical, welcoming stay—made simple.</h2></div>
+        <div><span class="eyebrow">A LITTLE MORE COMFORT</span><h2>A practical, welcoming stay—<em>made simple.</em></h2></div>
         <p>Carolina offers room options for quick visits and longer stays. Browse the details, choose what fits your plans, and review your reservation before payment.</p>
     </div>
 
@@ -43,9 +44,9 @@
         </article>
     </div>
 
-    <div class="about-visit-card">
-        <div><span class="eyebrow">PLAN YOUR VISIT</span><h2>Make your Tabaco City stay easy.</h2><p>Browse the available rooms or reach out if you need help choosing one.</p></div>
+    <div class="about-visit-card ber-promo lobby-voucher lobby-voucher--compact"><div class="ber-promo-layout">
+        <div class="ber-promo-copy"><span class="eyebrow">PLAN YOUR VISIT</span><h2>Make your Tabaco City stay easy.</h2><p>Browse the available rooms or reach out if you need help choosing one.</p></div>
         <div class="about-visit-actions"><a class="button" href="{{ route('rooms.index') }}">Explore rooms <span aria-hidden="true">→</span></a><a class="button button-outline" href="{{ route('contact') }}">Contact Carolina</a></div>
-    </div>
+    </div></div>
 </section>
 @endsection

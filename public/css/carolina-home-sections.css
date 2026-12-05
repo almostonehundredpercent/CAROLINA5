@@ -1,5 +1,5 @@
 /* Homepage palette. The photographic hero uses the dark palette. */
-body:has(:is(#carolina-home-hero, .rooms-catalogue, .lookup-lobby, .room-detail-lobby)) {
+body:has(:is(#carolina-home-hero, .rooms-catalogue, .lookup-lobby, .room-detail-lobby, .public-lobby-hero)) {
     --dark-bg: #140a08;
     --dark-bg-2: #1c110d;
     --dark-surface: rgba(255,255,255,.06);
@@ -24,7 +24,7 @@ body:has(:is(#carolina-home-hero, .rooms-catalogue, .lookup-lobby, .room-detail-
     background: var(--bg);
 }
 
-body:has(:is(#carolina-home-hero, .rooms-catalogue, .lookup-lobby, .room-detail-lobby)),
+body:has(:is(#carolina-home-hero, .rooms-catalogue, .lookup-lobby, .room-detail-lobby, .public-lobby-hero)),
 .home-benefits {
     --bg: var(--light-bg);
     --bg-2: var(--light-bg-2);
@@ -35,7 +35,7 @@ body:has(:is(#carolina-home-hero, .rooms-catalogue, .lookup-lobby, .room-detail-
     --home-amber: #864500;
 }
 
-.dark-mode body:has(:is(#carolina-home-hero, .rooms-catalogue, .lookup-lobby, .room-detail-lobby)),
+.dark-mode body:has(:is(#carolina-home-hero, .rooms-catalogue, .lookup-lobby, .room-detail-lobby, .public-lobby-hero)),
 #carolina-home-hero,
 .dark-mode .home-benefits {
     --bg: var(--dark-bg);
@@ -57,14 +57,14 @@ main:has(> #carolina-home-hero) {
         linear-gradient(var(--dark-bg) var(--hero-min-height),
             var(--bg-2) calc(var(--hero-min-height) + 130px), var(--bg) 42%, var(--bg-2) 70%, var(--bg));
 }
-body:has(:is(#carolina-home-hero, .rooms-catalogue, .lookup-lobby, .room-detail-lobby)) .nav.nav--over-hero.is-scrolled {
+body:has(:is(#carolina-home-hero, .rooms-catalogue, .lookup-lobby, .room-detail-lobby, .public-lobby-hero)) .nav.nav--over-hero.is-scrolled {
     --nav-ink: var(--text);
     --nav-solid: var(--bg-2);
     --nav-glass: color-mix(in srgb, var(--bg) 88%, transparent);
     --nav-rim: var(--border);
     --nav-accent: var(--amber);
 }
-body:has(:is(#carolina-home-hero, .rooms-catalogue, .lookup-lobby, .room-detail-lobby)) .nav.nav--over-hero:not(.is-scrolled) {
+body:has(:is(#carolina-home-hero, .rooms-catalogue, .lookup-lobby, .room-detail-lobby, .public-lobby-hero)) .nav.nav--over-hero:not(.is-scrolled) {
     --nav-ink: var(--dark-text);
     --nav-solid: var(--dark-bg);
     --nav-glass: color-mix(in srgb, var(--dark-bg) 78%, transparent);

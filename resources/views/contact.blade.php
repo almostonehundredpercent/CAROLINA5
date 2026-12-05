@@ -3,11 +3,12 @@
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/contact-page.css') }}?v={{ filemtime(public_path('css/contact-page.css')) }}">
 @endpush
+@include('partials.public-lobby-assets', ['lobbyImage' => 'contact-header'])
 @section('content')
-<section class="page-hero slim contact-page-hero">
+<section class="page-hero slim contact-page-hero public-lobby-hero">
     <div class="contact-hero-inner">
         <div class="contact-hero-copy">
-            <div><span class="eyebrow">WE’RE HERE TO HELP</span><h1>Get in touch.</h1></div>
+            <div><span class="eyebrow">WE’RE HERE TO HELP</span><h1><span>Get in</span> <em>touch.</em></h1></div>
             <p>Questions about a room, an upcoming stay, or finding us? Contact Carolina and we’ll help you plan your visit.</p>
         </div>
         <aside class="contact-hero-note"><span>CAROLINA · TABACO CITY</span><strong>Good stays start with a clear answer.</strong><small>Room details, booking questions, or directions—we’re happy to help.</small></aside>
@@ -43,7 +44,7 @@
             </div>
         </section>
 
-        <aside class="contact-address-card" aria-label="Carolina location">
+        <aside class="contact-address-card ber-promo lobby-voucher lobby-voucher--compact" aria-label="Carolina location">
             <span class="contact-location-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
             <span class="eyebrow">VISIT US</span>
             <h2>Find your way to Carolina.</h2>
