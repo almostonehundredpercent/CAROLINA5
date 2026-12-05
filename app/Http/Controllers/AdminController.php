@@ -909,23 +909,29 @@ class AdminController extends Controller
         )->values();
 
         $arrivals = Booking::with(['user', 'room', 'payments'])->where('status', 'confirmed')->whereDate('check_in', $today)->whereNull('checked_in_at')->get();
-        $arrivalRoomIds = $arrivals->pluck('room_id')->unique()->values();
-        $occupiedArrivalRooms = Booking::whereIn('room_id', $arrivalRoomIds)
-            ->whereNotNull('checked_in_at')->whereNull('checked_out_at')
-            ->pluck('room_id')->flip();
-        $cleaningArrivalRooms = RoomBlock::whereIn('room_id', $arrivalRoomIds)->where('status', 'cleaning')
-            ->overlapping($propertyNow, $propertyNow->copy()->addSecond())
-            ->pluck('room_id')->flip();
+        $roomOperationBlocks = RoomBlock::with(['room', 'checkoutCheckup'])
+            ->whereIn('status', ['cleaning', 'maintenance'])->overlapping($today, $tomorrow)
+            ->orderBy('starts_at')->get();
+        $occupiedArrivalRooms = $activeStays->pluck('room_id')->filter()->flip();
+        $arrivalWindowEnd = $propertyNow->copy()->addSecond();
+        $cleaningArrivalRooms = $roomOperationBlocks->where('status', 'cleaning')
+            ->filter(fn (RoomBlock $block) => $block->starts_at->lt($arrivalWindowEnd) && $block->ends_at->gt($propertyNow))
+            ->pluck('room_id')->filter()->flip();
 
         return view('admin.frontdesk', [
             'arrivals' => $arrivals,
-            'occupiedArrivalRooms' => $occupiedArrivalRooms,
-            'cleaningArrivalRooms' => $cleaningArrivalRooms,
+            'arrivalConflicts' => $arrivals->mapWithKeys(fn (Booking $booking) => [$booking->id => match (true) {
+                (bool) $booking->checked_out_at => 'Guest already checked out',
+                $booking->cancellation_request_status === 'requested' => 'Cancellation request pending',
+                $occupiedArrivalRooms->has($booking->room_id) => 'Previous guest still checked in',
+                $cleaningArrivalRooms->has($booking->room_id) => 'Room is being cleaned',
+                default => null,
+            }]),
             'activeStays' => $activeStays,
             'earlyCheckoutRequests' => Booking::with(['user', 'room', 'payments'])->where('early_checkout_status', 'requested')->whereNull('checked_out_at')->orderBy('early_checkout_requested_at')->get(),
             'cancellationRequests' => Booking::with(['user', 'room'])->where('cancellation_request_status', 'requested')->where('status', '!=', 'cancelled')->whereNull('checked_in_at')->whereNull('checked_out_at')->orderBy('cancellation_requested_at')->get(),
             'departures' => $departures,
-            'roomOperationBlocks' => RoomBlock::with(['room', 'checkoutCheckup'])->whereIn('status', ['cleaning', 'maintenance'])->overlapping($today, $tomorrow)->orderBy('starts_at')->get(),
+            'roomOperationBlocks' => $roomOperationBlocks,
             'propertyNow' => $propertyNow,
             'roomStatusCounts' => $roomStatusCounts,
             'roomDetails' => $rooms,
