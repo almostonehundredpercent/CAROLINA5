@@ -114,6 +114,23 @@ groups.forEach(group => {
     group.querySelectorAll(cards).forEach(card => observer.observe(card));
 });
 
+const promo = document.querySelector('.ber-promo-home');
+if (promo) {
+    const marble = new URL('../images/promo/marble.webp', import.meta.url);
+    let requested = false;
+    new IntersectionObserver(([entry]) => {
+        promo.classList.toggle('promo-in-view', entry.isIntersecting);
+        if (!entry.isIntersecting || requested) return;
+        requested = true;
+        const image = new Image();
+        image.src = marble.href;
+        image.decode().then(() => {
+            promo.style.setProperty('--promo-marble', `url("${marble.href}")`);
+            promo.classList.add('promo-marble-ready');
+        }).catch(() => {});
+    }).observe(promo);
+}
+
 let tilted;
 let pointerFrame;
 let pointerEvent;

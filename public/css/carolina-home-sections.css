@@ -115,31 +115,6 @@ main:has(> #carolina-home-hero) :is(.ber-promo-home, .home-rooms, .home-benefits
     text-wrap: balance;
 }
 main:has(> #carolina-home-hero) :is(.ber-promo-home, .home-rooms, .home-benefits, .home-reviews, .home-location, .home-lookup) p { color: var(--muted); }
-html body .ber-promo.ber-promo-home {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    border-radius: 26px;
-    border: 1px solid var(--border);
-    color: var(--text);
-    background: linear-gradient(135deg, #301c13, #190e0a 74%);
-    box-shadow: var(--home-shadow);
-}
-.ber-promo-home::before {
-    content: ""; position: absolute; z-index: -1; inset: -35% -8% -35% 35%; pointer-events: none;
-    background: radial-gradient(ellipse at 75% 45%, rgba(237,151,42,.24), transparent 66%),
-        repeating-linear-gradient(153deg, transparent 0 42px, rgba(238,176,92,.11) 43px, transparent 45px 67px);
-    mask-image: radial-gradient(ellipse at right, #000, transparent 74%);
-}
-@media (prefers-reduced-motion: no-preference) {
-    .ber-promo-home.home-glow-active::before { animation: carolina-section-glow 14s ease-in-out infinite alternate; }
-}
-@keyframes carolina-section-glow { to { transform: translate3d(-3%, 5%, 0) scale(1.08); } }
-html body .ber-promo-home :is(.ber-promo-highlights span, .ber-promo-copy p strong) {
-    color: #ffcf8d; background: rgba(255,191,104,.10); border: 1px solid rgba(255,191,104,.28); border-radius: 999px;
-}
-html body .ber-promo-home .ber-promo-kicker { background: rgba(20,10,8,.68); border: 1px solid var(--border); }
-.ber-promo-home .ber-promo-copy p strong { padding: .12em .45em; white-space: nowrap; }
 html:not(.dark-mode) body .home-booking-wrap .home-booking-search {
     background: linear-gradient(145deg, #fff9f1, var(--bg-2));
 }
@@ -157,14 +132,6 @@ html:not(.dark-mode) body .home-booking-wrap :is(.home-calendar-day, .home-selec
 html:not(.dark-mode) body .home-booking-wrap :is(.home-calendar-day, .home-select-option).is-selected {
     background: #f4d8ad;
     color: var(--text);
-}
-html:not(.dark-mode) body .ber-promo.ber-promo-home {
-    background: linear-gradient(135deg, #fff9f1, var(--bg-2));
-}
-html:not(.dark-mode) body .ber-promo-home :is(.ber-promo-kicker, .ber-promo-highlights span, .ber-promo-copy p strong) {
-    color: var(--home-amber);
-    background: rgba(255,249,241,.76);
-    border-color: rgba(168,95,0,.24);
 }
 html body :is(.home-rooms .room-card, .home-benefits .benefit-grid > div, .home-reviews .home-review-card, .home-lookup .empty-state, .home-location .booking-location) {
     color: var(--text); background: var(--surface); border: 1px solid var(--border);

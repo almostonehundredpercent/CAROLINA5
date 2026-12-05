@@ -1,1 +1,145 @@
 .ber-promo{position:relative;isolation:isolate;max-width:1240px;margin:0 auto;padding:30px 34px;overflow:hidden;border:1px solid #edc27f;border-radius:20px;background:linear-gradient(125deg,#fff9ef,#fff1d8);box-shadow:0 15px 38px rgba(91,53,13,.12);color:#35271d}.ber-promo::after{content:"";position:absolute;z-index:-1;right:-75px;top:-105px;width:260px;height:260px;border-radius:50%;background:rgba(218,128,8,.13);box-shadow:0 0 0 45px rgba(218,128,8,.05)}.ber-promo-layout{display:flex;align-items:center;justify-content:space-between;gap:28px}.ber-promo-copy{max-width:760px}.ber-promo-kicker{display:inline-flex;margin-bottom:11px;padding:6px 10px;border-radius:999px;background:#a95400;color:#fff8ee;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.ber-promo h2{margin:0 0 8px;color:#3a291d;font-family:'DM Sans',sans-serif;font-size:clamp(1.7rem,3vw,2.55rem);letter-spacing:-.045em}.ber-promo p{margin:0;color:#715b49}.ber-promo strong{color:#9b4d00}.ber-promo-highlights{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.ber-promo-highlights span{padding:7px 10px;border:1px solid #edcf9d;border-radius:999px;background:rgba(255,255,255,.68);color:#654a34;font-size:.76rem;font-weight:700}.ber-promo .button{flex:0 0 auto;border-radius:999px;white-space:nowrap}.ber-promo-home{margin-top:54px}.ber-promo-rooms{margin-top:-34px;margin-bottom:34px;box-shadow:0 18px 42px rgba(54,36,18,.14)}.ber-promo-detail{margin:22px 0;padding:23px;box-shadow:none}.ber-promo-detail .ber-promo-layout{display:block}.ber-promo-detail h2{font-size:1.45rem}.ber-promo-detail .ber-promo-price{margin:5px 0 14px;color:#5e4735;font-size:.93rem}.ber-promo-detail .ber-promo-price b{color:#9b4d00;font-size:1.08rem}.ber-promo-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:15px 0 0;padding:0;list-style:none}.ber-promo-list li{position:relative;padding-left:19px;color:#5f4b3b;font-size:.83rem;line-height:1.4}.ber-promo-list li::before{content:'✓';position:absolute;left:0;color:#b76505;font-weight:900}.ber-promo-notes{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.ber-promo-notes span{padding:7px 10px;border-radius:8px;background:#fff;color:#7a430b;font-size:.75rem;font-weight:800}.dark-mode .ber-promo{border-color:#6f4b28;background:linear-gradient(125deg,#302218,#211914);box-shadow:0 18px 42px rgba(0,0,0,.32);color:#fff7ee}.dark-mode .ber-promo::after{background:rgba(224,137,27,.14);box-shadow:0 0 0 45px rgba(224,137,27,.04)}.dark-mode .ber-promo-kicker{background:#d17a0a;color:#1e150d}.dark-mode .ber-promo h2{color:#fff8ef}.dark-mode .ber-promo p,.dark-mode .ber-promo-detail .ber-promo-price{color:#d6c1ae}.dark-mode .ber-promo strong,.dark-mode .ber-promo-detail .ber-promo-price b{color:#ffc26e}.dark-mode .ber-promo-highlights span{border-color:#62472f;background:#2b211a;color:#f0d8c2}.dark-mode .ber-promo-list li{color:#e1cdbb}.dark-mode .ber-promo-notes span{background:#3b2a1e;color:#ffc777}@media(max-width:760px){.ber-promo{margin-left:5%;margin-right:5%;padding:24px 21px;border-radius:16px}.ber-promo-layout{align-items:flex-start;flex-direction:column}.ber-promo .button{width:100%;justify-content:center}.ber-promo-home{margin-top:38px}.ber-promo-rooms{margin-top:-24px}.ber-promo-list{grid-template-columns:1fr}.ber-promo-detail{margin-left:0;margin-right:0}}
+
+/* The home voucher uses the existing lobby photo and theme tokens. */
+html body .ber-promo.ber-promo-home {
+    --promo-cut: calc(100% - clamp(212px, 26%, 290px));
+    --promo-notch: 14px;
+    --promo-base: var(--bg, #f7efe6);
+    --promo-wash: rgba(247,239,230,.16);
+    --promo-chip-bg: rgba(255,255,255,.75);
+    --promo-chip-border: rgba(168,95,0,.35);
+    --promo-chip-text: #8a4f00;
+    --promo-outer-ring: rgba(122,31,31,.48);
+    --promo-inner-ring: rgba(168,95,0,.38);
+    --promo-highlight: rgba(255,255,255,.9);
+    --promo-shadow: rgba(122,76,20,.18);
+    --promo-shade: rgba(255,251,244,.7);
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    background: var(--promo-base);
+    box-shadow: inset 0 1px 0 var(--promo-highlight), 0 18px 40px var(--promo-shadow);
+    mask-image:
+        radial-gradient(circle at var(--promo-cut) 0, transparent var(--promo-notch), #000 calc(var(--promo-notch) + 1px)),
+        radial-gradient(circle at var(--promo-cut) 100%, transparent var(--promo-notch), #000 calc(var(--promo-notch) + 1px));
+    mask-composite: intersect;
+}
+html.dark-mode body .ber-promo.ber-promo-home {
+    --promo-wash: rgba(20,10,8,.72);
+    --promo-chip-bg: rgba(255,255,255,.07);
+    --promo-chip-border: rgba(240,160,32,.35);
+    --promo-chip-text: #ffcf8d;
+    --promo-outer-ring: rgba(240,160,32,.45);
+    --promo-inner-ring: rgba(240,160,32,.34);
+    --promo-highlight: rgba(255,255,255,.08);
+    --promo-shadow: rgba(0,0,0,.45);
+    --promo-shade: rgba(20,10,8,.65);
+}
+html body .ber-promo-home::before {
+    content: "";
+    position: absolute;
+    z-index: -2;
+    inset: 0 0 0 39%;
+    background: linear-gradient(90deg, var(--promo-shade), var(--promo-wash) 75%), var(--promo-marble) center / cover;
+    mask-image: linear-gradient(to right, transparent, #000 58%);
+    pointer-events: none;
+}
+html body .ber-promo-home::after {
+    z-index: -1;
+    inset: 50% -24px auto auto;
+    width: 220px;
+    height: 220px;
+    box-sizing: border-box;
+    border: 1.5px solid var(--promo-outer-ring);
+    transform: translateY(-50%);
+    box-shadow: inset 0 0 0 12px transparent, inset 0 0 0 13px var(--promo-inner-ring);
+    background:
+        radial-gradient(circle at 50% 6%, var(--promo-outer-ring) 2px, transparent 3px),
+        radial-gradient(circle at 94% 50%, var(--promo-outer-ring) 2px, transparent 3px),
+        radial-gradient(circle at 50% 94%, var(--promo-outer-ring) 2px, transparent 3px),
+        radial-gradient(circle at 6% 50%, var(--promo-outer-ring) 2px, transparent 3px);
+    pointer-events: none;
+}
+.ber-promo-home .ber-promo-layout {
+    display: grid;
+    grid-template-columns: var(--promo-cut) minmax(0,1fr);
+    gap: 0;
+    align-items: stretch;
+    background: repeating-linear-gradient(90deg, #8a5a2b 0 5px, #b9803f 5px 8px, #c9a24a 8px 10px, #674221 10px 12px) left / 32px 100% no-repeat;
+}
+.ber-promo-home .ber-promo-layout::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 0 43%;
+    background: linear-gradient(113deg, transparent 42%, rgba(255,224,159,.12) 50%, transparent 58%);
+    clip-path: inset(0);
+    opacity: 0;
+    pointer-events: none;
+}
+.ber-promo-home .ber-promo-copy {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    padding: 30px clamp(20px,3vw,42px) 30px clamp(48px,5vw,68px);
+    border-inline-end: 1px dashed color-mix(in srgb, var(--amber) 40%, transparent);
+}
+html body .ber-promo-home :is(.ber-promo-kicker,.ber-promo-highlights span,.ber-promo-copy p strong) {
+    color: var(--promo-chip-text);
+    background: var(--promo-chip-bg);
+    border: 1px solid var(--promo-chip-border);
+    border-radius: 999px;
+}
+.ber-promo-home .ber-promo-copy p strong { padding: .12em .45em; white-space: nowrap; }
+html:not(.dark-mode) body main .ber-promo-home h2 em { color: var(--amber-deep); }
+.ber-promo-home .ber-promo-layout > .button {
+    position: relative;
+    overflow: hidden;
+    align-self: center;
+    justify-self: center;
+    max-width: calc(100% - 28px);
+}
+.ber-promo-home .ber-promo-layout > .button::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, rgba(255,245,219,.48) 50%, transparent 70%);
+    transform: translateX(-110%);
+    pointer-events: none;
+}
+@media (max-width:760px) {
+    html body .ber-promo.ber-promo-home {
+        --promo-cut: calc(100% - 84px);
+        --promo-notch: 11px;
+        mask-image:
+            radial-gradient(circle at 0 var(--promo-cut), transparent var(--promo-notch), #000 calc(var(--promo-notch) + 1px)),
+            radial-gradient(circle at 100% var(--promo-cut), transparent var(--promo-notch), #000 calc(var(--promo-notch) + 1px));
+    }
+    html body .ber-promo-home::before { inset: 0 0 auto 60%; height: 58%; }
+    html body .ber-promo-home::after { content: none; }
+    .ber-promo-home .ber-promo-layout { grid-template-columns: minmax(0,1fr); grid-template-rows: auto 84px; background-size: 12px 100%; }
+    .ber-promo-home .ber-promo-copy { padding: 24px 18px 20px 27px; border-inline-end: 0; border-bottom: 1px dashed color-mix(in srgb, var(--amber) 40%, transparent); }
+    .ber-promo-home .ber-promo-layout > .button { width: calc(100% - 38px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .ber-promo-home.promo-marble-ready::before { animation: promo-marble-wipe 1.8s var(--ease-curtain) both; }
+    .ber-promo-home.promo-marble-ready::after { animation: promo-ring 120s linear infinite; }
+    .ber-promo-home.promo-marble-ready .ber-promo-layout::before { animation: promo-brass-sweep 9s ease-in-out 1.8s infinite; }
+    .ber-promo-home.home-glow-active .ber-promo-layout > .button::before { animation: promo-cta-shimmer .85s var(--ease-out) .4s both; }
+    .ber-promo-home:not(.promo-in-view)::after,
+    .ber-promo-home:not(.promo-in-view) .ber-promo-layout::before { animation-play-state: paused; }
+}
+@keyframes promo-marble-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes promo-ring {
+    0% { transform: translateY(-50%) rotate(0turn); opacity: .78; }
+    25% { transform: translateY(-50%) rotate(.25turn); opacity: 1; }
+    50% { transform: translateY(-50%) rotate(.5turn); opacity: .78; }
+    75% { transform: translateY(-50%) rotate(.75turn); opacity: 1; }
+    100% { transform: translateY(-50%) rotate(1turn); opacity: .78; }
+}
+@keyframes promo-brass-sweep {
+    0% { transform: translateX(-32%); opacity: 0; }
+    7% { opacity: 1; }
+    24%,100% { transform: translateX(38%); opacity: 0; }
+}
+@keyframes promo-cta-shimmer { to { transform: translateX(110%); } }
