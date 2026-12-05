@@ -97,6 +97,11 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // PHP 8.3 PDO can leave a PgBouncer transaction aborted when
+            // it closes a server-side prepared statement.
+            'options' => preg_match('/^ep-[a-z0-9-]+-pooler\.[a-z0-9.-]+\.neon\.tech$/i', (string) parse_url((string) env('DB_URL', env('DATABASE_URL', '')), PHP_URL_HOST))
+                ? [PDO::ATTR_EMULATE_PREPARES => true]
+                : [],
         ],
 
         'sqlsrv' => [
