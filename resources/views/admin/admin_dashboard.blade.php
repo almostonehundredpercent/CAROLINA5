@@ -200,6 +200,22 @@
         .demand-room-rank{display:grid;place-items:center;width:24px;height:24px;background:var(--paper);color:var(--muted);border-radius:6px;font-size:11px}
         .demand-room-row b{display:flex;gap:6px;align-items:baseline;font-size:16px;font-variant-numeric:tabular-nums}
         .demand-room-row b small{font-size:10px;font-weight:400;color:var(--muted)}
+        @media (min-width: 1024px) and (max-height: 800px) {
+            .admin-shell .admin-main .metric-grid .metric-card.metric-card--interactive {
+                min-height: 0;
+                padding: 3.25rem 1rem 1rem;
+            }
+            .admin-shell .admin-main .metric-grid .metric-card .metric-icon {
+                top: .65rem;
+                left: 1rem;
+            }
+            .admin-shell .admin-main .metric-grid .metric-sparkline {
+                top: .65rem;
+                right: 1rem;
+                width: clamp(2rem, 4vw, 4rem);
+                height: 1.9rem;
+            }
+        }
     </style>
 </head>
 <body>
