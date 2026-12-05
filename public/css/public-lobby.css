@@ -97,7 +97,7 @@ main:has(> .public-lobby-hero) {
     background:none; color:var(--home-amber);
     font:700 clamp(2.5rem,5vw,4.5rem)/1 var(--display);
 }
-.about-page .about-visit-card.lobby-voucher { display:block; max-width:none; }
+.about-page .about-visit-card.lobby-voucher { display:block; max-width:none; margin-block-start:clamp(24px,3vw,40px); }
 .about-visit-card .about-visit-actions { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:10px; padding:15px; }
 .about-visit-card .about-visit-actions > a { min-height:44px; width:100%; }
 html body .contact-page .contact-address-card.lobby-voucher { margin:0; padding:clamp(22px,4vw,45px); mask-image:none; }
