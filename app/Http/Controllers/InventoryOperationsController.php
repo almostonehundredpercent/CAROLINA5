@@ -197,6 +197,36 @@ class InventoryOperationsController extends Controller
             'supplier' => 'nullable|string|max:160',
             'receipt_number' => 'nullable|string|max:100',
         ]);
+        DB::transaction(fn () => $this->applyStockMove($request, $item, $data));
+
+        return back()->with('success', 'Stock updated.');
+    }
+
+    public function moveBatch(Request $request)
+    {
+        $data = $request->validate([
+            'room_id' => ['required', \Illuminate\Validation\Rule::exists('rooms', 'id')->where('is_active', true)],
+            'item_ids' => 'required|array|min:1|max:100',
+            'item_ids.*' => 'required|integer|distinct|exists:inventory_items,id',
+            'quantities' => 'required|array',
+        ]);
+        $items = collect($data['item_ids'])->map(fn ($id) => (int) $id)->sort()->values();
+        $request->merge(['action' => 'assign', 'movement_date' => PropertyTime::today(), 'reason' => null]);
+        DB::transaction(function () use ($request, $items, $data) {
+            foreach ($items as $id) {
+                $amount = filter_var($data['quantities'][$id] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 1000000]]);
+                if ($amount === false) {
+                    throw ValidationException::withMessages(['quantities' => 'Enter a valid quantity for every selected item.']);
+                }
+                $this->applyStockMove($request, $id, ['action' => 'assign', 'room_id' => $data['room_id'], 'amount' => $amount]);
+            }
+        }, 3);
+
+        return back()->with('success', 'Selected items moved to the room.');
+    }
+
+    private function applyStockMove(Request $request, int $item, array $data): void
+    {
         $amount = (int) $data['amount'];
         if ($data['action'] === 'receive' && ($data['purchase_source'] ?? null) === 'Business Funds' && !isset($data['unit_price'])) {
             throw ValidationException::withMessages(['unit_price' => 'Enter the unit price to record the Business Funds purchase cost.']);
@@ -204,7 +234,7 @@ class InventoryOperationsController extends Controller
         $transfer = in_array($data['action'], ['assign', 'return', 'register'], true);
         $roomId = $transfer ? (int) $data['room_id'] : null;
         $stockDelta = match ($data['action']) { 'assign', 'use' => -$amount, 'register' => 0, default => $amount };
-        DB::transaction(function () use ($request, $data, $item, $roomId, $stockDelta, $amount) {
+        {
             $stock = DB::table('inventory_items')->where('id', $item)->lockForUpdate()->first();
             abort_unless($stock, 404);
             if ($stock->stock + $stockDelta < 0 || $stock->stock + $stockDelta > 1000000) {
@@ -240,9 +270,7 @@ class InventoryOperationsController extends Controller
                 'register' => 'Opening room count ('.$amount.')',
             };
             $this->movement($request, $item, $roomId, $stockDelta, $reason.(!empty($data['reason']) ? ': '.$data['reason'] : ''));
-        });
-
-        return back()->with('success', 'Stock updated.');
+        }
     }
 
     public function movement(Request $request, int $item, ?int $room, int $delta, string $reason): void
@@ -1112,6 +1140,11 @@ class InventoryOperationsController extends Controller
             ->whereNotNull('repair_cost')->whereBetween('room_work_orders.completed_at', [$periodStartUtc, $periodEndUtc])
             ->orderByDesc('room_work_orders.completed_at')
             ->get(['rooms.name AS room_name', 'room_work_orders.kind', 'room_work_orders.problem', 'room_work_orders.notes', 'room_work_orders.completed_at', 'room_work_orders.repair_cost']);
+        $repairExpenses = $repairExpenses->concat(DB::table('property_damage_reports as damage')
+            ->join('rooms', 'rooms.id', '=', 'damage.room_id')
+            ->whereNotNull('damage.actual_cost')->whereBetween('damage.resolved_at', [$periodStartUtc, $periodEndUtc])
+            ->selectRaw("rooms.name AS room_name, 'Property damage' AS kind, damage.item AS problem, damage.description AS notes, damage.resolved_at AS completed_at, damage.actual_cost AS repair_cost")
+            ->get())->sortByDesc('completed_at')->values();
         if ($request->query('export') === 'csv') {
             $filename = 'carolina-equipment-operations-'.$period.'-'.PropertyTime::today().'.csv';
 

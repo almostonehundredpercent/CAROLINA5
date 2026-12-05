@@ -38,7 +38,7 @@ class PropertyDamageController extends Controller
         $reports = $query->when($status, fn ($query) => $query->where('reports.status', $status))
             ->orderByDesc('reports.reported_on')->orderByDesc('reports.id')
             ->select('reports.id', 'rooms.name as room', 'reports.reported_on', 'reports.item', 'reports.damage_type',
-                'reports.description', 'reports.action_required', 'reports.estimated_cost', 'reports.status', 'reports.photo_type', 'reports.inventory_condition')
+                'reports.description', 'reports.action_required', 'reports.estimated_cost', 'reports.actual_cost', 'reports.status', 'reports.photo_type', 'reports.inventory_condition')
             ->paginate(15)->withQueryString();
         $rooms = Room::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'amenities']);
         $assigned = DB::table('room_inventory')->join('inventory_items', 'inventory_items.id', '=', 'room_inventory.inventory_item_id')
@@ -81,6 +81,7 @@ class PropertyDamageController extends Controller
         $data = $request->validate([
             'status' => ['required', Rule::in(array_keys(self::STATUSES))],
             'inventory_action' => 'nullable|in:damage,repair,restore,dispose,replace',
+            'actual_cost' => 'nullable|numeric|decimal:0,2|min:0|max:99999999.99',
         ]);
         $action = $data['inventory_action'] ?? null;
         if ($action) {
@@ -92,6 +93,12 @@ class PropertyDamageController extends Controller
             $record = $query->lockForUpdate()->first();
             abort_unless($record, 404);
             $updates = ['status' => $data['status'], 'updated_at' => now()];
+            if (in_array($data['status'], ['repaired', 'replaced'], true)) {
+                $updates['resolved_at'] = $record->resolved_at ?? now();
+                $updates['actual_cost'] = $data['actual_cost'] ?? $record->actual_cost;
+            } elseif (isset($data['actual_cost']) && (float) $data['actual_cost'] !== (float) $record->actual_cost) {
+                throw ValidationException::withMessages(['actual_cost' => 'Select Repaired or Replaced before recording an actual cost.']);
+            }
             if ($action) {
                 $updates = $this->applyInventoryChange($request, $inventory, $record, $action, $data['status']) + $updates;
             }

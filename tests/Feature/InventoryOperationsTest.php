@@ -6,6 +6,23 @@ use App\Models\User;
 use App\Support\PropertyTime;
 use Illuminate\Support\Facades\DB;
 
+test('a batch room transfer rolls back if any selected item lacks stock', function () {
+    $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
+    $room = Room::create(['name' => 'Batch Room', 'slug' => 'batch-room', 'room_type' => 'Fan room',
+        'description' => 'Test', 'beds' => 1, 'guests' => 2, 'price_per_night' => 450, 'is_active' => true]);
+    $stock = ['category' => 'cleaning', 'unit' => 'piece', 'stock' => 3, 'minimum' => 0];
+    $first = DB::table('inventory_items')->insertGetId(['name' => 'Batch broom'] + $stock);
+    $second = DB::table('inventory_items')->insertGetId(['name' => 'Batch mop'] + $stock);
+    $url = route('admin.inventory.move-batch');
+    $data = ['room_id' => $room->id, 'item_ids' => [$first, $second]];
+    $this->post($url, $data + ['quantities' => [$first => 2, $second => 4]])->assertSessionHasErrors('amount');
+    $this->assertDatabaseHas('inventory_items', ['id' => $first, 'stock' => 3]);
+    $this->assertDatabaseMissing('room_inventory', ['inventory_item_id' => $first, 'room_id' => $room->id]);
+    $this->post($url, $data + ['quantities' => [$first => 2, $second => 1]])->assertSessionHasNoErrors();
+    $this->assertDatabaseHas('room_inventory', ['inventory_item_id' => $first, 'room_id' => $room->id, 'quantity' => 2]);
+    $this->assertDatabaseHas('room_inventory', ['inventory_item_id' => $second, 'room_id' => $room->id, 'quantity' => 1]);
+});
+
 test('closing an unscheduled repair leaves the separate maintenance block intact', function () {
     $staff = User::factory()->create(['is_admin' => true]);
     $room = Room::create(['name' => 'Repair closeout room', 'slug' => 'repair-closeout-room',

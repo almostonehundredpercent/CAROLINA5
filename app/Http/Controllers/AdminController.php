@@ -1803,6 +1803,10 @@ class AdminController extends Controller
                 ->where('status', 'complete')
                 ->whereBetween('completed_at', [$paymentStart, $paymentEnd])
                 ->selectRaw('completed_at, COALESCE(actual_cost, repair_cost, 0) AS amount')->get();
+            $operationsCosts = $operationsCosts->concat(DB::table('property_damage_reports')
+                ->whereBetween('resolved_at', [$paymentStart, $paymentEnd])
+                ->whereNotNull('actual_cost')
+                ->selectRaw('resolved_at AS completed_at, actual_cost AS amount')->get());
             foreach (['inventory' => $inventoryCosts, 'operations' => $operationsCosts] as $type => $entries) {
                 foreach ($entries as $entry) {
                     $date = Carbon::parse($entry->created_at ?? $entry->completed_at, 'UTC')->setTimezone($stockFrom->getTimezone());

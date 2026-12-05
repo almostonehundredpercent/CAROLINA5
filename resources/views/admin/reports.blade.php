@@ -36,11 +36,11 @@
             <section class="dashboard-detail-section" data-report-breakdown-panel="overall" hidden>
                 <h3>Overall sales · net after costs</h3>
                 <p class="report-breakdown-explainer">Booking receipts after refunds, less Business Funds stock purchases and recorded costs for completed operations. This is not a full profit statement.</p>
-                <dl>
+                <dl style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 20px;align-items:baseline;padding:16px;border:1px solid var(--line);border-radius:14px;font-variant-numeric:tabular-nums">
                     <dt>Net booking payments</dt><dd>₱{{ number_format($financialMetrics['period_ledger']['net_collected'], 2) }}</dd>
                     <dt>Inventory purchases</dt><dd>−₱{{ number_format($overallCosts['inventory'], 2) }}</dd>
                     <dt>Operations costs</dt><dd>−₱{{ number_format($overallCosts['operations'], 2) }}</dd>
-                    <dt>Net after costs</dt><dd><strong>₱{{ number_format($overallNet, 2) }}</strong></dd>
+                    <dt style="border-top:1px solid var(--line);padding-top:10px"><strong>Net after costs</strong></dt><dd style="border-top:1px solid var(--line);padding-top:10px"><strong>₱{{ number_format($overallNet, 2) }}</strong></dd>
                 </dl>
             </section>
             <section class="dashboard-detail-section" data-report-breakdown-panel="paid" hidden>

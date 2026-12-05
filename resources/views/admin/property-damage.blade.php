@@ -120,6 +120,8 @@
                 <label>Status<select name="status" required>
                     @foreach($statuses as $value => $label)<option value="{{ $value }}" @selected($report->status === $value)>{{ $label }}</option>@endforeach
                 </select></label>
+                <label>Actual cost (₱)<input name="actual_cost" type="number" min="0" max="99999999.99" step=".01" value="{{ $report->actual_cost }}" placeholder="0.00"></label>
+                <small>For repaired or replaced items, enter only costs not already recorded in Inventory or a work order. Leave blank if unknown.</small>
                 @if(\App\Support\AdminPermissions::allows(auth()->user(), 'inventory') && $condition !== 'replace')
                     <label>Inventory action<select name="inventory_action" aria-describedby="damage-inventory-help-{{ $report->id }}">
                         <option value="">Keep inventory unchanged</option>

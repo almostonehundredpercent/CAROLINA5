@@ -51,7 +51,11 @@ test('staff can file a room damage report, filter it and update its status', fun
     $repair = route('admin.room-operations.damage.update', $repairReport);
     $this->from($url)->patch($repair, ['status' => 'repair', 'inventory_action' => 'repair'])->assertSessionHasNoErrors();
     $this->assertDatabaseHas('room_inventory', $assignment + ['quantity' => 2, 'under_repair' => 1]);
-    $this->from($url)->patch($repair, ['status' => 'repaired', 'inventory_action' => 'restore'])->assertSessionHasNoErrors();
+    $this->from($url)->patch($repair, ['status' => 'repaired', 'inventory_action' => 'restore', 'actual_cost' => '250.50'])->assertSessionHasNoErrors();
+    $resolvedAt = DB::table('property_damage_reports')->where('id', $repairReport)->value('resolved_at');
+    expect($resolvedAt)->not->toBeNull();
+    $this->patch($repair, ['status' => 'repaired', 'actual_cost' => '275.00'])->assertSessionHasNoErrors();
+    $this->assertDatabaseHas('property_damage_reports', ['id' => $repairReport, 'actual_cost' => 275, 'resolved_at' => $resolvedAt]);
     $this->assertDatabaseHas('room_inventory', $assignment + ['quantity' => 2, 'under_repair' => 0]);
     $this->from($url)->patch($destroyed, ['status' => 'unresolved', 'inventory_action' => 'dispose'])->assertSessionHasNoErrors();
     $this->assertDatabaseHas('room_inventory', $assignment + ['quantity' => 1]);
