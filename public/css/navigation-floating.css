@@ -4,8 +4,8 @@
     --nav-height: 84px;
     --nav-ink: #302821;
     --nav-inverse: #fff8ee;
-    --nav-glass: rgba(249, 246, 241, .68);
-    --nav-sheen: rgba(255, 255, 255, .34);
+    --nav-glass: rgba(249, 246, 241, .64);
+    --nav-sheen: rgba(255, 255, 255, .16);
     --nav-rim: rgba(255, 255, 255, .48);
     --nav-solid: #ebe9e5;
     --nav-outline: color-mix(in srgb, var(--nav-ink) 22%, transparent);
@@ -22,15 +22,15 @@
     color: var(--nav-ink);
     background: linear-gradient(165deg, var(--nav-sheen), transparent 66%), var(--nav-glass);
     box-shadow: inset 0 0 0 1px var(--nav-rim), inset 0 1px 2px var(--nav-rim), 0 8px 28px rgba(0, 0, 0, .15);
-    -webkit-backdrop-filter: blur(22px) saturate(155%);
-    backdrop-filter: blur(22px) saturate(155%);
+    -webkit-backdrop-filter: blur(14px) saturate(135%);
+    backdrop-filter: blur(14px) saturate(135%);
 }
 
 html.dark-mode .nav.nav--floating,
 html.dark-mode .nav.nav--floating.nav--over-hero.is-scrolled {
     --nav-ink: #f8f1e8;
     --nav-inverse: #181816;
-    --nav-glass: rgba(24, 24, 22, .76);
+    --nav-glass: rgba(24, 24, 22, .59);
     --nav-sheen: rgba(255, 255, 255, .11);
     --nav-rim: rgba(255, 255, 255, .18);
     --nav-solid: #181816;
@@ -38,17 +38,19 @@ html.dark-mode .nav.nav--floating.nav--over-hero.is-scrolled {
 }
 
 .nav.nav--floating.nav--over-hero { margin-bottom: calc(-12px - var(--nav-height)); }
-/* The dark lobby backdrop can show through more clearly before scrolling. */
+/* Show more of the photo before scrolling, in either theme. */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     @media not (prefers-reduced-transparency: reduce) {
         .nav.nav--floating.nav--over-hero:not(.is-scrolled) {
-            --nav-ink: #fff8ee;
-            --nav-inverse: #181816;
-            --nav-glass: rgba(24, 22, 20, .22);
+            --nav-glass: rgba(249, 246, 241, .55);
             --nav-sheen: rgba(255, 255, 255, .13);
             --nav-rim: rgba(255, 255, 255, .32);
             -webkit-backdrop-filter: blur(9px) saturate(145%);
             backdrop-filter: blur(9px) saturate(145%);
+        }
+        html.dark-mode .nav.nav--floating.nav--over-hero:not(.is-scrolled) {
+            --nav-glass: rgba(24, 22, 20, .48);
+            --nav-sheen: rgba(255, 255, 255, .09);
         }
     }
 }

@@ -57,20 +57,6 @@ main:has(> #carolina-home-hero) {
         linear-gradient(var(--dark-bg) var(--hero-min-height),
             var(--bg-2) calc(var(--hero-min-height) + 130px), var(--bg) 42%, var(--bg-2) 70%, var(--bg));
 }
-body:has(:is(#carolina-home-hero, .rooms-catalogue, .lookup-lobby, .room-detail-lobby, .public-lobby-hero, .checkout-lobby)) .nav.nav--over-hero.is-scrolled {
-    --nav-ink: var(--text);
-    --nav-solid: var(--bg-2);
-    --nav-glass: color-mix(in srgb, var(--bg) 88%, transparent);
-    --nav-rim: var(--border);
-    --nav-accent: var(--amber);
-}
-body:has(:is(#carolina-home-hero, .rooms-catalogue, .lookup-lobby, .room-detail-lobby, .public-lobby-hero, .checkout-lobby)) .nav.nav--over-hero:not(.is-scrolled) {
-    --nav-ink: var(--dark-text);
-    --nav-solid: var(--dark-bg);
-    --nav-glass: color-mix(in srgb, var(--dark-bg) 78%, transparent);
-    --nav-rim: var(--dark-border);
-    --nav-accent: var(--amber-light);
-}
 html body .home-booking-wrap .home-booking-search {
     background: linear-gradient(145deg, rgba(49, 31, 23, .98), rgba(27, 16, 12, .98));
     border: 1px solid var(--border);
