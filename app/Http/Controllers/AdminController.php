@@ -908,8 +908,19 @@ class AdminController extends Controller
             fn (Booking $booking) => $booking->check_out !== null && $booking->check_out->toDateString() <= $today
         )->values();
 
+        $arrivals = Booking::with(['user', 'room', 'payments'])->where('status', 'confirmed')->whereDate('check_in', $today)->whereNull('checked_in_at')->get();
+        $arrivalRoomIds = $arrivals->pluck('room_id')->unique()->values();
+        $occupiedArrivalRooms = Booking::whereIn('room_id', $arrivalRoomIds)
+            ->whereNotNull('checked_in_at')->whereNull('checked_out_at')
+            ->pluck('room_id')->flip();
+        $cleaningArrivalRooms = RoomBlock::whereIn('room_id', $arrivalRoomIds)->where('status', 'cleaning')
+            ->overlapping($propertyNow, $propertyNow->copy()->addSecond())
+            ->pluck('room_id')->flip();
+
         return view('admin.frontdesk', [
-            'arrivals' => Booking::with(['user', 'room', 'payments'])->where('status', 'confirmed')->whereDate('check_in', $today)->whereNull('checked_in_at')->get(),
+            'arrivals' => $arrivals,
+            'occupiedArrivalRooms' => $occupiedArrivalRooms,
+            'cleaningArrivalRooms' => $cleaningArrivalRooms,
             'activeStays' => $activeStays,
             'earlyCheckoutRequests' => Booking::with(['user', 'room', 'payments'])->where('early_checkout_status', 'requested')->whereNull('checked_out_at')->orderBy('early_checkout_requested_at')->get(),
             'cancellationRequests' => Booking::with(['user', 'room'])->where('cancellation_request_status', 'requested')->where('status', '!=', 'cancelled')->whereNull('checked_in_at')->whereNull('checked_out_at')->orderBy('cancellation_requested_at')->get(),

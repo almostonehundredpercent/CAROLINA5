@@ -417,6 +417,15 @@
                 <div class="shift-table-scroll">
                 <table class="shift-details-table"><thead><tr><th scope="col">Guest &amp; status</th><th scope="col">Room &amp; payment</th><th scope="col">Stay schedule</th><th scope="col">Actions</th></tr></thead><tbody>
                     @forelse($arrivals as $booking)
+                        @php
+                            $arrivalConflict = match (true) {
+                                (bool) $booking->checked_out_at => 'Guest already checked out',
+                                $booking->cancellation_request_status === 'requested' => 'Cancellation request pending',
+                                $occupiedArrivalRooms->has($booking->room_id) => 'Previous guest still checked in',
+                                $cleaningArrivalRooms->has($booking->room_id) => 'Room is being cleaned',
+                                default => null,
+                            };
+                        @endphp
                         <tr><td>
                             <b>{{ $booking->reference }} · {{ $booking->guest_name ?? $booking->user?->name ?? 'Guest' }}</b>
                             @if($booking->check_in_at && $booking->check_in_at->lte($propertyNow))
@@ -431,7 +440,9 @@
                             </dl>
                             </td><td><div class="today-actions">
                                 <button class="status-select" type="button" data-frontdesk-booking-details="{{ route('admin.bookings.show', ['booking' => $booking, 'from' => 'today']) }}" data-booking-reference="{{ $booking->reference }}" aria-haspopup="dialog" aria-controls="frontdesk-booking-dialog">View booking</button>
-                                @if($booking->cancellation_request_status !== 'requested' && $booking->check_in_at?->lte($propertyNow))
+                                @if($arrivalConflict)
+                                    <span class="today-arrival-status is-overdue shift-arrival-conflict">Check-in blocked · {{ $arrivalConflict }}</span>
+                                @elseif($booking->check_in_at?->lte($propertyNow))
                                     <form method="POST" action="{{ route('admin.bookings.check-in', $booking) }}" data-admin-confirm data-confirm-title="Check in this guest?" data-confirm-message="Check in {{ $booking->guest_name ?? $booking->user?->name ?? 'this guest' }} now? This marks the reservation as checked in." data-confirm-action="Check in guest">
                                         @csrf<input type="hidden" name="action" value="check_in"><button class="status-select confirmed">Check in</button>
                                     </form>
