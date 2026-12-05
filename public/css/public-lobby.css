@@ -52,12 +52,12 @@ main:has(> .public-lobby-hero) {
 .public-lobby-hero :is(.about-hero-note,.contact-hero-note) {
     padding:18px 22px;
     border:1px solid var(--border);
-    border-inline-start:3px solid var(--amber);
     border-radius:18px;
     background:color-mix(in srgb,var(--bg) 94%,transparent);
     backdrop-filter:blur(12px);
     box-shadow:var(--home-shadow);
 }
+.public-lobby-hero .contact-hero-note { border-inline-start:3px solid var(--amber); }
 .public-lobby-hero + .section { padding:28px 0 78px; color:var(--text); }
 .public-lobby-hero + .section :is(h2,h3) { color:var(--text); font-family:var(--display); }
 .public-lobby-hero + .section :is(p,small,.contact-method-label,.contact-method-card strong) { color:var(--text); }
