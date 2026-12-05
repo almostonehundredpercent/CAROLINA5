@@ -1,6 +1,8 @@
 @extends('layouts.app')
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/customer-profile.css') }}?v={{ filemtime(public_path('css/customer-profile.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/profile-lobby.css') }}?v={{ filemtime(public_path('css/profile-lobby.css')) }}">
+<script type="module" src="{{ asset('js/profile-lobby.js') }}?v={{ filemtime(public_path('js/profile-lobby.js')) }}"></script>
 @endpush
 @section('content')
 @php
@@ -8,11 +10,23 @@
     $profileFirstName = $profileNameParts[0] ?? '';
     $profileLastName = $profileNameParts[1] ?? '';
 @endphp
+<div class="profile-lobby">
 <section class="page-hero slim customer-profile-hero">
     <div class="customer-profile-head">
+        <div class="profile-avatar" aria-hidden="true">
+            <svg viewBox="0 0 88 88" focusable="false">
+                <circle class="profile-avatar-track" cx="44" cy="44" r="41"/>
+                <circle class="profile-avatar-arc" cx="44" cy="44" r="35" pathLength="1"/>
+                <g class="profile-avatar-dots"><circle cx="44" cy="3" r="2"/><circle cx="85" cy="44" r="2"/><circle cx="44" cy="85" r="2"/><circle cx="3" cy="44" r="2"/></g>
+            </svg>
+            {{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($profileFirstName ?: (string) auth()->user()->email, 0, 1)) }}
+        </div>
+        <div class="profile-hero-copy">
         <span class="eyebrow">YOUR ACCOUNT</span>
-        <h1>Welcome back, {{ $profileFirstName }}!</h1>
+        <h1>Welcome back, <em>{{ $profileFirstName }}</em>!</h1>
         <p>Update your account details and keep your Carolina stays organized.</p>
+        </div>
+        <svg class="profile-gold-vein" aria-hidden="true" viewBox="0 0 1000 18" preserveAspectRatio="none"><path pathLength="1" d="M0 11 98 9 162 12 231 6 289 10 391 7 478 11 563 8 651 12 743 7 829 10 902 6 1000 9"/></svg>
     </div>
 </section>
 <section class="section compact customer-profile">
@@ -22,6 +36,7 @@
         <a class="customer-profile-action" href="{{ route('contact') }}"><span aria-hidden="true">✉</span><strong>Contact Carolina</strong><small>Get help with your stay</small></a>
     </div>
     <nav class="customer-profile-tabs" aria-label="Account pages">
+        <span class="profile-tab-indicator" aria-hidden="true"></span>
         <a href="{{ route('profile.show') }}" aria-current="page">Profile information</a>
         <a href="{{ route('bookings.index') }}">My bookings</a>
     </nav>
@@ -36,7 +51,7 @@
                 <label>Email address<input id="profile-email" name="email" type="email" value="{{ old('email', auth()->user()->email) }}" autocomplete="email" maxlength="255" required @error('email') aria-invalid="true" aria-describedby="profile-email-error" @enderror>@error('email')<small class="customer-profile-field-error" id="profile-email-error">{{ $message }}</small>@enderror</label>
             </div>
             <div class="customer-profile-form-footer">
-                <p>Email status: <strong>{{ auth()->user()->hasVerifiedEmail() ? 'Verified' : 'Not verified' }}</strong>. Account created {{ auth()->user()->created_at->format('F j, Y') }}.</p>
+                <p>Email status: <strong class="{{ auth()->user()->hasVerifiedEmail() ? 'profile-email-verified' : 'profile-email-unverified' }}">{{ auth()->user()->hasVerifiedEmail() ? 'Verified' : 'Not verified' }}</strong>. Account created {{ auth()->user()->created_at->format('F j, Y') }}.</p>
                 @unless(auth()->user()->hasVerifiedEmail())<a href="{{ route('verification.notice') }}">Verify your email</a>@endunless
                 <button class="button" type="submit">Save changes</button>
             </div>
@@ -48,4 +63,5 @@
         <form method="POST" action="{{ route('profile.password.reset-link') }}">@csrf<button class="button" type="submit">Email me a reset link</button></form>
     </article>
 </section>
+</div>
 @endsection

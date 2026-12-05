@@ -2,13 +2,20 @@
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/booking-pagination.css') }}?v={{ filemtime(public_path('css/booking-pagination.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/customer-profile.css') }}?v={{ filemtime(public_path('css/customer-profile.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/profile-lobby.css') }}?v={{ filemtime(public_path('css/profile-lobby.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/profile-tickets.css') }}?v={{ filemtime(public_path('css/profile-tickets.css')) }}">
+<script type="module" src="{{ asset('js/profile-lobby.js') }}?v={{ filemtime(public_path('js/profile-lobby.js')) }}"></script>
+<script type="module" src="{{ asset('js/profile-tickets.js') }}?v={{ filemtime(public_path('js/profile-tickets.js')) }}"></script>
 @endpush
 @section('content')
+<div class="profile-lobby profile-tickets">
 <section class="page-hero slim customer-profile-hero">
     <div class="customer-profile-head">
+        <div class="profile-hero-copy">
         <span class="eyebrow">YOUR STAYS</span>
-        <h1>Your stays</h1>
+        <h1>Your <em>stays</em></h1>
         <p>See your reservations, payment details, and stay updates in one place.</p>
+        </div>
     </div>
 </section>
 <section class="section compact customer-profile">
@@ -19,6 +26,7 @@
     </div>
 
     <nav class="customer-profile-tabs" aria-label="Account pages">
+        <span class="profile-tab-indicator" aria-hidden="true"></span>
         <a href="{{ route('profile.show') }}">Profile information</a>
         <a href="{{ route('bookings.index') }}" aria-current="page">My bookings</a>
     </nav>
@@ -27,35 +35,42 @@
         <div class="customer-profile-section-heading"><div><span class="profile-kicker">BOOKING HISTORY</span><h2 id="your-bookings-title">My bookings</h2><p>See your reservations, payment details, and stay updates in one place.</p></div><span class="profile-stay-count">{{ $bookings->total() }} {{ \Illuminate\Support\Str::plural('booking', $bookings->total()) }}</span></div>
         <div class="booking-list">
 @forelse($bookings as $booking)
-    <article class="booking-row">
-        <picture>@if($roomWebpSrcset = $booking->room->responsiveWebpSrcset())<source type="image/webp" srcset="{{ $roomWebpSrcset }}" sizes="(max-width: 800px) 80px, 140px">@endif<img src="{{ $booking->room->versionedImageUrl() }}" alt="{{ $booking->room->name }}" @if($roomSrcset = $booking->room->responsiveImageSrcset()) srcset="{{ $roomSrcset }}" sizes="(max-width: 800px) 80px, 140px" @endif loading="lazy" decoding="async"></picture>
+    @php($holdExpired = $booking->hasExpiredHold() || $booking->isExpiredHoldRecord())
+    <article class="booking-row" data-status="{{ $holdExpired ? 'expired' : $booking->status }}" aria-labelledby="booking-title-{{ $loop->index }}">
+        <picture>@if($roomWebpSrcset = $booking->room->responsiveWebpSrcset())<source type="image/webp" srcset="{{ $roomWebpSrcset }}" sizes="(max-width: 639px) calc(100vw - 64px), 140px">@endif<img src="{{ $booking->room->versionedImageUrl() }}" alt="{{ $booking->room->name }}" @if($roomSrcset = $booking->room->responsiveImageSrcset()) srcset="{{ $roomSrcset }}" sizes="(max-width: 639px) calc(100vw - 64px), 140px" @endif width="140" height="105" loading="lazy" decoding="async"></picture>
         <div class="booking-details">
-            @php($holdExpired = $booking->hasExpiredHold() || $booking->isExpiredHoldRecord())
             <span class="status {{ $holdExpired ? 'cancelled' : $booking->status }}">{{ $holdExpired ? 'Payment hold expired' : ucfirst($booking->status) }}</span>
-            <h3>{{ $booking->room->name }}</h3>
+            <h3 id="booking-title-{{ $loop->index }}">{{ $booking->room->name }}</h3>
             <p>{{ $booking->check_in->format('M j, Y') }} - {{ $booking->check_out->format('M j, Y') }} · {{ $booking->nights }} {{ Str::plural('night', $booking->nights) }} · {{ $booking->guests }} {{ Str::plural('guest', $booking->guests) }}</p>
-            <small>Reference: {{ $booking->reference }}</small>
+            <div class="ticket-reference">
+                <small id="booking-reference-{{ $loop->index }}">Reference: <span>{{ $booking->reference }}</span></small>
+                <button class="ticket-copy" type="button" hidden aria-labelledby="booking-copy-label-{{ $loop->index }} booking-reference-{{ $loop->index }}"><span class="sr-only" id="booking-copy-label-{{ $loop->index }}">Copy</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M16 5V4H5v12h1"/></svg></button>
+                <span class="sr-only ticket-copy-status" aria-live="polite"></span>
+            </div>
             @php($bookingFinance = \App\Support\FinancialSummary::forBooking($booking))
             <div class="booking-payment-brief" aria-label="Payment summary">
                 <div><small>Paid</small><b>₱{{ number_format(max(0, $bookingFinance['net_collected']), 2) }}</b></div>
-                <div><small>Remaining balance</small><b>₱{{ number_format($bookingFinance['outstanding'], 2) }}</b></div>
+                <div class="{{ $bookingFinance['outstanding'] > 0 ? 'ticket-balance-due' : 'ticket-balance-clear' }}"><small>Remaining balance</small><b>₱{{ number_format($bookingFinance['outstanding'], 2) }}</b></div>
             </div>
+            @if(! $holdExpired && $booking->status === 'confirmed' && isset($bookingFinance['net_collected']) && $booking->total_amount > 0)
+                <div class="ticket-progress" aria-hidden="true"><span style="--ticket-progress:{{ min(1, max(0, $bookingFinance['net_collected'] / $booking->total_amount)) }}"></span></div>
+            @endif
         </div>
         <div class="booking-actions">
             @php($isActiveStay = $booking->status === 'confirmed' && $booking->checked_in_at && ! $booking->checked_out_at)
             <strong>₱{{ number_format($booking->total_amount) }}</strong>
-            <a class="text-link" href="{{ route('bookings.confirmation', $booking) }}">View details</a>
+            <a class="text-link ticket-details-link" aria-describedby="booking-title-{{ $loop->index }}" href="{{ route('bookings.confirmation', $booking) }}">View details</a>
             @if($holdExpired)
                 <a class="button button-outline booking-receipt-link" href="{{ \App\Http\Controllers\StayController::link($booking) }}">View payment status</a>
             @elseif($booking->status === 'pending' && ! $booking->hasProtectedInventory())
                 <a class="button booking-receipt-link" href="{{ route('bookings.receipt', $booking) }}">Continue payment</a>
             @endif
             @if($booking->status === 'confirmed' || in_array($booking->payment_status, ['paid', 'partial', 'refunded'], true))
-                <a class="{{ $isActiveStay ? 'text-link' : 'button button-outline booking-receipt-link' }}" href="{{ \App\Http\Controllers\StayController::link($booking) }}">{{ $booking->payment_status === 'partial' ? 'View downpayment receipt' : 'View receipt' }}</a>
+                <a class="{{ $isActiveStay ? 'text-link' : 'button button-outline booking-receipt-link' }} ticket-receipt" aria-describedby="booking-title-{{ $loop->index }}" href="{{ \App\Http\Controllers\StayController::link($booking) }}">{{ $booking->payment_status === 'partial' ? 'View downpayment receipt' : 'View receipt' }}</a>
             @endif
             @if($isActiveStay)
                 <button class="button booking-receipt-link" type="button" data-stay-toggle aria-controls="stay-tools-{{ $booking->id }}" aria-expanded="{{ old('booking_id') == $booking->id && ($errors->has('extension') || $errors->has('hours')) ? 'true' : 'false' }}">Manage stay</button>
-                <small>Extend hours or request early check-out</small>
+                <small class="ticket-manage-caption">Extend hours or request early <span class="nowrap">check-out</span></small>
             @endif
             @if($booking->early_checkout_status === 'requested' && ! $booking->checked_out_at)
                 <small>Early check-out request sent. Reception must confirm before your stay ends.</small>
@@ -89,7 +104,7 @@
                     <small>Online rescheduling limit reached (2). Contact Carolina if you need to change your stay.</small>
                 @endif
                 @if($booking->canCancelOnline())
-                    <small>{{ $booking->isRefundEligible() ? 'Cancellation is immediate. Recorded payments may qualify for a refund.' : 'Cancellation is immediate and non-refundable (less than 3 days before check-in).' }}</small>
+                    <small class="ticket-cancel-note">{{ $booking->isRefundEligible() ? 'Cancellation is immediate. Recorded payments may qualify for a refund.' : 'Cancellation is immediate and non-refundable (less than 3 days before check-in).' }}</small>
                     <form method="POST" action="{{ route('bookings.cancel', $booking) }}" data-booking-cancel-confirm>@csrf @method('PATCH')<button class="link-danger" type="submit">Cancel booking</button></form>
                 @else
                     <small>Online cancellation closes at the scheduled check-in time. Contact Carolina if you need help.</small>
@@ -175,6 +190,7 @@
         @if($bookings->hasMorePages())<a href="{{ $bookings->nextPageUrl() }}">Next</a>@else<span class="booking-pagination-disabled" aria-disabled="true">Next</span>@endif
     </nav>
 @endif
+</div>
 @include('bookings.cancel-dialog')
 <script>
 document.querySelectorAll('[data-stay-toggle]').forEach((button) => {

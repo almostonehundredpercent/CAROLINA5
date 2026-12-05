@@ -1,0 +1,183 @@
+.profile-tickets .customer-profile-head { grid-template-columns: minmax(0,1fr); }
+.profile-tickets .customer-profile-section-heading h2 { font: 700 clamp(1.7rem,4vw,2.5rem)/1.1 var(--display,Georgia,serif); }
+.profile-tickets .customer-profile-section-heading p { font-size: .875rem; color: var(--profile-muted); }
+.profile-tickets .profile-stay-count {
+    border-color: var(--profile-gold);
+    background: var(--profile-glass);
+    color: var(--profile-gold);
+}
+.profile-tickets .profile-stay-count::before {
+    content: "";
+    display: inline-block;
+    width: 9px;
+    height: 7px;
+    border: 1px solid currentColor;
+    border-radius: 2px;
+    box-shadow: 2px 2px 0 currentColor;
+    margin-inline-end: 7px;
+}
+.profile-tickets .booking-list > .booking-row {
+    --ticket-accent: #d48400;
+    --ticket-divider: color-mix(in srgb,var(--ticket-accent) 44%,transparent);
+    display: grid;
+    grid-template-columns: 140px minmax(0,1fr) minmax(220px,31%);
+    align-items: start;
+    gap: 16px;
+    padding: 20px;
+    min-width: 0;
+    border: 1px solid var(--profile-line);
+    border-inline-start: 4px solid var(--ticket-accent);
+    border-radius: 24px;
+    background: var(--profile-glass);
+    color: var(--profile-ink);
+    backdrop-filter: blur(8px);
+    content-visibility: auto;
+    contain-intrinsic-size: auto 260px;
+}
+.profile-tickets .booking-row:is([data-status="expired"],[data-status="cancelled"]) { --ticket-accent: #b56b60; }
+.profile-tickets .booking-row > picture { display: block; aspect-ratio: 4/3; overflow: hidden; border-radius: 16px; }
+.profile-tickets .booking-row > picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.profile-tickets .booking-row:is([data-status="expired"],[data-status="cancelled"]) > picture img { filter: saturate(.55); }
+.profile-tickets .booking-details h3 { color: var(--profile-ink); font: 700 1.375rem/1.15 var(--display,Georgia,serif); overflow-wrap: anywhere; }
+.profile-tickets .booking-details p,
+.profile-tickets .booking-actions > small { color: var(--profile-muted); }
+.profile-tickets .booking-details p::before { content: "▣"; color: var(--profile-gold); margin-inline-end: .4em; }
+.profile-tickets .booking-row .status {
+    display: inline-flex;
+    align-items: center;
+    gap: .4em;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: color-mix(in srgb,#d48400 14%,transparent);
+    color: var(--profile-gold);
+    line-height: 1.4;
+}
+.profile-tickets [data-status="confirmed"] .status { color: var(--profile-verified); background: var(--profile-verified-fill); }
+.profile-tickets [data-status="confirmed"] .status::before { content: "✓"; }
+.profile-tickets [data-status="expired"] .status::before { content: "◷"; }
+.profile-tickets [data-status="cancelled"] .status::before { content: "×"; }
+.profile-tickets :is([data-status="expired"],[data-status="cancelled"]) .status { color: var(--profile-error); background: var(--profile-error-fill); }
+.profile-tickets .ticket-reference {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding-inline: 10px 0;
+    border: 1px solid var(--profile-line);
+    border-radius: 18px;
+    background: var(--profile-field);
+}
+.profile-tickets .ticket-reference > small:first-child { font-family: ui-monospace,monospace; letter-spacing: .06em; overflow-wrap: anywhere; color: var(--profile-muted); }
+.profile-tickets .ticket-copy:not([hidden]) {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    min-height: 44px;
+    flex: 0 0 44px;
+    border: 0;
+    background: none;
+    color: var(--profile-gold);
+    cursor: pointer;
+}
+.profile-tickets .ticket-copy svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.profile-tickets .ticket-copy.is-copied svg { display: none; }
+.profile-tickets .ticket-copy.is-copied::after { content: "✓"; }
+.profile-tickets .booking-payment-brief > div { border-color: var(--profile-line); background: var(--profile-field); border-radius: 14px; }
+.profile-tickets .booking-payment-brief small { color: var(--profile-muted); text-transform: uppercase; letter-spacing: .035em; }
+.profile-tickets .booking-payment-brief b { font: 700 1.25rem/1.25 var(--display,Georgia,serif); color: var(--profile-ink); }
+.profile-tickets [data-status="confirmed"] .ticket-balance-due { background: color-mix(in srgb,#d48400 12%,transparent); }
+.profile-tickets [data-status="confirmed"] .ticket-balance-due b { color: var(--profile-gold); }
+.profile-tickets [data-status="confirmed"] .ticket-balance-due small::before { content: "●"; color: var(--profile-gold); margin-inline-end: .4em; }
+.profile-tickets [data-status="confirmed"] .ticket-balance-clear { background: var(--profile-verified-fill); }
+.profile-tickets [data-status="confirmed"] .ticket-balance-clear small::before { content: "✓"; color: var(--profile-verified); margin-inline-end: .4em; }
+.profile-tickets .ticket-progress { height: 6px; overflow: hidden; margin-top: 12px; border-radius: 999px; background: var(--profile-line); }
+.profile-tickets .ticket-progress span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--profile-amber);
+    transform: scaleX(var(--ticket-progress));
+    transform-origin: left;
+}
+.profile-tickets .booking-row > .booking-actions {
+    grid-column: 3;
+    grid-row: 1;
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    padding-inline-start: 16px;
+    border-inline-start: 1px dashed var(--ticket-divider);
+    text-align: start;
+}
+.profile-tickets .booking-actions > strong { font: 700 1.75rem/1.15 var(--display,Georgia,serif); color: var(--profile-gold); }
+.profile-tickets .booking-actions > :is(a,button) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    width: 100%;
+    padding: 10px 12px;
+    text-align: center;
+    text-wrap: balance;
+    white-space: normal;
+    border-radius: 999px;
+    overflow-wrap: anywhere;
+}
+.profile-tickets .booking-actions > [data-stay-toggle] { min-height: 48px; color: #21130b; background: var(--profile-amber); }
+.profile-tickets .ticket-manage-caption { text-align: center; text-wrap: balance; font-size: .78125rem; }
+.profile-tickets .booking-actions > :is(.button-outline,.ticket-receipt) {
+    border: 1.5px solid var(--profile-gold);
+    color: var(--profile-gold);
+    background: var(--profile-glass);
+}
+.profile-tickets .booking-actions > :is(.button-outline,.ticket-receipt):is(:hover,:focus-visible) { color: #21130b; background: var(--profile-amber); }
+.profile-tickets .ticket-details-link { color: var(--profile-gold); }
+.profile-tickets .ticket-details-link::after, .profile-tickets [data-stay-toggle]::after { content: "→"; margin-inline-start: .4em; transition: transform .2s; }
+.profile-tickets .booking-actions .link-danger { min-height: 44px; color: var(--profile-error); }
+.profile-tickets .booking-actions .link-danger:hover { text-decoration: underline; }
+.profile-tickets .booking-actions .ticket-cancel-note { padding: 8px 10px; border-radius: 12px; color: var(--profile-error); background: var(--profile-error-fill); }
+.profile-tickets .ticket-cancel-note::before { content: "ⓘ"; margin-inline-end: .4em; }
+.profile-tickets .nowrap { white-space: nowrap; }
+.profile-tickets .booking-review-area { grid-column: 1 / -1; }
+@media (min-width: 960px) {
+    .profile-tickets .booking-review-area { grid-column: 1 / 3; }
+}
+.profile-tickets .review-form > summary { min-height: 44px; padding: 10px 14px; color: var(--profile-gold); background: var(--profile-glass); border: 1px solid var(--profile-line); border-radius: 14px; cursor: pointer; }
+.profile-tickets .review-form > summary::before { content: "☆"; margin-inline-end: .45em; }
+.profile-tickets .review-form > summary:is(:hover,:focus-visible)::before { content: "★"; }
+.profile-tickets .booking-list .empty-state { color: var(--profile-ink); background: var(--profile-glass); border: 1px dashed var(--profile-gold); border-radius: 24px; }
+.profile-tickets .booking-pagination { width: fit-content; max-width: calc(100% - 24px); padding: 5px; margin: 0 auto 32px; border: 1px solid var(--profile-line); border-radius: 24px; background: var(--profile-glass); }
+.profile-tickets .booking-pagination > * { min-height: 44px; font-variant-numeric: tabular-nums; }
+.profile-tickets .booking-pagination > a:last-child { background: var(--profile-amber); color: #21130b; }
+@media (max-width: 959px) {
+    .profile-tickets .booking-list > .booking-row { grid-template-columns: 140px minmax(0,1fr); }
+    .profile-tickets .booking-row > .booking-actions {
+        grid-column: 1 / -1;
+        grid-row: auto;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        padding: 14px 0 0;
+        border-inline-start: 0;
+        border-top: 1px dashed var(--ticket-divider);
+    }
+    .profile-tickets .booking-actions > :not(a) { grid-column: 1 / -1; }
+}
+@media (max-width: 639px) {
+    .profile-tickets .booking-list > .booking-row { grid-template-columns: minmax(0,1fr); padding: 14px; }
+    .profile-tickets .booking-row > picture { aspect-ratio: 16/9; }
+    .profile-tickets .booking-row > .booking-actions { grid-template-columns: minmax(0,1fr); }
+    .profile-tickets .booking-details h3 { font-size: 1.25rem; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    html:not([data-perf="lite"]):not([data-motion="reduced"]) .profile-tickets .booking-row > picture img { transition: transform .45s; }
+    html:not([data-perf="lite"]):not([data-motion="reduced"]) .profile-tickets .booking-row:hover > picture img { transform: scale(1.05); }
+    html:not([data-perf="lite"]):not([data-motion="reduced"]) .profile-tickets .booking-actions > :hover::after { transform: translateX(3px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    html:not([data-perf="lite"]):not([data-motion="reduced"]) .profile-tickets .booking-row.ticket-enter { animation: ticket-rise .42s ease-out both; animation-delay: var(--ticket-delay,0ms); }
+    html:not([data-perf="lite"]):not([data-motion="reduced"]) .profile-tickets .ticket-enter .ticket-progress span { animation: ticket-fill .7s ease-out both; }
+}
+@keyframes ticket-rise { from { opacity: 0; transform: translateY(24px); } }
+@keyframes ticket-fill { from { transform: scaleX(0); } }
+html:is([data-perf="lite"],[data-motion="reduced"]) .profile-tickets .booking-list > .booking-row {
+    background: var(--profile-bg-2);
+    backdrop-filter: none;
+}
