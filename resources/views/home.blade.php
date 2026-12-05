@@ -18,8 +18,7 @@
 
 <style>.home-room-carousel{display:flex;gap:25px;overflow-x:auto;padding:2px 2px 16px;scroll-snap-type:x mandatory;scrollbar-width:none}.home-room-carousel::-webkit-scrollbar{display:none}.home-room-carousel .room-card{flex:0 0 calc((100% - 50px)/3);min-width:0;scroll-snap-align:start}@media(max-width:800px){.home-room-carousel{gap:16px;padding-bottom:13px}.home-room-carousel .room-card{flex-basis:84%}}</style>
 <section class="home-booking-wrap" aria-label="Find available rooms">
-    <button type="button" class="home-phone-search-toggle" hidden aria-expanded="{{ request()->hasAny(['check_in', 'stay', 'check_in_time', 'guests', 'sort']) || $errors->any() ? 'true' : 'false' }}" aria-controls="home-phone-search">Check availability</button>
-    <form id="home-phone-search" class="home-booking-search" method="GET" action="{{ route('booking.start') }}">
+    <form class="home-booking-search" method="GET" action="{{ route('booking.start') }}">
         <input type="hidden" name="mode" value="hourly">
         <div class="home-search-field home-search-date" data-home-date-picker>
             <label id="home-date-label" for="home-date-trigger">Check-in date</label>
