@@ -71,4 +71,7 @@
     })();
 </script>
 <script src="{{ asset('js/theme-switch.js') }}?v={{ filemtime(public_path('js/theme-switch.js')) }}"></script>
+@if(\Illuminate\Support\Facades\Vite::isRunningHot() || (is_file(public_path('build/manifest.json')) && str_contains(file_get_contents(public_path('build/manifest.json')), '"resources/js/theme-transition.js"')))
+    @vite('resources/js/theme-transition.js')
+@endif
 <script src="{{ asset('js/admin-mobile-tables.js') }}?v={{ filemtime(public_path('js/admin-mobile-tables.js')) }}" defer></script>

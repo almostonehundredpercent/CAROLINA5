@@ -24,7 +24,9 @@
     const initialize = () => {
         syncTheme();
         switches().forEach(control => control.addEventListener('click', () => {
-            setTheme(!root.classList.contains('dark-mode'));
+            const next = (control.dataset.themePending ?? (root.classList.contains('dark-mode') ? 'dark' : 'light')) === 'dark' ? 'light' : 'dark';
+            if (window.carolinaSwitchTheme) window.carolinaSwitchTheme(next, control, () => setTheme(next === 'dark'));
+            else setTheme(next === 'dark');
         }));
         window.addEventListener('storage', (event) => {
             if (event.key !== 'carolina-theme') return;

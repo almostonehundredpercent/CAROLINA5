@@ -50,6 +50,9 @@
     <link rel="stylesheet" href="{{ asset('css/navigation-floating.css') }}?v={{ filemtime(public_path('css/navigation-floating.css')) }}">
     @endif
     <script src="{{ asset('js/theme-switch.js') }}?v={{ filemtime(public_path('js/theme-switch.js')) }}" defer></script>
+    @if(\Illuminate\Support\Facades\Vite::isRunningHot() || (is_file(public_path('build/manifest.json')) && str_contains(file_get_contents(public_path('build/manifest.json')), '"resources/js/theme-transition.js"')))
+        @vite('resources/js/theme-transition.js')
+    @endif
     <link rel="stylesheet" href="{{ asset('css/loading-progress.css') }}?v={{ filemtime(public_path('css/loading-progress.css')) }}">
     <script type="module" src="{{ asset('js/loading-progress.js') }}?v={{ filemtime(public_path('js/loading-progress.js')) }}"></script>
 </head>
