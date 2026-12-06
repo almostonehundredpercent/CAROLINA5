@@ -1,17 +1,20 @@
 (() => {
-    const dialog = document.getElementById('cleaning-materials-dialog');
+    const dialog = document.querySelector('.cleaning-materials-dialog');
     if (!dialog) return;
     const form = dialog.querySelector('[data-cleaning-materials-form]');
+    const planning = dialog.hasAttribute('data-cleaning-planner');
     const tools = form;
     const updateTools = () => {
         let selected = false;
         tools.querySelectorAll('[data-cleaning-tool]').forEach(row => {
             const input = row.querySelector('input[type="number"]');
             const added = !input.disabled && input.valueAsNumber > Number(input.min);
+            if (!planning) {
             row.querySelector('input[name="tool_ids[]"]').disabled = !added;
             const target = row.querySelector('[data-tool-target]');
             target.disabled = !added;
             target.value = added ? Number(row.dataset.currentLoan) + input.valueAsNumber : '';
+            }
             row.querySelector('[data-tool-step="-1"]').disabled = !added;
             row.querySelector('[data-tool-step="1"]').disabled = input.disabled || input.valueAsNumber >= Number(input.max);
             selected ||= added;
@@ -43,7 +46,7 @@
             ? [...totals].map(([unit, amount]) => amount.toLocaleString() + ' ' + unit).join(' + ') : '—';
         }
         const hasTools = updateTools();
-        form.querySelector('[type="submit"]').disabled = (!hasTools && count === 0) || !form.checkValidity();
+        if (!planning) form.querySelector('[type="submit"]').disabled = (!hasTools && count === 0) || !form.checkValidity();
     };
     document.querySelectorAll('[data-cleaning-usage-url]').forEach(button => {
         button.addEventListener('click', () => {
@@ -103,5 +106,6 @@
         else input.stepDown();
         update();
     });
+    dialog.addEventListener('cleaning:refresh', update);
     dialog.querySelector('[data-cleaning-cancel]')?.addEventListener('click', () => dialog.close());
 })();

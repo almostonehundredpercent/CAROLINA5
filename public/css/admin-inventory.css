@@ -1045,17 +1045,3 @@ html.dark-mode .ops-page .ops-carol-review-actions .primary { background:#e9a14b
 .inventory-item-conditions > div { padding:8px 10px; border:1px solid var(--line); border-radius:8px; }
 .inventory-item-conditions dt { color:var(--muted); font-size:.8rem; }
 .inventory-item-conditions dd { margin:3px 0 0; font-weight:700; }
-.ops-page .cleaning-work-materials { width:min(860px, calc(100% - 24px)); max-width:calc(100% - 24px); }
-.cleaning-work-materials-grid { display:grid; gap:12px; grid-template-columns:repeat(2,minmax(0,1fr)); }
-.cleaning-work-materials-grid section { min-width:0; }
-.cleaning-work-materials-grid h3 { margin:0; font-size:1rem; }
-.cleaning-work-materials-grid .dashboard-detail-table-wrap { max-height:none; }
-.cleaning-work-materials-grid .dashboard-detail-table { min-width:0; table-layout:fixed; }
-.cleaning-work-materials-grid .dashboard-detail-table :is(th,td) { padding:8px 6px; vertical-align:middle; white-space:normal; overflow-wrap:anywhere; }
-.cleaning-work-materials-grid .dashboard-detail-table thead th { position:static; }
-.cleaning-work-materials-grid .dashboard-detail-table thead th:nth-child(2) { width:44%; }
-.cleaning-work-materials-grid .dashboard-detail-table thead th:last-child { width:23%; }
-.cleaning-work-materials-grid .dashboard-detail-table tbody th { position:static; background:transparent; color:inherit; font-size:.8125rem; letter-spacing:normal; text-transform:none; }
-.cleaning-work-stock { display:inline-block; padding:3px 7px; border:1px solid var(--line); border-radius:8px; }
-.cleaning-work-materials-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; margin-top:12px; }
-@media (max-width:640px) { .cleaning-work-materials-grid { grid-template-columns:1fr; } }
