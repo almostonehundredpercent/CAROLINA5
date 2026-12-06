@@ -1,4 +1,4 @@
-/* Shared visual layer for the workspaces that load this stylesheet. */
+/* Shared admin design tokens and components. */
 .admin-shell {
     --bg: #f7efe6;
     --surface: #fffaf3;
@@ -16,6 +16,14 @@
     --admin-card: var(--surface);
     --orange: var(--amber);
     --orange-dark: var(--amber-deep);
+    --admin-rail: var(--surface);
+    --admin-canvas: var(--bg);
+    --white: var(--surface);
+    --green: #38734e;
+    --blue: var(--amber-deep);
+    --radius-card: 16px;
+    --radius-control: 12px;
+    --radius-pill: 999px;
     --warm-accent: #f3dfbd;
     --warm-danger: #923c31;
     --warm-danger-fill: #fae6e0;
@@ -41,7 +49,7 @@ html.dark-mode .admin-shell, .admin-dark .admin-shell {
 .admin-shell .admin-main { background: var(--bg); min-width: 0; }
 .admin-shell .admin-topbar h1 {
     color: var(--text);
-    font: 700 clamp(1.875rem,3vw,2.25rem)/1.12 Georgia,serif;
+    font: 600 clamp(1.75rem,2.4vw,2.25rem)/1.12 'Playfair Display',Georgia,serif;
 }
 .admin-shell .admin-kicker { color: var(--amber-deep); font-size: 11px; letter-spacing: .14em; }
 .admin-shell .admin-subtitle { color: var(--muted); }
@@ -86,7 +94,7 @@ html.dark-mode .admin-shell, .admin-dark .admin-shell {
     border-radius: 12px;
 }
 .admin-shell :is(a,button,input,select,textarea,summary,[tabindex]):focus-visible {
-    outline: 2px solid var(--amber);
+    outline: 2px solid var(--amber-light);
     outline-offset: 2px;
 }
 .admin-shell :is(.mini-status,.shift-payment-status,.today-arrival-status) { border-radius: 999px; }
@@ -136,3 +144,34 @@ html.dark-mode .admin-shell, .admin-dark .admin-shell {
 @media (prefers-reduced-motion: reduce) {
     .admin-shell *, .admin-shell *::before, .admin-shell *::after { transition: none !important; animation: none !important; }
 }
+
+
+    .admin-shell .admin-sidebar .admin-nav :is(a, summary) > .admin-nav-icon {
+        display: inline-grid;
+        width: 19px;
+        height: 19px;
+        flex: 0 0 19px;
+        place-items: center;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .admin-nav-icon svg {
+        display: block;
+        width: 18px;
+        height: 18px;
+        fill: none;
+    }
+    .admin-nav .admin-ops-menu { min-width:0; }
+    .admin-nav .admin-ops-menu summary { display:flex; align-items:center; gap:10px; min-height:42px; box-sizing:border-box; padding:8px 13px; cursor:pointer; list-style:none; border-radius:9px; color:var(--ink); font-weight:700; font-size:.875rem; }
+    .admin-nav .admin-ops-menu summary::-webkit-details-marker { display:none; }
+    .admin-nav .admin-ops-menu summary > .admin-nav-icon { color:var(--orange); }
+    .admin-nav .admin-ops-menu summary::after { content:''; width:6px; height:6px; border:solid currentColor; border-width:0 1.5px 1.5px 0; margin-inline-start:auto; transform:rotate(45deg); }
+    .admin-nav .admin-ops-menu[open] summary::after { transform:rotate(225deg); }
+    .admin-nav .admin-ops-menu summary:hover { background:var(--admin-card); }
+    .admin-nav .admin-ops-menu summary:focus-visible { outline:2px solid var(--orange); outline-offset:-2px; }
+    .admin-nav .admin-ops-submenu { display:grid; gap:3px; margin:4px 0 6px 22px; padding-inline-start:8px; }
+    .admin-nav .admin-ops-submenu > a { width:auto; min-width:0; min-height:34px; padding:6px 10px; font-size:.8125rem; }
