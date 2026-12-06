@@ -947,7 +947,7 @@ class AdminController extends Controller
             'cleaningToolLoans' => $canSeeCleaningInventory
                 ? DB::table('cleaning_stock_loans as loans')->join('inventory_items as items', 'items.id', '=', 'loans.inventory_item_id')
                     ->where('items.category', 'cleaning')->whereIn('loans.room_id', $cleaningRoomIds)
-                    ->get(['loans.room_id', 'loans.inventory_item_id'])->groupBy('inventory_item_id')
+                    ->get(['loans.room_id', 'loans.inventory_item_id', 'loans.quantity'])->groupBy('inventory_item_id')
                 : collect(),
             'propertyNow' => $propertyNow,
             'roomStatusCounts' => $roomStatusCounts,

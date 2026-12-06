@@ -9,9 +9,9 @@ use Illuminate\Validation\ValidationException;
 
 class CleaningStockLoans
 {
-    public function assign(RoomBlock $block, array $itemIds, int $userId): void
+    public function assign(RoomBlock $block, array $itemIds, int $userId, array $quantities = []): void
     {
-        DB::transaction(function () use ($block, $itemIds, $userId) {
+        DB::transaction(function () use ($block, $itemIds, $userId, $quantities) {
             $block = RoomBlock::query()->lockForUpdate()->findOrFail($block->id);
             $now = PropertyTime::now();
             abort_unless($block->status === 'cleaning' && !$block->completed_at
@@ -25,16 +25,19 @@ class CleaningStockLoans
                     throw ValidationException::withMessages(['tool_ids' => 'Select reusable cleaning tools from inventory.']);
                 }
                 $key = ['room_id' => $block->room_id, 'inventory_item_id' => $id];
-                if (DB::table('cleaning_stock_loans')->where($key)->exists()) {
+                $current = (int) DB::table('cleaning_stock_loans')->where($key)->value('quantity');
+                $target = (int) ($quantities[$id] ?? 1);
+                $amount = $target - $current;
+                if ($amount <= 0) {
                     continue;
                 }
                 $reserved = DB::table('booking_supplies')->where('inventory_item_id', $id)->whereNull('deducted')->sum('quantity');
-                if ($item->stock <= $reserved) {
+                if ($item->stock - $reserved < $amount) {
                     throw ValidationException::withMessages(['tool_ids' => 'No unreserved stock is available for '.$item->name.'.']);
                 }
-                DB::table('cleaning_stock_loans')->insert($key + ['assigned_at' => now()]);
-                DB::table('inventory_items')->where('id', $id)->decrement('stock');
-                $this->record((int) $id, $block->room_id, -1, 'Cleaning tool loaned', $userId);
+                DB::table('cleaning_stock_loans')->updateOrInsert($key, ['assigned_at' => now(), 'quantity' => $target]);
+                DB::table('inventory_items')->where('id', $id)->decrement('stock', $amount);
+                $this->record((int) $id, $block->room_id, -$amount, 'Cleaning tool loaned', $userId);
             }
         }, 3);
     }
@@ -57,13 +60,15 @@ class CleaningStockLoans
                 ->unique()->sort()->values();
             $loans = DB::table('cleaning_stock_loans')->get()->groupBy('inventory_item_id');
             foreach ($items as $item) {
-                $borrowers = $loans->get($item->id, collect())->pluck('room_id');
+                $roomLoans = $loans->get($item->id, collect())->keyBy('room_id');
+                $borrowers = $roomLoans->keys();
                 $stock = (int) $item->stock;
                 $closedLoans = $item->category === 'cleaning' ? $borrowers->diff($active) : $borrowers;
                 foreach ($closedLoans as $room) {
                     DB::table('cleaning_stock_loans')->where('room_id', $room)->where('inventory_item_id', $item->id)->delete();
-                    $this->record($item->id, $room, 1, $item->category === 'cleaning' ? 'Cleaning tool returned' : 'Incorrect cleaning loan reversed');
-                    $stock++;
+                    $amount = (int) $roomLoans[$room]->quantity;
+                    $this->record($item->id, $room, $amount, $item->category === 'cleaning' ? 'Cleaning tool returned' : 'Incorrect cleaning loan reversed');
+                    $stock += $amount;
                 }
                 if ($stock !== (int) $item->stock) {
                     DB::table('inventory_items')->where('id', $item->id)->update(['stock' => $stock]);

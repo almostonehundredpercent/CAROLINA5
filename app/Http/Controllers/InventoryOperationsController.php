@@ -24,8 +24,10 @@ class InventoryOperationsController extends Controller
         $data = $request->validate([
             'tool_ids' => 'required|array|min:1|max:100',
             'tool_ids.*' => 'required|integer|min:1|distinct',
+            'tool_quantities' => 'sometimes|array|max:100',
+            'tool_quantities.*' => 'required|integer|min:0|max:1000000',
         ]);
-        $loans->assign($block, $data['tool_ids'], $request->user()->id);
+        $loans->assign($block, $data['tool_ids'], $request->user()->id, $data['tool_quantities'] ?? []);
 
         return redirect(route('admin.frontdesk').'#shift-operations')->with('success', 'Cleaning tools assigned. They will return when cleaning ends.');
     }
@@ -137,9 +139,9 @@ class InventoryOperationsController extends Controller
         $cleaningLoans = DB::table('cleaning_stock_loans as loans')
             ->join('rooms', 'rooms.id', '=', 'loans.room_id')
             ->whereIn('loans.inventory_item_id', $items->pluck('id'))
-            ->get(['loans.inventory_item_id', 'rooms.name as room_name', 'loans.assigned_at as last_assigned_at']);
+            ->get(['loans.inventory_item_id', 'loans.quantity', 'rooms.name as room_name', 'loans.assigned_at as last_assigned_at']);
         foreach ($cleaningLoans as $loan) {
-            $loan->available_quantity = $loan->quantity = 1;
+            $loan->available_quantity = $loan->quantity;
             $loan->missing_quantity = 0;
             $loan->is_cleaning_loan = true;
             $roomAssignments->put($loan->inventory_item_id, $roomAssignments->get($loan->inventory_item_id, collect())->push($loan));

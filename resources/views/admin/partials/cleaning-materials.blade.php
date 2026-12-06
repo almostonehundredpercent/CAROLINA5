@@ -5,17 +5,21 @@
             <form method="dialog"><button class="dashboard-detail-close" aria-label="Close">×</button></form>
         </header>
         <div class="dashboard-detail-body">
-            <details class="cleaning-tool-section">
-                <summary><strong>Reusable cleaning tools</strong></summary>
-                <p>Choose the tools to lend to this room. They return automatically when cleaning ends.</p>
+            <section class="cleaning-tool-section" aria-labelledby="cleaning-tools-title">
+                <h3 id="cleaning-tools-title" class="cleaning-consumables-heading">Reusable cleaning tools</h3>
+                <p>Set the total needed in this room. Tools return automatically when cleaning ends.</p>
                 <form method="POST" data-cleaning-tools-form>
                     @csrf
                 <ul class="cleaning-tool-list">
                     @forelse($cleaningTools as $tool)
-                        <li data-cleaning-tool="{{ $cleaningToolLoans->get($tool->id, collect())->pluck('room_id')->join(',') }}">
-                            <label><input type="checkbox" name="tool_ids[]" value="{{ $tool->id }}" data-tool-stock="{{ $tool->stock }}" disabled> <strong>{{ $tool->name }}</strong></label>
-                            <small>{{ number_format($tool->stock) }} in stockroom</small>
-                            <span class="cleaning-material-stock" data-tool-loan-status></span>
+                        <li data-cleaning-tool="{{ $cleaningToolLoans->get($tool->id, collect())->pluck('quantity', 'room_id')->toJson() }}" data-tool-stock="{{ $tool->stock }}">
+                            <div><strong>{{ $tool->name }}</strong><small>{{ number_format($tool->stock) }} in stockroom</small><small data-tool-loan-status></small></div>
+                            <div class="cleaning-materials-stepper">
+                                <input type="hidden" name="tool_ids[]" value="{{ $tool->id }}" disabled>
+                                <button type="button" data-tool-step="-1" aria-label="Decrease {{ $tool->name }}" disabled>−</button>
+                                <input type="number" inputmode="numeric" name="tool_quantities[{{ $tool->id }}]" aria-label="Total {{ $tool->name }} to loan" min="0" value="0" disabled>
+                                <button type="button" data-tool-step="1" aria-label="Increase {{ $tool->name }}" disabled>+</button>
+                            </div>
                         </li>
                     @empty
                         <li>No reusable cleaning tools in inventory.</li>
@@ -23,7 +27,7 @@
                 </ul>
                     <button type="submit" class="status-select" disabled>Assign selected tools</button>
                 </form>
-            </details>
+            </section>
             <section class="cleaning-consumables-section">
             <h3 class="cleaning-consumables-heading">Consumables used</h3>
             @if($cleaningMaterials->isEmpty())

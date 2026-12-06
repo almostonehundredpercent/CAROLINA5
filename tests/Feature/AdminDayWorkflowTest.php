@@ -22,11 +22,13 @@ test('staff assign cleaning tools once and sync only returns temporary loans', f
     $this->assertDatabaseCount('cleaning_stock_loans', 0);
     $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
     $url = route('admin.frontdesk.cleaning-tools', $block);
-    $this->post($url, ['tool_ids' => [$tool]])->assertRedirect()->assertSessionHasNoErrors();
-    $this->post($url, ['tool_ids' => [$tool]])->assertRedirect()->assertSessionHasNoErrors();
+    $request = ['tool_ids' => [$tool], 'tool_quantities' => [$tool => 2]];
+    $this->post($url, $request)->assertRedirect()->assertSessionHasNoErrors();
+    $this->post($url, $request)->assertRedirect()->assertSessionHasNoErrors();
     $loans->sync();
     $this->assertDatabaseCount('cleaning_stock_loans', 1);
-    $this->assertDatabaseHas('inventory_items', ['id' => $tool, 'stock' => 1]);
+    $this->assertDatabaseHas('inventory_items', ['id' => $tool, 'stock' => 0]);
+    $this->assertDatabaseHas('cleaning_stock_loans', ['inventory_item_id' => $tool, 'quantity' => 2]);
     $block->update(['completed_at' => now()]);
     $loans->sync();
     $loans->sync();

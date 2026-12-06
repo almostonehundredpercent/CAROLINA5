@@ -4,7 +4,16 @@
     const form = dialog.querySelector('[data-cleaning-materials-form]');
     const tools = dialog.querySelector('[data-cleaning-tools-form]');
     const updateTools = () => {
-        tools.querySelector('[type="submit"]').disabled = !tools.querySelector('input[type="checkbox"]:checked:not(:disabled)');
+        let selected = false;
+        tools.querySelectorAll('[data-cleaning-tool]').forEach(row => {
+            const input = row.querySelector('input[type="number"]');
+            const added = !input.disabled && input.valueAsNumber > Number(input.min);
+            row.querySelector('input[type="hidden"]').disabled = !added;
+            row.querySelector('[data-tool-step="-1"]').disabled = !added;
+            row.querySelector('[data-tool-step="1"]').disabled = input.disabled || input.valueAsNumber >= Number(input.max);
+            selected ||= added;
+        });
+        tools.querySelector('[type="submit"]').disabled = !selected || !tools.checkValidity();
     };
     const rows = [...dialog.querySelectorAll('[data-cleaning-item]')];
     const update = () => {
@@ -36,12 +45,14 @@
                 tools.action = button.dataset.cleaningToolsUrl;
             }
             dialog.querySelectorAll('[data-cleaning-tool]').forEach(row => {
-                const onLoan = row.dataset.cleaningTool.split(',').includes(button.dataset.cleaningRoomId);
-                const checkbox = row.querySelector('input[type="checkbox"]');
-                checkbox.checked = onLoan;
-                checkbox.disabled = onLoan || Number(checkbox.dataset.toolStock) <= 0 || button.dataset.cleaningActive !== 'yes';
-                row.querySelector('[data-tool-loan-status]').textContent = onLoan ? 'On loan to this room' : 'Not on loan to this room';
-                row.classList.toggle('is-on-loan', onLoan);
+                const current = Number(JSON.parse(row.dataset.cleaningTool)[button.dataset.cleaningRoomId] ?? 0);
+                const stock = Number(row.dataset.toolStock);
+                const input = row.querySelector('input[type="number"]');
+                input.min = current;
+                input.max = Math.min(1000000, current + stock);
+                input.value = current;
+                input.disabled = stock <= 0 || button.dataset.cleaningActive !== 'yes';
+                row.querySelector('[data-tool-loan-status]').textContent = current ? current + ' already on loan' : 'Not on loan';
             });
             if (tools) updateTools();
             if (form) {
@@ -52,7 +63,20 @@
             dialog.showModal();
         });
     });
-    tools?.addEventListener('change', updateTools);
+    tools?.addEventListener('input', updateTools);
+    tools?.addEventListener('click', event => {
+        const button = event.target.closest('[data-tool-step]');
+        if (!button) return;
+        const input = button.closest('[data-cleaning-tool]').querySelector('input[type="number"]');
+        if (Number(button.dataset.toolStep) > 0) input.stepUp();
+        else input.stepDown();
+        updateTools();
+    });
+    tools?.addEventListener('submit', () => {
+        tools.querySelectorAll('input[type="number"]').forEach(input => {
+            if (!input.value) input.value = input.min;
+        });
+    });
     form?.addEventListener('input', event => {
         if (event.target.matches('[data-cleaning-select]')) return;
         update();
