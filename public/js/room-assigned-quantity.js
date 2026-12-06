@@ -8,8 +8,7 @@ document.querySelectorAll('[data-assigned-row]').forEach(row => {
     let busy = false;
     const update = () => {
         input.readOnly = busy;
-        save.hidden = input.value === saved && !busy;
-        save.disabled = busy || !input.validity.valid;
+        save.disabled = busy || input.value === saved || !input.validity.valid;
         buttons[0].disabled = busy || Number(input.value) <= Number(input.min);
         buttons[1].disabled = busy || Number(input.value) >= Number(input.max);
     };

@@ -68,8 +68,8 @@
                                         <button type="button" class="room-item-adjust" data-assigned-step="-1" aria-label="Decrease assigned {{ $row->name }}" disabled>−</button>
                                         <input class="room-item-amount" form="{{ $adjustForm }}" type="number" name="target_quantity" min="{{ $row->under_repair + $row->damaged }}" max="1000000" required value="{{ $row->quantity }}" inputmode="numeric" aria-label="Assigned quantity for {{ $row->name }}" readonly>
                                         <button type="button" class="room-item-adjust" data-assigned-step="1" aria-label="Increase assigned {{ $row->name }}" disabled>+</button>
+                                        <button form="{{ $adjustForm }}" class="room-item-save" type="submit" disabled aria-label="Save assigned quantity for {{ $row->name }}">Save</button>
                                     </div>
-                                    <button form="{{ $adjustForm }}" class="room-item-save" type="submit" hidden>Save</button>
                                     <small class="room-item-feedback" role="status"></small>
                                 @endif
                             </li>
