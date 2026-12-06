@@ -102,9 +102,14 @@ test('scheduled cleaning materials affect inventory only when work starts', func
     $tool = $db->table('inventory_items')->insertGetId(['name' => 'Scheduled broom', 'category' => 'cleaning', 'unit' => 'Piece', 'stock' => 3, 'minimum' => 0]);
     $material = $db->table('inventory_items')->insertGetId(['name' => 'Scheduled cleaner', 'category' => 'cleaning_consumables', 'unit' => 'Milliliter', 'stock' => 100, 'minimum' => 0]);
     $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
-    $this->post(route('admin.room-operations.store'), ['room_id' => $room->id, 'kind' => 'cleaning',
+    $payload = ['room_id' => $room->id, 'kind' => 'cleaning',
         'starts_at' => PropertyTime::now()->format('Y-m-d\TH:i'), 'cleaning_plan' => [$tool => 2, $material => 20],
-    ])->assertRedirect()->assertSessionHasNoErrors();
+    ];
+    $this->post(route('admin.room-operations.store'), $payload)->assertSessionHasErrors('cleaning_review_room');
+    $this->post(route('admin.room-operations.store'), $payload + ['cleaning_review_room' => $room->id + 1])
+        ->assertSessionHasErrors('cleaning_review_room');
+    $this->post(route('admin.room-operations.store'), $payload + ['cleaning_review_room' => $room->id])
+        ->assertRedirect()->assertSessionHasNoErrors();
     $job = $db->table('room_work_orders')->where('room_id', $room->id)->value('id');
     $this->assertDatabaseHas('inventory_items', ['id' => $tool, 'stock' => 3]);
     $this->assertDatabaseHas('inventory_items', ['id' => $material, 'stock' => 100]);

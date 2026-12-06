@@ -856,6 +856,14 @@ class InventoryOperationsController extends Controller
     public function createJob(Request $request)
     {
         $cleaning = $request->input('kind') === 'cleaning';
+        if ($cleaning && \App\Support\AdminPermissions::allows($request->user(), 'inventory')) {
+            $request->validate([
+                'cleaning_review_room' => ['required', 'integer', 'same:room_id'],
+            ], [
+                'cleaning_review_room.required' => 'Confirm cleaning materials before scheduling.',
+                'cleaning_review_room.same' => 'Confirm cleaning materials for the selected room.',
+            ]);
+        }
         $plan = [];
         if ($cleaning && $request->has('cleaning_plan')) {
             abort_unless(\App\Support\AdminPermissions::allows($request->user(), 'inventory'), 403);

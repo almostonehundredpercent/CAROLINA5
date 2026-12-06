@@ -10,10 +10,19 @@
     // broad .ops-page control styles. Explicit form owners retain submission.
     document.body.append(dialog);
     let saved = inputs.map(input => input.value);
+    const review = form.elements.cleaning_review_room;
+    const opener = picker.querySelector('[data-cleaning-setup-open]');
+    const schedule = form.querySelector('[data-block-schedule]');
+    const roomId = () => form.querySelector('[name="room_id"]:checked')?.value || '';
     const update = () => {
         picker.hidden = form.querySelector('[name="kind"]:checked')?.value !== 'cleaning';
+        opener.disabled = !roomId();
+        const confirmed = Boolean(roomId() && review.value === roomId());
+        schedule.inert = !picker.hidden && !confirmed;
         const count = saved.filter(value => Number(value) > 0).length;
-        picker.querySelector('[data-cleaning-setup-summary]').textContent = count ? count + ' selected' : '';
+        picker.querySelector('[data-cleaning-setup-summary]').textContent = !roomId() ? 'Choose a room first.'
+            : !confirmed ? 'Confirm materials before choosing a start time.'
+            : count ? count + ' selected · Materials confirmed' : 'No materials needed · Confirmed';
     };
     picker.querySelector('[data-cleaning-setup-open]').onclick = () => {
         const room = form.querySelector('[name="room_id"]:checked');
@@ -32,6 +41,13 @@
     dialog.querySelector('[data-cleaning-setup-apply]').onclick = () => {
         if (inputs.some(input => !input.reportValidity())) return;
         saved = inputs.map(input => input.value || '0');
+        review.value = roomId();
+        update();
+        dialog.close();
+    };
+    dialog.querySelector('[data-cleaning-setup-none]').onclick = () => {
+        saved = inputs.map(input => (input.value = '0'));
+        review.value = roomId();
         update();
         dialog.close();
     };
@@ -39,6 +55,18 @@
     dialog.addEventListener('keydown', event => {
         if (event.key === 'Enter' && event.target.matches('input')) event.preventDefault();
     });
-    form.addEventListener('change', event => { if (event.target.name === 'kind') update(); });
+    form.addEventListener('change', event => {
+        if (!['kind', 'room_id'].includes(event.target.name)) return;
+        review.value = '';
+        saved = inputs.map(input => (input.value = '0'));
+        schedule.querySelector('[data-ops-time]').value = '';
+        form.elements.starts_at.value = '';
+        update();
+    }, true);
+    form.addEventListener('submit', event => {
+        if (!schedule.inert) return;
+        event.preventDefault();
+        opener.focus();
+    });
     update();
 })();

@@ -1,6 +1,8 @@
 <div data-cleaning-setup>
-    <button type="button" class="ops-link" data-cleaning-setup-open aria-haspopup="dialog" aria-controls="cleaning-work-materials">Select cleaning materials</button>
+    <input type="hidden" name="cleaning_review_room" value="{{ old('cleaning_review_room') }}">
+    <button type="button" class="ops-link" data-cleaning-setup-open aria-haspopup="dialog" aria-controls="cleaning-work-materials" disabled>Select cleaning materials</button>
     <span data-cleaning-setup-summary aria-live="polite"></span>
+    @error('cleaning_review_room') <p role="alert">{{ $message }}</p> @enderror
     <dialog id="cleaning-work-materials" class="dashboard-detail-dialog cleaning-materials-dialog" data-cleaning-planner aria-labelledby="cleaning-work-materials-title">
         <div class="dashboard-detail-shell">
             <header class="dashboard-detail-header">
@@ -15,6 +17,7 @@
                 ])
                 <div class="cleaning-materials-actions" style="grid-column:1 / -1">
                     <button type="button" class="status-select" data-cleaning-setup-close>Cancel</button>
+                    <button type="button" class="status-select" data-cleaning-setup-none>No materials needed</button>
                     <button type="button" class="cleaning-materials-save" data-cleaning-setup-apply disabled>Confirm assignment and usage</button>
                 </div>
             </div>
