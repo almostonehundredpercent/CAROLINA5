@@ -782,6 +782,9 @@ class InventoryOperationsController extends Controller
         }
         $queueRoomId = $request->validate(['queue_room' => 'nullable|integer|exists:rooms,id'])['queue_room'] ?? null;
         return view('admin.inventory-operations', ['section' => 'operations',
+            'cleaningSetupItems' => \App\Support\AdminPermissions::allows($request->user(), 'inventory')
+                ? DB::table('inventory_items')->whereIn('category', ['cleaning', 'cleaning_consumables'])->orderBy('name')->get(['id', 'name', 'category', 'unit', 'stock'])
+                : collect(),
             'returnableSupplies' => DB::table('booking_supplies')->join('bookings', 'bookings.id', '=', 'booking_supplies.booking_id')
                 ->join('inventory_items', 'inventory_items.id', '=', 'booking_supplies.inventory_item_id')
                 ->join('rooms', 'rooms.id', '=', 'bookings.room_id')
@@ -853,6 +856,14 @@ class InventoryOperationsController extends Controller
     public function createJob(Request $request)
     {
         $cleaning = $request->input('kind') === 'cleaning';
+        $plan = [];
+        if ($cleaning && $request->has('cleaning_plan')) {
+            abort_unless(\App\Support\AdminPermissions::allows($request->user(), 'inventory'), 403);
+            $plan = array_filter($request->validate([
+                'cleaning_plan' => 'array|max:100',
+                'cleaning_plan.*' => 'nullable|integer|min:0|max:1000000',
+            ])['cleaning_plan'], static fn ($quantity) => (int) $quantity > 0);
+        }
         $days = ! $cleaning && $request->input('duration_unit') === 'days';
         $format = $days ? 'Y-m-d' : 'Y-m-d\TH:i';
         $data = $request->validate(['room_id' => ['required', \Illuminate\Validation\Rule::exists('rooms', 'id')->where('is_active', true)],
@@ -875,7 +886,11 @@ class InventoryOperationsController extends Controller
                 ? 'required|integer|min:1|max:30' : 'required|numeric|min:0.5|max:12|multiple_of:0.5',
         ]);
 
-        DB::transaction(function () use ($request, $data, $schedule, $format, $days, $cleaning) {
+        DB::transaction(function () use ($request, $data, $schedule, $format, $days, $cleaning, $plan) {
+                if ($plan && DB::table('inventory_items')->whereIn('id', array_filter(array_keys($plan), static fn ($id) => ctype_digit((string) $id)))
+                    ->whereIn('category', ['cleaning', 'cleaning_consumables'])->count() !== count($plan)) {
+                    throw ValidationException::withMessages(['cleaning_plan' => 'Choose cleaning items from inventory.']);
+                }
                 $room = Room::whereKey($data['room_id'])->where('is_active', true)->lockForUpdate()->firstOrFail();
                 $start = Carbon::createFromFormat('!'.$format, $schedule['starts_at'], 'UTC');
                 $end = $start->copy()->addMinutes((int) ($schedule['duration'] * ($schedule['duration_unit'] === 'days' ? 1440 : 60)));
@@ -896,11 +911,38 @@ class InventoryOperationsController extends Controller
                     'created_by' => $request->user()->id]);
             DB::table('room_work_orders')->insert($data + ['starts_at' => $start, 'ends_at' => $end, 'status' => 'pending', 'updated_by' => $request->user()->id,
                 'room_block_id' => $block->id,
+                'cleaning_stock_plan' => $plan ? json_encode($plan, JSON_THROW_ON_ERROR) : null,
                 'created_at' => now(), 'updated_at' => now()]);
             $this->audit($request, 'work_order_created', $room->name.' · '.ucfirst($data['kind']).' · '.$start->format('M j, Y g:i A').' to '.$end->format('M j, Y g:i A').' · '.($data['problem'] ?? $data['notes']));
         });
 
         return back()->with('success', 'Work order created and room block scheduled.');
+    }
+
+    private function applyCleaningPlan(Request $request, RoomBlock $block, array $plan): void
+    {
+        $block = RoomBlock::query()->lockForUpdate()->findOrFail($block->id);
+        $now = PropertyTime::now();
+        if ($block->status !== 'cleaning' || $block->completed_at || $block->starts_at->gt($now) || $block->ends_at->lte($now)) {
+            throw ValidationException::withMessages(['cleaning_plan' => 'Choose an active cleaning window before using stock.']);
+        }
+        ksort($plan, SORT_NUMERIC);
+        foreach ($plan as $id => $quantity) {
+            $item = DB::table('inventory_items')->lockForUpdate()->find($id);
+            if (!$item || !in_array($item->category, ['cleaning', 'cleaning_consumables'], true)) {
+                throw ValidationException::withMessages(['cleaning_plan' => 'A selected cleaning item is no longer available.']);
+            }
+            if ($item->category === 'cleaning') {
+                app(CleaningStockLoans::class)->assign($block, [$id], $request->user()->id, [$id => $quantity]);
+                continue;
+            }
+            $reserved = DB::table('booking_supplies')->where('inventory_item_id', $id)->whereNull('deducted')->sum('quantity');
+            if ($item->stock - $reserved < $quantity) {
+                throw ValidationException::withMessages(['cleaning_plan' => 'Not enough unreserved stock for '.$item->name.'. No stock was changed.']);
+            }
+            DB::table('inventory_items')->where('id', $id)->decrement('stock', $quantity, ['updated_at' => now()]);
+            $this->movement($request, (int) $id, $block->room_id, -(int) $quantity, 'Cleaning materials #'.$block->id.' · work order start');
+        }
     }
 
     public function archiveJob(Request $request, int $job)
@@ -956,6 +998,12 @@ class InventoryOperationsController extends Controller
                     }
                     $data['starts_at'] = $actualStart;
                 }
+            }
+            if ($data['status'] === 'in_progress' && $order->kind === 'cleaning' && $order->cleaning_stock_plan) {
+                if (!$order->room_block_id) {
+                    throw ValidationException::withMessages(['cleaning_plan' => 'This order has no linked cleaning window.']);
+                }
+                $this->applyCleaningPlan($request, RoomBlock::findOrFail($order->room_block_id), json_decode($order->cleaning_stock_plan, true, 512, JSON_THROW_ON_ERROR));
             }
             $query->update($data + ['updated_by' => $request->user()->id, 'updated_at' => now()]);
             if ($order->kind === 'cleaning' && $data['status'] === 'complete') {

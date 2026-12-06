@@ -1045,3 +1045,11 @@ html.dark-mode .ops-page .ops-carol-review-actions .primary { background:#e9a14b
 .inventory-item-conditions > div { padding:8px 10px; border:1px solid var(--line); border-radius:8px; }
 .inventory-item-conditions dt { color:var(--muted); font-size:.8rem; }
 .inventory-item-conditions dd { margin:3px 0 0; font-weight:700; }
+.ops-page .cleaning-work-materials { width:min(860px, calc(100% - 24px)); max-width:calc(100% - 24px); }
+.cleaning-work-materials-grid { display:grid; gap:12px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.cleaning-work-materials-grid fieldset { min-width:0; padding:12px; border:1px solid var(--line); border-radius:12px; }
+.cleaning-work-materials-grid label { display:grid; grid-template-columns:minmax(0,1fr) 5rem; align-items:center; gap:8px; padding:8px 0; border-top:1px solid var(--line); }
+.cleaning-work-materials-grid small { display:block; color:var(--muted); }
+.cleaning-work-materials-grid input { width:100%; min-width:0; }
+.cleaning-work-materials-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; margin-top:12px; }
+@media (max-width:640px) { .cleaning-work-materials-grid { grid-template-columns:1fr; } }

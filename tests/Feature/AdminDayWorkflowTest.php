@@ -95,6 +95,26 @@ test('cleaning materials deduct stock once and record a room movement', function
     $this->assertDatabaseHas('inventory_movements', ['inventory_item_id' => $material, 'room_id' => $room->id, 'stock_delta' => -100]);
 });
 
+test('scheduled cleaning materials affect inventory only when work starts', function () {
+    $room = adminDayRoom('scheduled-cleaning-stock');
+    $db = \Illuminate\Support\Facades\DB::connection();
+    $tool = $db->table('inventory_items')->insertGetId(['name' => 'Scheduled broom', 'category' => 'cleaning', 'unit' => 'Piece', 'stock' => 3, 'minimum' => 0]);
+    $material = $db->table('inventory_items')->insertGetId(['name' => 'Scheduled cleaner', 'category' => 'cleaning_consumables', 'unit' => 'Milliliter', 'stock' => 100, 'minimum' => 0]);
+    $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
+    $this->post(route('admin.room-operations.store'), ['room_id' => $room->id, 'kind' => 'cleaning',
+        'starts_at' => PropertyTime::now()->format('Y-m-d\TH:i'), 'cleaning_plan' => [$tool => 2, $material => 20],
+    ])->assertRedirect()->assertSessionHasNoErrors();
+    $job = $db->table('room_work_orders')->where('room_id', $room->id)->value('id');
+    $this->assertDatabaseHas('inventory_items', ['id' => $tool, 'stock' => 3]);
+    $this->assertDatabaseHas('inventory_items', ['id' => $material, 'stock' => 100]);
+    $this->patch(route('admin.room-operations.update', $job), ['status' => 'in_progress'])->assertRedirect()->assertSessionHasNoErrors();
+    $this->assertDatabaseHas('cleaning_stock_loans', ['inventory_item_id' => $tool, 'room_id' => $room->id, 'quantity' => 2]);
+    $this->assertDatabaseHas('inventory_items', ['id' => $material, 'stock' => 80]);
+    $this->patch(route('admin.room-operations.update', $job), ['status' => 'complete'])->assertRedirect()->assertSessionHasNoErrors();
+    $this->assertDatabaseHas('inventory_items', ['id' => $tool, 'stock' => 3]);
+    $this->assertDatabaseHas('inventory_items', ['id' => $material, 'stock' => 80]);
+});
+
 test('guest message polling skips old details without dropping unread counts', function () {
     $db = \Illuminate\Support\Facades\DB::connection();
     $room = adminDayRoom('polling-room');

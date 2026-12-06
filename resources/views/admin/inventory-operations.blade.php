@@ -487,6 +487,9 @@
                     </div></fieldset>
                 </div>
                 <label class="ops-work-notes" data-kind-notes><span data-kind-notes-label>Work notes</span><input name="notes" maxlength="500" value="{{ old('notes', request('notes')) }}"><small class="ops-carol-note-status" data-carol-note-status aria-live="polite" hidden></small></label>
+                @if(isset($cleaningSetupItems) && \App\Support\AdminPermissions::allows(auth()->user(), 'inventory'))
+                    @include('admin.partials.cleaning-work-materials')
+                @endif
                 <fieldset class="ops-room-picker">
                     <legend>Work duration</legend>
                     <div class="ops-form" data-block-schedule>
