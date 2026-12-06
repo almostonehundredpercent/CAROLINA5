@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="{{ asset('css/today-payment-card.css') }}?v={{ filemtime(public_path('css/today-payment-card.css')) }}">
     <script src="{{ asset('js/cleaning-countdown.js') }}?v={{ filemtime(public_path('js/cleaning-countdown.js')) }}" defer></script>
     <script src="{{ asset('js/room-work-countdown.js') }}?v={{ filemtime(public_path('js/room-work-countdown.js')) }}" defer></script>
+    <link rel="stylesheet" href="{{ asset('css/frontdesk-today-layout.css') }}?v={{ filemtime(public_path('css/frontdesk-today-layout.css')) }}">
     <style>
         .today-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
         .today-grid>.panel{height:max-content}
@@ -57,10 +58,11 @@
         .frontdesk-page .today-layout .today-layout-secondary{grid-template-columns:minmax(0,1fr)}
         .frontdesk-page .today-layout .today-layout-column > *{grid-area:auto;order:0;min-width:0}
         .frontdesk-page .today-layout .frontdesk-metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0}
-        .frontdesk-page .today-layout .frontdesk-metric{min-height:100px;padding:14px 12px 14px 54px!important;box-shadow:inset 0 0 0 1px var(--frontdesk-border)!important}
-        .frontdesk-page .today-layout .frontdesk-metric-icon{top:14px;left:14px;width:30px;height:30px}
+        .frontdesk-page .today-layout .frontdesk-metric{min-height:88px;padding:8px 12px 8px clamp(34px,4vw,54px)!important;border:1px solid var(--today-border);box-shadow:none!important}
+        .frontdesk-page .today-layout .frontdesk-metric-icon{top:8px;left:8px;width:clamp(22px,3vw,32px);height:clamp(22px,3vw,32px)}
+        .frontdesk-page .today-layout .frontdesk-metric strong{font-size:28px}
         .frontdesk-page .today-layout .frontdesk-metric small{font-size:12px}
-        .frontdesk-page .today-layout .frontdesk-attention{box-shadow:inset 0 0 0 1px var(--frontdesk-border),inset 4px 0 #b66b20!important}
+
         .frontdesk-page .today-layout :is(.frontdesk-priority-row,.frontdesk-rooms-open,.frontdesk-primary-link){min-height:44px}
         .frontdesk-page .today-layout .frontdesk-metric strong{margin:4px 0}
         .frontdesk-page .today-layout .frontdesk-recent-grid{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch}
@@ -113,7 +115,7 @@
             <div>
                 <p class="admin-kicker">FRONT DESK</p>
                 <h1>Today</h1>
-                <p class="admin-subtitle">Front desk overview · {{ $propertyNow->format('l, F j, Y') }}</p>
+                <p class="admin-subtitle">Front desk overview · {{ $propertyNow->format('l, F j, Y') }} <time class="today-updated" datetime="{{ $propertyNow->toIso8601String() }}">Updated {{ $propertyNow->format('g:i A') }}</time></p>
             </div>
             <a class="frontdesk-walkin" href="{{ route('admin.walk-ins.create') }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
@@ -132,223 +134,17 @@
                     @include('admin.partials.carol-room-readiness')
                 </div>
             </section>
-            @include('admin.partials.frontdesk-upcoming-arrivals')
             <div class="frontdesk-metrics">
-                <button class="frontdesk-metric" type="button" data-frontdesk-metric-panel="shift-arrivals" aria-haspopup="dialog" aria-controls="frontdesk-metric-dialog"><span class="frontdesk-metric-icon" aria-hidden="true">↗</span><span class="frontdesk-metric-label">Arrivals</span><strong>{{ $arrivals->count() }}</strong><small>Awaiting check-in</small></button>
-                <button class="frontdesk-metric" type="button" data-frontdesk-metric-panel="shift-in-house" aria-haspopup="dialog" aria-controls="frontdesk-metric-dialog"><span class="frontdesk-metric-icon" aria-hidden="true">⌂</span><span class="frontdesk-metric-label">In house</span><strong>{{ $activeStays->count() }}</strong><small>Active stays</small></button>
-                <button class="frontdesk-metric" type="button" data-frontdesk-metric-panel="shift-departures" aria-haspopup="dialog" aria-controls="frontdesk-metric-dialog"><span class="frontdesk-metric-icon" aria-hidden="true">↗</span><span class="frontdesk-metric-label">Departures</span><strong>{{ $departures->count() }}</strong><small>Due today</small></button>
+                <div class="today-arrivals-tile"><button class="frontdesk-metric" type="button" data-frontdesk-metric-panel="shift-arrivals" data-today-tab-shortcut="shift-arrivals" aria-controls="shift-arrivals"><span class="frontdesk-metric-icon" aria-hidden="true">↗</span><span class="frontdesk-metric-label">Arrivals</span><strong>{{ $arrivals->count() }}</strong><small>Awaiting check-in</small></button>
+                    @include('admin.partials.frontdesk-upcoming-arrivals')
+                </div>
+                <button class="frontdesk-metric" type="button" data-frontdesk-metric-panel="shift-in-house" data-today-tab-shortcut="shift-in-house" aria-controls="shift-in-house"><span class="frontdesk-metric-icon" aria-hidden="true">⌂</span><span class="frontdesk-metric-label">In house</span><strong>{{ $activeStays->count() }}</strong><small>Active stays</small></button>
+                <button class="frontdesk-metric" type="button" data-frontdesk-metric-panel="shift-departures" data-today-tab-shortcut="shift-departures" aria-controls="shift-departures"><span class="frontdesk-metric-icon" aria-hidden="true">↗</span><span class="frontdesk-metric-label">Departures</span><strong>{{ $departures->count() }}</strong><small>Due today</small></button>
                 <button class="frontdesk-metric" type="button" data-frontdesk-metric-panel="ready-rooms" aria-haspopup="dialog" aria-controls="frontdesk-metric-dialog"><span class="frontdesk-metric-icon" aria-hidden="true">✓</span><span class="frontdesk-metric-label">Rooms ready</span><strong>{{ $roomStatusCounts['available'] }}</strong><small>Available right now</small></button>
             </div>
-            <div class="today-layout-column today-layout-priorities">
-                <section class="frontdesk-feature frontdesk-attention">
-                    <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">!</span><div><p class="admin-kicker">SHIFT PRIORITIES</p><h2>Needs attention</h2></div></div>
-                    <div class="frontdesk-priority-list">
-                        <div class="frontdesk-priority-row"><span>Bookings waiting for confirmation</span><strong>{{ $pendingRequests }}</strong></div>
-                        <a class="frontdesk-priority-row" href="#shift-arrivals"><span>Arrivals awaiting check-in</span><strong>{{ $arrivals->count() }}</strong></a>
-                        <a class="frontdesk-priority-row" href="#shift-departures"><span>Departures due today</span><strong>{{ $departures->count() }}</strong></a>
-                        <a class="frontdesk-priority-row" href="#shift-operations"><span>Room operations today</span><strong>{{ $roomOperationBlocks->count() }}</strong></a>
-                        <button class="frontdesk-priority-row frontdesk-guest-issue-row" type="button" data-guest-issues-open aria-haspopup="dialog" aria-controls="frontdesk-guest-issues-dialog"><span>Guest issues waiting</span><strong data-guest-issue-open-count>{{ $guestIssueUnreadCount }}</strong></button>
-                    </div>
-                    @if($pastPendingBookings->isNotEmpty())<p><strong>{{ $pastPendingBookings->count() }}</strong> past booking{{ $pastPendingBookings->count() === 1 ? '' : 's' }} still marked pending</p>@endif
-                    @if($cancellationRequests->isNotEmpty())<p><strong>{{ $cancellationRequests->count() }}</strong> cancellation request{{ $cancellationRequests->count() === 1 ? '' : 's' }} from the previous approval workflow</p>@endif
-                    @if($earlyCheckoutRequests->isNotEmpty())<p><strong>{{ $earlyCheckoutRequests->count() }}</strong> early check-out request{{ $earlyCheckoutRequests->count() === 1 ? '' : 's' }} waiting for confirmation</p>@endif
-                    @if($pendingRequests || $pastPendingBookings->isNotEmpty() || $cancellationRequests->isNotEmpty() || $earlyCheckoutRequests->isNotEmpty())
-                        <button class="frontdesk-primary-link" type="button" data-frontdesk-request-dialog-open>View request details <span aria-hidden="true">→</span></button>
-                    @endif
-                </section>
-                <section class="frontdesk-feature frontdesk-status">
-                    <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">⌂</span><div><p class="admin-kicker">LIVE INVENTORY</p><h2>Room status</h2></div></div>
-                    <div class="frontdesk-status-list">
-                        <div><span><i class="is-available"></i>Available</span><strong>{{ $roomStatusCounts['available'] }}</strong></div>
-                        <div><span><i class="is-occupied"></i>Occupied or held now</span><strong>{{ $roomStatusCounts['occupied'] }}</strong></div>
-                        <div><span><i class="is-reserved"></i>Of available, reserved later</span><strong>{{ $roomStatusCounts['reserved'] }}</strong></div>
-                        <div><span><i class="is-cleaning"></i>Cleaning / maintenance</span><strong>{{ $roomStatusCounts['cleaning'] + $roomStatusCounts['maintenance'] }}</strong></div>
-                    </div>
-                    <p class="today-panel-note">Held arrivals count here before staff records the guest’s check-in.</p>
-                    <button class="frontdesk-text-link frontdesk-rooms-open" type="button" data-frontdesk-rooms-open aria-haspopup="dialog" aria-controls="frontdesk-rooms-dialog">View all rooms <span aria-hidden="true">→</span></button>
-                </section>
-            </div>
-            @if($canSeeDecisionSupport || ($canManageMaintenanceRecommendations ?? false))
-            <div class="today-layout-column today-layout-secondary">
-                <section class="frontdesk-feature frontdesk-carol">
-                    <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">✦</span><div><p class="admin-kicker">CAROL · DECISION SUPPORT</p><h2>Recommendation</h2></div></div>
-                    @include('admin.partials.carol-recommendation-deck', ['signals' => $carolSignals ?? collect()])
-                </section>
-                @if($canSeeDecisionSupport)
-                    <section class="frontdesk-feature today-attention-activity" aria-label="Recent activity" data-frontdesk-recent-activity>
-                        <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">◷</span><h2>Recent activity</h2></div>
-                        @forelse($recentActivity as $activity)
-                            <div class="frontdesk-activity-row"><span class="frontdesk-activity-dot" aria-hidden="true"></span><div><strong>{{ $activity->description ?: str_replace('_', ' ', ucfirst($activity->event)) }}</strong><small>{{ $activity->created_at?->diffForHumans() }}</small></div></div>
-                        @empty
-                            <p class="frontdesk-empty">No recent activity recorded.</p>
-                        @endforelse
-                    </section>
-                    <div class="frontdesk-recent-grid">
-                        <a class="frontdesk-feature frontdesk-payments frontdesk-payment-trigger" id="payments-collected-today" href="#payments-collected-today" data-today-payments="{{ route('admin.frontdesk.payments-total') }}" data-frontdesk-payments-open aria-haspopup="dialog" aria-controls="frontdesk-payments-dialog">
-                            <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">₱</span><div><p class="admin-kicker">CONFIRMED PAYMENTS</p><h2>Payments collected today</h2></div></div>
-                            <strong class="frontdesk-payment-total" data-today-payments-total>{{ $todayPaymentsLabel }}</strong>
-                            <span class="today-payment-balance-label">Total collected</span>
-                            <svg class="today-payment-sparkline" data-today-payment-chart viewBox="0 0 160 70" preserveAspectRatio="none" role="img" aria-label="Payments collected each hour today"></svg>
-                            <small class="today-payment-comparison" data-today-payment-comparison>Loading comparison…</small>
-                            <small class="today-payment-legend"><span>Today</span><span>Yesterday (same time)</span></small>
-                            <p class="frontdesk-empty">Gross payments confirmed today, before refunds.</p>
-                            <small class="frontdesk-payment-cue">View payment breakdown <span aria-hidden="true">→</span></small>
-                        </a>
-                    </div>
-                @endif
-            </div>
-            @endif
-            @if($canSeeDecisionSupport)
-                <dialog class="dashboard-detail-dialog frontdesk-payments-dialog" id="frontdesk-payments-dialog" aria-labelledby="frontdesk-payments-dialog-title">
-                    <div class="dashboard-detail-shell">
-                        <header class="dashboard-detail-header"><div><p class="admin-kicker">CONFIRMED PAYMENTS</p><h2 id="frontdesk-payments-dialog-title">Payments collected today</h2><p>Each paid transaction included in today’s gross total.</p></div><button class="dashboard-detail-close" type="button" data-frontdesk-payments-close aria-label="Close payment breakdown">×</button></header>
-                        <div class="dashboard-detail-body" data-frontdesk-payments-content aria-live="polite">Loading payment breakdown…</div>
-                    </div>
-                </dialog>
-            @endif
         </section>
-
-        <div hidden data-guest-issue-center data-summary-url="{{ route('admin.today.guest-issues.summary') }}" data-index-url="{{ route('admin.today.guest-issues.index') }}" data-work-orders-url="{{ route('admin.room-operations') }}#work-table-all" data-can-create-work-orders="{{ \App\Support\AdminPermissions::allows(auth()->user(), 'room_operations') ? 'true' : 'false' }}" data-initial-latest-id="{{ $latestGuestIssueMessageId }}"></div>
-        <dialog class="dashboard-detail-dialog frontdesk-guest-issues-dialog" id="frontdesk-guest-issues-dialog" aria-labelledby="frontdesk-guest-issues-title">
-            <div class="dashboard-detail-shell">
-                <header class="dashboard-detail-header">
-                    <div><p class="admin-kicker">ACTIVE-STAY GUEST MESSAGES</p><h2 id="frontdesk-guest-issues-title">Guest help chats</h2><p>Messages are linked to the guest’s active stay and room.</p></div>
-                    <button class="dashboard-detail-close" type="button" data-guest-issues-close aria-label="Close guest help chats">×</button>
-                </header>
-                <div class="frontdesk-guest-issues-layout">
-                    <nav class="frontdesk-guest-issue-list" data-guest-issue-thread-list aria-label="Open guest chats"></nav>
-                    <section class="frontdesk-guest-issue-conversation" aria-label="Selected guest chat">
-                        <div class="frontdesk-guest-issue-conversation-head"><div><h3 data-guest-issue-thread-title>Select a guest chat</h3><small data-guest-issue-thread-meta></small></div><button class="frontdesk-guest-issue-close" type="button" data-guest-issue-close-thread hidden>Close chat</button></div>
-                        <p class="frontdesk-guest-issue-suggestion" data-guest-issue-suggestion hidden></p>
-                        <div class="frontdesk-guest-issue-messages" data-guest-issue-messages aria-live="polite" aria-relevant="additions text"><p class="frontdesk-empty">Choose a guest chat to review its messages.</p></div>
-                        <form class="frontdesk-guest-issue-reply" data-guest-issue-reply hidden>
-                            @csrf
-                            <textarea id="frontdesk-guest-issue-reply-message" name="message" rows="2" maxlength="1500" placeholder="Reply to the guest…" required></textarea>
-                            <div class="frontdesk-guest-issue-reply-actions">
-                                <label for="frontdesk-guest-issue-reply-message">Reply to the guest</label>
-                                <button class="frontdesk-carol-button is-primary" type="submit">Send reply</button>
-                            </div>
-                        </form>
-                    </section>
-                </div>
-            </div>
-        </dialog>
-        <button class="frontdesk-guest-issue-toast" type="button" data-guest-issue-toast hidden aria-live="polite"></button>
-
-        @if($pendingRequests || $pastPendingBookings->isNotEmpty() || $cancellationRequests->isNotEmpty() || $earlyCheckoutRequests->isNotEmpty())
-            <dialog class="dashboard-detail-dialog" id="frontdesk-request-dialog" aria-labelledby="frontdesk-request-dialog-title">
-                <div class="dashboard-detail-shell">
-                    <header class="dashboard-detail-header">
-                        <div><p class="admin-kicker">SHIFT PRIORITIES</p><h2 id="frontdesk-request-dialog-title">Requests needing action</h2><p>Pending bookings are not confirmed yet. Past stays are listed separately.</p></div>
-                        <button class="dashboard-detail-close" type="button" data-frontdesk-request-dialog-close aria-label="Close request details">×</button>
-                    </header>
-                    <div class="dashboard-detail-body">
-                        @if($pendingBookingRequests->isNotEmpty())
-                        <section class="dashboard-detail-section">
-                            <h3>Unconfirmed bookings · {{ $pendingBookingRequests->count() }}</h3>
-                            <div class="dashboard-detail-table-wrap" role="region" aria-label="Booking requests waiting for review" tabindex="0">
-                                <table class="dashboard-detail-table"><thead><tr><th>Guest / reference</th><th>Room</th><th>Stay</th><th>Guests</th><th>Payment</th><th>Action</th></tr></thead><tbody>
-                                    @foreach($pendingBookingRequests as $requestBooking)
-                                        <tr>
-                                            <td><strong>{{ $requestBooking->guest_name ?? $requestBooking->user?->name ?? 'Guest' }}</strong><small>{{ $requestBooking->reference }}</small></td>
-                                            <td>{{ $requestBooking->room?->name ?? 'Room removed' }}</td>
-                                            <td>{{ $requestBooking->check_in_at?->format('M j, Y · g:i A') ?? $requestBooking->check_in?->format('M j, Y') }}<br>{{ $requestBooking->check_out_at?->format('M j, Y · g:i A') ?? $requestBooking->check_out?->format('M j, Y') }}</td>
-                                            <td>{{ $requestBooking->guests ?? 1 }}</td>
-                                            <td>₱{{ number_format((float) $requestBooking->total_amount, 2) }}<small>{{ $requestBooking->payment_method ? strtoupper($requestBooking->payment_method).' · ' : '' }}{{ ucfirst(str_replace('_', ' ', (string) $requestBooking->payment_status)) }}</small>
-                                                @if((float) $requestBooking->deposit_amount > 0)<small>Downpayment ₱{{ number_format((float) $requestBooking->deposit_amount, 2) }} · {{ $requestBooking->deposit_status === 'verified' || $requestBooking->deposit_verified_at ? 'verified' : 'awaiting verification' }}</small>@endif
-                                            </td>
-                                            <td><div class="frontdesk-request-actions">
-                                                @if((float) $requestBooking->deposit_amount <= 0 || $requestBooking->deposit_status === 'verified' || $requestBooking->deposit_verified_at)
-                                                    <form method="POST" action="{{ route('admin.bookings.update', $requestBooking) }}" data-admin-confirm data-confirm-title="Confirm this booking?" data-confirm-message="Confirm {{ $requestBooking->guest_name ?? $requestBooking->user?->name ?? 'this guest' }}’s booking for {{ $requestBooking->room?->name ?? 'this room' }}? This reserves the room for the listed stay dates." data-confirm-action="Confirm booking">
-                                                        @csrf @method('PATCH')<input type="hidden" name="status" value="confirmed"><button class="status-select confirmed" type="submit">Confirm</button>
-                                                    </form>
-                                                @else
-                                                    <button class="status-select" type="button" disabled title="Verify the required downpayment before confirming">Verify payment first</button>
-                                                @endif
-                                                <form method="POST" action="{{ route('admin.bookings.update', $requestBooking) }}" data-admin-confirm data-confirm-title="Cancel this booking?" data-confirm-message="Cancel {{ $requestBooking->reference }}? The room dates will be released." data-confirm-action="Cancel booking" data-confirm-style="cancellation">
-                                                    @csrf @method('PATCH')<input type="hidden" name="status" value="cancelled"><button class="status-select cancelled" type="submit">Cancel</button>
-                                                </form>
-                                            </div></td>
-                                        </tr>
-                                    @endforeach
-                                </tbody></table>
-                            </div>
-                        </section>
-                        @endif
-
-                        @if($pastPendingBookings->isNotEmpty())
-                        <section class="dashboard-detail-section">
-                            <h3>Past stays still marked pending · {{ $pastPendingBookings->count() }}</h3>
-                            <p class="dashboard-detail-empty">These stay dates have ended, but the booking status was never finalized.</p>
-                            <div class="dashboard-detail-table-wrap" role="region" aria-label="Past stays still marked pending" tabindex="0">
-                                <table class="dashboard-detail-table"><thead><tr><th>Guest / reference</th><th>Room</th><th>Stay</th><th>Guests</th><th>Payment</th></tr></thead><tbody>
-                                    @foreach($pastPendingBookings as $requestBooking)
-                                        <tr>
-                                            <td><strong>{{ $requestBooking->guest_name ?? $requestBooking->user?->name ?? 'Guest' }}</strong><small>{{ $requestBooking->reference }}</small></td>
-                                            <td>{{ $requestBooking->room?->name ?? 'Room removed' }}</td>
-                                            <td>{{ $requestBooking->check_in_at?->format('M j, Y · g:i A') ?? $requestBooking->check_in?->format('M j, Y') }}<br>{{ $requestBooking->check_out_at?->format('M j, Y · g:i A') ?? $requestBooking->check_out?->format('M j, Y') }}</td>
-                                            <td>{{ $requestBooking->guests ?? 1 }}</td>
-                                            <td>₱{{ number_format((float) $requestBooking->total_amount, 2) }}<small>{{ $requestBooking->payment_method ? strtoupper($requestBooking->payment_method).' · ' : '' }}{{ ucfirst(str_replace('_', ' ', (string) $requestBooking->payment_status)) }}</small>
-                                                @if((float) $requestBooking->deposit_amount > 0)<small>Downpayment ₱{{ number_format((float) $requestBooking->deposit_amount, 2) }} · {{ $requestBooking->deposit_status === 'verified' || $requestBooking->deposit_verified_at ? 'verified' : 'awaiting verification' }}</small>@endif
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody></table>
-                            </div>
-                        </section>
-                        @endif
-
-                        @if($cancellationRequests->isNotEmpty())
-                        <section class="dashboard-detail-section">
-                            <h3>Cancellation requests · {{ $cancellationRequests->count() }}</h3>
-                            <div class="dashboard-detail-table-wrap" role="region" aria-label="Cancellation requests from the previous approval workflow" tabindex="0">
-                                <table class="dashboard-detail-table"><thead><tr><th>Guest / reference</th><th>Room</th><th>Check-in</th><th>Requested</th><th>Reason</th><th>Action</th></tr></thead><tbody>
-                                    @foreach($cancellationRequests as $cancellationRequest)
-                                        <tr>
-                                            <td><strong>{{ $cancellationRequest->guest_name ?? $cancellationRequest->user?->name ?? 'Guest' }}</strong><small>{{ $cancellationRequest->reference }}</small></td><td>{{ $cancellationRequest->room?->name ?? 'Room removed' }}</td><td>{{ $cancellationRequest->check_in_at?->format('M j, Y · g:i A') ?? $cancellationRequest->check_in?->format('M j, Y') }}</td><td>{{ $cancellationRequest->cancellation_requested_at?->format('M j · g:i A') ?? '—' }}</td><td>{{ $cancellationRequest->cancellation_reason ?: 'No reason provided' }}</td>
-                                            <td><div class="frontdesk-request-actions">
-                                                <form method="POST" action="{{ route('admin.bookings.cancellation-request.resolve', $cancellationRequest) }}" data-admin-confirm data-confirm-title="Confirm cancellation?" data-confirm-message="Confirm {{ $cancellationRequest->guest_name ?? $cancellationRequest->user?->name ?? 'this guest' }}’s request? This cancels the booking and releases the room dates." data-confirm-action="Confirm cancellation" data-confirm-style="cancellation">
-                                                    @csrf<input type="hidden" name="decision" value="confirm"><button class="status-select cancelled" type="submit">Confirm</button>
-                                                </form>
-                                                <form method="POST" action="{{ route('admin.bookings.cancellation-request.resolve', $cancellationRequest) }}" data-admin-confirm data-confirm-title="Decline cancellation?" data-confirm-message="Decline this request? The booking will remain active and the room will stay reserved." data-confirm-action="Decline request">
-                                                    @csrf<input type="hidden" name="decision" value="decline"><button class="status-select" type="submit">Decline</button>
-                                                </form>
-                                            </div></td>
-                                        </tr>
-                                    @endforeach
-                                </tbody></table>
-                            </div>
-                        </section>
-                        @endif
-
-                        @if($earlyCheckoutRequests->isNotEmpty())
-                        <section class="dashboard-detail-section">
-                            <h3>Early check-out requests · {{ $earlyCheckoutRequests->count() }}</h3>
-                            <div class="dashboard-detail-table-wrap" role="region" aria-label="Early check-out requests waiting for confirmation" tabindex="0">
-                                <table class="dashboard-detail-table"><thead><tr><th>Guest / reference</th><th>Room</th><th>Scheduled check-out</th><th>Requested</th><th>Balance</th><th>Action</th></tr></thead><tbody>
-                                    @foreach($earlyCheckoutRequests as $earlyCheckoutRequest)
-                                        @php($earlyCheckoutBalance = \App\Support\FinancialSummary::forBooking($earlyCheckoutRequest)['outstanding'])
-                                        <tr>
-                                            <td><strong>{{ $earlyCheckoutRequest->guest_name ?? $earlyCheckoutRequest->user?->name ?? 'Guest' }}</strong><small>{{ $earlyCheckoutRequest->reference }}</small></td><td>{{ $earlyCheckoutRequest->room?->name ?? 'Room removed' }}</td><td>{{ $earlyCheckoutRequest->check_out_at?->format('M j, Y · g:i A') ?? $earlyCheckoutRequest->check_out?->format('M j, Y') }}</td><td>{{ $earlyCheckoutRequest->early_checkout_requested_at?->format('M j · g:i A') ?? '—' }}</td><td>₱{{ number_format($earlyCheckoutBalance, 2) }}@if($earlyCheckoutBalance > 0.001)<small>Pay before check-out</small>@endif</td>
-                                            <td><div class="frontdesk-request-actions">
-                                                <form method="POST" action="{{ route('admin.bookings.early-checkout.resolve', $earlyCheckoutRequest) }}" data-admin-confirm data-confirm-title="Confirm early check-out?" data-confirm-message="Confirm {{ $earlyCheckoutRequest->guest_name ?? $earlyCheckoutRequest->user?->name ?? 'this guest' }}’s departure now? This marks the booking checked out and starts room cleaning. The booking total stays the same; refunds are handled separately." data-confirm-action="Confirm check-out">
-                                                    @csrf<input type="hidden" name="decision" value="confirm"><button class="status-select confirmed" type="submit" @disabled($earlyCheckoutBalance > 0.001) title="{{ $earlyCheckoutBalance > 0.001 ? 'Pay the remaining balance before confirming' : 'Confirm early check-out' }}">Confirm check-out</button>
-                                                </form>
-                                                <form method="POST" action="{{ route('admin.bookings.early-checkout.resolve', $earlyCheckoutRequest) }}" data-admin-confirm data-confirm-title="Decline early check-out?" data-confirm-message="Decline this request? The guest will remain checked in." data-confirm-action="Decline request" data-confirm-style="cancellation">
-                                                    @csrf<input type="hidden" name="decision" value="decline"><button class="status-select cancelled" type="submit">Decline</button>
-                                                </form>
-                                            </div></td>
-                                        </tr>
-                                    @endforeach
-                                </tbody></table>
-                            </div>
-                        </section>
-                        @endif
-                    </div>
-                </div>
-            </dialog>
-        @endif
-
+        <div class="today-main-grid">
+            <div class="today-shift-card">
         <div class="frontdesk-details-heading"><div><p class="admin-kicker">FRONT DESK</p><h2>Shift details</h2></div>
             <nav class="shift-jump" aria-label="Shift details" data-shift-tabs>
                 <a class="shift-tab" href="#shift-arrivals">Arrivals <b>{{ $arrivals->count() }}</b></a>
@@ -534,6 +330,231 @@
                 </div>
             </section>
         </section>
+            </div>
+            <div class="today-layout-column today-layout-priorities">
+                <section class="frontdesk-feature frontdesk-attention">
+                    <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">!</span><div><p class="admin-kicker">SHIFT PRIORITIES</p><h2>Needs attention</h2></div></div>
+                    <div class="today-request-note">
+                    @if($pastPendingBookings->isNotEmpty())<p><strong>{{ $pastPendingBookings->count() }}</strong> past booking{{ $pastPendingBookings->count() === 1 ? '' : 's' }} still marked pending</p>@endif
+                    @if($pendingRequests || $pastPendingBookings->isNotEmpty() || $cancellationRequests->isNotEmpty() || $earlyCheckoutRequests->isNotEmpty())
+                        <button class="frontdesk-primary-link" type="button" data-frontdesk-request-dialog-open>View request details <span aria-hidden="true">→</span></button>
+                    @endif
+                    </div>
+                    <div class="frontdesk-priority-list">
+                        <div class="frontdesk-priority-row"><span>Bookings waiting for confirmation</span><strong>{{ $pendingRequests }}</strong></div>
+                        <a class="frontdesk-priority-row" href="#shift-arrivals"><span>Arrivals awaiting check-in</span><strong>{{ $arrivals->count() }}</strong></a>
+                        <a class="frontdesk-priority-row" href="#shift-departures"><span>Departures due today</span><strong>{{ $departures->count() }}</strong></a>
+                        <a class="frontdesk-priority-row" href="#shift-operations"><span>Room operations today</span><strong>{{ $roomOperationBlocks->count() }}</strong></a>
+                        <button class="frontdesk-priority-row frontdesk-guest-issue-row" type="button" data-guest-issues-open aria-haspopup="dialog" aria-controls="frontdesk-guest-issues-dialog"><span>Guest issues waiting</span><strong data-guest-issue-open-count>{{ $guestIssueUnreadCount }}</strong></button>
+                    </div>
+                    @if($cancellationRequests->isNotEmpty())<p><strong>{{ $cancellationRequests->count() }}</strong> cancellation request{{ $cancellationRequests->count() === 1 ? '' : 's' }} from the previous approval workflow</p>@endif
+                    @if($earlyCheckoutRequests->isNotEmpty())<p><strong>{{ $earlyCheckoutRequests->count() }}</strong> early check-out request{{ $earlyCheckoutRequests->count() === 1 ? '' : 's' }} waiting for confirmation</p>@endif
+                </section>
+                <section class="frontdesk-feature frontdesk-status">
+                    <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">⌂</span><div><p class="admin-kicker">LIVE INVENTORY</p><h2>Room status</h2></div></div>
+                    @php
+                        $cleaningCount = $roomStatusCounts['cleaning'] + $roomStatusCounts['maintenance'];
+                    @endphp
+                    @if($roomStatusCounts['available'] + $roomStatusCounts['occupied'] + $cleaningCount > 0)
+                        <div class="today-status-meter" aria-hidden="true">
+                            <span style="flex-grow: {{ (int) $roomStatusCounts['available'] }}"></span>
+                            <span style="flex-grow: {{ (int) $roomStatusCounts['occupied'] }}"></span>
+                            <span style="flex-grow: {{ (int) $cleaningCount }}"></span>
+                        </div>
+                    @endif
+                    <div class="frontdesk-status-list">
+                        <div><span><i class="is-available"></i>Available</span><strong>{{ $roomStatusCounts['available'] }}</strong></div>
+                        <div class="today-reserved"<span><i class="is-reserved"></i>Of available, reserved later</span><strong>{{ $roomStatusCounts['reserved'] }}</strong></div>
+                        <div><span><i class="is-occupied"></i>Occupied or held now</span><strong>{{ $roomStatusCounts['occupied'] }}</strong></div>
+                        <div><span><i class="is-cleaning"></i>Cleaning / maintenance</span><strong>{{ $roomStatusCounts['cleaning'] + $roomStatusCounts['maintenance'] }}</strong></div>
+                    </div>
+                    <p class="today-panel-note">Held arrivals count here before staff records the guest’s check-in.</p>
+                    <button class="frontdesk-text-link frontdesk-rooms-open" type="button" data-frontdesk-rooms-open aria-haspopup="dialog" aria-controls="frontdesk-rooms-dialog">View all rooms <span aria-hidden="true">→</span></button>
+                </section>
+            </div>
+        </div>
+        <div class="frontdesk-summary today-layout today-support">
+            @if($canSeeDecisionSupport || ($canManageMaintenanceRecommendations ?? false))
+            <div class="today-layout-column today-layout-secondary">
+                <section class="frontdesk-feature frontdesk-carol">
+                    <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">✦</span><div><p class="admin-kicker">CAROL · DECISION SUPPORT</p><h2>Recommendation</h2></div></div>
+                    @include('admin.partials.carol-recommendation-deck', ['signals' => $carolSignals ?? collect(), 'compactToday' => true])
+                </section>
+                @if($canSeeDecisionSupport)
+                    <section class="frontdesk-feature today-attention-activity" aria-label="Recent activity" data-frontdesk-recent-activity>
+                        <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">◷</span><h2>Recent activity</h2></div>
+                        @forelse($recentActivity as $activity)
+                            <div class="frontdesk-activity-row"><span class="frontdesk-activity-dot" aria-hidden="true"></span><div><strong>{{ preg_replace_callback('/(?<![₱\\d.])([\\d,]+\\.\\d{2})(?= from Business Funds\\b)/u', static fn ($match) => '₱'.number_format((float) str_replace(',', '', $match[1]), 2), $activity->description ?: str_replace('_', ' ', ucfirst($activity->event))) }}</strong><small>{{ $activity->created_at?->diffForHumans() }}</small></div></div>
+                        @empty
+                            <p class="frontdesk-empty">No recent activity recorded.</p>
+                        @endforelse
+                    </section>
+                    <div class="frontdesk-recent-grid">
+                        <a class="frontdesk-feature frontdesk-payments frontdesk-payment-trigger" id="payments-collected-today" href="#payments-collected-today" data-today-payments="{{ route('admin.frontdesk.payments-total') }}" data-frontdesk-payments-open aria-haspopup="dialog" aria-controls="frontdesk-payments-dialog">
+                            <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">₱</span><div><p class="admin-kicker">CONFIRMED PAYMENTS</p><h2>Payments collected today</h2></div></div>
+                            <strong class="frontdesk-payment-total" data-today-payments-total>{{ $todayPaymentsLabel }}</strong>
+                            <span class="today-payment-balance-label">Total collected</span>
+                            <svg class="today-payment-sparkline" data-today-payment-chart viewBox="0 0 160 70" preserveAspectRatio="none" role="img" aria-label="Payments collected each hour today"></svg>
+                            <small class="today-payment-comparison" data-today-payment-comparison>Loading comparison…</small>
+                            <small class="today-payment-legend"><span>Today</span><span>Yesterday (same time)</span></small>
+                            <p class="frontdesk-empty">Gross payments confirmed today, before refunds.</p>
+                            <small class="frontdesk-payment-cue">View payment breakdown <span aria-hidden="true">→</span></small>
+                        </a>
+                    </div>
+                @endif
+            </div>
+            @endif
+            @if($canSeeDecisionSupport)
+                <dialog class="dashboard-detail-dialog frontdesk-payments-dialog" id="frontdesk-payments-dialog" aria-labelledby="frontdesk-payments-dialog-title">
+                    <div class="dashboard-detail-shell">
+                        <header class="dashboard-detail-header"><div><p class="admin-kicker">CONFIRMED PAYMENTS</p><h2 id="frontdesk-payments-dialog-title">Payments collected today</h2><p>Each paid transaction included in today’s gross total.</p></div><button class="dashboard-detail-close" type="button" data-frontdesk-payments-close aria-label="Close payment breakdown">×</button></header>
+                        <div class="dashboard-detail-body" data-frontdesk-payments-content aria-live="polite">Loading payment breakdown…</div>
+                    </div>
+                </dialog>
+            @endif
+        </div>
+
+        <div hidden data-guest-issue-center data-summary-url="{{ route('admin.today.guest-issues.summary') }}" data-index-url="{{ route('admin.today.guest-issues.index') }}" data-work-orders-url="{{ route('admin.room-operations') }}#work-table-all" data-can-create-work-orders="{{ \App\Support\AdminPermissions::allows(auth()->user(), 'room_operations') ? 'true' : 'false' }}" data-initial-latest-id="{{ $latestGuestIssueMessageId }}"></div>
+        <dialog class="dashboard-detail-dialog frontdesk-guest-issues-dialog" id="frontdesk-guest-issues-dialog" aria-labelledby="frontdesk-guest-issues-title">
+            <div class="dashboard-detail-shell">
+                <header class="dashboard-detail-header">
+                    <div><p class="admin-kicker">ACTIVE-STAY GUEST MESSAGES</p><h2 id="frontdesk-guest-issues-title">Guest help chats</h2><p>Messages are linked to the guest’s active stay and room.</p></div>
+                    <button class="dashboard-detail-close" type="button" data-guest-issues-close aria-label="Close guest help chats">×</button>
+                </header>
+                <div class="frontdesk-guest-issues-layout">
+                    <nav class="frontdesk-guest-issue-list" data-guest-issue-thread-list aria-label="Open guest chats"></nav>
+                    <section class="frontdesk-guest-issue-conversation" aria-label="Selected guest chat">
+                        <div class="frontdesk-guest-issue-conversation-head"><div><h3 data-guest-issue-thread-title>Select a guest chat</h3><small data-guest-issue-thread-meta></small></div><button class="frontdesk-guest-issue-close" type="button" data-guest-issue-close-thread hidden>Close chat</button></div>
+                        <p class="frontdesk-guest-issue-suggestion" data-guest-issue-suggestion hidden></p>
+                        <div class="frontdesk-guest-issue-messages" data-guest-issue-messages aria-live="polite" aria-relevant="additions text"><p class="frontdesk-empty">Choose a guest chat to review its messages.</p></div>
+                        <form class="frontdesk-guest-issue-reply" data-guest-issue-reply hidden>
+                            @csrf
+                            <textarea id="frontdesk-guest-issue-reply-message" name="message" rows="2" maxlength="1500" placeholder="Reply to the guest…" required></textarea>
+                            <div class="frontdesk-guest-issue-reply-actions">
+                                <label for="frontdesk-guest-issue-reply-message">Reply to the guest</label>
+                                <button class="frontdesk-carol-button is-primary" type="submit">Send reply</button>
+                            </div>
+                        </form>
+                    </section>
+                </div>
+            </div>
+        </dialog>
+        <button class="frontdesk-guest-issue-toast" type="button" data-guest-issue-toast hidden aria-live="polite"></button>
+
+        @if($pendingRequests || $pastPendingBookings->isNotEmpty() || $cancellationRequests->isNotEmpty() || $earlyCheckoutRequests->isNotEmpty())
+            <dialog class="dashboard-detail-dialog" id="frontdesk-request-dialog" aria-labelledby="frontdesk-request-dialog-title">
+                <div class="dashboard-detail-shell">
+                    <header class="dashboard-detail-header">
+                        <div><p class="admin-kicker">SHIFT PRIORITIES</p><h2 id="frontdesk-request-dialog-title">Requests needing action</h2><p>Pending bookings are not confirmed yet. Past stays are listed separately.</p></div>
+                        <button class="dashboard-detail-close" type="button" data-frontdesk-request-dialog-close aria-label="Close request details">×</button>
+                    </header>
+                    <div class="dashboard-detail-body">
+                        @if($pendingBookingRequests->isNotEmpty())
+                        <section class="dashboard-detail-section">
+                            <h3>Unconfirmed bookings · {{ $pendingBookingRequests->count() }}</h3>
+                            <div class="dashboard-detail-table-wrap" role="region" aria-label="Booking requests waiting for review" tabindex="0">
+                                <table class="dashboard-detail-table"><thead><tr><th>Guest / reference</th><th>Room</th><th>Stay</th><th>Guests</th><th>Payment</th><th>Action</th></tr></thead><tbody>
+                                    @foreach($pendingBookingRequests as $requestBooking)
+                                        <tr>
+                                            <td><strong>{{ $requestBooking->guest_name ?? $requestBooking->user?->name ?? 'Guest' }}</strong><small>{{ $requestBooking->reference }}</small></td>
+                                            <td>{{ $requestBooking->room?->name ?? 'Room removed' }}</td>
+                                            <td>{{ $requestBooking->check_in_at?->format('M j, Y · g:i A') ?? $requestBooking->check_in?->format('M j, Y') }}<br>{{ $requestBooking->check_out_at?->format('M j, Y · g:i A') ?? $requestBooking->check_out?->format('M j, Y') }}</td>
+                                            <td>{{ $requestBooking->guests ?? 1 }}</td>
+                                            <td>₱{{ number_format((float) $requestBooking->total_amount, 2) }}<small>{{ $requestBooking->payment_method ? strtoupper($requestBooking->payment_method).' · ' : '' }}{{ ucfirst(str_replace('_', ' ', (string) $requestBooking->payment_status)) }}</small>
+                                                @if((float) $requestBooking->deposit_amount > 0)<small>Downpayment ₱{{ number_format((float) $requestBooking->deposit_amount, 2) }} · {{ $requestBooking->deposit_status === 'verified' || $requestBooking->deposit_verified_at ? 'verified' : 'awaiting verification' }}</small>@endif
+                                            </td>
+                                            <td><div class="frontdesk-request-actions">
+                                                @if((float) $requestBooking->deposit_amount <= 0 || $requestBooking->deposit_status === 'verified' || $requestBooking->deposit_verified_at)
+                                                    <form method="POST" action="{{ route('admin.bookings.update', $requestBooking) }}" data-admin-confirm data-confirm-title="Confirm this booking?" data-confirm-message="Confirm {{ $requestBooking->guest_name ?? $requestBooking->user?->name ?? 'this guest' }}’s booking for {{ $requestBooking->room?->name ?? 'this room' }}? This reserves the room for the listed stay dates." data-confirm-action="Confirm booking">
+                                                        @csrf @method('PATCH')<input type="hidden" name="status" value="confirmed"><button class="status-select confirmed" type="submit">Confirm</button>
+                                                    </form>
+                                                @else
+                                                    <button class="status-select" type="button" disabled title="Verify the required downpayment before confirming">Verify payment first</button>
+                                                @endif
+                                                <form method="POST" action="{{ route('admin.bookings.update', $requestBooking) }}" data-admin-confirm data-confirm-title="Cancel this booking?" data-confirm-message="Cancel {{ $requestBooking->reference }}? The room dates will be released." data-confirm-action="Cancel booking" data-confirm-style="cancellation">
+                                                    @csrf @method('PATCH')<input type="hidden" name="status" value="cancelled"><button class="status-select cancelled" type="submit">Cancel</button>
+                                                </form>
+                                            </div></td>
+                                        </tr>
+                                    @endforeach
+                                </tbody></table>
+                            </div>
+                        </section>
+                        @endif
+
+                        @if($pastPendingBookings->isNotEmpty())
+                        <section class="dashboard-detail-section">
+                            <h3>Past stays still marked pending · {{ $pastPendingBookings->count() }}</h3>
+                            <p class="dashboard-detail-empty">These stay dates have ended, but the booking status was never finalized.</p>
+                            <div class="dashboard-detail-table-wrap" role="region" aria-label="Past stays still marked pending" tabindex="0">
+                                <table class="dashboard-detail-table"><thead><tr><th>Guest / reference</th><th>Room</th><th>Stay</th><th>Guests</th><th>Payment</th></tr></thead><tbody>
+                                    @foreach($pastPendingBookings as $requestBooking)
+                                        <tr>
+                                            <td><strong>{{ $requestBooking->guest_name ?? $requestBooking->user?->name ?? 'Guest' }}</strong><small>{{ $requestBooking->reference }}</small></td>
+                                            <td>{{ $requestBooking->room?->name ?? 'Room removed' }}</td>
+                                            <td>{{ $requestBooking->check_in_at?->format('M j, Y · g:i A') ?? $requestBooking->check_in?->format('M j, Y') }}<br>{{ $requestBooking->check_out_at?->format('M j, Y · g:i A') ?? $requestBooking->check_out?->format('M j, Y') }}</td>
+                                            <td>{{ $requestBooking->guests ?? 1 }}</td>
+                                            <td>₱{{ number_format((float) $requestBooking->total_amount, 2) }}<small>{{ $requestBooking->payment_method ? strtoupper($requestBooking->payment_method).' · ' : '' }}{{ ucfirst(str_replace('_', ' ', (string) $requestBooking->payment_status)) }}</small>
+                                                @if((float) $requestBooking->deposit_amount > 0)<small>Downpayment ₱{{ number_format((float) $requestBooking->deposit_amount, 2) }} · {{ $requestBooking->deposit_status === 'verified' || $requestBooking->deposit_verified_at ? 'verified' : 'awaiting verification' }}</small>@endif
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody></table>
+                            </div>
+                        </section>
+                        @endif
+
+                        @if($cancellationRequests->isNotEmpty())
+                        <section class="dashboard-detail-section">
+                            <h3>Cancellation requests · {{ $cancellationRequests->count() }}</h3>
+                            <div class="dashboard-detail-table-wrap" role="region" aria-label="Cancellation requests from the previous approval workflow" tabindex="0">
+                                <table class="dashboard-detail-table"><thead><tr><th>Guest / reference</th><th>Room</th><th>Check-in</th><th>Requested</th><th>Reason</th><th>Action</th></tr></thead><tbody>
+                                    @foreach($cancellationRequests as $cancellationRequest)
+                                        <tr>
+                                            <td><strong>{{ $cancellationRequest->guest_name ?? $cancellationRequest->user?->name ?? 'Guest' }}</strong><small>{{ $cancellationRequest->reference }}</small></td><td>{{ $cancellationRequest->room?->name ?? 'Room removed' }}</td><td>{{ $cancellationRequest->check_in_at?->format('M j, Y · g:i A') ?? $cancellationRequest->check_in?->format('M j, Y') }}</td><td>{{ $cancellationRequest->cancellation_requested_at?->format('M j · g:i A') ?? '—' }}</td><td>{{ $cancellationRequest->cancellation_reason ?: 'No reason provided' }}</td>
+                                            <td><div class="frontdesk-request-actions">
+                                                <form method="POST" action="{{ route('admin.bookings.cancellation-request.resolve', $cancellationRequest) }}" data-admin-confirm data-confirm-title="Confirm cancellation?" data-confirm-message="Confirm {{ $cancellationRequest->guest_name ?? $cancellationRequest->user?->name ?? 'this guest' }}’s request? This cancels the booking and releases the room dates." data-confirm-action="Confirm cancellation" data-confirm-style="cancellation">
+                                                    @csrf<input type="hidden" name="decision" value="confirm"><button class="status-select cancelled" type="submit">Confirm</button>
+                                                </form>
+                                                <form method="POST" action="{{ route('admin.bookings.cancellation-request.resolve', $cancellationRequest) }}" data-admin-confirm data-confirm-title="Decline cancellation?" data-confirm-message="Decline this request? The booking will remain active and the room will stay reserved." data-confirm-action="Decline request">
+                                                    @csrf<input type="hidden" name="decision" value="decline"><button class="status-select" type="submit">Decline</button>
+                                                </form>
+                                            </div></td>
+                                        </tr>
+                                    @endforeach
+                                </tbody></table>
+                            </div>
+                        </section>
+                        @endif
+
+                        @if($earlyCheckoutRequests->isNotEmpty())
+                        <section class="dashboard-detail-section">
+                            <h3>Early check-out requests · {{ $earlyCheckoutRequests->count() }}</h3>
+                            <div class="dashboard-detail-table-wrap" role="region" aria-label="Early check-out requests waiting for confirmation" tabindex="0">
+                                <table class="dashboard-detail-table"><thead><tr><th>Guest / reference</th><th>Room</th><th>Scheduled check-out</th><th>Requested</th><th>Balance</th><th>Action</th></tr></thead><tbody>
+                                    @foreach($earlyCheckoutRequests as $earlyCheckoutRequest)
+                                        @php($earlyCheckoutBalance = \App\Support\FinancialSummary::forBooking($earlyCheckoutRequest)['outstanding'])
+                                        <tr>
+                                            <td><strong>{{ $earlyCheckoutRequest->guest_name ?? $earlyCheckoutRequest->user?->name ?? 'Guest' }}</strong><small>{{ $earlyCheckoutRequest->reference }}</small></td><td>{{ $earlyCheckoutRequest->room?->name ?? 'Room removed' }}</td><td>{{ $earlyCheckoutRequest->check_out_at?->format('M j, Y · g:i A') ?? $earlyCheckoutRequest->check_out?->format('M j, Y') }}</td><td>{{ $earlyCheckoutRequest->early_checkout_requested_at?->format('M j · g:i A') ?? '—' }}</td><td>₱{{ number_format($earlyCheckoutBalance, 2) }}@if($earlyCheckoutBalance > 0.001)<small>Pay before check-out</small>@endif</td>
+                                            <td><div class="frontdesk-request-actions">
+                                                <form method="POST" action="{{ route('admin.bookings.early-checkout.resolve', $earlyCheckoutRequest) }}" data-admin-confirm data-confirm-title="Confirm early check-out?" data-confirm-message="Confirm {{ $earlyCheckoutRequest->guest_name ?? $earlyCheckoutRequest->user?->name ?? 'this guest' }}’s departure now? This marks the booking checked out and starts room cleaning. The booking total stays the same; refunds are handled separately." data-confirm-action="Confirm check-out">
+                                                    @csrf<input type="hidden" name="decision" value="confirm"><button class="status-select confirmed" type="submit" @disabled($earlyCheckoutBalance > 0.001) title="{{ $earlyCheckoutBalance > 0.001 ? 'Pay the remaining balance before confirming' : 'Confirm early check-out' }}">Confirm check-out</button>
+                                                </form>
+                                                <form method="POST" action="{{ route('admin.bookings.early-checkout.resolve', $earlyCheckoutRequest) }}" data-admin-confirm data-confirm-title="Decline early check-out?" data-confirm-message="Decline this request? The guest will remain checked in." data-confirm-action="Decline request" data-confirm-style="cancellation">
+                                                    @csrf<input type="hidden" name="decision" value="decline"><button class="status-select cancelled" type="submit">Decline</button>
+                                                </form>
+                                            </div></td>
+                                        </tr>
+                                    @endforeach
+                                </tbody></table>
+                            </div>
+                        </section>
+                        @endif
+                    </div>
+                </div>
+            </dialog>
+        @endif
+
         <section class="panel" id="ready-rooms" hidden>
             <div class="panel-heading"><div><p class="admin-kicker">ROOM AVAILABILITY</p><h2>{{ $readyRooms->count() }} room{{ $readyRooms->count() === 1 ? '' : 's' }} ready now</h2></div></div>
             <div class="shift-table-scroll" role="region" aria-label="Rooms ready now" tabindex="0">

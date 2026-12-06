@@ -1,0 +1,86 @@
+.frontdesk-page {
+  --today-surface: var(--frontdesk-paper, #fffaf3);
+  --today-accent: #8a4f00;
+  --today-tint: rgba(212,132,0,.13);
+  --today-border: var(--frontdesk-border, #dfcdb9);
+}
+html.dark-mode .frontdesk-page {
+  --today-surface: #1c110d;
+  --today-accent: #f6b652;
+}
+.frontdesk-page .today-updated { display:inline-block; margin-inline-start: .6rem; font-size:.75rem; color:var(--frontdesk-muted); }
+.frontdesk-page .today-main-grid,.frontdesk-page .today-shift-card { display:grid; gap:12px; align-items:start; min-width:0; }
+.frontdesk-page .today-main-grid { margin-block: 0 16px; }
+.frontdesk-page .today-layout-priorities { grid-template-columns:minmax(0,1fr); }
+.frontdesk-page .today-layout-secondary { content-visibility:auto; contain-intrinsic-size:auto 320px; }
+.frontdesk-page .today-shift-card .frontdesk-details-heading { margin:0; min-width:0; }
+.frontdesk-page .today-shift-card .shift-jump { overflow-x:auto; max-width:100%; padding:4px; border:1px solid var(--today-border); border-radius:999px; scroll-margin-top:76px; }
+.frontdesk-page .today-shift-card .shift-tab { flex:none; border:1px solid transparent; border-radius:999px; }
+.frontdesk-page .today-shift-card .shift-tab[aria-selected="true"],
+.frontdesk-page .frontdesk-metric[aria-pressed="true"] { background:var(--today-tint); color:var(--today-accent); border-color:rgba(212,132,0,.48); }
+.frontdesk-page .frontdesk-metric[aria-pressed="true"] { outline:2px solid #d48400; outline-offset:-2px; }
+.frontdesk-page .today-layout .frontdesk-metrics > .today-arrivals-tile { min-width:0; }
+.frontdesk-page .today-arrivals-tile > .frontdesk-metric { width:100%; }
+.frontdesk-page .today-arrivals-tile > .frontdesk-upcoming-trigger { display:flex; flex-wrap:wrap; gap:4px 8px; margin:4px 0 0; padding:5px 8px; border:0; background:transparent; color:var(--today-accent); font-size:.75rem; text-align:left; box-shadow:none; }
+.frontdesk-page .today-arrivals-tile .frontdesk-upcoming-trigger .frontdesk-feature-icon { display:none; }
+.frontdesk-page .today-shift-card .today-grid { min-width:0; margin:0; }
+.frontdesk-page .today-shift-card .today-grid .panel[id^="shift-"] { min-width:0; grid-column:1/-1; scroll-margin-top:76px; }
+.frontdesk-page .today-shift-card .today-grid .panel[hidden] { display:none; }
+.frontdesk-page #shift-arrivals .today-schedule { grid-template-columns:minmax(0,1fr); }
+.frontdesk-page .today-main-grid :is(.frontdesk-attention,.frontdesk-status),
+.frontdesk-page .today-support :is(.frontdesk-feature,.carol-recommendation-card,.carol-maintenance-cause,.carol-maintenance-evidence),
+.frontdesk-page .today-layout .carol-room-readiness {
+  border:1px solid var(--today-border); border-radius:16px; box-shadow:none !important; background:var(--today-surface); backdrop-filter:none;
+}
+.frontdesk-page .today-layout .carol-room-readiness { background:color-mix(in srgb,var(--today-surface),#d48400 8%); padding:10px 14px; }
+.frontdesk-page .carol-readiness-alert { padding:8px 10px; box-shadow:none; border:1px solid var(--today-border); }
+.frontdesk-page .carol-readiness-alert-top { margin:0; }
+.frontdesk-page details.carol-readiness-alert > summary { cursor:pointer; }
+.frontdesk-page .carol-readiness-reason { margin-block:4px; }
+.frontdesk-page .carol-readiness-times { margin-block:4px; }
+.frontdesk-page .carol-readiness-times > div { padding:4px 8px; }
+.frontdesk-page .today-request-note:not(:empty) { display:grid; gap:6px; }
+.frontdesk-page .today-request-note:has(p) { padding:10px; margin-block:0 8px; border:1px solid var(--today-border); border-radius:12px; background:var(--today-tint); }
+.frontdesk-page .today-request-note p { margin:0; }
+.frontdesk-page .today-request-note button { justify-self:start; }
+.frontdesk-page .today-main-grid .frontdesk-priority-row { min-height:36px; font-weight:500; }
+.frontdesk-page .today-main-grid .frontdesk-priority-row strong { min-width:28px; text-align:center; border-radius:999px; background:var(--today-tint); color:var(--today-accent); }
+.frontdesk-page .frontdesk-status-list .today-reserved { padding-inline-start:20px; color:var(--frontdesk-muted); font-size:.78125rem; }
+.frontdesk-page .today-reserved i { display:none; }
+.frontdesk-page .today-status-meter { display:flex; height:8px; overflow:hidden; margin-block:8px; border-radius:999px; background:var(--today-border); }
+.frontdesk-page .today-status-meter span { flex-basis:0; background:#38835d; }
+.frontdesk-page .today-status-meter span:nth-child(2) { background:#d48400; }
+.frontdesk-page .today-status-meter span:nth-child(3) { background:#9b6e51; }
+.frontdesk-page .frontdesk-status-list .is-occupied { background:#d48400; }
+.frontdesk-page .frontdesk-status-list .is-cleaning { background:#9b6e51; }
+.frontdesk-page .today-evidence summary { cursor:pointer; padding-block:8px; }
+.frontdesk-page .today-confidence { font-size:.75rem; border-radius:999px; padding:4px 8px; background:var(--today-tint); color:var(--today-accent); }
+.frontdesk-page .today-support .frontdesk-activity-row strong { font-weight:500; overflow-wrap:anywhere; }
+.frontdesk-page .today-support .frontdesk-activity-dot { background:#d48400; }
+.frontdesk-page .today-support .frontdesk-recent-grid .frontdesk-payments.frontdesk-payment-trigger { display:flex; flex-direction:column; align-items:stretch; }
+.frontdesk-page .today-support .frontdesk-payment-comparison,
+.frontdesk-page .today-support .today-payment-comparison { order:0; background:none; border:0; padding:0; color:var(--frontdesk-muted); white-space:normal; }
+.frontdesk-page .today-support .today-payment-sparkline { order:1; width:100%; }
+.frontdesk-page .today-support .today-payment-legend { order:2; }
+.frontdesk-page .today-support .today-payment-legend span::before { border-color:#d48400; }
+.frontdesk-page .today-support .today-payment-legend span+span::before { border-color:#8b7767; }
+.frontdesk-page .frontdesk-summary.today-support .frontdesk-payments .frontdesk-payment-cue { position:static; order:3; width:36px; height:36px; border-radius:999px; border:1px solid #d48400; background:transparent; box-shadow:none; color:var(--today-accent)!important; }
+.frontdesk-page .today-main-grid .today-grid > .panel:not([id^="shift-"]) { order:1; grid-column:1/-1; }
+.frontdesk-page :is(.frontdesk-walkin,.carol-readiness-checkup,.frontdesk-primary-link,.carol-action-button.is-primary) { background:linear-gradient(135deg,#e39a1f,#c27500); color:#271608; border-radius:999px; border:1px solid #a85f00; box-shadow:none; }
+.frontdesk-page .admin-main :is(a,button,summary):focus-visible { outline:2px solid #f0a020; outline-offset:2px; }
+.frontdesk-page .admin-main dialog::backdrop { background:rgba(20,10,8,.55); backdrop-filter:none; }
+@media(min-width:1366px) {
+  .frontdesk-page .today-main-grid { grid-template-columns:minmax(0,1fr) clamp(320px,28vw,400px); gap:16px; }
+}
+@media(min-width:1366px) and (min-height:900px) {
+  .frontdesk-page .today-layout-priorities { position:sticky; top: var(--admin-sticky-offset, 16px); }
+}
+@media(min-width:1100px) {
+  .frontdesk-page .today-support .today-layout-secondary.today-layout-column { grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr)); }
+}
+@media(pointer:coarse) {
+  .frontdesk-page :is(.today-arrivals-tile .frontdesk-upcoming-trigger,.today-shift-card .shift-tab,.today-main-grid a,.today-main-grid button) { min-height:44px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .frontdesk-page .admin-main :is(a,button,summary,[role="tabpanel"]) { animation:none; transition:none; }
+}

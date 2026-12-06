@@ -7,16 +7,25 @@
             <h3>{{ $signal['title'] }}</h3>
             <p>{{ $signal['evidence'] }}</p>
             @if($kind === 'carol_maintenance')
+                @if($compactToday ?? false)
+                    <span class="today-confidence">{{ $signal['confidence'] }} confidence</span>
+                    <details class="today-evidence"><summary>Evidence from work records</summary>
+                @endif
                 <div class="carol-maintenance-summary">
-                    <div class="carol-maintenance-cause"><strong>Possible cause</strong><p>{{ $signal['possible_cause'] }}</p><span>{{ $signal['confidence'] }} confidence</span></div>
-                    <div class="carol-maintenance-evidence"><strong>Evidence from work records</strong><ul>
+                    <div class="carol-maintenance-cause"><strong>Possible cause</strong><p>{{ $signal['possible_cause'] }}</p>@unless($compactToday ?? false)<span>{{ $signal['confidence'] }} confidence</span>@endunless</div>
+                    <div class="carol-maintenance-evidence">@unless($compactToday ?? false)<strong>Evidence from work records</strong>@endunless<ul>
                         @foreach($signal['evidence_items'] as $item)
-                            <li><b>{{ $item['room'] }} · {{ $item['date'] }}</b><span>{{ $item['note'] }}</span></li>
+                            <li><b>{{ $item['room'] }} · {{ $item['date'] }}</b><span>{{ ($compactToday ?? false) ? collect(explode(' · ', $item['note'] ?? ''))->map(static function ($line) {
+                                $parts = explode(':', $line, 2);
+                                $value = trim(end($parts));
+                                return preg_match('/[\\p{L}\\p{N}]/u', $value) ? $line : (count($parts) > 1 ? $parts[0].': –' : '–');
+                            })->implode(' · ') : $item['note'] }}</span></li>
                         @endforeach
                     </ul></div>
                 </div>
                 <p class="carol-recommendation-copy"><strong>Suggested inspection:</strong> {{ $signal['inspection_step'] }}</p>
                 <small class="carol-maintenance-review-note">Review before applying · No inspection has been scheduled yet.</small>
+                @if($compactToday ?? false)</details>@endif
                 @php($defaultInspectionStart = \App\Support\PropertyTime::now()->copy()->addHours(2)->startOfHour())
                 @once
                     <link rel="stylesheet" href="{{ asset('css/admin-report-calendar.css') }}?v={{ filemtime(public_path('css/admin-report-calendar.css')) }}">

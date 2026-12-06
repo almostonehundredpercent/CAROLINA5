@@ -14,11 +14,11 @@
         $delayMinutes = $alert['delay_minutes'];
         $checkupId = $alert['checkup_id'] ?? null;
     @endphp
-    <article class="carol-readiness-alert" data-carol-readiness-alert="{{ $alert['booking_id'] }}" aria-labelledby="carol-readiness-title-{{ $alert['booking_id'] }}">
-        <div class="carol-readiness-alert-top">
+    <{{ $loop->first ? 'article' : 'details' }} class="carol-readiness-alert" data-carol-readiness-alert="{{ $alert['booking_id'] }}" aria-labelledby="carol-readiness-title-{{ $alert['booking_id'] }}">
+        <{{ $loop->first ? 'div' : 'summary' }} class="carol-readiness-alert-top">
             <h3 id="carol-readiness-title-{{ $alert['booking_id'] }}">{{ $alert['room'] }} may miss check-in</h3>
             <span class="carol-readiness-risk">{{ $delayMinutes === null ? 'Ready time unconfirmed' : $delayMinutes.' min estimated delay' }}</span>
-        </div>
+        </{{ $loop->first ? 'div' : 'summary' }}>
         <p class="carol-readiness-reason">{{ implode(' ', $alert['blockers']) }}</p>
 
         <dl class="carol-readiness-times">
@@ -81,5 +81,5 @@
                 </div>
             </details>
         </div>
-    </article>
+    </{{ $loop->first ? 'article' : 'details' }}>
 @endforeach
