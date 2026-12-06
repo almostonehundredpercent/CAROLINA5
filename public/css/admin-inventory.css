@@ -788,6 +788,12 @@ a.ops-checklist-tile[aria-current="true"] { outline:2px solid var(--orange); out
 }
 .room-assigned-items { display:flex; flex-wrap:wrap; gap:6px; list-style:none; padding:0; margin:0; }
 .room-assigned-items li { padding:4px 9px; border:1px solid var(--line); border-radius:7px; background:var(--admin-card); }
+.room-assigned-items-editable { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 16rem),1fr)); flex-basis:100%; }
+.room-assigned-items-editable li { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.room-assigned-items-editable li > span { flex:1 1 7rem; min-width:0; overflow-wrap:anywhere; }
+.room-item-adjustments { display:flex; gap:8px; margin-inline-start:auto; }
+.ops-page .room-item-adjust { min-width:44px; min-height:44px; padding:0; border:1px solid var(--line); border-radius:8px; background:var(--admin-card); color:inherit; font-size:1.2rem; cursor:pointer; }
+.ops-page .room-item-adjust:disabled { opacity:.45; cursor:default; }
 .ops-page .room-missing-actions button[aria-pressed="true"] { border-color:var(--orange); }
 .room-missing-items { margin-bottom:12px; }
 .room-missing-items[hidden] { display:none; }

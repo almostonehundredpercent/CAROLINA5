@@ -50,9 +50,17 @@
             <div class="room-assignment-prompt">
                 <strong>Assigned Items</strong>
                 @if($rows->isNotEmpty())
-                    <ul class="room-assigned-items">
+                    <ul class="room-assigned-items room-assigned-items-editable">
                         @foreach($rows as $row)
-                            <li>{{ $row->name }} <strong>× {{ number_format($row->quantity) }}</strong>@if($row->under_repair) <small> · {{ $row->under_repair }} under repair</small>@endif</li>
+                            <li>
+                                <span>{{ $row->name }} <strong>× {{ number_format($row->quantity) }}</strong>@if($row->under_repair) <small> · {{ $row->under_repair }} under repair</small>@endif</span>
+                                @if($canAssignStock)
+                                    <div class="room-item-adjustments">
+                                <button type="button" class="room-item-adjust" data-stock-item="{{ $row->inventory_item_id }}" aria-label="Return {{ $row->name }}" aria-haspopup="dialog" aria-controls="room-return-{{ $room->id }}" @disabled($row->quantity <= 0) onclick="const dialog = document.getElementById(this.getAttribute('aria-controls')); const form = dialog.querySelector('form'); form.reset(); form.elements.item_id.value = this.dataset.stockItem; dialog.showModal(); form.elements.amount.focus()">−</button>
+                                <button type="button" class="room-item-adjust" data-stock-item="{{ $row->inventory_item_id }}" aria-label="Assign more {{ $row->name }}" aria-haspopup="dialog" aria-controls="room-assign-{{ $room->id }}" @disabled(!$stockChoices->contains('id', $row->inventory_item_id)) onclick="const dialog = document.getElementById(this.getAttribute('aria-controls')); const form = dialog.querySelector('form'); form.reset(); form.elements.item_id.value = this.dataset.stockItem; dialog.showModal(); form.elements.amount.focus()">+</button>
+                                    </div>
+                                @endif
+                            </li>
                         @endforeach
                     </ul>
                 @else
@@ -60,8 +68,8 @@
                 @endif
                 @if($canAssignStock)
                     <div class="room-assignment-actions">
-                        <button class="room-assignment-add" type="button" aria-label="Assign stock to {{ $room->name }}" aria-haspopup="dialog" aria-controls="room-assign-{{ $room->id }}" onclick="document.getElementById(this.getAttribute('aria-controls')).showModal()"><span aria-hidden="true">+</span> Assign stock</button>
-                        <button class="room-assignment-add" type="button" aria-label="Return stock from {{ $room->name }}" aria-haspopup="dialog" aria-controls="room-return-{{ $room->id }}" onclick="document.getElementById(this.getAttribute('aria-controls')).showModal()" @disabled($rows->isEmpty())><span aria-hidden="true">−</span> Return stock</button>
+                        <button class="room-assignment-add" type="button" aria-label="Assign stock to {{ $room->name }}" aria-haspopup="dialog" aria-controls="room-assign-{{ $room->id }}" onclick="const dialog = document.getElementById(this.getAttribute('aria-controls')); dialog.querySelector('form').reset(); dialog.showModal()"><span aria-hidden="true">+</span> Assign stock</button>
+                        <button class="room-assignment-add" type="button" aria-label="Return stock from {{ $room->name }}" aria-haspopup="dialog" aria-controls="room-return-{{ $room->id }}" onclick="const dialog = document.getElementById(this.getAttribute('aria-controls')); dialog.querySelector('form').reset(); dialog.showModal()" @disabled($rows->isEmpty())><span aria-hidden="true">−</span> Return stock</button>
                     </div>
                 @endif
             </div>
