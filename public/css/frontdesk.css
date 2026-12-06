@@ -521,6 +521,20 @@ html.dark-mode .frontdesk-page .today-actions .balance-due-link{background:#4931
 .frontdesk-page #shift-operations .today-maintenance-label{margin:0;padding:7px 10px;font-size:.8rem}
 .frontdesk-page #shift-operations .today-maintenance-label.is-active-work{background:#fff0ec;border-color:#dfa69d;color:#963729}
 html.dark-mode .frontdesk-page #shift-operations .today-maintenance-label.is-active-work{background:#482923;border-color:#a25b50;color:#ffd0c5}
+.frontdesk-page #shift-operations .status-select:is([href$="#room-inspection"],[data-cleaning-usage-url]) {
+    background:#fff0ec; border-color:#dfa69d; color:#963729;
+    box-shadow:0 2px 5px rgb(150 55 41 / 14%);
+}
+.frontdesk-page #shift-operations .status-select:is([href$="#room-inspection"],[data-cleaning-usage-url]):hover {
+    background:#ffe5de;
+}
+html.dark-mode .frontdesk-page #shift-operations .status-select:is([href$="#room-inspection"],[data-cleaning-usage-url]) {
+    background:#482923; border-color:#a25b50; color:#ffd0c5;
+    box-shadow:0 2px 5px rgb(0 0 0 / 25%);
+}
+html.dark-mode .frontdesk-page #shift-operations .status-select:is([href$="#room-inspection"],[data-cleaning-usage-url]):hover {
+    background:#57322a;
+}
 .frontdesk-page .frontdesk-feature-grid{align-items:start}
 .frontdesk-page .frontdesk-feature-grid > :is(.frontdesk-attention,.frontdesk-status){height:auto;min-height:0;align-self:start;padding:16px 18px}
 .frontdesk-page .frontdesk-priority-row{min-height:40px;box-sizing:border-box}
