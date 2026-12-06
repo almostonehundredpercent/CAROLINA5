@@ -81,12 +81,17 @@ test('cleaning materials deduct stock once and record a room movement', function
     $tool = $db->table('inventory_items')->insertGetId(['name' => 'Test reusable mop', 'category' => 'cleaning', 'unit' => 'Piece', 'stock' => 3, 'minimum' => 0]);
     $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
     $url = route('admin.frontdesk.cleaning-materials', $block);
+    $both = ['submission' => (string) \Illuminate\Support\Str::uuid(), 'tool_ids' => [$tool], 'tool_quantities' => [$tool => 2]];
+    $this->post($url, $both + ['quantities' => [$material => 501]])->assertSessionHasErrors('quantities');
+    $this->assertDatabaseMissing('cleaning_stock_loans', ['inventory_item_id' => $tool, 'room_id' => $room->id]);
+    $this->post($url, $both + ['quantities' => [$material => 10]])->assertRedirect()->assertSessionHasNoErrors();
+    $this->assertDatabaseHas('cleaning_stock_loans', ['inventory_item_id' => $tool, 'room_id' => $room->id, 'quantity' => 2]);
     $data = ['submission' => (string) \Illuminate\Support\Str::uuid(), 'quantities' => [$material => 100, $tool => 0]];
     $this->post($url, $data)->assertRedirect()->assertSessionHasNoErrors();
     $this->post($url, $data)->assertRedirect()->assertSessionHasNoErrors();
     $this->post($url, ['submission' => (string) \Illuminate\Support\Str::uuid(), 'quantities' => [$material => 50, $tool => 1]])->assertSessionHasErrors('quantities');
-    $this->assertDatabaseHas('inventory_items', ['id' => $material, 'stock' => 400]);
-    $this->assertDatabaseHas('inventory_items', ['id' => $tool, 'stock' => 3]);
+    $this->assertDatabaseHas('inventory_items', ['id' => $material, 'stock' => 390]);
+    $this->assertDatabaseHas('inventory_items', ['id' => $tool, 'stock' => 1]);
     $this->assertDatabaseHas('inventory_movements', ['inventory_item_id' => $material, 'room_id' => $room->id, 'stock_delta' => -100]);
 });
 

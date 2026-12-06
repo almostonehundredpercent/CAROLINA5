@@ -36,13 +36,17 @@ class InventoryOperationsController extends Controller
     {
         $data = $request->validate([
             'submission' => 'required|uuid',
-            'quantities' => 'required|array|min:1|max:100',
+            'quantities' => 'sometimes|array|max:100',
             'quantities.*' => 'required|integer|min:0|max:1000000',
+            'tool_ids' => 'sometimes|array|max:100',
+            'tool_ids.*' => 'required|integer|min:1|distinct',
+            'tool_quantities' => 'sometimes|array|max:100',
+            'tool_quantities.*' => 'required|integer|min:0|max:1000000',
             'notes' => 'nullable|string|max:140',
         ]);
-        $data['quantities'] = array_filter($data['quantities'], static fn ($amount) => (int) $amount > 0);
-        if (!$data['quantities']) {
-            throw ValidationException::withMessages(['quantities' => 'Enter a quantity for at least one material.']);
+        $data['quantities'] = array_filter($data['quantities'] ?? [], static fn ($amount) => (int) $amount > 0);
+        if (!$data['quantities'] && empty($data['tool_ids'])) {
+            throw ValidationException::withMessages(['quantities' => 'Choose a tool or enter a consumable quantity.']);
         }
         $reason = 'Cleaning materials #'.$block->id.' / '.$data['submission'];
         DB::transaction(function () use ($request, $block, $data, $reason) {
@@ -50,6 +54,9 @@ class InventoryOperationsController extends Controller
             abort_unless($cleaning->status === 'cleaning' && $cleaning->starts_at->lte(PropertyTime::now()), 404);
             if (DB::table('inventory_movements')->where('room_id', $cleaning->room_id)->where('reason', 'like', $reason.'%')->exists()) {
                 return;
+            }
+            if (!empty($data['tool_ids'])) {
+                app(CleaningStockLoans::class)->assign($cleaning, $data['tool_ids'], $request->user()->id, $data['tool_quantities'] ?? []);
             }
             $quantities = $data['quantities'];
             ksort($quantities, SORT_NUMERIC);
@@ -69,7 +76,7 @@ class InventoryOperationsController extends Controller
             }
         }, 3);
 
-        return redirect(route('admin.frontdesk').'#shift-operations')->with('success', 'Cleaning materials recorded and deducted from stock.');
+        return redirect(route('admin.frontdesk').'#shift-operations')->with('success', 'Cleaning assignments and usage saved.');
     }
 
     public function inventory(Request $request)

@@ -2,7 +2,7 @@
     const dialog = document.getElementById('cleaning-materials-dialog');
     if (!dialog) return;
     const form = dialog.querySelector('[data-cleaning-materials-form]');
-    const tools = dialog.querySelector('[data-cleaning-tools-form]');
+    const tools = form;
     const updateTools = () => {
         let selected = false;
         tools.querySelectorAll('[data-cleaning-tool]').forEach(row => {
@@ -13,7 +13,7 @@
             row.querySelector('[data-tool-step="1"]').disabled = input.disabled || input.valueAsNumber >= Number(input.max);
             selected ||= added;
         });
-        tools.querySelector('[type="submit"]').disabled = !selected || !tools.checkValidity();
+        return selected;
     };
     const rows = [...dialog.querySelectorAll('[data-cleaning-item]')];
     const update = () => {
@@ -31,19 +31,22 @@
                 totals.set(row.dataset.unit, (totals.get(row.dataset.unit) || 0) + input.valueAsNumber);
             }
         }
-        dialog.querySelector('[data-cleaning-count]').textContent = count
+        const countOutput = dialog.querySelector('[data-cleaning-count]');
+        const summary = dialog.querySelector('[data-cleaning-summary]');
+        if (countOutput && summary) {
+        countOutput.textContent = count
             ? count + (count === 1 ? ' material selected' : ' materials selected') : 'No materials selected';
-        dialog.querySelector('[data-cleaning-summary]').textContent = totals.size
+        summary.textContent = totals.size
             ? [...totals].map(([unit, amount]) => amount.toLocaleString() + ' ' + unit).join(' + ') : '—';
-        form.querySelector('[type="submit"]').disabled = count === 0 || !form.checkValidity();
+        }
+        const hasTools = updateTools();
+        form.querySelector('[type="submit"]').disabled = (!hasTools && count === 0) || !form.checkValidity();
     };
     document.querySelectorAll('[data-cleaning-usage-url]').forEach(button => {
         button.addEventListener('click', () => {
             dialog.querySelector('[data-cleaning-room-label]').textContent = button.dataset.cleaningRoom;
-            if (tools) {
-                tools.reset();
-                tools.action = button.dataset.cleaningToolsUrl;
-            }
+            form.reset();
+            form.action = button.dataset.cleaningUsageUrl;
             dialog.querySelectorAll('[data-cleaning-tool]').forEach(row => {
                 const current = Number(JSON.parse(row.dataset.cleaningTool)[button.dataset.cleaningRoomId] ?? 0);
                 const stock = Number(row.dataset.toolStock);
@@ -54,26 +57,20 @@
                 input.disabled = stock <= 0 || button.dataset.cleaningActive !== 'yes';
                 row.querySelector('[data-tool-loan-status]').textContent = current ? current + ' already on loan' : 'Not on loan';
             });
-            if (tools) updateTools();
-            if (form) {
-                form.reset();
-                form.action = button.dataset.cleaningUsageUrl;
-                update();
-            }
+            update();
             dialog.showModal();
         });
     });
-    tools?.addEventListener('input', updateTools);
     tools?.addEventListener('click', event => {
         const button = event.target.closest('[data-tool-step]');
         if (!button) return;
         const input = button.closest('[data-cleaning-tool]').querySelector('input[type="number"]');
         if (Number(button.dataset.toolStep) > 0) input.stepUp();
         else input.stepDown();
-        updateTools();
+        update();
     });
     tools?.addEventListener('submit', () => {
-        tools.querySelectorAll('input[type="number"]').forEach(input => {
+        tools.querySelectorAll('[data-cleaning-tool] input[type="number"]').forEach(input => {
             if (!input.value) input.value = input.min;
         });
     });

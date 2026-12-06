@@ -4,12 +4,12 @@
             <div><p class="admin-kicker" data-cleaning-room-label></p><h2 id="cleaning-materials-title">Record cleaning materials</h2></div>
             <form method="dialog"><button class="dashboard-detail-close" aria-label="Close">×</button></form>
         </header>
-        <div class="dashboard-detail-body">
+        <form class="dashboard-detail-body" method="POST" data-cleaning-materials-form>
+            @csrf
+            <input type="hidden" name="submission" value="{{ \Illuminate\Support\Str::uuid() }}">
             <section class="cleaning-tool-section" aria-labelledby="cleaning-tools-title">
                 <h3 id="cleaning-tools-title" class="cleaning-consumables-heading">Reusable cleaning tools</h3>
                 <p class="cleaning-panel-description">Set the total needed. Tools return automatically when cleaning ends.</p>
-                <form method="POST" data-cleaning-tools-form>
-                    @csrf
                 <div class="dashboard-detail-table-wrap">
                     <table class="dashboard-detail-table">
                     <thead><tr><th scope="col">Cleaning tool</th><th scope="col">Quantity to loan</th><th scope="col">Available stock</th></tr></thead>
@@ -31,8 +31,6 @@
                     </tbody>
                     </table>
                 </div>
-                    <div class="cleaning-materials-actions"><button type="submit" class="cleaning-materials-save" disabled>Assign selected tools</button></div>
-                </form>
             </section>
             <section class="cleaning-consumables-section">
             <h3 class="cleaning-consumables-heading">Consumables used</h3>
@@ -40,9 +38,6 @@
                 <p>No cleaning consumables yet. Add them under Inventory → Add stock item first.</p>
                 <a class="status-select" href="{{ route('admin.inventory') }}#add-stock-item">Open inventory</a>
             @else
-                <form method="POST" data-cleaning-materials-form>
-                    @csrf
-                    <input type="hidden" name="submission" value="{{ \Illuminate\Support\Str::uuid() }}">
                     <p class="cleaning-panel-description">Enter the amount used. Saving permanently deducts it from the stockroom.</p>
                     <div class="dashboard-detail-table-wrap">
                         <table class="dashboard-detail-table">
@@ -76,14 +71,13 @@
                         <div><strong>Usage summary</strong><output data-cleaning-count>No materials selected</output></div>
                         <div><strong>Total deduction</strong><output data-cleaning-summary>—</output></div>
                     </div>
-                    <div class="cleaning-materials-actions">
-                        <button class="status-select" type="button" data-cleaning-cancel>Cancel</button>
-                        <button class="cleaning-materials-save" type="submit" disabled>Save usage</button>
-                    </div>
-                </form>
             @endif
             </section>
-        </div>
+                    <div class="cleaning-materials-actions" style="grid-column:1 / -1">
+                        <button class="status-select" type="button" data-cleaning-cancel>Cancel</button>
+                        <button class="cleaning-materials-save" type="submit" disabled>Confirm assignment and usage</button>
+                    </div>
+        </form>
     </div>
 </dialog>
 <script defer src="{{ asset('js/frontdesk-cleaning-materials.js') }}?v={{ filemtime(public_path('js/frontdesk-cleaning-materials.js')) }}"></script>
