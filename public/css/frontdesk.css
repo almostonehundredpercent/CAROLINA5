@@ -1014,8 +1014,11 @@ html.dark-mode .cleaning-materials-dialog .cleaning-materials-stepper {
 .cleaning-material-stock { display:inline-block; padding:3px 8px; border:1px solid var(--frontdesk-border); border-radius:8px; font-variant-numeric:tabular-nums; }
 .cleaning-materials-dialog :is(.cleaning-tool-section,.cleaning-consumables-section) { min-width:0; }
 .cleaning-materials-dialog .cleaning-tool-label { cursor:default; }
+.cleaning-materials-dialog .cleaning-tool-label > span {
+    display:grid; justify-items:start; align-content:center; gap:4px;
+}
 .cleaning-materials-dialog .is-tool-in-use [data-tool-loan-status] {
-    display:inline-block; margin-top:4px; padding:2px 8px; border-radius:999px;
+    max-width:100%; box-sizing:border-box; padding:3px 8px; border-radius:999px;
     background:#f4dcb8; color:#512c09; font-weight:700; font-variant-numeric:tabular-nums;
 }
 html.dark-mode .cleaning-materials-dialog .is-tool-in-use [data-tool-loan-status] {
