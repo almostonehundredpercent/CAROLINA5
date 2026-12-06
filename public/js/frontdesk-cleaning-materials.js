@@ -46,7 +46,9 @@
             ? [...totals].map(([unit, amount]) => amount.toLocaleString() + ' ' + unit).join(' + ') : '—';
         }
         const hasTools = updateTools();
-        if (!planning) form.querySelector('[type="submit"]').disabled = (!hasTools && count === 0) || !form.checkValidity();
+        const save = planning ? form.querySelector('[data-cleaning-setup-apply]') : form.querySelector('[type="submit"]');
+        const valid = [...form.querySelectorAll('input')].every(input => input.disabled || input.validity.valid);
+        save.disabled = (!hasTools && count === 0) || !valid;
     };
     document.querySelectorAll('[data-cleaning-usage-url]').forEach(button => {
         button.addEventListener('click', () => {
