@@ -27,9 +27,10 @@ class CleaningStockLoans
             foreach ($items as $item) {
                 $borrowers = $loans->get($item->id, collect())->pluck('room_id');
                 $stock = (int) $item->stock;
-                foreach ($borrowers->diff($active) as $room) {
+                $closedLoans = $item->category === 'cleaning' ? $borrowers->diff($active) : $borrowers;
+                foreach ($closedLoans as $room) {
                     DB::table('cleaning_stock_loans')->where('room_id', $room)->where('inventory_item_id', $item->id)->delete();
-                    $this->record($item->id, $room, 1, 'Cleaning tool returned');
+                    $this->record($item->id, $room, 1, $item->category === 'cleaning' ? 'Cleaning tool returned' : 'Incorrect cleaning loan reversed');
                     $stock++;
                 }
                 if ($item->category === 'cleaning' && $active->isNotEmpty()) {

@@ -31,6 +31,23 @@ test('cleaning borrows available tools once and returns only temporary loans', f
     $this->assertDatabaseCount('inventory_movements', 2);
 });
 
+test('reclassified cleaning consumables release stale loans even while cleaning is active', function () {
+    $room = adminDayRoom('stale-cleaning-loan-room');
+    $room->update(['operational_status' => 'cleaning']);
+    $db = \Illuminate\Support\Facades\DB::connection();
+    $item = $db->table('inventory_items')->insertGetId([
+        'name' => 'Previously loaned cleaner', 'category' => 'cleaning', 'unit' => 'Milliliter', 'stock' => 100, 'minimum' => 0,
+    ]);
+    $loans = app(\App\Services\CleaningStockLoans::class);
+    $loans->sync();
+    $this->assertDatabaseHas('cleaning_stock_loans', ['inventory_item_id' => $item, 'room_id' => $room->id]);
+    $db->table('inventory_items')->where('id', $item)->update(['category' => 'cleaning_consumables']);
+    $loans->sync();
+    $loans->sync();
+    $this->assertDatabaseMissing('cleaning_stock_loans', ['inventory_item_id' => $item, 'room_id' => $room->id]);
+    $this->assertDatabaseHas('inventory_items', ['id' => $item, 'stock' => 100]);
+});
+
 test('ending cleaning returns temporary tools without removing room assignments', function () {
     $room = adminDayRoom('end-cleaning-tool-room');
     $db = \Illuminate\Support\Facades\DB::connection();
