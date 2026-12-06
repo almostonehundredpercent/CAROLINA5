@@ -47,7 +47,7 @@
                     </div>
                     <div class="cleaning-materials-actions">
                         <button class="status-select" type="button" data-cleaning-cancel>Cancel</button>
-                        <button class="frontdesk-walkin" type="submit" disabled>Save usage</button>
+                        <button class="cleaning-materials-save" type="submit" disabled>Save usage</button>
                     </div>
                 </form>
             @endif
