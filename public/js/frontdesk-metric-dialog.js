@@ -13,7 +13,6 @@
     let trigger;
 
     document.querySelectorAll('[data-frontdesk-metric-panel]').forEach(button => {
-        if (button.hasAttribute('data-today-tab-shortcut')) return;
         button.addEventListener('click', () => {
             const panel = document.getElementById(button.dataset.frontdeskMetricPanel);
             if (!panel || dialog.open) return;

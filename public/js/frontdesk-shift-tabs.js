@@ -15,19 +15,7 @@
         panels[i].setAttribute('aria-labelledby', tab.id);
     });
 
-    const shortcuts = [...document.querySelectorAll('[data-today-tab-shortcut]')];
-    shortcuts.forEach(button => {
-        button.addEventListener('click', () => {
-            const index = panels.findIndex(panel => panel.id === button.dataset.todayTabShortcut);
-            if (index < 0) return;
-            tabs[index].click();
-            tabs[index].focus({ preventScroll: true });
-            nav.scrollIntoView({ block: 'start', inline: 'nearest' });
-        });
-    });
-
     const select = index => {
-        shortcuts.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.todayTabShortcut === panels[index].id)));
         tabs.forEach((tab, i) => {
             tab.setAttribute('aria-selected', String(i === index));
             tab.tabIndex = i === index ? 0 : -1;
