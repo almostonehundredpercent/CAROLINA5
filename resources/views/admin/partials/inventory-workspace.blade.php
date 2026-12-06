@@ -74,24 +74,7 @@
 </div>
 <label data-movement-room hidden>Room<select name="room_id" disabled><option value="">Select room</option>@foreach($rooms as $room)<option value="{{ $room->id }}">{{ $room->name }}</option>@endforeach</select></label>
 <div class="inventory-form-actions"><button type="reset" class="inventory-clear">Clear</button><button type="submit">Save</button></div></form>
-<details class="panel" style="margin-top:16px;padding:16px">
-    <summary>Move multiple items to a room</summary>
-    <form method="POST" action="{{ route('admin.inventory.move-batch') }}">
-        @csrf
-        <label>Room <select name="room_id" required><option value="">Select room</option>@foreach($rooms as $room)<option value="{{ $room->id }}">{{ $room->name }}</option>@endforeach</select></label>
-        <fieldset style="max-height:320px;overflow:auto"><legend>Stockroom items</legend>
-            @foreach($items as $item)
-                @if($item->stock > 0)
-                    <div style="display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px;border-bottom:1px solid var(--line)">
-                        <label><input type="checkbox" name="item_ids[]" value="{{ $item->id }}"> {{ $item->name }} · {{ $item->stock }} in stock</label>
-                        <input aria-label="Quantity for {{ $item->name }}" type="number" name="quantities[{{ $item->id }}]" min="1" max="{{ $item->stock }}" value="1" style="width:86px">
-                    </div>
-                @endif
-            @endforeach
-        </fieldset>
-        <button type="submit">Move selected items</button>
-    </form>
-</details></section>
+</section>
 </div>
 <section class="panel ops-panel"><h2>Recent Stock Movements</h2><nav class="inventory-movement-tabs" aria-label="Movement tables">@foreach($movementGroups as $value => $caption)<a href="{{ route('admin.inventory', ['movement_type' => $value]) }}#stock-movements" @if($movementType === $value) aria-current="page" @endif>{{ $caption }}</a>@endforeach</nav><h3 class="inventory-movement-heading" id="stock-movements">{{ $movementGroups[$movementType] }}</h3><div class="ops-work-table-scroll" @if($movementType === 'all' && $movements->count() > 10) data-completed-work-scroll="10" @endif role="region" aria-labelledby="stock-movements" tabindex="0"><table class="ops-work-table"><thead><tr><th>Date &amp; Time</th><th>Item</th><th>Action</th><th>Quantity</th><th>Unit price</th><th>Total cost</th><th>Room</th><th>Handled By</th></tr></thead><tbody>
 @forelse($movements as $movement)
