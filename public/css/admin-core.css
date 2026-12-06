@@ -1,5 +1,6 @@
 /* Shared admin design tokens and components. */
-.admin-shell {
+.admin-shell,
+body:has(.admin-shell) dialog {
     --bg: #f7efe6;
     --surface: #fffaf3;
     --surface-2: #f4eadc;
@@ -9,7 +10,9 @@
     --amber: #d48400;
     --amber-light: #f0a020;
     --amber-deep: #875000;
-    --primary: linear-gradient(135deg,#e39a1f,#c27500);
+    --primary: linear-gradient(135deg,#eca529 0%,#d9820c 55%,#bd6900 100%);
+    --primary-ink: #21170e;
+    --primary-border: #f0ad3d;
     --paper: var(--surface);
     --ink: var(--text);
     --line: var(--border);
@@ -33,7 +36,11 @@
     font-variant-numeric: tabular-nums;
     color-scheme: light;
 }
-html.dark-mode .admin-shell, .admin-dark .admin-shell {
+html.dark-mode .admin-shell, .admin-dark .admin-shell,
+html.dark-mode body:has(.admin-shell) dialog,
+.admin-dark body:has(.admin-shell) dialog,
+body.admin-dark:has(.admin-shell) dialog {
+    --primary-border: rgba(255,214,151,.86);
     --bg: #140a08;
     --surface: #1c110d;
     --surface-2: #231712;
@@ -49,7 +56,7 @@ html.dark-mode .admin-shell, .admin-dark .admin-shell {
 .admin-shell .admin-main { background: var(--bg); min-width: 0; }
 .admin-shell .admin-topbar h1 {
     color: var(--text);
-    font: 600 clamp(1.75rem,2.4vw,2.25rem)/1.12 'Playfair Display',Georgia,serif;
+    font: 700 clamp(1.75rem,2.4vw,2.25rem)/1.12 'Playfair Display',Georgia,serif;
 }
 .admin-shell .admin-kicker { color: var(--amber-deep); font-size: 11px; letter-spacing: .14em; }
 .admin-shell .admin-subtitle { color: var(--muted); }
@@ -66,20 +73,22 @@ html.dark-mode .admin-shell, .admin-dark .admin-shell {
     color: var(--text);
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 16px;
+    border-radius: 15px;
     box-shadow: none;
 }
-.admin-shell :is(.panel,.stat-card,.metric-card,.admin-sidebar,.admin-topbar,dialog,dialog::backdrop) {
+.admin-shell :is(.panel,.stat-card,.metric-card,.admin-sidebar,.admin-topbar) {
     backdrop-filter: none !important;
 }
-.admin-shell :is(.admin-button,.status-select,.carol-action-button,.button) {
-    border-radius: 999px;
+.admin-shell :is(.admin-button,.carol-action-button,.button) {
+    border-radius: 12px;
     box-shadow: none;
 }
-.admin-shell :is(.admin-button.primary,.admin-button.is-primary,.button.primary,.status-select.confirmed,.carol-action-button.is-primary) {
-    color: #2b1a12;
+.admin-shell :is(.admin-button.primary,.admin-button.is-primary,.button.primary,.carol-action-button.is-primary) {
+    color: var(--primary-ink);
     background: var(--primary);
-    border: 1px solid transparent;
+    border: 1px solid var(--primary-border);
+    font-weight: 750;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 25%);
 }
 .admin-shell :is(.admin-button.secondary,.button-outline) {
     color: var(--amber-deep);
@@ -113,18 +122,67 @@ html.dark-mode .admin-shell, .admin-dark .admin-shell {
 .admin-shell :is(.shift-details-table,.admin-table) th { background: var(--surface-2); color: var(--muted); }
 .admin-shell :is(.shift-details-table,.admin-table) tbody tr { background: var(--surface); }
 .admin-shell :is(.shift-details-table,.admin-table) tbody tr:hover { background: var(--surface-2); }
-.admin-shell dialog {
+/* Dialogs may live outside the shell, including the Work Queue picker moved by JS. */
+body:has(.admin-shell) dialog:is(.admin-confirm-dialog,.dashboard-detail-dialog,.carol-maintenance-dialog,.carol-confirm-dialog,.balance-due-dialog,.ops-missing-quantity-dialog,.inventory-restock-dialog,.missing-resolution-dialog,.ops-end-work-dialog,.ops-repair-closeout-dialog,.ops-carol-repair-dialog,.damage-dialog) {
+    --dialog-width: 560px;
     color: var(--text);
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 20px;
     box-shadow: 0 8px 24px rgb(0 0 0 / 28%);
-    max-width: calc(100% - 24px);
+    width: min(var(--dialog-width), calc(100% - 32px));
+    max-width: calc(100% - 32px);
     max-height: calc(100dvh - 48px);
     overflow: auto;
 }
-.admin-shell dialog::backdrop { background: rgb(20 10 8 / 55%); }
-.admin-shell :is([role=menu],[role=listbox]) {
+body:has(.admin-shell) dialog:is(.admin-confirm-dialog,.carol-confirm-dialog,.ops-end-work-dialog) { --dialog-width: 440px; }
+body:has(.admin-shell) dialog:is(.dashboard-detail-dialog,.equipment-detail-dialog,.report-breakdown-dialog,.ops-carol-repair-dialog) { --dialog-width: 800px; }
+body:has(.admin-shell) dialog.cleaning-materials-dialog { --dialog-width: 860px; }
+body:has(.admin-shell) dialog::backdrop { background: rgb(20 10 8 / 55%); backdrop-filter: none; }
+body:has(.admin-shell) dialog[open] { animation: admin-dialog-open 160ms ease-out; }
+@keyframes admin-dialog-open { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+body:has(.admin-shell) dialog :is(a,button,input,select,textarea,summary,[tabindex]):focus-visible {
+    outline: 2px solid var(--amber-light);
+    outline-offset: 2px;
+}
+body:has(.admin-shell) dialog :is(.dashboard-detail-close,.balance-dialog-close,.missing-resolution-close,.room-report-close,.ops-carol-review-close,.carol-maintenance-dialog-close) {
+    min-width: 36px;
+    min-height: 36px;
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: none;
+}
+body:has(.admin-shell) dialog :is(.admin-confirm-actions,.cleaning-materials-actions,.room-stock-dialog-actions,.ops-missing-quantity-actions,.ops-closeout-actions) {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    padding-block: 12px;
+}
+body:has(.admin-shell) dialog .admin-confirm-mark { width: 44px; height: 44px; border-radius: 50%; }
+body:has(.admin-shell) dialog :is([data-confirm-cancel],.room-stock-dialog-cancel,[data-cleaning-cancel],[data-cleaning-setup-close]:not(.dashboard-detail-close)) {
+    background: transparent;
+    color: var(--amber-deep);
+    border: 1px solid rgb(212 132 0 / 45%);
+    border-radius: 12px;
+    box-shadow: none;
+}
+body:has(.admin-shell) dialog :is([data-confirm-accept],.cleaning-materials-actions .cleaning-materials-save,.room-stock-dialog-actions button[type=submit]:not(.room-stock-dialog-cancel),.ops-closeout-actions button[type=submit]) {
+    min-height: 40px;
+    border: 1px solid var(--primary-border);
+    border-radius: 14px;
+    background: var(--primary);
+    color: var(--primary-ink);
+    font-weight: 750;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 25%);
+    transition: color 120ms, border-color 120ms;
+}
+body:has(.admin-shell) dialog.is-cancellation [data-confirm-accept] { background: #a63126; color: #fffaf3; border-color: #a63126; box-shadow: none; }
+body:has(.admin-shell) dialog .admin-confirm-actions button:hover { transform: none; }
+.admin-shell :is([role=menu],[role=listbox],.carol-readiness-backups) {
     color: var(--text);
     background: var(--surface);
     border: 1px solid var(--border);
@@ -133,16 +191,20 @@ html.dark-mode .admin-shell, .admin-dark .admin-shell {
     overflow-y: auto;
 }
 @media (max-width: 639px) {
-    .admin-shell dialog[open] {
+    body:has(.admin-shell) dialog[open] {
         inset: auto 0 0;
         margin: 0;
         width: 100%;
         max-width: 100%;
         border-radius: 20px 20px 0 0;
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
     }
+    body:has(.admin-shell) dialog :is(.admin-confirm-actions,.cleaning-materials-actions,.room-stock-dialog-actions,.ops-missing-quantity-actions,.ops-closeout-actions) { display: grid; grid-template-columns: minmax(0,1fr); }
+    body:has(.admin-shell) dialog :is(.admin-confirm-actions,.cleaning-materials-actions,.room-stock-dialog-actions,.ops-missing-quantity-actions,.ops-closeout-actions) button { width: 100%; min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
     .admin-shell *, .admin-shell *::before, .admin-shell *::after { transition: none !important; animation: none !important; }
+    body:has(.admin-shell) dialog[open] { animation: none; }
 }
 
 

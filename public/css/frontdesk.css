@@ -240,7 +240,7 @@ html.dark-mode .frontdesk-priority-row strong { color: #ffc16b; }
 .frontdesk-priority-list button.frontdesk-priority-row:focus-visible{outline:2px solid #c97900;outline-offset:2px}
 .frontdesk-priority-list button.frontdesk-guest-issue-row strong{background:#ffecd8;color:#934900}
 .frontdesk-guest-issues-dialog{width:min(920px,calc(100vw - 32px));max-width:920px;max-height:min(760px,calc(100vh - 32px));padding:0;border:1px solid var(--frontdesk-border);border-radius:16px;background:var(--frontdesk-surface);color:var(--frontdesk-ink);box-shadow:0 24px 70px rgba(31,20,13,.32)}
-.frontdesk-guest-issues-dialog::backdrop{background:rgba(36,24,16,.48);backdrop-filter:blur(2px)}
+.frontdesk-guest-issues-dialog::backdrop{background:rgb(20 10 8 / 55%);}
 .frontdesk-guest-issues-dialog .dashboard-detail-shell{padding:22px}
 .frontdesk-guest-issues-layout{display:grid;grid-template-columns:minmax(210px,.72fr) minmax(0,1.5fr);gap:16px;min-height:390px}
 .frontdesk-guest-issue-list{display:flex;flex-direction:column;gap:8px;max-height:56vh;overflow:auto;padding-right:3px}
@@ -645,7 +645,7 @@ html.dark-mode .frontdesk-page .frontdesk-metric-icon,html.dark-mode .frontdesk-
 .frontdesk-page .frontdesk-carol .carol-maintenance-evidence li span,.frontdesk-page .frontdesk-carol .carol-maintenance-active-orders li span{color:var(--frontdesk-muted)}
 .frontdesk-page .frontdesk-carol .carol-maintenance-draft .carol-recommendation-copy{margin:0;color:var(--frontdesk-ink);font-size:.76rem;line-height:1.45}
 .frontdesk-page .frontdesk-carol .carol-maintenance-dialog{width:min(560px,calc(100vw - 28px));max-width:none;max-height:min(88dvh,780px);margin:auto;padding:0;overflow:hidden;border:1px solid #efc79a;border-radius:14px;background:#fffaf4;color:var(--frontdesk-ink);box-shadow:0 24px 72px rgba(30,18,8,.3)}
-.frontdesk-page .frontdesk-carol .carol-maintenance-dialog::backdrop{background:rgba(28,20,15,.62);backdrop-filter:blur(2px)}
+.frontdesk-page .frontdesk-carol .carol-maintenance-dialog::backdrop{background:rgb(20 10 8 / 55%);}
 .frontdesk-page .frontdesk-carol .carol-maintenance-dialog form{display:grid;max-height:min(88dvh,780px);overflow:auto}
 .frontdesk-page .frontdesk-carol .carol-maintenance-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:17px 19px 13px;border-bottom:1px solid #ecd7c1}
 .frontdesk-page .frontdesk-carol .carol-maintenance-dialog-head .admin-kicker{margin:0 0 4px;color:#995006;font-size:.65rem;font-weight:800;letter-spacing:.08em}
