@@ -7,25 +7,31 @@
         <div class="dashboard-detail-body">
             <section class="cleaning-tool-section" aria-labelledby="cleaning-tools-title">
                 <h3 id="cleaning-tools-title" class="cleaning-consumables-heading">Reusable cleaning tools</h3>
-                <p>Set the total needed in this room. Tools return automatically when cleaning ends.</p>
+                <p class="cleaning-panel-description">Set the total needed. Tools return automatically when cleaning ends.</p>
                 <form method="POST" data-cleaning-tools-form>
                     @csrf
-                <ul class="cleaning-tool-list">
+                <div class="dashboard-detail-table-wrap">
+                    <table class="dashboard-detail-table">
+                    <thead><tr><th scope="col">Cleaning tool</th><th scope="col">Quantity to loan</th><th scope="col">Available stock</th></tr></thead>
+                    <tbody>
                     @forelse($cleaningTools as $tool)
-                        <li data-cleaning-tool="{{ $cleaningToolLoans->get($tool->id, collect())->pluck('quantity', 'room_id')->toJson() }}" data-tool-stock="{{ $tool->stock }}">
-                            <div><strong>{{ $tool->name }}</strong><small>{{ number_format($tool->stock) }} in stockroom</small><small data-tool-loan-status></small></div>
-                            <div class="cleaning-materials-stepper">
+                        <tr data-cleaning-tool="{{ $cleaningToolLoans->get($tool->id, collect())->pluck('quantity', 'room_id')->toJson() }}" data-tool-stock="{{ $tool->stock }}">
+                            <td><div class="cleaning-material-label cleaning-tool-label"><span><strong>{{ $tool->name }}</strong><small data-tool-loan-status></small></span></div></td>
+                            <td><div class="cleaning-materials-stepper">
                                 <input type="hidden" name="tool_ids[]" value="{{ $tool->id }}" disabled>
                                 <button type="button" data-tool-step="-1" aria-label="Decrease {{ $tool->name }}" disabled>−</button>
                                 <input type="number" inputmode="numeric" name="tool_quantities[{{ $tool->id }}]" aria-label="Total {{ $tool->name }} to loan" min="0" value="0" disabled>
                                 <button type="button" data-tool-step="1" aria-label="Increase {{ $tool->name }}" disabled>+</button>
-                            </div>
-                        </li>
+                            </div></td>
+                            <td><span class="cleaning-material-stock">{{ $tool->stock ? number_format($tool->stock).' pcs' : 'None available' }}</span></td>
+                        </tr>
                     @empty
-                        <li>No reusable cleaning tools in inventory.</li>
+                        <tr><td colspan="3">No reusable cleaning tools in inventory.</td></tr>
                     @endforelse
-                </ul>
-                    <button type="submit" class="status-select" disabled>Assign selected tools</button>
+                    </tbody>
+                    </table>
+                </div>
+                    <div class="cleaning-materials-actions"><button type="submit" class="cleaning-materials-save" disabled>Assign selected tools</button></div>
                 </form>
             </section>
             <section class="cleaning-consumables-section">
@@ -37,7 +43,7 @@
                 <form method="POST" data-cleaning-materials-form>
                     @csrf
                     <input type="hidden" name="submission" value="{{ \Illuminate\Support\Str::uuid() }}">
-                    <p>Enter the amount used. Saving permanently deducts it from the stockroom.</p>
+                    <p class="cleaning-panel-description">Enter the amount used. Saving permanently deducts it from the stockroom.</p>
                     <div class="dashboard-detail-table-wrap">
                         <table class="dashboard-detail-table">
                             <thead><tr><th scope="col">Cleaning material</th><th scope="col">Quantity used</th><th scope="col">Available stock</th></tr></thead>

@@ -974,15 +974,11 @@ html.dark-mode .frontdesk-page {
 .cleaning-materials-summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; padding:12px; margin-block:12px; border:1px solid var(--frontdesk-border); border-radius:10px; }
 .cleaning-materials-summary output { display:block; font-variant-numeric:tabular-nums; }
 .cleaning-material-stock { display:inline-block; padding:3px 8px; border:1px solid var(--frontdesk-border); border-radius:8px; font-variant-numeric:tabular-nums; }
-.cleaning-tool-section { min-width:0; border:1px solid var(--frontdesk-border); border-radius:12px; padding:12px; }
-.cleaning-tool-section p { margin:6px 0 10px; }
-.cleaning-tool-list { display:grid; gap:6px; list-style:none; padding:0; margin:0 0 12px; }
-.cleaning-tool-list li { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; padding:8px 0; border-top:1px solid var(--frontdesk-border); }
-.cleaning-tool-list li small { display:block; color:var(--frontdesk-muted); }
-.cleaning-tool-list .cleaning-materials-stepper { margin-inline-start:auto; }
-.cleaning-tool-list input[type="number"] { width:3.25rem; text-align:center; }
+.cleaning-materials-dialog :is(.cleaning-tool-section,.cleaning-consumables-section) { min-width:0; }
+.cleaning-materials-dialog .cleaning-tool-label { cursor:default; }
+.cleaning-materials-dialog .cleaning-panel-description { margin:8px 0 12px; }
 .cleaning-consumables-heading { margin:0; font-size:1rem; }
-.cleaning-tool-section form { padding-bottom:12px; }
 @media (min-width:850px) {
-    .frontdesk-page .cleaning-materials-dialog .dashboard-detail-body { grid-template-columns:minmax(300px, .9fr) minmax(0, 1.4fr); align-items:start; }
+    .frontdesk-page .cleaning-materials-dialog .dashboard-detail-body { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
+    .cleaning-materials-dialog .cleaning-panel-description { min-height:3em; }
 }
