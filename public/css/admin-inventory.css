@@ -740,11 +740,10 @@ a.ops-checklist-tile[aria-current="true"] { outline:2px solid var(--orange); out
 .room-replenishment-empty { margin:0; color:var(--muted); }
 .room-inspection-action-grid {
     display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-columns:minmax(0,2fr) minmax(0,1fr);
+    align-items:start;
+    gap:12px;
     margin-block:16px 12px;
-    border:1px solid var(--line);
-    border-radius:12px;
-    background:var(--admin-card);
 }
 .room-inspection-action-grid > :is(.room-assignment-prompt,.room-missing-prompt) {
     display:flex;
@@ -752,10 +751,14 @@ a.ops-checklist-tile[aria-current="true"] { outline:2px solid var(--orange); out
     flex-wrap:wrap;
     gap:8px 12px;
     min-width:0;
-    padding:12px 14px;
+    padding:14px;
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:var(--admin-card);
     overflow-wrap:anywhere;
 }
-.room-missing-prompt { border-inline-start:1px solid var(--line); }
+.room-inspection-action-grid > .room-missing-prompt { display:grid; }
+.room-inspection-action-grid > div > strong { flex-basis:100%; font-size:.9375rem; }
 .room-assignment-empty { margin:0; color:var(--muted); font-size:.875rem; }
 .room-assignment-actions,.room-missing-actions { display:flex; flex-wrap:wrap; gap:8px; margin-inline-start:auto; }
 .room-assignment-prompt .room-assignment-actions { margin-inline-start:0; }
@@ -775,25 +778,30 @@ a.ops-checklist-tile[aria-current="true"] { outline:2px solid var(--orange); out
 .room-missing-history summary span { color:var(--muted); }
 .room-missing-history a { display:inline-flex; align-items:center; min-height:44px; }
 .room-inspection-footer { display:flex; justify-content:flex-end; padding-block:12px; border-block-start:1px solid var(--line); }
-.room-inspection-findings { margin:0; padding:0; list-style:none; }
-.room-inspection-findings li { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding-block:6px; }
-.room-inspection-findings .ops-link { margin-inline-start:auto; }
-@media(max-width:680px) {
+.room-inspection-findings { display:grid; gap:8px; margin:12px 0 0; padding:0; list-style:none; }
+.room-inspection-findings li {
+    display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; padding:8px 12px;
+    border:1px solid var(--line); border-radius:10px;
+    background:color-mix(in srgb,var(--orange) 7%,var(--admin-card));
+}
+.room-inspection-findings .ops-link { margin-inline-start:0; }
+.room-missing-prompt .room-missing-actions { margin-inline-start:0; }
+.ops-page .room-missing-actions button[data-room-missing-choice="yes"] { border-color:var(--orange-dark); }
+@media(max-width:767px) {
     .room-inspection-action-grid { grid-template-columns:minmax(0,1fr); }
-    .room-missing-prompt { border-inline-start:0; border-block-start:1px solid var(--line); }
 }
 @media(max-width:420px) {
-    .room-assignment-prompt > :is(.room-assigned-items,.room-assignment-empty) { order:1; flex-basis:100%; }
-    .room-missing-actions { margin-inline-start:0; }
+    .room-inspection-footer button { width:100%; }
 }
 .room-assigned-items { display:flex; flex-wrap:wrap; gap:6px; list-style:none; padding:0; margin:0; }
 .room-assigned-items li { padding:4px 9px; border:1px solid var(--line); border-radius:7px; background:var(--admin-card); }
 .room-assigned-items-editable { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 16rem),1fr)); flex-basis:100%; }
 .room-assigned-items-editable li { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
 .room-assigned-items-editable li > span { flex:1 1 7rem; min-width:0; overflow-wrap:anywhere; }
-.room-item-adjustments { display:flex; gap:8px; margin-inline-start:auto; }
+.room-item-adjustments { display:flex; gap:8px; margin-inline-start:auto; padding:3px; border-radius:999px; background:color-mix(in srgb,var(--orange) 9%,var(--admin-card)); }
 .ops-page .room-item-adjust { min-width:44px; min-height:44px; padding:0; border:1px solid var(--line); border-radius:8px; background:var(--admin-card); color:inherit; font-size:1.2rem; cursor:pointer; }
 .ops-page .room-item-adjust:disabled { opacity:.45; cursor:default; }
+.ops-page .room-inspection-action-grid button.room-item-adjust { border-radius:50%; background:var(--admin-card); }
 .ops-page .room-missing-actions button[aria-pressed="true"] { border-color:var(--orange); }
 .room-missing-items { margin-bottom:12px; }
 .room-missing-items[hidden] { display:none; }
