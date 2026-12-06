@@ -1,0 +1,26 @@
+.overview-area-chart.panel{min-width:0;background:var(--surface,var(--white));border:1px solid var(--border,var(--line));border-radius:16px;box-shadow:none}
+.overview-area-chart .overview-chart-header{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
+.overview-chart-heading{display:flex;align-items:flex-start;gap:10px}
+.overview-chart-icon{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:50%;background:rgb(240 160 32 / 18%);color:var(--chart-accent,#a85f00)}
+.overview-chart-icon svg{width:18px;height:18px}
+.overview-chart-heading h2{margin:0;font-size:18px;font-weight:700;color:var(--ink)}
+.overview-chart-heading p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.overview-chart-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.overview-chart-tabs,.overview-range-menu summary{background:var(--surface-2,var(--paper));border:1px solid var(--border,var(--line));border-radius:999px}
+.overview-chart-tabs{display:flex;padding:3px}
+.overview-chart-controls :is(button,summary){font:600 13px/1.3 system-ui,sans-serif;cursor:pointer;transition:background-color 120ms,border-color 120ms,color 120ms}
+.overview-chart-tabs button{padding:7px 10px;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--muted);box-shadow:none}
+.overview-chart-tabs button[aria-pressed=true],.overview-range-options button[aria-pressed=true]{background-color:rgb(240 160 32 / 18%);border-color:rgb(212 132 0 / 45%);color:var(--chart-accent,#a85f00)}
+.overview-chart-controls :is(button,summary):focus-visible{outline:2px solid #f0a020;outline-offset:2px;box-shadow:none}
+.overview-range-menu{position:relative;flex:none}
+.overview-range-menu summary{display:flex;align-items:center;gap:10px;padding:8px 12px;list-style:none;color:var(--ink)}
+.overview-range-menu summary::-webkit-details-marker{display:none}
+.overview-range-menu summary svg{width:14px;height:14px;color:var(--chart-accent,#a85f00)}
+.overview-range-options{position:absolute;inset:calc(100% + 5px) 0 auto auto;z-index:20;min-width:155px;padding:4px;background:var(--surface,var(--white));border:1px solid var(--border,var(--line));border-radius:12px}
+.overview-range-options button{display:flex;justify-content:space-between;gap:10px;width:100%;padding:8px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--ink)}
+.overview-range-options button span{visibility:hidden}
+.overview-range-options button[aria-pressed=true] span{visibility:visible}
+.overview-chart-plot{min-height:280px;min-width:0}
+html.dark-mode .overview-area-chart{--chart-accent:#f0a020}
+@media(max-width:480px){.overview-chart-plot{min-height:220px}}
+@media(prefers-reduced-motion:reduce){.overview-chart-controls :is(button,summary){transition:none}}
