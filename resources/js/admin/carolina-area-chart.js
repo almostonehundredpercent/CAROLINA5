@@ -41,7 +41,9 @@
     '.cac-td.up{color:var(--cac-up);background:var(--cac-up-bg)}',
     '.cac-td.down{color:var(--cac-down);background:var(--cac-down-bg)}',
     '.cac-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}',
-    '@media (prefers-reduced-motion:reduce){.cac-tip{transition:none}}'
+    '.cac-act.is-sliding :is(.cac-cross,.cac-marker){transition:transform 180ms cubic-bezier(.22,1,.36,1)}',
+    '.cac-tip.is-sliding{transition:opacity .12s,transform 180ms cubic-bezier(.22,1,.36,1)}',
+    '@media (prefers-reduced-motion:reduce){.cac-tip,.cac-tip.is-sliding,.cac-act.is-sliding :is(.cac-cross,.cac-marker){transition:none}}'
   ].join('\n');
 
   var DEFAULTS = {
@@ -278,7 +280,7 @@
       s += '</g>';
 
       s += '<g class="cac-act" visibility="hidden"><line class="cac-cross" x1="0" x2="0" y1="' + T + '" y2="' + yBottom + '"/>' +
-        '<circle class="cac-halo" cx="0" cy="0" r="11"/><circle class="cac-end" cx="0" cy="0" r="5.5"/></g>';
+        '<g class="cac-marker"><circle class="cac-halo" cx="0" cy="0" r="11"/><circle class="cac-end" cx="0" cy="0" r="5.5"/></g></g>';
       s += '</svg>';
 
       s += '<div class="cac-tip" aria-hidden="true"></div><div class="cac-sr" aria-live="polite"></div>';
@@ -297,9 +299,12 @@
       if (i === state.active) return;
       var svg = container.querySelector('svg');
       if (!svg) return;
+      var sliding = state.active >= 0 && i >= 0;
       state.active = i;
       var act = svg.querySelector('.cac-act'), endg = svg.querySelector('.cac-endgrp');
       var tip = container.querySelector('.cac-tip');
+      act.classList.toggle('is-sliding', sliding);
+      tip.classList.toggle('is-sliding', sliding);
       if (i < 0) {
         act.setAttribute('visibility', 'hidden');
         if (endg) endg.removeAttribute('visibility');
@@ -307,10 +312,8 @@
         return;
       }
       var x = state.xs[i], y = state.ys[i], v = state.vals[i], fmt = state.fmt;
-      var cross = act.querySelector('line'), cs = act.querySelectorAll('circle');
-      cross.setAttribute('x1', x); cross.setAttribute('x2', x);
-      cs[0].setAttribute('cx', x); cs[0].setAttribute('cy', y);
-      cs[1].setAttribute('cx', x); cs[1].setAttribute('cy', y);
+      act.querySelector('.cac-cross').style.transform = 'translateX(' + x + 'px)';
+      act.querySelector('.cac-marker').style.transform = 'translate(' + x + 'px,' + y + 'px)';
       act.setAttribute('visibility', 'visible');
       if (endg) endg.setAttribute('visibility', 'hidden');
 
@@ -345,7 +348,10 @@
         setActive(idxFromEvent(e));
       });
     }
-    function onLeave() { if (!state.keyboard) setActive(-1); }
+    function onLeave() {
+      cancelAnimationFrame(pointerRaf);
+      if (!state.keyboard) setActive(-1);
+    }
     function onKey(e) {
       var n = state.vals.length;
       if (!n) return;
