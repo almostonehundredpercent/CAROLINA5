@@ -933,7 +933,11 @@ class AdminController extends Controller
             'departures' => $departures,
             'roomOperationBlocks' => $roomOperationBlocks,
             'cleaningMaterials' => AdminPermissions::allows(request()->user(), 'inventory') && $roomOperationBlocks->contains('status', 'cleaning')
-                ? DB::table('inventory_items')->where('category', 'cleaning_consumables')->orderBy('name')->get(['id', 'name', 'unit', 'stock'])
+                ? DB::table('inventory_items as items')->where('items.category', 'cleaning_consumables')->orderBy('items.name')
+                    ->select('items.id', 'items.name', 'items.unit', 'items.stock')
+                    ->selectSub(DB::table('booking_supplies')->whereColumn('inventory_item_id', 'items.id')
+                        ->whereNull('deducted')->selectRaw('COALESCE(SUM(quantity), 0)'), 'reserved')
+                    ->get()
                 : collect(),
             'propertyNow' => $propertyNow,
             'roomStatusCounts' => $roomStatusCounts,

@@ -15,24 +15,31 @@
                     <p>Only the amounts you record are deducted from the stockroom. Borrowed cleaning tools are not affected.</p>
                     <div class="dashboard-detail-table-wrap">
                         <table class="dashboard-detail-table">
-                            <thead><tr><th scope="col">Cleaning material</th><th scope="col">Quantity used</th><th scope="col">In stock</th></tr></thead>
+                            <thead><tr><th scope="col">Cleaning material</th><th scope="col">Quantity used</th><th scope="col">Available stock</th></tr></thead>
                             <tbody>
                             @foreach($cleaningMaterials as $material)
-                                <tr data-cleaning-item data-unit="{{ $material->unit }}">
-                                    <td><label><input type="checkbox" data-cleaning-select @disabled($material->stock < 1)> {{ $material->name }}</label><small>{{ $material->unit }}</small></td>
+                                @php
+                                    $available = max(0, $material->stock - $material->reserved);
+                                    $unitLabel = match ($material->unit) { 'Milliliter' => 'mL', 'Piece' => 'pcs', default => $material->unit };
+                                @endphp
+                                <tr data-cleaning-item data-unit="{{ $unitLabel }}">
+                                    <td><label><input type="checkbox" data-cleaning-select @disabled($available < 1)> {{ $material->name }}</label><small>{{ $unitLabel }}</small></td>
                                     <td><div class="cleaning-materials-stepper">
                                         <button type="button" data-cleaning-step="-1" aria-label="Decrease {{ $material->name }}" disabled>−</button>
-                                        <input type="number" name="quantities[{{ $material->id }}]" aria-label="Quantity used: {{ $material->name }}" min="1" max="{{ min(1000000, $material->stock) }}" value="1" disabled required>
+                                        <input type="number" name="quantities[{{ $material->id }}]" aria-label="Quantity used: {{ $material->name }}" min="1" max="{{ max(1, min(1000000, $available)) }}" value="0" disabled required>
                                         <button type="button" data-cleaning-step="1" aria-label="Increase {{ $material->name }}" disabled>+</button>
                                     </div></td>
-                                    <td>{{ number_format($material->stock) }} {{ $material->unit }}</td>
+                                    <td><span class="cleaning-material-stock">{{ number_format($available) }} {{ $unitLabel }}</span></td>
                                 </tr>
                             @endforeach
                             </tbody>
                         </table>
                     </div>
-                    <label class="cleaning-materials-notes">Cleaning notes (optional)<textarea name="notes" rows="2" maxlength="140"></textarea></label>
-                    <p><strong>Usage summary</strong> <output data-cleaning-summary aria-live="polite">No materials selected</output></p>
+                    <label class="cleaning-materials-notes">Cleaning notes (optional)<textarea name="notes" rows="2" maxlength="140" placeholder="e.g., Bathroom and floors disinfected, trash bins replaced."></textarea></label>
+                    <div class="cleaning-materials-summary" aria-live="polite">
+                        <div><strong>Usage summary</strong><output data-cleaning-count>No materials selected</output></div>
+                        <div><strong>Total deduction</strong><output data-cleaning-summary>—</output></div>
+                    </div>
                     <div class="cleaning-materials-actions">
                         <button class="status-select" type="button" data-cleaning-cancel>Cancel</button>
                         <button class="frontdesk-walkin" type="submit" disabled>Save usage</button>

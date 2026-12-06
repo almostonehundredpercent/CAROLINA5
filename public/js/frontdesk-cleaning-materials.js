@@ -9,6 +9,8 @@
         for (const row of rows) {
             const input = row.querySelector('input[type="number"]');
             input.disabled = !row.querySelector('[data-cleaning-select]').checked;
+            if (input.disabled) input.value = '0';
+            else if (input.value === '0') input.value = '1';
             row.querySelector('[data-cleaning-step="-1"]').disabled = input.disabled || input.valueAsNumber <= 1;
             row.querySelector('[data-cleaning-step="1"]').disabled = input.disabled || input.valueAsNumber >= Number(input.max);
             if (input.disabled) continue;
@@ -17,9 +19,10 @@
                 totals.set(row.dataset.unit, (totals.get(row.dataset.unit) || 0) + input.valueAsNumber);
             }
         }
-        dialog.querySelector('[data-cleaning-summary]').textContent = count
-            ? count + ' selected' + (totals.size ? ' · ' + [...totals].map(([unit, amount]) => amount + ' ' + unit).join(' + ') : '')
-            : 'No materials selected';
+        dialog.querySelector('[data-cleaning-count]').textContent = count
+            ? count + (count === 1 ? ' material selected' : ' materials selected') : 'No materials selected';
+        dialog.querySelector('[data-cleaning-summary]').textContent = totals.size
+            ? [...totals].map(([unit, amount]) => amount.toLocaleString() + ' ' + unit).join(' + ') : '—';
         form.querySelector('[type="submit"]').disabled = count === 0 || !form.checkValidity();
     };
     document.querySelectorAll('[data-cleaning-usage-url]').forEach(button => {
