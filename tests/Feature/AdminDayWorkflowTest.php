@@ -10,6 +10,23 @@ use App\Support\PropertyTime;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 
+test('inline room count moves only the difference and rejects stale counts', function () {
+    $room = adminDayRoom('inline-inventory');
+    $db = \Illuminate\Support\Facades\DB::connection();
+    $item = $db->table('inventory_items')->insertGetId(['name' => 'Test towel', 'category' => 'amenities', 'unit' => 'Piece', 'stock' => 8, 'minimum' => 0]);
+    $db->table('room_inventory')->insert(['room_id' => $room->id, 'inventory_item_id' => $item, 'quantity' => 2]);
+    $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
+    $url = route('admin.rooms.checklist.assign', $room);
+    $this->postJson($url, ['item_id' => $item, 'previous_quantity' => 2, 'target_quantity' => 5])->assertOk()->assertJsonPath('quantity', 5);
+    $this->postJson($url, ['item_id' => $item, 'previous_quantity' => 2, 'target_quantity' => 1])->assertUnprocessable();
+    $this->postJson($url, ['item_id' => $item, 'previous_quantity' => 5, 'target_quantity' => 99])->assertUnprocessable();
+    $this->assertDatabaseHas('inventory_items', ['id' => $item, 'stock' => 5]);
+    $this->postJson($url, ['item_id' => $item, 'previous_quantity' => 5, 'target_quantity' => 1])->assertOk();
+    $this->assertDatabaseHas('room_inventory', ['inventory_item_id' => $item, 'quantity' => 1]);
+    $this->assertDatabaseHas('inventory_items', ['id' => $item, 'stock' => 9]);
+    $this->assertDatabaseCount('inventory_movements', 2);
+});
+
 test('room condition inspection accepts the updated checklist items', function () {
     $room = adminDayRoom('updated-condition-checklist');
     $this->actingAsStaff(User::factory()->create(['is_admin' => true]))

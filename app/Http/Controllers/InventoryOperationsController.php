@@ -663,6 +663,32 @@ class InventoryOperationsController extends Controller
     public function assignInspectionItem(Request $request, Room $room)
     {
         abort_unless($room->is_active, 404);
+        if ($request->has('target_quantity')) {
+            $data = $request->validate([
+                'item_id' => 'required|integer|exists:inventory_items,id',
+                'target_quantity' => 'required|integer|min:0|max:1000000',
+                'previous_quantity' => 'required|integer|min:0|max:1000000',
+            ]);
+            $item = (int) $data['item_id'];
+            $target = (int) $data['target_quantity'];
+            DB::transaction(function () use ($request, $room, $data, $item, $target) {
+                DB::table('inventory_items')->where('id', $item)->lockForUpdate()->firstOrFail();
+                $assignment = DB::table('room_inventory')->where('room_id', $room->id)
+                    ->where('inventory_item_id', $item)->lockForUpdate()->first();
+                $current = (int) ($assignment->quantity ?? 0);
+                if ($current !== (int) $data['previous_quantity'] || ! $assignment) {
+                    throw ValidationException::withMessages(['target_quantity' => 'The assigned quantity changed. Reload before trying again.']);
+                }
+                $delta = $target - $current;
+                if ($delta !== 0) {
+                    $this->applyStockMove($request, $item, [
+                        'action' => $delta > 0 ? 'assign' : 'return', 'room_id' => $room->id, 'amount' => abs($delta),
+                    ]);
+                }
+            }, 3);
+
+            return response()->json(['quantity' => $target]);
+        }
         if ($request->has('item_ids') || ! $request->has('item_id')) {
             $data = $request->validate([
                 'item_ids' => 'required|array|min:1|max:100',

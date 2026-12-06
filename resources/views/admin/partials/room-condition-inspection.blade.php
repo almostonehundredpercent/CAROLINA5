@@ -15,7 +15,6 @@
                 <form id="room-adjust-{{ $room->id }}-{{ $row->inventory_item_id }}" method="POST" action="{{ route('admin.rooms.checklist.assign', $room) }}" hidden>
                     @csrf
                     <input type="hidden" name="item_id" value="{{ $row->inventory_item_id }}">
-                    <button type="submit" disabled></button>
                 </form>
             @endforeach
         @endif
@@ -61,15 +60,17 @@
                 @if($rows->isNotEmpty())
                     <ul class="room-assigned-items room-assigned-items-editable">
                         @foreach($rows as $row)
-                            <li>
-                                <span>{{ $row->name }} <strong>× {{ number_format($row->quantity) }}</strong>@if($row->under_repair) <small> · {{ $row->under_repair }} under repair</small>@endif</span>
+                            <li data-assigned-row>
+                                <span>{{ $row->name }} @unless($canAssignStock)<strong>× {{ number_format($row->quantity) }}</strong>@endunless @if($row->under_repair) <small> · {{ $row->under_repair }} under repair</small>@endif</span>
                                 @if($canAssignStock)
                                     @php($adjustForm = 'room-adjust-'.$room->id.'-'.$row->inventory_item_id)
                                     <div class="room-item-adjustments">
-                                        <button form="{{ $adjustForm }}" type="submit" class="room-item-adjust" formaction="{{ route('admin.rooms.checklist.return', $room) }}" aria-label="Return entered quantity of {{ $row->name }}" @disabled($row->quantity <= 0)>−</button>
-                                        <label class="room-item-amount">Qty<input form="{{ $adjustForm }}" type="number" name="amount" min="1" max="1000000" required value="1" inputmode="numeric" aria-label="Quantity to add or return for {{ $row->name }}"></label>
-                                        <button form="{{ $adjustForm }}" type="submit" class="room-item-adjust" aria-label="Assign entered quantity of {{ $row->name }}" @disabled(!$stockChoices->contains('id', $row->inventory_item_id))>+</button>
+                                        <button type="button" class="room-item-adjust" data-assigned-step="-1" aria-label="Decrease assigned {{ $row->name }}" disabled>−</button>
+                                        <input class="room-item-amount" form="{{ $adjustForm }}" type="number" name="target_quantity" min="{{ $row->under_repair + $row->damaged }}" max="1000000" required value="{{ $row->quantity }}" inputmode="numeric" aria-label="Assigned quantity for {{ $row->name }}" readonly>
+                                        <button type="button" class="room-item-adjust" data-assigned-step="1" aria-label="Increase assigned {{ $row->name }}" disabled>+</button>
                                     </div>
+                                    <button form="{{ $adjustForm }}" class="room-item-save" type="submit" hidden>Save</button>
+                                    <small class="room-item-feedback" role="status"></small>
                                 @endif
                             </li>
                         @endforeach
@@ -216,3 +217,6 @@
         @endif
     </section>
 </div>
+@once
+    <script defer src="{{ asset('js/room-assigned-quantity.js') }}?v={{ filemtime(public_path('js/room-assigned-quantity.js')) }}"></script>
+@endonce
