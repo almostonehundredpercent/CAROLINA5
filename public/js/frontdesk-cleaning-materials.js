@@ -59,7 +59,8 @@
                 input.max = Math.max(0, Math.min(1000000 - current, stock));
                 input.value = 0;
                 input.disabled = Number(input.max) <= 0 || button.dataset.cleaningActive !== 'yes';
-                row.querySelector('[data-tool-loan-status]').textContent = current ? current + ' already on loan' : 'Not on loan';
+                row.querySelector('[data-tool-loan-status]').textContent = current ? current + ' in use' : 'Not in use';
+                row.classList.toggle('is-tool-in-use', current > 0);
             });
             update();
             dialog.showModal();

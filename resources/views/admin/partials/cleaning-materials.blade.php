@@ -12,7 +12,7 @@
                 <p class="cleaning-panel-description">Enter how many more tools to assign. Tools return automatically when cleaning ends.</p>
                 <div class="dashboard-detail-table-wrap">
                     <table class="dashboard-detail-table">
-                    <thead><tr><th scope="col">Cleaning tool</th><th scope="col">Quantity to loan</th><th scope="col">Available stock</th></tr></thead>
+                    <thead><tr><th scope="col">Cleaning tool</th><th scope="col">Add to room</th><th scope="col">Available stock</th></tr></thead>
                     <tbody>
                     @forelse($cleaningTools as $tool)
                         <tr data-cleaning-tool="{{ $cleaningToolLoans->get($tool->id, collect())->pluck('quantity', 'room_id')->toJson() }}" data-tool-stock="{{ $tool->stock }}">
@@ -21,7 +21,7 @@
                                 <input type="hidden" name="tool_ids[]" value="{{ $tool->id }}" disabled>
                                 <input type="hidden" name="tool_quantities[{{ $tool->id }}]" data-tool-target disabled>
                                 <button type="button" data-tool-step="-1" aria-label="Decrease {{ $tool->name }}" disabled>−</button>
-                                <input type="number" inputmode="numeric" aria-label="Additional units of {{ $tool->name }} to loan" min="0" value="0" disabled>
+                                <input type="number" inputmode="numeric" aria-label="Additional units of {{ $tool->name }} to assign" min="0" value="0" disabled>
                                 <button type="button" data-tool-step="1" aria-label="Increase {{ $tool->name }}" disabled>+</button>
                             </div></td>
                             <td><span class="cleaning-material-stock">{{ $tool->stock ? number_format($tool->stock).' pcs' : 'None available' }}</span></td>
