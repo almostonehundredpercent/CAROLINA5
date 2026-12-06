@@ -449,13 +449,20 @@ html.dark-mode .ops-validation-alert{background:#40251f;border-color:#985849;col
 .inventory-batch-picker{grid-column:1/-1;min-width:0;padding:8px;border:1px solid var(--line);border-radius:12px}
 .inventory-movement-form [hidden]{display:none!important}
 .inventory-batch-list{max-height:16rem;overflow:auto}
-.inventory-batch-row{display:grid;grid-template-columns:minmax(0,1fr) 70px;align-items:center;gap:8px;padding:4px;border-bottom:1px solid var(--line)}
+.inventory-batch-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:4px;border-bottom:1px solid var(--line)}
 .inventory-batch-row:last-child{border-bottom:0}
 .inventory-batch-row:has(input:checked){background:var(--warm-accent,var(--admin-card))}
 .inventory-movement-form .inventory-batch-row label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
 .inventory-batch-row small{display:block;color:var(--muted)}
 .inventory-movement-form .inventory-batch-row input[type=checkbox]{width:18px;min-height:18px;accent-color:var(--orange)}
 .inventory-batch-row input[type=number]{min-width:0;width:100%}
+.inventory-quantity-stepper{display:grid;grid-template-columns:44px minmax(44px,4.5rem) 44px;align-items:stretch;border:1px solid var(--line);border-radius:10px}
+.ops-page .inventory-movement-form .inventory-quantity-stepper button{min-width:44px;min-height:44px;padding:0;border:0;border-radius:8px;background:var(--surface-2,var(--admin-card));color:var(--ink);font-size:1.15rem;box-shadow:none}
+.ops-page .inventory-movement-form .inventory-quantity-stepper button:disabled{opacity:.45;cursor:default}
+.ops-page .inventory-quantity-stepper input[type=number]{appearance:textfield;min-height:44px;padding:4px;text-align:center;border-radius:0}
+.inventory-quantity-stepper input::-webkit-inner-spin-button,.inventory-quantity-stepper input::-webkit-outer-spin-button{appearance:none;margin:0}
+.inventory-quantity-stepper :is(input,button):focus-visible{outline:2px solid var(--orange);outline-offset:-2px}
+@media(max-width:420px){.inventory-batch-row{grid-template-columns:minmax(0,1fr)}.inventory-quantity-stepper{justify-self:start}}
 .inventory-room-hint{margin:2px 0 8px;color:var(--muted);font-size:.8rem}
 .inventory-room-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
 .inventory-movement-form .inventory-room-tiles label{display:grid;place-content:center;justify-items:center;min-height:56px;padding:4px;border:1px solid var(--line);border-radius:8px;background:var(--admin-card);text-align:center;cursor:pointer}

@@ -71,7 +71,11 @@
             @if($item->stock > 0)
                 <div class="inventory-batch-row">
                     <label><input type="checkbox" name="item_ids[]" value="{{ $item->id }}" disabled><span>{{ $item->name }} <small>{{ $item->stock }} in stock</small></span></label>
-                    <input aria-label="Quantity for {{ $item->name }}" type="number" name="quantities[{{ $item->id }}]" min="1" max="{{ $item->stock }}" value="1" required disabled>
+                    <div class="inventory-quantity-stepper">
+                        <button type="button" data-quantity-step="-1" aria-label="Decrease quantity for {{ $item->name }}" disabled>−</button>
+                        <input aria-label="Quantity for {{ $item->name }}" type="number" inputmode="numeric" name="quantities[{{ $item->id }}]" min="1" max="{{ $item->stock }}" value="1" required disabled>
+                        <button type="button" data-quantity-step="1" aria-label="Increase quantity for {{ $item->name }}" disabled>+</button>
+                    </div>
                 </div>
             @endif
         @endforeach
@@ -177,7 +181,11 @@ const syncItems=()=>{
     batchRows.forEach(row=>{
         const checkbox=row.querySelector('input[type=checkbox]');
         checkbox.disabled=!batch;
-        row.querySelector('input[type=number]').disabled=!batch||!checkbox.checked;
+        const quantity=row.querySelector('input[type=number]');
+        quantity.disabled=!batch||!checkbox.checked;
+        const value=quantity.valueAsNumber;
+        row.querySelector('[data-quantity-step="-1"]').disabled=quantity.disabled||(Number.isFinite(value)&&value<=Number(quantity.min));
+        row.querySelector('[data-quantity-step="1"]').disabled=quantity.disabled||(Number.isFinite(value)&&value>=Number(quantity.max));
     });
     const first=batchRows[0]?.querySelector('input');
     if(first) first.setCustomValidity(batch&&!batchRows.some(row=>row.querySelector('input').checked)?'Select at least one item.':'');
@@ -185,6 +193,15 @@ const syncItems=()=>{
 };
 item.addEventListener('change',syncItems);
 picker.addEventListener('change',syncItems);
+picker.addEventListener('input',syncItems);
+picker.addEventListener('click',event=>{
+    const button=event.target.closest('[data-quantity-step]');
+    if(!button||button.disabled)return;
+    const quantity=button.parentElement.querySelector('input');
+    if(button.dataset.quantityStep==='1')quantity.stepUp();
+    else quantity.stepDown();
+    syncItems();
+});
 roomPicker.addEventListener('change',syncItems);
 form.addEventListener('submit',event=>{if(!item.value)event.preventDefault();});
 const tabs=[...document.querySelectorAll('[data-inventory-tab]')], search=document.querySelector('[data-stockroom-search]');
