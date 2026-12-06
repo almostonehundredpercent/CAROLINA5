@@ -982,7 +982,6 @@ html.dark-mode .cleaning-materials-dialog .cleaning-materials-stepper {
 .cleaning-materials-dialog .cleaning-materials-stepper input::-webkit-inner-spin-button,
 .cleaning-materials-dialog .cleaning-materials-stepper input::-webkit-outer-spin-button { appearance:none; margin:0; }
 .cleaning-materials-dialog .cleaning-materials-stepper :is(button,input):focus-visible { outline:2px solid #d48400; outline-offset:1px; }
-.cleaning-materials-dialog :is(.cleaning-materials-notes, textarea) { display:block; box-sizing:border-box; width:100%; margin-block:8px; }
 .cleaning-materials-actions { position:sticky; bottom:0; z-index:2; display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; padding:10px 0; background:var(--admin-card,var(--paper)); border-top:1px solid var(--frontdesk-border); }
 .cleaning-materials-actions button:disabled { opacity:.55; cursor:not-allowed; }
 .frontdesk-page .cleaning-materials-actions button {

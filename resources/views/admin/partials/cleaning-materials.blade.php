@@ -67,7 +67,6 @@
                             </tbody>
                         </table>
                     </div>
-                    <label class="cleaning-materials-notes">Cleaning notes (optional)<textarea name="notes" rows="2" maxlength="140" placeholder="e.g., Bathroom and floors disinfected, trash bins replaced."></textarea></label>
                     <div class="cleaning-materials-summary" aria-live="polite">
                         <div><strong>Usage summary</strong><output data-cleaning-count>No materials selected</output></div>
                         <div><strong>Total deduction</strong><output data-cleaning-summary>—</output></div>
