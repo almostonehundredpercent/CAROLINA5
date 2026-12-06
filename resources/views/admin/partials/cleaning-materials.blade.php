@@ -9,7 +9,7 @@
             <input type="hidden" name="submission" value="{{ \Illuminate\Support\Str::uuid() }}">
             <section class="cleaning-tool-section" aria-labelledby="cleaning-tools-title">
                 <h3 id="cleaning-tools-title" class="cleaning-consumables-heading">Reusable cleaning tools</h3>
-                <p class="cleaning-panel-description">Set the total needed. Tools return automatically when cleaning ends.</p>
+                <p class="cleaning-panel-description">Enter how many more tools to assign. Tools return automatically when cleaning ends.</p>
                 <div class="dashboard-detail-table-wrap">
                     <table class="dashboard-detail-table">
                     <thead><tr><th scope="col">Cleaning tool</th><th scope="col">Quantity to loan</th><th scope="col">Available stock</th></tr></thead>
@@ -19,8 +19,9 @@
                             <td><div class="cleaning-material-label cleaning-tool-label"><span><strong>{{ $tool->name }}</strong><small data-tool-loan-status></small></span></div></td>
                             <td><div class="cleaning-materials-stepper">
                                 <input type="hidden" name="tool_ids[]" value="{{ $tool->id }}" disabled>
+                                <input type="hidden" name="tool_quantities[{{ $tool->id }}]" data-tool-target disabled>
                                 <button type="button" data-tool-step="-1" aria-label="Decrease {{ $tool->name }}" disabled>−</button>
-                                <input type="number" inputmode="numeric" name="tool_quantities[{{ $tool->id }}]" aria-label="Total {{ $tool->name }} to loan" min="0" value="0" disabled>
+                                <input type="number" inputmode="numeric" aria-label="Additional units of {{ $tool->name }} to loan" min="0" value="0" disabled>
                                 <button type="button" data-tool-step="1" aria-label="Increase {{ $tool->name }}" disabled>+</button>
                             </div></td>
                             <td><span class="cleaning-material-stock">{{ $tool->stock ? number_format($tool->stock).' pcs' : 'None available' }}</span></td>

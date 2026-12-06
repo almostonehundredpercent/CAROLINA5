@@ -8,7 +8,10 @@
         tools.querySelectorAll('[data-cleaning-tool]').forEach(row => {
             const input = row.querySelector('input[type="number"]');
             const added = !input.disabled && input.valueAsNumber > Number(input.min);
-            row.querySelector('input[type="hidden"]').disabled = !added;
+            row.querySelector('input[name="tool_ids[]"]').disabled = !added;
+            const target = row.querySelector('[data-tool-target]');
+            target.disabled = !added;
+            target.value = added ? Number(row.dataset.currentLoan) + input.valueAsNumber : '';
             row.querySelector('[data-tool-step="-1"]').disabled = !added;
             row.querySelector('[data-tool-step="1"]').disabled = input.disabled || input.valueAsNumber >= Number(input.max);
             selected ||= added;
@@ -51,10 +54,11 @@
                 const current = Number(JSON.parse(row.dataset.cleaningTool)[button.dataset.cleaningRoomId] ?? 0);
                 const stock = Number(row.dataset.toolStock);
                 const input = row.querySelector('input[type="number"]');
-                input.min = current;
-                input.max = Math.min(1000000, current + stock);
-                input.value = current;
-                input.disabled = stock <= 0 || button.dataset.cleaningActive !== 'yes';
+                row.dataset.currentLoan = current;
+                input.min = 0;
+                input.max = Math.max(0, Math.min(1000000 - current, stock));
+                input.value = 0;
+                input.disabled = Number(input.max) <= 0 || button.dataset.cleaningActive !== 'yes';
                 row.querySelector('[data-tool-loan-status]').textContent = current ? current + ' already on loan' : 'Not on loan';
             });
             update();
