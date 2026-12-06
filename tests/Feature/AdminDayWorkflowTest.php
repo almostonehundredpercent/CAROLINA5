@@ -47,6 +47,23 @@ test('ending cleaning returns temporary tools without removing room assignments'
     $this->assertDatabaseHas('room_inventory', ['room_id' => $room->id, 'inventory_item_id' => $tool, 'quantity' => 1]);
 });
 
+test('cleaning materials deduct stock once and record a room movement', function () {
+    $room = adminDayRoom('cleaning-materials-room');
+    $block = $room->blocks()->create(['status' => 'cleaning', 'starts_at' => PropertyTime::now()->subMinute(), 'ends_at' => PropertyTime::now()->addHour()]);
+    $db = \Illuminate\Support\Facades\DB::connection();
+    $material = $db->table('inventory_items')->insertGetId(['name' => 'Test disinfectant', 'category' => 'cleaning_consumables', 'unit' => 'Milliliter', 'stock' => 500, 'minimum' => 0]);
+    $tool = $db->table('inventory_items')->insertGetId(['name' => 'Test reusable mop', 'category' => 'cleaning', 'unit' => 'Piece', 'stock' => 3, 'minimum' => 0]);
+    $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
+    $url = route('admin.frontdesk.cleaning-materials', $block);
+    $data = ['submission' => (string) \Illuminate\Support\Str::uuid(), 'quantities' => [$material => 100]];
+    $this->post($url, $data)->assertRedirect()->assertSessionHasNoErrors();
+    $this->post($url, $data)->assertRedirect()->assertSessionHasNoErrors();
+    $this->post($url, ['submission' => (string) \Illuminate\Support\Str::uuid(), 'quantities' => [$material => 50, $tool => 1]])->assertSessionHasErrors('quantities');
+    $this->assertDatabaseHas('inventory_items', ['id' => $material, 'stock' => 400]);
+    $this->assertDatabaseHas('inventory_items', ['id' => $tool, 'stock' => 3]);
+    $this->assertDatabaseHas('inventory_movements', ['inventory_item_id' => $material, 'room_id' => $room->id, 'stock_delta' => -100]);
+});
+
 test('guest message polling skips old details without dropping unread counts', function () {
     $db = \Illuminate\Support\Facades\DB::connection();
     $room = adminDayRoom('polling-room');

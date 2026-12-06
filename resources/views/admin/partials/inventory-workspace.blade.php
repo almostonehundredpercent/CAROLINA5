@@ -6,7 +6,7 @@
 <details class="panel ops-panel inventory-add-panel" id="add-stock-item" @if($errors->hasAny(['name','category','unit','stock','minimum'])) open @endif><summary>Add stock item</summary>
 <form class="ops-form inventory-add" method="POST" action="{{ route('admin.inventory.store') }}">@csrf
 <label>Item Name<input name="name" placeholder="e.g., Towel" maxlength="120" required></label>
-<label>Category<select name="category">@foreach(['amenities'=>'Amenities','equipment'=>'Equipment','furniture'=>'Extra furniture','cleaning'=>'Cleaning supplies'] as $value=>$label)<option value="{{ $value }}">{{ $label }}</option>@endforeach</select></label>
+<label>Category<select name="category">@foreach(['amenities'=>'Amenities','equipment'=>'Equipment','furniture'=>'Extra furniture','cleaning'=>'Cleaning tools','cleaning_consumables'=>'Cleaning consumables'] as $value=>$label)<option value="{{ $value }}">{{ $label }}</option>@endforeach</select></label>
 <label>Unit<select name="unit">@foreach(['Piece','Bottle','Set','Pack','Roll','Liter','Milliliter','Kilogram'] as $unit)<option>{{ $unit }}</option>@endforeach</select></label>
 <label>Starting Stock<input type="number" name="stock" min="0" max="1000000" value="0" required></label>
 <label>Low-Stock Threshold<input type="number" name="minimum" min="0" max="1000000" value="5" required></label><button>Add Item</button>
@@ -14,7 +14,7 @@
 <div class="inventory-workspace">
 <section class="panel ops-panel"><h2>Stockroom</h2>
 <label class="inventory-search-label">Find a stock item<input type="search" data-stockroom-search placeholder="Search items on this page"></label>
-<nav class="inventory-tabs" aria-label="Stock categories">@foreach(['all'=>'All','amenities'=>'Amenities','equipment'=>'Equipment','furniture'=>'Furniture','cleaning'=>'Cleaning'] as $value=>$label)<button type="button" data-inventory-tab="{{ $value }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">{{ $label }} ({{ $value === 'all' ? $items->total() : ($categoryCounts[$value] ?? 0) }})</button>@endforeach</nav>
+<nav class="inventory-tabs" aria-label="Stock categories">@foreach(['all'=>'All','amenities'=>'Amenities','equipment'=>'Equipment','furniture'=>'Furniture','cleaning'=>'Cleaning','cleaning_consumables'=>'Consumables'] as $value=>$label)<button type="button" data-inventory-tab="{{ $value }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">{{ $label }} ({{ $value === 'all' ? $items->total() : ($categoryCounts[$value] ?? 0) }})</button>@endforeach</nav>
 <p class="inventory-search-result" data-stockroom-result role="status" hidden></p>
 <div class="inventory-item-list" data-stockroom-scroll="5" role="region" aria-label="Stockroom items">
 @foreach($items as $item)

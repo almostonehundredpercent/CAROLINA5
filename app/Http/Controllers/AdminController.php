@@ -932,6 +932,9 @@ class AdminController extends Controller
             'cancellationRequests' => Booking::with(['user', 'room'])->where('cancellation_request_status', 'requested')->where('status', '!=', 'cancelled')->whereNull('checked_in_at')->whereNull('checked_out_at')->orderBy('cancellation_requested_at')->get(),
             'departures' => $departures,
             'roomOperationBlocks' => $roomOperationBlocks,
+            'cleaningMaterials' => AdminPermissions::allows(request()->user(), 'inventory') && $roomOperationBlocks->contains('status', 'cleaning')
+                ? DB::table('inventory_items')->where('category', 'cleaning_consumables')->orderBy('name')->get(['id', 'name', 'unit', 'stock'])
+                : collect(),
             'propertyNow' => $propertyNow,
             'roomStatusCounts' => $roomStatusCounts,
             'roomDetails' => $rooms,

@@ -19,6 +19,42 @@ use Illuminate\Validation\ValidationException;
 
 class InventoryOperationsController extends Controller
 {
+    public function recordCleaningMaterials(Request $request, RoomBlock $block)
+    {
+        $data = $request->validate([
+            'submission' => 'required|uuid',
+            'quantities' => 'required|array|min:1|max:100',
+            'quantities.*' => 'required|integer|min:1|max:1000000',
+            'notes' => 'nullable|string|max:140',
+        ]);
+        $reason = 'Cleaning materials #'.$block->id.' / '.$data['submission'];
+        DB::transaction(function () use ($request, $block, $data, $reason) {
+            $cleaning = RoomBlock::query()->lockForUpdate()->findOrFail($block->id);
+            abort_unless($cleaning->status === 'cleaning' && $cleaning->starts_at->lte(PropertyTime::now()), 404);
+            if (DB::table('inventory_movements')->where('room_id', $cleaning->room_id)->where('reason', 'like', $reason.'%')->exists()) {
+                return;
+            }
+            $quantities = $data['quantities'];
+            ksort($quantities, SORT_NUMERIC);
+            foreach ($quantities as $id => $amount) {
+                $item = ctype_digit((string) $id)
+                    ? DB::table('inventory_items')->where('category', 'cleaning_consumables')->lockForUpdate()->find($id)
+                    : null;
+                if (!$item) {
+                    throw ValidationException::withMessages(['quantities' => 'Choose a cleaning consumable from inventory.']);
+                }
+                $reserved = DB::table('booking_supplies')->where('inventory_item_id', $id)->whereNull('deducted')->sum('quantity');
+                if ($item->stock - $reserved < $amount) {
+                    throw ValidationException::withMessages(['quantities' => 'Not enough unreserved stock for '.$item->name.'. No materials were deducted.']);
+                }
+                DB::table('inventory_items')->where('id', $id)->decrement('stock', $amount, ['updated_at' => now()]);
+                $this->movement($request, (int) $id, $cleaning->room_id, -(int) $amount, $reason.(empty($data['notes']) ? '' : ': '.$data['notes']));
+            }
+        }, 3);
+
+        return redirect(route('admin.frontdesk').'#shift-operations')->with('success', 'Cleaning materials recorded and deducted from stock.');
+    }
+
     public function inventory(Request $request)
     {
         $movementType = $request->query('movement_type', 'all');
@@ -172,7 +208,7 @@ class InventoryOperationsController extends Controller
     {
         $data = $request->validate([
             'name' => 'required|string|max:120|unique:inventory_items,name',
-            'category' => 'required|in:amenities,equipment,furniture,cleaning',
+            'category' => 'required|in:amenities,equipment,furniture,cleaning,cleaning_consumables',
             'unit' => 'sometimes|required|in:Piece,Bottle,Set,Pack,Roll,Liter,Milliliter,Kilogram',
             'stock' => 'required|integer|min:0|max:1000000',
             'minimum' => 'required|integer|min:0|max:1000000',

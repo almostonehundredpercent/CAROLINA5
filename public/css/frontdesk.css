@@ -936,3 +936,11 @@ html.dark-mode .frontdesk-page {
     .frontdesk-upcoming-trigger .frontdesk-upcoming-chevron { grid-area: 1 / 3 / 3; }
     .carol-readiness-checkup { margin-bottom: 6px; }
 }
+.frontdesk-page .cleaning-materials-dialog { width:min(640px, calc(100% - 24px)); }
+.cleaning-materials-stepper { display:flex; align-items:center; gap:4px; }
+.cleaning-materials-stepper button { min-width:40px; min-height:40px; border:1px solid var(--frontdesk-border); border-radius:8px; color:inherit; background:none; }
+.cleaning-materials-stepper button:disabled { opacity:.45; }
+.cleaning-materials-dialog input[type="number"] { width:6rem; max-width:100%; min-height:40px; }
+.cleaning-materials-dialog :is(.cleaning-materials-notes, textarea) { display:block; width:100%; margin-block:8px; }
+.cleaning-materials-actions { display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; }
+.cleaning-materials-actions button:disabled { opacity:.55; cursor:not-allowed; }

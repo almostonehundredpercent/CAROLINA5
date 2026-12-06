@@ -180,6 +180,7 @@ Route::middleware(['auth', 'admin', 'staff.mfa', \App\Http\Middleware\AdminRespo
             Route::post('/inventory/supply-rules', 'supplyRule')->name('inventory.supply-rules');
             Route::post('/inventory/{item}/movements', 'move')->whereNumber('item')->name('inventory.move');
             Route::post('/inventory/batch-assignment', 'moveBatch')->name('inventory.move-batch');
+            Route::post('/today/cleaning/{block}/materials', 'recordCleaningMaterials')->name('frontdesk.cleaning-materials');
             Route::post('/rooms/{room}/checklist/assign', 'assignInspectionItem')->name('rooms.checklist.assign');
             Route::post('/rooms/{room}/checklist/return', 'returnInspectionItem')->name('rooms.checklist.return');
             Route::patch('/inventory/funds/{account}', 'updateFundAccount')->whereNumber('account')->name('inventory.funds.update');

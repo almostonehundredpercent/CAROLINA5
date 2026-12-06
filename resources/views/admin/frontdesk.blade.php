@@ -525,6 +525,9 @@
                             @if($block->notes)<p class="today-maintenance-note">{{ $block->notes }}</p>@endif
                             </td><td>
                             @if($block->checkoutCheckup)<a class="status-select" href="{{ route('admin.room-operations', ['view' => 'checklists', 'room_id' => $block->room_id]) }}#room-inspection">Room checkup</a>@endif
+                            @if($block->status === 'cleaning' && $block->starts_at->lte($propertyNow) && \App\Support\AdminPermissions::allows(auth()->user(), 'inventory'))
+                                <button class="status-select" type="button" data-cleaning-usage-url="{{ route('admin.frontdesk.cleaning-materials', $block) }}" data-cleaning-room="{{ $block->room?->name }}" aria-haspopup="dialog" aria-controls="cleaning-materials-dialog">Record materials</button>
+                            @endif
                             <strong class="today-work-countdown" role="timer" data-work-window data-start="{{ $block->starts_at->timestamp - $propertyNow->timestamp }}" data-end="{{ $block->ends_at->timestamp - $propertyNow->timestamp }}">{{ $block->starts_at->gt($propertyNow) ? 'Scheduled' : ($block->ends_at->gt($propertyNow) ? 'Work in progress' : 'Work window ended') }}</strong>
                         </td></tr>
                     @empty
@@ -598,6 +601,9 @@
         @endif
     @endforeach
 </nav>
+@if(\App\Support\AdminPermissions::allows(auth()->user(), 'inventory') && $roomOperationBlocks->contains('status', 'cleaning'))
+    @include('admin.partials.cleaning-materials')
+@endif
 @include('admin.partials.confirmation-dialog')
 @if($canSeeDecisionSupport)
 <script src="{{ asset('js/frontdesk-today-payments.js') }}?v={{ filemtime(public_path('js/frontdesk-today-payments.js')) }}" defer></script>
