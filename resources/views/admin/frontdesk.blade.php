@@ -524,7 +524,7 @@
                             <small>{{ $block->starts_at->format('M j · g:i A') }} – {{ $block->ends_at->format('M j · g:i A') }}</small>
                             @if($block->notes)<p class="today-maintenance-note">{{ $block->notes }}</p>@endif
                             </td><td>
-                            @if($block->checkoutCheckup)<a class="status-select" href="{{ route('admin.room-operations.checkups.show', $block->checkoutCheckup) }}">Room checkup</a>@endif
+                            @if($block->checkoutCheckup)<a class="status-select" href="{{ route('admin.room-operations', ['view' => 'checklists', 'room_id' => $block->room_id]) }}#room-inspection">Room checkup</a>@endif
                             <strong class="today-work-countdown" role="timer" data-work-window data-start="{{ $block->starts_at->timestamp - $propertyNow->timestamp }}" data-end="{{ $block->ends_at->timestamp - $propertyNow->timestamp }}">{{ $block->starts_at->gt($propertyNow) ? 'Scheduled' : ($block->ends_at->gt($propertyNow) ? 'Work in progress' : 'Work window ended') }}</strong>
                         </td></tr>
                     @empty
