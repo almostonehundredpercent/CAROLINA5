@@ -917,6 +917,8 @@ class AdminController extends Controller
         $cleaningArrivalRooms = $roomOperationBlocks->where('status', 'cleaning')
             ->filter(fn (RoomBlock $block) => $block->starts_at->lt($arrivalWindowEnd) && $block->ends_at->gt($propertyNow))
             ->pluck('room_id')->filter()->flip();
+        $cleaningRoomIds = $roomOperationBlocks->where('status', 'cleaning')->pluck('room_id')->unique();
+        $canSeeCleaningInventory = AdminPermissions::allows(request()->user(), 'inventory') && $cleaningRoomIds->isNotEmpty();
 
         return view('admin.frontdesk', [
             'arrivals' => $arrivals,
@@ -932,12 +934,20 @@ class AdminController extends Controller
             'cancellationRequests' => Booking::with(['user', 'room'])->where('cancellation_request_status', 'requested')->where('status', '!=', 'cancelled')->whereNull('checked_in_at')->whereNull('checked_out_at')->orderBy('cancellation_requested_at')->get(),
             'departures' => $departures,
             'roomOperationBlocks' => $roomOperationBlocks,
-            'cleaningMaterials' => AdminPermissions::allows(request()->user(), 'inventory') && $roomOperationBlocks->contains('status', 'cleaning')
+            'cleaningMaterials' => $canSeeCleaningInventory
                 ? DB::table('inventory_items as items')->where('items.category', 'cleaning_consumables')->orderBy('items.name')
                     ->select('items.id', 'items.name', 'items.unit', 'items.stock')
                     ->selectSub(DB::table('booking_supplies')->whereColumn('inventory_item_id', 'items.id')
                         ->whereNull('deducted')->selectRaw('COALESCE(SUM(quantity), 0)'), 'reserved')
                     ->get()
+                : collect(),
+            'cleaningTools' => $canSeeCleaningInventory
+                ? DB::table('inventory_items')->where('category', 'cleaning')->orderBy('name')->get(['id', 'name', 'stock'])
+                : collect(),
+            'cleaningToolLoans' => $canSeeCleaningInventory
+                ? DB::table('cleaning_stock_loans as loans')->join('inventory_items as items', 'items.id', '=', 'loans.inventory_item_id')
+                    ->where('items.category', 'cleaning')->whereIn('loans.room_id', $cleaningRoomIds)
+                    ->get(['loans.room_id', 'loans.inventory_item_id'])->groupBy('inventory_item_id')
                 : collect(),
             'propertyNow' => $propertyNow,
             'roomStatusCounts' => $roomStatusCounts,

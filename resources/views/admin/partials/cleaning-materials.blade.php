@@ -5,6 +5,22 @@
             <form method="dialog"><button class="dashboard-detail-close" aria-label="Close">×</button></form>
         </header>
         <div class="dashboard-detail-body">
+            <details class="cleaning-tool-section">
+                <summary><strong>Reusable cleaning tools</strong> <span>Automatic loans</span></summary>
+                <p>Tools on loan to this room return to the stockroom when cleaning ends. They aren’t included in the usage deduction.</p>
+                <ul class="cleaning-tool-list">
+                    @forelse($cleaningTools as $tool)
+                        <li data-cleaning-tool="{{ $cleaningToolLoans->get($tool->id, collect())->pluck('room_id')->join(',') }}">
+                            <strong>{{ $tool->name }}</strong>
+                            <small>{{ number_format($tool->stock) }} in stockroom</small>
+                            <span class="cleaning-material-stock" data-tool-loan-status></span>
+                        </li>
+                    @empty
+                        <li>No reusable cleaning tools in inventory.</li>
+                    @endforelse
+                </ul>
+            </details>
+            <h3 class="cleaning-consumables-heading">Consumables used</h3>
             @if($cleaningMaterials->isEmpty())
                 <p>No cleaning consumables yet. Add them under Inventory → Add stock item first.</p>
                 <a class="status-select" href="{{ route('admin.inventory') }}#add-stock-item">Open inventory</a>
@@ -12,7 +28,7 @@
                 <form method="POST" data-cleaning-materials-form>
                     @csrf
                     <input type="hidden" name="submission" value="{{ \Illuminate\Support\Str::uuid() }}">
-                    <p>Only the amounts you record are deducted from the stockroom. Borrowed cleaning tools are not affected.</p>
+                    <p>Enter the amount used. Saving permanently deducts it from the stockroom.</p>
                     <div class="dashboard-detail-table-wrap">
                         <table class="dashboard-detail-table">
                             <thead><tr><th scope="col">Cleaning material</th><th scope="col">Quantity used</th><th scope="col">Available stock</th></tr></thead>

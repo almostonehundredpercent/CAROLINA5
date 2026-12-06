@@ -27,6 +27,11 @@
     document.querySelectorAll('[data-cleaning-usage-url]').forEach(button => {
         button.addEventListener('click', () => {
             dialog.querySelector('[data-cleaning-room-label]').textContent = button.dataset.cleaningRoom;
+            dialog.querySelectorAll('[data-cleaning-tool]').forEach(row => {
+                const onLoan = row.dataset.cleaningTool.split(',').includes(button.dataset.cleaningRoomId);
+                row.querySelector('[data-tool-loan-status]').textContent = onLoan ? 'On loan to this room' : 'Not on loan to this room';
+                row.classList.toggle('is-on-loan', onLoan);
+            });
             if (form) {
                 form.reset();
                 form.action = button.dataset.cleaningUsageUrl;

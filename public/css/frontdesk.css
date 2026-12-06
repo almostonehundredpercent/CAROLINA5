@@ -974,3 +974,13 @@ html.dark-mode .frontdesk-page {
 .cleaning-materials-summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; padding:12px; margin-block:12px; border:1px solid var(--frontdesk-border); border-radius:10px; }
 .cleaning-materials-summary output { display:block; font-variant-numeric:tabular-nums; }
 .cleaning-material-stock { display:inline-block; padding:3px 8px; border:1px solid var(--frontdesk-border); border-radius:8px; font-variant-numeric:tabular-nums; }
+.cleaning-tool-section { border:1px solid var(--frontdesk-border); border-radius:12px; padding:0 12px; }
+.cleaning-tool-section summary { cursor:pointer; padding:12px 0; }
+.cleaning-tool-section summary span { margin-inline-start:6px; color:var(--frontdesk-muted); font-size:.8rem; }
+.cleaning-tool-section p { margin:0 0 10px; }
+.cleaning-tool-list { display:grid; gap:6px; list-style:none; padding:0; margin:0 0 12px; }
+.cleaning-tool-list li { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; padding:8px 0; border-top:1px solid var(--frontdesk-border); }
+.cleaning-tool-list li small { color:var(--frontdesk-muted); }
+.cleaning-tool-list [data-tool-loan-status] { margin-inline-start:auto; font-size:.75rem; }
+.cleaning-tool-list .is-on-loan [data-tool-loan-status] { background:rgba(212,132,0,.11); }
+.cleaning-consumables-heading { margin:0; font-size:1rem; }
