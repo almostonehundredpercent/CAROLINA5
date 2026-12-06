@@ -55,9 +55,9 @@
 </section>
 <section class="panel ops-panel"><h2>Manage Stock</h2>
 <div class="inventory-quick-actions" aria-label="Quick stock actions">
-    <button type="button" data-stock-action="receive">Restock</button>
-    <button type="button" data-stock-action="assign">Move to room</button>
-    <button type="button" data-stock-action="return">Return stock</button>
+    <button type="button" data-stock-action="receive" aria-pressed="true">Restock</button>
+    <button type="button" data-stock-action="assign" aria-pressed="false">Move to room</button>
+    <button type="button" data-stock-action="return" aria-pressed="false">Return stock</button>
 </div>
 <form class="inventory-movement-form" method="POST" data-movement-form>@csrf
 <label>Select Action<select name="action" required><option value="receive">Restock</option><option value="assign">Move to room</option><option value="return">Return from room</option><option value="register">Count items already in room</option><option value="use">Other stock use</option></select></label>
@@ -172,7 +172,8 @@ search.addEventListener('input',filterStock);
 document.querySelector('.inventory-header-actions a[href="#add-stock-item"]').addEventListener('click',()=>{
     document.getElementById('add-stock-item').open=true;
 });
-document.querySelectorAll('[data-stock-action]').forEach(button=>button.addEventListener('click',()=>{
+const actionTabs=document.querySelectorAll('[data-stock-action]');
+actionTabs.forEach(button=>button.addEventListener('click',()=>{
     form.elements.action.value=button.dataset.stockAction;
     form.elements.action.dispatchEvent(new Event('change'));
     item.focus();
@@ -184,12 +185,16 @@ document.querySelectorAll('[data-item]').forEach(row=>row.addEventListener('clic
 document.querySelectorAll('[data-item]').forEach(other=>other.setAttribute('aria-pressed',String(other===row)));
 item.value=row.dataset.item;item.dispatchEvent(new Event('change'));
 }));
-form.elements.action.addEventListener('change',()=>{
+const syncStockAction=()=>{
 const action=form.elements.action.value,room=form.querySelector('[data-movement-room]'),needs=['assign','return','register'].includes(action);
+actionTabs.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.stockAction===action)));
 room.hidden=!needs;room.querySelector('select').disabled=!needs;room.querySelector('select').required=needs;
 const purchase=form.querySelector('[data-purchase-fields]');purchase.hidden=action!=='receive';purchase.querySelectorAll('input,select').forEach(input=>input.disabled=action!=='receive');
 form.querySelector('[data-action-help]').textContent={receive:'Add new stock to the stockroom.',assign:'Transfer stockroom items into a room.',return:'Return room items to the stockroom.',register:'Register existing room items without deducting stock.',use:'Record stock used outside a booking.'}[action];
-});
+};
+form.elements.action.addEventListener('change',syncStockAction);
+window.addEventListener('pageshow',syncStockAction);
+syncStockAction();
 const updateCost=()=>{form.querySelector('[data-total-cost]').textContent=new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format((Number(form.elements.amount.value)||0)*(Number(form.elements.unit_price.value)||0));};
 form.elements.amount.addEventListener('input',updateCost);
 form.elements.unit_price.addEventListener('input',updateCost);
