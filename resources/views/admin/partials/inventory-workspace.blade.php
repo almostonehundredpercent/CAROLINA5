@@ -40,10 +40,14 @@
             </dl>
             <p><small>Available includes stockroom units and room units without recorded damage. Damaged units remain usable and assigned. Disposed is a historical count.</small></p>
             @if(isset($roomAssignments[$item->id]))
-                <p>{{ number_format($assigned[$item->id]) }} assigned in total, excluding missing units</p>
+                @php($loanCount = $roomAssignments[$item->id]->where('is_cleaning_loan', true)->sum('available_quantity'))
+                <p>{{ number_format($assigned[$item->id] - $loanCount) }} assigned to rooms · {{ number_format($loanCount) }} on cleaning loan</p>
+                @if($loanCount)
+                    <p><small>Cleaning loans return to the stockroom when cleaning finishes.</small></p>
+                @endif
                 <div class="dashboard-detail-table-wrap"><table class="dashboard-detail-table inventory-assignment-table"><thead><tr><th scope="col">Room</th><th scope="col">Assigned quantity</th><th scope="col">Last assigned (PHT)</th></tr></thead><tbody>
                     @foreach($roomAssignments[$item->id] as $assignment)
-                        <tr><td>{{ $assignment->room_name }}@if($assignment->under_repair ?? 0)<small>{{ number_format($assignment->under_repair) }} under repair</small>@endif</td><td>{{ number_format($assignment->available_quantity) }}@if($assignment->missing_quantity)<small>{{ number_format($assignment->missing_quantity) }} missing</small>@endif</td><td>{{ $assignment->last_assigned_at ? \Carbon\Carbon::parse($assignment->last_assigned_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y · g:i A') : 'Not recorded' }}</td></tr>
+                        <tr><td>{{ $assignment->room_name }} @if($assignment->is_cleaning_loan ?? false)<small class="inventory-cleaning-loan">Cleaning loan</small>@endif @if($assignment->under_repair ?? 0)<small>{{ number_format($assignment->under_repair) }} under repair</small>@endif</td><td>{{ number_format($assignment->available_quantity) }}@if($assignment->missing_quantity)<small>{{ number_format($assignment->missing_quantity) }} missing</small>@endif</td><td>{{ $assignment->last_assigned_at ? \Carbon\Carbon::parse($assignment->last_assigned_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y · g:i A') : 'Not recorded' }}</td></tr>
                     @endforeach
                 </tbody></table></div>
             @else

@@ -31,6 +31,22 @@ test('cleaning borrows available tools once and returns only temporary loans', f
     $this->assertDatabaseCount('inventory_movements', 2);
 });
 
+test('ending cleaning returns temporary tools without removing room assignments', function () {
+    $room = adminDayRoom('end-cleaning-tool-room');
+    $db = \Illuminate\Support\Facades\DB::connection();
+    $tool = $db->table('inventory_items')->insertGetId(['name' => 'Loan broom', 'category' => 'cleaning', 'unit' => 'Piece', 'stock' => 2, 'minimum' => 0]);
+    $db->table('room_inventory')->insert(['room_id' => $room->id, 'inventory_item_id' => $tool, 'quantity' => 1]);
+    $job = $db->table('room_work_orders')->insertGetId(['room_id' => $room->id, 'kind' => 'cleaning', 'status' => 'in_progress', 'notes' => 'Clean room']);
+    app(\App\Services\CleaningStockLoans::class)->sync();
+    $this->assertDatabaseHas('inventory_items', ['id' => $tool, 'stock' => 1]);
+    $this->actingAsStaff(User::factory()->create(['staff_role' => 'housekeeping']))
+        ->patch(route('admin.room-operations.update', $job), ['status' => 'complete'])
+        ->assertRedirect()->assertSessionHasNoErrors();
+    $this->assertDatabaseMissing('cleaning_stock_loans', ['room_id' => $room->id, 'inventory_item_id' => $tool]);
+    $this->assertDatabaseHas('inventory_items', ['id' => $tool, 'stock' => 2]);
+    $this->assertDatabaseHas('room_inventory', ['room_id' => $room->id, 'inventory_item_id' => $tool, 'quantity' => 1]);
+});
+
 test('guest message polling skips old details without dropping unread counts', function () {
     $db = \Illuminate\Support\Facades\DB::connection();
     $room = adminDayRoom('polling-room');

@@ -8,6 +8,7 @@ use App\Models\RoomBlock;
 use App\Models\FundAccount;
 use App\Services\CarolRepairBuyingOptions;
 use App\Services\CarolRepairReviewService;
+use App\Services\CleaningStockLoans;
 use App\Services\FundBalanceService;
 use App\Support\PropertyTime;
 use Carbon\Carbon;
@@ -89,7 +90,7 @@ class InventoryOperationsController extends Controller
         foreach ($cleaningLoans as $loan) {
             $loan->available_quantity = $loan->quantity = 1;
             $loan->missing_quantity = 0;
-            $loan->room_name .= ' (cleaning loan)';
+            $loan->is_cleaning_loan = true;
             $roomAssignments->put($loan->inventory_item_id, $roomAssignments->get($loan->inventory_item_id, collect())->push($loan));
         }
         $assigned = $roomAssignments->map(fn ($rooms) => $rooms->sum('available_quantity'));
@@ -897,6 +898,9 @@ class InventoryOperationsController extends Controller
                 }
             }
             $query->update($data + ['updated_by' => $request->user()->id, 'updated_at' => now()]);
+            if ($order->kind === 'cleaning' && $data['status'] === 'complete') {
+                app(CleaningStockLoans::class)->sync();
+            }
             $this->audit($request, 'work_order_updated', 'Work #'.$job.' · '.$order->status.' → '.$data['status'], $job);
         });
 
