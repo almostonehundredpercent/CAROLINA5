@@ -172,7 +172,7 @@ class InventoryOperationsController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:120|unique:inventory_items,name',
             'category' => 'required|in:amenities,equipment,furniture,cleaning',
-            'unit' => 'sometimes|required|in:Piece,Bottle,Set,Pack,Roll,Liter,Kilogram',
+            'unit' => 'sometimes|required|in:Piece,Bottle,Set,Pack,Roll,Liter,Milliliter,Kilogram',
             'stock' => 'required|integer|min:0|max:1000000',
             'minimum' => 'required|integer|min:0|max:1000000',
         ]);

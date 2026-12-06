@@ -7,7 +7,7 @@
 <form class="ops-form inventory-add" method="POST" action="{{ route('admin.inventory.store') }}">@csrf
 <label>Item Name<input name="name" placeholder="e.g., Towel" maxlength="120" required></label>
 <label>Category<select name="category">@foreach(['amenities'=>'Amenities','equipment'=>'Equipment','furniture'=>'Extra furniture','cleaning'=>'Cleaning supplies'] as $value=>$label)<option value="{{ $value }}">{{ $label }}</option>@endforeach</select></label>
-<label>Unit<select name="unit">@foreach(['Piece','Bottle','Set','Pack','Roll','Liter','Kilogram'] as $unit)<option>{{ $unit }}</option>@endforeach</select></label>
+<label>Unit<select name="unit">@foreach(['Piece','Bottle','Set','Pack','Roll','Liter','Milliliter','Kilogram'] as $unit)<option>{{ $unit }}</option>@endforeach</select></label>
 <label>Starting Stock<input type="number" name="stock" min="0" max="1000000" value="0" required></label>
 <label>Low-Stock Threshold<input type="number" name="minimum" min="0" max="1000000" value="5" required></label><button>Add Item</button>
 </form></details>
