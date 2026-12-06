@@ -1007,6 +1007,11 @@ class InventoryOperationsController extends Controller
             }
             $query->update($data + ['updated_by' => $request->user()->id, 'updated_at' => now()]);
             if ($order->kind === 'cleaning' && $data['status'] === 'complete') {
+                if ($order->room_block_id) {
+                    RoomBlock::query()->whereKey($order->room_block_id)
+                        ->where('room_id', $order->room_id)->where('status', 'cleaning')->whereNull('completed_at')
+                        ->update(['completed_at' => $data['completed_at'], 'completed_by' => $data['completed_by']]);
+                }
                 app(CleaningStockLoans::class)->sync();
             }
             $this->audit($request, 'work_order_updated', 'Work #'.$job.' · '.$order->status.' → '.$data['status'], $job);

@@ -69,6 +69,7 @@ test('ending cleaning returns temporary tools without removing room assignments'
         ->patch(route('admin.room-operations.update', $job), ['status' => 'complete'])
         ->assertRedirect()->assertSessionHasNoErrors();
     $this->assertDatabaseMissing('cleaning_stock_loans', ['room_id' => $room->id, 'inventory_item_id' => $tool]);
+    expect($block->fresh()->completed_at)->not->toBeNull();
     $this->assertDatabaseHas('inventory_items', ['id' => $tool, 'stock' => 2]);
     $this->assertDatabaseHas('room_inventory', ['room_id' => $room->id, 'inventory_item_id' => $tool, 'quantity' => 1]);
 });
