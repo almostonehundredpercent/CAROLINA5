@@ -204,25 +204,32 @@ class InventoryOperationsController extends Controller
 
     public function moveBatch(Request $request)
     {
+        if (! $request->has('room_ids') && $request->filled('room_id')) {
+            $request->merge(['room_ids' => [$request->input('room_id')]]);
+        }
         $data = $request->validate([
-            'room_id' => ['required', \Illuminate\Validation\Rule::exists('rooms', 'id')->where('is_active', true)],
+            'room_ids' => 'required|array|min:1|max:30',
+            'room_ids.*' => ['required', 'integer', 'distinct', \Illuminate\Validation\Rule::exists('rooms', 'id')->where('is_active', true)],
             'item_ids' => 'required|array|min:1|max:100',
             'item_ids.*' => 'required|integer|distinct|exists:inventory_items,id',
             'quantities' => 'required|array',
         ]);
         $items = collect($data['item_ids'])->map(fn ($id) => (int) $id)->sort()->values();
+        $roomIds = collect($data['room_ids'])->map(fn ($id) => (int) $id)->sort()->values();
         $request->merge(['action' => 'assign', 'movement_date' => PropertyTime::today(), 'reason' => null]);
-        DB::transaction(function () use ($request, $items, $data) {
+        DB::transaction(function () use ($request, $items, $data, $roomIds) {
             foreach ($items as $id) {
                 $amount = filter_var($data['quantities'][$id] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 1000000]]);
                 if ($amount === false) {
                     throw ValidationException::withMessages(['quantities' => 'Enter a valid quantity for every selected item.']);
                 }
-                $this->applyStockMove($request, $id, ['action' => 'assign', 'room_id' => $data['room_id'], 'amount' => $amount]);
+                foreach ($roomIds as $roomId) {
+                    $this->applyStockMove($request, $id, ['action' => 'assign', 'room_id' => $roomId, 'amount' => $amount]);
+                }
             }
         }, 3);
 
-        return back()->with('success', 'Selected items moved to the room.');
+        return back()->with('success', $roomIds->count() === 1 ? 'Selected items moved to the room.' : 'Selected items moved to the selected rooms.');
     }
 
     private function applyStockMove(Request $request, int $item, array $data): void

@@ -456,6 +456,12 @@ html.dark-mode .ops-validation-alert{background:#40251f;border-color:#985849;col
 .inventory-batch-row small{display:block;color:var(--muted)}
 .inventory-movement-form .inventory-batch-row input[type=checkbox]{width:18px;min-height:18px;accent-color:var(--orange)}
 .inventory-batch-row input[type=number]{min-width:0;width:100%}
+.inventory-room-hint{margin:2px 0 8px;color:var(--muted);font-size:.8rem}
+.inventory-room-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.inventory-movement-form .inventory-room-tiles label{display:grid;place-content:center;justify-items:center;min-height:56px;padding:4px;border:1px solid var(--line);border-radius:8px;background:var(--admin-card);text-align:center;cursor:pointer}
+.inventory-room-tiles label:has(:checked){border-color:var(--orange);background:var(--warm-accent,var(--paper));color:var(--ink)}
+.inventory-room-tiles label:has(:focus-visible){outline:2px solid var(--orange);outline-offset:2px}
+.inventory-movement-form .inventory-room-tiles input[type=checkbox]{width:15px;min-height:15px;margin:0;accent-color:var(--orange)}
 .ops-page .inventory-quick-actions button{
     min-height:44px;margin-bottom:-1px;padding:8px clamp(6px,2vw,14px);
     border:1px solid var(--line);border-radius:9px 9px 0 0;

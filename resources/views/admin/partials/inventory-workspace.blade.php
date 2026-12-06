@@ -86,6 +86,15 @@
 <label class="inventory-receipt">Receipt Number (Optional)<input name="receipt_number" maxlength="100" placeholder="Receipt number"></label>
 </div>
 <label data-movement-room hidden>Room<select name="room_id" disabled><option value="">Select room</option>@foreach($rooms as $room)<option value="{{ $room->id }}">{{ $room->name }}</option>@endforeach</select></label>
+<fieldset class="inventory-batch-picker" data-batch-rooms hidden>
+    <legend>Rooms</legend>
+    <p class="inventory-room-hint">Each selected room receives the quantity entered for each item.</p>
+    <div class="inventory-room-tiles">
+        @foreach($rooms->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE) as $room)
+            <label><input type="checkbox" name="room_ids[]" value="{{ $room->id }}" disabled><span>{{ $room->name }}</span></label>
+        @endforeach
+    </div>
+</fieldset>
 <div class="inventory-form-actions"><button type="reset" class="inventory-clear">Clear</button><button type="submit">Save</button></div></form>
 </section>
 </div>
@@ -144,11 +153,21 @@ document.querySelectorAll('[data-restock-details]').forEach(button=>button.addEv
 }));
 const form=document.querySelector('[data-movement-form]'), item=form.querySelector('[data-movement-item]');
 const picker=form.querySelector('[data-batch-picker]');
+const roomPicker=form.querySelector('[data-batch-rooms]');
+const roomTiles=[...roomPicker.querySelectorAll('input')];
 const batchRows=[...picker.querySelectorAll('.inventory-batch-row')];
 const syncItems=()=>{
     const batch=form.elements.action.value==='assign';
     form.action=batch?form.dataset.batchUrl:item.selectedOptions[0]?.dataset.url||'';
     picker.hidden=!batch;
+    roomPicker.hidden=!batch;
+    roomTiles.forEach(tile=>tile.disabled=!batch);
+    roomTiles[0]?.setCustomValidity(batch&&!roomTiles.some(tile=>tile.checked)?'Select at least one room.':'');
+    if(batch){
+        const singleRoom=form.querySelector('[data-movement-room]');
+        singleRoom.hidden=true;
+        singleRoom.querySelector('select').disabled=true;
+    }
     item.disabled=batch;
     item.closest('label').hidden=batch;
     form.elements.amount.disabled=batch;
@@ -162,10 +181,11 @@ const syncItems=()=>{
     });
     const first=batchRows[0]?.querySelector('input');
     if(first) first.setCustomValidity(batch&&!batchRows.some(row=>row.querySelector('input').checked)?'Select at least one item.':'');
-    form.querySelector('button[type=submit]').disabled=batch&&!first;
+    form.querySelector('button[type=submit]').disabled=batch&&(!first||!roomTiles.length);
 };
 item.addEventListener('change',syncItems);
 picker.addEventListener('change',syncItems);
+roomPicker.addEventListener('change',syncItems);
 form.addEventListener('submit',event=>{if(!item.value)event.preventDefault();});
 const tabs=[...document.querySelectorAll('[data-inventory-tab]')], search=document.querySelector('[data-stockroom-search]');
 const stockList=document.querySelector('[data-stockroom-scroll]');
