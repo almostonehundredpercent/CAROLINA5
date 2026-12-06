@@ -484,10 +484,45 @@ html.dark-mode .ops-page .inventory-item-row > .inventory-assigned-button{--assi
 .inventory-stock-label.is-low{background:#fff0d1;color:#885006}
 .inventory-movement-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px;align-items:end}
 .inventory-movement-form>label:first-of-type{grid-column:span 1}
-.inventory-action-help{grid-column:span 2;padding:14px;border-radius:9px;background:#eaf2ff;color:#264c76;font-size:.85rem}
+.inventory-action-help{grid-column:span 2;padding:14px;border-radius:9px;background:#f8eddd;color:#66431e;font-size:.85rem}
 .inventory-movement-note{grid-column:1/-1}
 .inventory-movement-form>button{grid-column:3;min-width:120px}
-html.dark-mode .inventory-action-help{background:#23354b;color:#c6e0ff}
+html.dark-mode .inventory-action-help{background:#36271c;color:#f2d7b4}
+
+/* Keep the native control, including keyboard and touch behavior. */
+@supports (appearance: base-select) and selector(::picker(select)) {
+    .ops-page .inventory-movement-form select[name="action"],
+    .ops-page .inventory-movement-form select[name="action"]::picker(select) { appearance: base-select; }
+    .ops-page .inventory-movement-form select[name="action"]::picker(select) {
+        margin-block-start: 5px;
+        padding: 4px;
+        max-inline-size: calc(100vw - 24px);
+        max-block-size: min(320px,55dvh);
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--admin-card,#fffaf3);
+        color: var(--ink,#2b1a12);
+        box-shadow: 0 8px 20px rgb(38 21 10 / 15%);
+    }
+    .ops-page .inventory-movement-form select[name="action"] option {
+        min-block-size: 40px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        white-space: normal;
+        cursor: pointer;
+    }
+    .ops-page .inventory-movement-form select[name="action"] option:checked {
+        background: var(--warm-accent,#f3dfbd);
+        color: var(--amber-deep,#875000);
+        font-weight: 700;
+    }
+    .ops-page .inventory-movement-form select[name="action"] option:is(:hover,:focus-visible) {
+        outline: 1px solid var(--orange,#d48400);
+        outline-offset: -1px;
+        background: var(--surface-2,#f4eadc);
+    }
+}
 html.dark-mode .inventory-stock-label{background:#25422e;color:#c2edcc}
 html.dark-mode .inventory-stock-label.is-low{background:#49351d;color:#ffda9e}
 html.dark-mode .ops-page .inventory-tabs button[aria-pressed="true"]{background:#49311e;color:#ffda9e}
