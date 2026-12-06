@@ -758,7 +758,9 @@ a.ops-checklist-tile[aria-current="true"] { outline:2px solid var(--orange); out
 .room-missing-prompt { border-inline-start:1px solid var(--line); }
 .room-assignment-empty { margin:0; color:var(--muted); font-size:.875rem; }
 .room-assignment-actions,.room-missing-actions { display:flex; flex-wrap:wrap; gap:8px; margin-inline-start:auto; }
-.ops-page .room-assignment-add { width:44px; min-height:44px; padding:0; font-size:1.25rem; }
+.room-assignment-prompt .room-assignment-actions { margin-inline-start:0; }
+.ops-page .room-assignment-add { display:inline-flex; align-items:center; justify-content:center; gap:8px; width:auto; min-width:9rem; min-height:44px; padding:6px 12px; font-size:.875rem; }
+.room-assignment-add span { font-size:1.1rem; line-height:1; }
 .ops-page .room-inspection-action-grid button,
 .ops-page .room-inspection-findings .ops-link {
     border-color:var(--line);

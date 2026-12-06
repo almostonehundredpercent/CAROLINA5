@@ -60,8 +60,8 @@
                 @endif
                 @if($canAssignStock)
                     <div class="room-assignment-actions">
-                        <button class="room-assignment-add" type="button" aria-label="Assign stock to {{ $room->name }}" aria-haspopup="dialog" aria-controls="room-assign-{{ $room->id }}" onclick="document.getElementById(this.getAttribute('aria-controls')).showModal()">+</button>
-                        <button class="room-assignment-add" type="button" aria-label="Remove assigned stock from {{ $room->name }}" aria-haspopup="dialog" aria-controls="room-return-{{ $room->id }}" onclick="document.getElementById(this.getAttribute('aria-controls')).showModal()" @disabled($rows->isEmpty())>−</button>
+                        <button class="room-assignment-add" type="button" aria-label="Assign stock to {{ $room->name }}" aria-haspopup="dialog" aria-controls="room-assign-{{ $room->id }}" onclick="document.getElementById(this.getAttribute('aria-controls')).showModal()"><span aria-hidden="true">+</span> Assign stock</button>
+                        <button class="room-assignment-add" type="button" aria-label="Return stock from {{ $room->name }}" aria-haspopup="dialog" aria-controls="room-return-{{ $room->id }}" onclick="document.getElementById(this.getAttribute('aria-controls')).showModal()" @disabled($rows->isEmpty())><span aria-hidden="true">−</span> Return stock</button>
                     </div>
                 @endif
             </div>
