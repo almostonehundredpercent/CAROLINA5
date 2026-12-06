@@ -55,7 +55,7 @@ test('cleaning materials deduct stock once and record a room movement', function
     $tool = $db->table('inventory_items')->insertGetId(['name' => 'Test reusable mop', 'category' => 'cleaning', 'unit' => 'Piece', 'stock' => 3, 'minimum' => 0]);
     $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
     $url = route('admin.frontdesk.cleaning-materials', $block);
-    $data = ['submission' => (string) \Illuminate\Support\Str::uuid(), 'quantities' => [$material => 100]];
+    $data = ['submission' => (string) \Illuminate\Support\Str::uuid(), 'quantities' => [$material => 100, $tool => 0]];
     $this->post($url, $data)->assertRedirect()->assertSessionHasNoErrors();
     $this->post($url, $data)->assertRedirect()->assertSessionHasNoErrors();
     $this->post($url, ['submission' => (string) \Illuminate\Support\Str::uuid(), 'quantities' => [$material => 50, $tool => 1]])->assertSessionHasErrors('quantities');

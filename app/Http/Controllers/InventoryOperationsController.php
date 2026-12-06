@@ -24,9 +24,13 @@ class InventoryOperationsController extends Controller
         $data = $request->validate([
             'submission' => 'required|uuid',
             'quantities' => 'required|array|min:1|max:100',
-            'quantities.*' => 'required|integer|min:1|max:1000000',
+            'quantities.*' => 'required|integer|min:0|max:1000000',
             'notes' => 'nullable|string|max:140',
         ]);
+        $data['quantities'] = array_filter($data['quantities'], static fn ($amount) => (int) $amount > 0);
+        if (!$data['quantities']) {
+            throw ValidationException::withMessages(['quantities' => 'Enter a quantity for at least one material.']);
+        }
         $reason = 'Cleaning materials #'.$block->id.' / '.$data['submission'];
         DB::transaction(function () use ($request, $block, $data, $reason) {
             $cleaning = RoomBlock::query()->lockForUpdate()->findOrFail($block->id);

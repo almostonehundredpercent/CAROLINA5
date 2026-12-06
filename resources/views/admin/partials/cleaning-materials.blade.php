@@ -26,10 +26,10 @@
                                     <td><label><input type="checkbox" data-cleaning-select @disabled($available < 1)> {{ $material->name }}</label><small>{{ $unitLabel }}</small></td>
                                     <td><div class="cleaning-materials-stepper">
                                         <button type="button" data-cleaning-step="-1" aria-label="Decrease {{ $material->name }}" disabled>−</button>
-                                        <input type="number" name="quantities[{{ $material->id }}]" aria-label="Quantity used: {{ $material->name }}" min="1" max="{{ max(1, min(1000000, $available)) }}" value="0" disabled required>
-                                        <button type="button" data-cleaning-step="1" aria-label="Increase {{ $material->name }}" disabled>+</button>
+                                        <input type="number" inputmode="numeric" name="quantities[{{ $material->id }}]" aria-label="Quantity used: {{ $material->name }}" min="0" max="{{ min(1000000, $available) }}" value="0" @disabled($available < 1)>
+                                        <button type="button" data-cleaning-step="1" aria-label="Increase {{ $material->name }}" @disabled($available < 1)>+</button>
                                     </div></td>
-                                    <td><span class="cleaning-material-stock">{{ number_format($available) }} {{ $unitLabel }}</span></td>
+                                    <td><span class="cleaning-material-stock">{{ $available ? number_format($available).' '.$unitLabel : 'None available' }}</span></td>
                                 </tr>
                             @endforeach
                             </tbody>

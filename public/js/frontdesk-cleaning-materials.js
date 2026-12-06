@@ -8,12 +8,11 @@
         let count = 0;
         for (const row of rows) {
             const input = row.querySelector('input[type="number"]');
-            input.disabled = !row.querySelector('[data-cleaning-select]').checked;
-            if (input.disabled) input.value = '0';
-            else if (input.value === '0') input.value = '1';
-            row.querySelector('[data-cleaning-step="-1"]').disabled = input.disabled || input.valueAsNumber <= 1;
+            const selected = !input.disabled && input.valueAsNumber > 0;
+            row.querySelector('[data-cleaning-select]').checked = selected;
+            row.querySelector('[data-cleaning-step="-1"]').disabled = !selected;
             row.querySelector('[data-cleaning-step="1"]').disabled = input.disabled || input.valueAsNumber >= Number(input.max);
-            if (input.disabled) continue;
+            if (!selected) continue;
             count++;
             if (input.validity.valid) {
                 totals.set(row.dataset.unit, (totals.get(row.dataset.unit) || 0) + input.valueAsNumber);
@@ -36,7 +35,22 @@
             dialog.showModal();
         });
     });
-    form?.addEventListener('input', update);
+    form?.addEventListener('input', event => {
+        if (event.target.matches('[data-cleaning-select]')) return;
+        update();
+    });
+    form?.addEventListener('change', event => {
+        if (event.target.matches('[data-cleaning-select]')) {
+            event.target.closest('[data-cleaning-item]').querySelector('input[type="number"]').value = event.target.checked ? '1' : '0';
+        }
+        update();
+    });
+    form?.addEventListener('submit', () => {
+        rows.forEach(row => {
+            const input = row.querySelector('input[type="number"]');
+            if (!input.value) input.value = '0';
+        });
+    });
     form?.addEventListener('click', event => {
         const button = event.target.closest('[data-cleaning-step]');
         if (!button) return;
