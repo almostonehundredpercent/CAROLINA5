@@ -508,9 +508,9 @@ html.dark-mode .inventory-action-help{background:#36271c;color:#f2d7b4}
 
 /* Keep the native control, including keyboard and touch behavior. */
 @supports (appearance: base-select) and selector(::picker(select)) {
-    .ops-page .inventory-movement-form select[name="action"],
-    .ops-page .inventory-movement-form select[name="action"]::picker(select) { appearance: base-select; }
-    .ops-page .inventory-movement-form select[name="action"]::picker(select) {
+    .ops-page .inventory-movement-form select:is([name="action"],[data-movement-item]),
+    .ops-page .inventory-movement-form select:is([name="action"],[data-movement-item])::picker(select) { appearance: base-select; }
+    .ops-page .inventory-movement-form select:is([name="action"],[data-movement-item])::picker(select) {
         margin-block-start: 5px;
         padding: 4px;
         max-inline-size: calc(100vw - 24px);
@@ -522,19 +522,23 @@ html.dark-mode .inventory-action-help{background:#36271c;color:#f2d7b4}
         color: var(--ink,#2b1a12);
         box-shadow: 0 8px 20px rgb(38 21 10 / 15%);
     }
-    .ops-page .inventory-movement-form select[name="action"] option {
+    .ops-page .inventory-movement-form select[data-movement-item]::picker(select) {
+        min-inline-size: min(14rem,calc(100vw - 24px));
+        overscroll-behavior: contain;
+    }
+    .ops-page .inventory-movement-form select:is([name="action"],[data-movement-item]) option {
         min-block-size: 40px;
         padding: 8px 10px;
         border-radius: 8px;
         white-space: normal;
         cursor: pointer;
     }
-    .ops-page .inventory-movement-form select[name="action"] option:checked {
+    .ops-page .inventory-movement-form select:is([name="action"],[data-movement-item]) option:checked {
         background: var(--warm-accent,#f3dfbd);
         color: var(--amber-deep,#875000);
         font-weight: 700;
     }
-    .ops-page .inventory-movement-form select[name="action"] option:is(:hover,:focus-visible) {
+    .ops-page .inventory-movement-form select:is([name="action"],[data-movement-item]) option:is(:hover,:focus-visible) {
         outline: 1px solid var(--orange,#d48400);
         outline-offset: -1px;
         background: var(--surface-2,#f4eadc);
