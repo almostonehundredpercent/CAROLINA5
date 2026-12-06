@@ -59,11 +59,24 @@
     <button type="button" data-stock-action="assign" aria-pressed="false">Move to room</button>
     <button type="button" data-stock-action="return" aria-pressed="false">Return stock</button>
 </div>
-<form class="inventory-movement-form" method="POST" data-movement-form>@csrf
+<form class="inventory-movement-form" method="POST" data-movement-form data-batch-url="{{ route('admin.inventory.move-batch') }}">@csrf
 <label>Select Action<select name="action" required><option value="receive">Restock</option><option value="assign">Move to room</option><option value="return">Return from room</option><option value="register">Count items already in room</option><option value="use">Other stock use</option></select></label>
 <p class="inventory-action-help" data-action-help>Add new stock to the stockroom.</p>
 <label>Item<select data-movement-item required><option value="">Select an item</option>@foreach($items as $item)<option value="{{ $item->id }}" data-url="{{ route('admin.inventory.move', $item->id) }}">{{ $item->name }}</option>@endforeach</select></label>
 <label>Quantity<input type="number" name="amount" min="1" max="1000000" required></label>
+<fieldset class="inventory-batch-picker" data-batch-picker hidden>
+    <legend>Stockroom items</legend>
+    <div class="inventory-batch-list">
+        @foreach($items as $item)
+            @if($item->stock > 0)
+                <div class="inventory-batch-row">
+                    <label><input type="checkbox" name="item_ids[]" value="{{ $item->id }}" disabled><span>{{ $item->name }} <small>{{ $item->stock }} in stock</small></span></label>
+                    <input aria-label="Quantity for {{ $item->name }}" type="number" name="quantities[{{ $item->id }}]" min="1" max="{{ $item->stock }}" value="1" required disabled>
+                </div>
+            @endif
+        @endforeach
+    </div>
+</fieldset>
 <label>Date<input type="date" name="movement_date" value="{{ \App\Support\PropertyTime::today() }}" max="{{ \App\Support\PropertyTime::today() }}" required></label>
 <div class="inventory-purchase" data-purchase-fields>
 <div class="inventory-price-row"><label>Unit Price (₱)<input type="number" name="unit_price" min="0" max="999999.99" step="0.01" placeholder="0.00"></label><label>Total Cost (₱)<output data-total-cost>₱0.00</output></label></div>
@@ -130,7 +143,29 @@ document.querySelectorAll('[data-restock-details]').forEach(button=>button.addEv
     document.getElementById(button.dataset.restockDetails)?.showModal();
 }));
 const form=document.querySelector('[data-movement-form]'), item=form.querySelector('[data-movement-item]');
-item.addEventListener('change',()=>{form.action=item.selectedOptions[0].dataset.url||'';});
+const picker=form.querySelector('[data-batch-picker]');
+const batchRows=[...picker.querySelectorAll('.inventory-batch-row')];
+const syncItems=()=>{
+    const batch=form.elements.action.value==='assign';
+    form.action=batch?form.dataset.batchUrl:item.selectedOptions[0]?.dataset.url||'';
+    picker.hidden=!batch;
+    item.disabled=batch;
+    item.closest('label').hidden=batch;
+    form.elements.amount.disabled=batch;
+    form.elements.amount.closest('label').hidden=batch;
+    form.elements.movement_date.disabled=batch;
+    form.elements.movement_date.closest('label').hidden=batch;
+    batchRows.forEach(row=>{
+        const checkbox=row.querySelector('input[type=checkbox]');
+        checkbox.disabled=!batch;
+        row.querySelector('input[type=number]').disabled=!batch||!checkbox.checked;
+    });
+    const first=batchRows[0]?.querySelector('input');
+    if(first) first.setCustomValidity(batch&&!batchRows.some(row=>row.querySelector('input').checked)?'Select at least one item.':'');
+    form.querySelector('button[type=submit]').disabled=batch&&!first;
+};
+item.addEventListener('change',syncItems);
+picker.addEventListener('change',syncItems);
 form.addEventListener('submit',event=>{if(!item.value)event.preventDefault();});
 const tabs=[...document.querySelectorAll('[data-inventory-tab]')], search=document.querySelector('[data-stockroom-search]');
 const stockList=document.querySelector('[data-stockroom-scroll]');
@@ -176,7 +211,7 @@ const actionTabs=document.querySelectorAll('[data-stock-action]');
 actionTabs.forEach(button=>button.addEventListener('click',()=>{
     form.elements.action.value=button.dataset.stockAction;
     form.elements.action.dispatchEvent(new Event('change'));
-    item.focus();
+    (item.disabled ? picker.querySelector('input[type=checkbox]') : item)?.focus();
 }));
 document.querySelectorAll('.inventory-item-row').forEach(row=>row.addEventListener('click',event=>{
     if (!event.target.closest('button')) row.querySelector('[data-item]').click();
@@ -184,6 +219,10 @@ document.querySelectorAll('.inventory-item-row').forEach(row=>row.addEventListen
 document.querySelectorAll('[data-item]').forEach(row=>row.addEventListener('click',()=>{
 document.querySelectorAll('[data-item]').forEach(other=>other.setAttribute('aria-pressed',String(other===row)));
 item.value=row.dataset.item;item.dispatchEvent(new Event('change'));
+if(!picker.hidden){
+    const checkbox=batchRows.map(entry=>entry.querySelector('input')).find(input=>input.value===row.dataset.item);
+    if(checkbox) checkbox.click();
+}
 }));
 const syncStockAction=()=>{
 const action=form.elements.action.value,room=form.querySelector('[data-movement-room]'),needs=['assign','return','register'].includes(action);
@@ -191,6 +230,7 @@ actionTabs.forEach(button=>button.setAttribute('aria-pressed',String(button.data
 room.hidden=!needs;room.querySelector('select').disabled=!needs;room.querySelector('select').required=needs;
 const purchase=form.querySelector('[data-purchase-fields]');purchase.hidden=action!=='receive';purchase.querySelectorAll('input,select').forEach(input=>input.disabled=action!=='receive');
 form.querySelector('[data-action-help]').textContent={receive:'Add new stock to the stockroom.',assign:'Transfer stockroom items into a room.',return:'Return room items to the stockroom.',register:'Register existing room items without deducting stock.',use:'Record stock used outside a booking.'}[action];
+syncItems();
 };
 form.elements.action.addEventListener('change',syncStockAction);
 window.addEventListener('pageshow',syncStockAction);
