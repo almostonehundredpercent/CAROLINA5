@@ -10,6 +10,16 @@ use App\Support\PropertyTime;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 
+test('room condition inspection accepts the updated checklist items', function () {
+    $room = adminDayRoom('updated-condition-checklist');
+    $this->actingAsStaff(User::factory()->create(['is_admin' => true]))
+        ->post(route('admin.rooms.checklist.condition', $room), [
+            'checks' => ['walls_surfaces' => 'ok', 'odor_ventilation' => 'ok',
+                'cooling' => 'ok', 'furniture' => 'ok', 'windows_curtains' => 'ok'],
+        ])->assertRedirect()->assertSessionHasNoErrors();
+    $this->assertDatabaseHas('room_condition_inspections', ['room_id' => $room->id]);
+});
+
 test('staff assign cleaning tools once and sync only returns temporary loans', function () {
     $room = adminDayRoom('cleaning-tool-room');
     $block = $room->blocks()->create(['status' => 'cleaning', 'starts_at' => PropertyTime::now()->subMinute(), 'ends_at' => PropertyTime::now()->addHour()]);

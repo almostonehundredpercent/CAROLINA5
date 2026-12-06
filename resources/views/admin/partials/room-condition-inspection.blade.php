@@ -14,7 +14,7 @@
             @csrf
             @php
                 $checks = collect($conditionLabels[$room->id]);
-                $cleaning = $checks->only(['bedding', 'bathroom', 'floors_bins']);
+                $cleaning = $checks->only(['bedding', 'bathroom', 'floors_bins', 'walls_surfaces', 'odor_ventilation']);
                 $choices = ['ok' => 'Checked', 'attention' => 'Needs attention', 'broken' => 'Broken', 'na' => 'Not applicable'];
             @endphp
             <div class="room-condition-toolbar">
@@ -26,7 +26,7 @@
                 <small id="room-select-all-help-{{ $room->id }}">Keeps items already marked with another status.</small>
             </div>
             <div class="ops-detailed-checks">
-                @foreach(['Cleaning' => $cleaning, 'Equipment and fixtures' => $checks->except($cleaning->keys()->all())] as $group => $items)
+                @foreach(['Cleaning' => $cleaning, 'Equipment and Fixtures' => $checks->except($cleaning->keys()->all())] as $group => $items)
                     <fieldset class="ops-detail-group"><legend>{{ $group }}</legend>
                         <p class="ops-detail-scroll-hint">Scroll sideways to see every status and notes.</p>
                         <div class="ops-detail-scroll" role="region" aria-label="{{ $group }} inspection" tabindex="0">

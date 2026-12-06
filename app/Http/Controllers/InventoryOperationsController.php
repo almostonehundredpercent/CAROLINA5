@@ -371,25 +371,28 @@ class InventoryOperationsController extends Controller
         return view('admin.inventory-operations', ['section' => 'checklist', 'room' => $room, 'rows' => $rows, 'checkup' => $checkup]);
     }
 
-    private function conditionChecks(Room $room): array
+    private function conditionChecks(): array
     {
-        $checks = [
-            'bedding' => 'Bedding', 'bathroom' => 'Bathroom', 'floors_bins' => 'Floors and bins',
-            'lights_outlets' => 'Lights and outlets', 'door_lock' => 'Door lock', 'plumbing' => 'Plumbing',
+        return [
+            'bedding' => 'Bedding',
+            'bathroom' => 'Bathroom cleanliness',
+            'floors_bins' => 'Floors and bins',
+            'walls_surfaces' => 'Walls and surfaces',
+            'odor_ventilation' => 'Odor and ventilation',
+            'lights_outlets' => 'Lights and outlets',
+            'door_lock' => 'Door locks',
+            'plumbing' => 'Plumbing fixtures',
+            'cooling' => 'Electric fan / Air conditioner',
+            'equipment_'.sha1('tv') => 'Television and remote',
+            'furniture' => 'Furniture',
+            'windows_curtains' => 'Windows and curtains',
         ];
-        foreach ($room->listingInclusions() as $item) {
-            if (in_array(mb_strtolower($item), ['air conditioner', 'electric fan', 'fan', 'tv', 'refrigerator'], true)) {
-                $checks['equipment_'.sha1(mb_strtolower($item))] = $item;
-            }
-        }
-
-        return $checks;
     }
 
     public function saveConditionInspection(Request $request, Room $room)
     {
         abort_unless($room->is_active, 404);
-        $labels = $this->conditionChecks($room);
+        $labels = $this->conditionChecks();
         $data = $request->validate([
             'checks' => ['nullable', 'array:'.implode(',', array_keys($labels))],
             'checks.*' => 'nullable|in:ok,attention,na,missing,broken',
@@ -747,7 +750,7 @@ class InventoryOperationsController extends Controller
                 'conditionHistory' => $conditionHistory,
                 'missingHistoryByRoom' => DB::query()->fromSub($missingHistory, 'recent_missing')
                     ->where('room_rank', '<=', 5)->orderBy('room_rank')->get()->groupBy('room_id'),
-                'conditionLabels' => $rooms->mapWithKeys(fn ($room) => [$room->id => $this->conditionChecks($room)]),
+                'conditionLabels' => $rooms->mapWithKeys(fn ($room) => [$room->id => $this->conditionChecks()]),
                 'rowsByRoom' => $rowsByRoom,
                 'reportItemsByRoom' => $rooms->mapWithKeys(fn ($room) => [$room->id => $this->missingReportItems($room, $rowsByRoom->get($room->id, []), $reportSupplies->get($room->id, []))]),
                 'suppliesByRoom' => $rooms->mapWithKeys(fn ($room) => [$room->id => $this->conditionSupplies($room, $supplyCatalog, $rowsByRoom->get($room->id, []))]),
