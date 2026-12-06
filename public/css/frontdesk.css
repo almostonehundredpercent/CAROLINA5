@@ -944,6 +944,14 @@ html.dark-mode .frontdesk-page {
 .cleaning-materials-dialog .dashboard-detail-table :is(th,td) { padding:8px 6px; white-space:normal; overflow-wrap:anywhere; }
 .cleaning-materials-dialog .dashboard-detail-table :is(th,td):nth-child(2) { width:41%; }
 .cleaning-materials-dialog .dashboard-detail-table :is(th,td):last-child { width:23%; }
+.cleaning-materials-dialog .dashboard-detail-table td { vertical-align:middle; }
+.cleaning-materials-dialog .cleaning-material-label { display:flex; align-items:center; gap:8px; min-height:44px; color:inherit; cursor:pointer; }
+.cleaning-material-label > span { min-width:0; }
+.cleaning-material-label small { display:block; color:var(--frontdesk-muted); }
+.cleaning-materials-dialog .cleaning-material-label input[type="checkbox"] { flex:none; width:18px; height:18px; margin:0; accent-color:#a85f00; }
+.cleaning-materials-dialog .cleaning-material-label input:focus:not(:focus-visible) { outline:none; box-shadow:none; }
+.cleaning-materials-dialog .cleaning-material-label input:focus-visible { outline:2px solid #d48400; outline-offset:2px; }
+.cleaning-material-label:has(input:disabled) { cursor:default; }
 .cleaning-materials-dialog tr:has(input[data-cleaning-select]:checked) { background:rgba(212,132,0,.11); }
 .cleaning-materials-stepper { display:flex; align-items:center; gap:4px; }
 .cleaning-materials-stepper button { flex:none; width:clamp(28px,6vw,40px); min-height:40px; border:1px solid var(--frontdesk-border); border-radius:8px; color:inherit; background:none; }

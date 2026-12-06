@@ -23,7 +23,12 @@
                                     $unitLabel = match ($material->unit) { 'Milliliter' => 'mL', 'Piece' => 'pcs', default => $material->unit };
                                 @endphp
                                 <tr data-cleaning-item data-unit="{{ $unitLabel }}">
-                                    <td><label><input type="checkbox" data-cleaning-select @disabled($available < 1)> {{ $material->name }}</label><small>{{ $unitLabel }}</small></td>
+                                    <td>
+                                        <label class="cleaning-material-label">
+                                            <input type="checkbox" data-cleaning-select @disabled($available < 1)>
+                                            <span><strong>{{ $material->name }}</strong><small>{{ $unitLabel }}</small></span>
+                                        </label>
+                                    </td>
                                     <td><div class="cleaning-materials-stepper">
                                         <button type="button" data-cleaning-step="-1" aria-label="Decrease {{ $material->name }}" disabled>−</button>
                                         <input type="number" inputmode="numeric" name="quantities[{{ $material->id }}]" aria-label="Quantity used: {{ $material->name }}" min="0" max="{{ min(1000000, $available) }}" value="0" @disabled($available < 1)>
