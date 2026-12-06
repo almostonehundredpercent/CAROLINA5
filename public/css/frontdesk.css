@@ -967,35 +967,6 @@ html.dark-mode .frontdesk-page {
 .cleaning-materials-dialog .cleaning-material-label input:focus-visible { outline:2px solid #d48400; outline-offset:2px; }
 .cleaning-material-label:has(input:disabled) { cursor:default; }
 .cleaning-materials-dialog tr:has(input[data-cleaning-select]:checked) { background:rgba(212,132,0,.11); }
-.cleaning-materials-dialog .cleaning-materials-stepper {
-    --stepper-button: #f4dcb8;
-    --stepper-ink: #512c09;
-    display:flex; align-items:center; gap:2px; width:100%; max-width:10rem;
-    box-sizing:border-box; padding:4px; border-radius:999px;
-    background:#f3ebe0; color:var(--stepper-ink);
-}
-html.dark-mode .cleaning-materials-dialog .cleaning-materials-stepper {
-    --stepper-button:#694117;
-    --stepper-ink:#ffebce;
-    background:#302218;
-}
-.cleaning-materials-dialog .cleaning-materials-stepper button {
-    display:grid; place-items:center; flex:none; width:clamp(24px,4vw,36px); aspect-ratio:1;
-    padding:0; border:0; border-radius:50%; box-shadow:none;
-    background:var(--stepper-button); color:inherit; font:inherit; font-size:1.125rem; line-height:1;
-}
-.cleaning-materials-dialog .cleaning-materials-stepper button:hover:not(:disabled) {
-    background:color-mix(in srgb,var(--stepper-button),#d48400 22%); cursor:pointer;
-}
-.cleaning-materials-dialog .cleaning-materials-stepper button:disabled { opacity:.45; }
-.cleaning-materials-dialog .cleaning-materials-stepper input[type="number"] {
-    appearance:textfield; flex:1 1 0; box-sizing:border-box; width:0; min-width:0; min-height:36px;
-    padding:0; border:0; border-radius:6px; box-shadow:none; background:transparent; color:inherit;
-    text-align:center; font:600 1rem ui-monospace,monospace; font-variant-numeric:tabular-nums slashed-zero;
-}
-.cleaning-materials-dialog .cleaning-materials-stepper input::-webkit-inner-spin-button,
-.cleaning-materials-dialog .cleaning-materials-stepper input::-webkit-outer-spin-button { appearance:none; margin:0; }
-.cleaning-materials-dialog .cleaning-materials-stepper :is(button,input):focus-visible { outline:2px solid #d48400; outline-offset:1px; }
 .cleaning-materials-actions { position:sticky; bottom:0; z-index:2; display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; padding:10px 0; background:var(--admin-card,var(--paper)); border-top:1px solid var(--frontdesk-border); }
 .cleaning-materials-actions button:disabled { opacity:.55; cursor:not-allowed; }
 .frontdesk-page .cleaning-materials-actions button {

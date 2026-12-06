@@ -10,7 +10,24 @@
         const count = saved.filter(value => Number(value) > 0).length;
         picker.querySelector('[data-cleaning-setup-summary]').textContent = count ? count + ' selected' : '';
     };
-    picker.querySelector('[data-cleaning-setup-open]').onclick = () => dialog.showModal();
+    const syncSteppers = () => inputs.forEach(input => {
+        const controls = input.closest('.cleaning-materials-stepper');
+        controls.querySelector('[data-setup-step="-1"]').disabled = input.disabled || !(input.valueAsNumber > 0);
+        controls.querySelector('[data-setup-step="1"]').disabled = input.disabled || input.valueAsNumber >= Number(input.max);
+    });
+    picker.querySelector('[data-cleaning-setup-open]').onclick = () => {
+        syncSteppers();
+        dialog.showModal();
+    };
+    dialog.addEventListener('input', syncSteppers);
+    dialog.addEventListener('click', event => {
+        const step = event.target.closest('[data-setup-step]');
+        if (!step) return;
+        const input = step.closest('.cleaning-materials-stepper').querySelector('input');
+        if (step.dataset.setupStep === '1') input.stepUp();
+        else input.stepDown();
+        syncSteppers();
+    });
     picker.querySelectorAll('[data-cleaning-setup-close]').forEach(button => {
         button.onclick = () => dialog.close();
     });

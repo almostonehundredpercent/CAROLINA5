@@ -8,6 +8,7 @@
     <title>{{ $title }} - Carolina Admin</title>
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/admin-inventory.css') }}?v={{ filemtime(public_path('css/admin-inventory.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/cleaning-stepper.css') }}?v={{ filemtime(public_path('css/cleaning-stepper.css')) }}">
     @if($section === 'missing-items')
         <script src="{{ asset('js/missing-log-filters.js') }}?v={{ filemtime(public_path('js/missing-log-filters.js')) }}" defer></script>
     @endif

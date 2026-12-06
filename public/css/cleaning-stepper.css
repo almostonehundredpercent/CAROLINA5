@@ -1,0 +1,29 @@
+.cleaning-materials-stepper {
+    --stepper-button: #f4dcb8;
+    --stepper-ink: #512c09;
+    display:flex; align-items:center; gap:2px; width:100%; max-width:10rem;
+    box-sizing:border-box; padding:4px; border-radius:999px;
+    background:#f3ebe0; color:var(--stepper-ink);
+}
+html.dark-mode .cleaning-materials-stepper {
+    --stepper-button:#694117;
+    --stepper-ink:#ffebce;
+    background:#302218;
+}
+.cleaning-materials-stepper button {
+    display:grid; place-items:center; flex:none; width:clamp(24px,4vw,36px); aspect-ratio:1;
+    padding:0; border:0; border-radius:50%; box-shadow:none;
+    background:var(--stepper-button); color:inherit; font:inherit; font-size:1.125rem; line-height:1;
+}
+.cleaning-materials-stepper button:hover:not(:disabled) {
+    background:color-mix(in srgb,var(--stepper-button),#d48400 22%); cursor:pointer;
+}
+.cleaning-materials-stepper button:disabled { opacity:.45; }
+.cleaning-materials-stepper input[type="number"] {
+    appearance:textfield; flex:1 1 0; box-sizing:border-box; width:0; min-width:0; min-height:36px;
+    padding:0; border:0; border-radius:6px; box-shadow:none; background:transparent; color:inherit;
+    text-align:center; font:600 1rem ui-monospace,monospace; font-variant-numeric:tabular-nums slashed-zero;
+}
+.cleaning-materials-stepper input::-webkit-inner-spin-button,
+.cleaning-materials-stepper input::-webkit-outer-spin-button { appearance:none; margin:0; }
+.cleaning-materials-stepper :is(button,input):focus-visible { outline:2px solid #d48400; outline-offset:1px; }
