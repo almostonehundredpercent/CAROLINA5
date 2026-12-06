@@ -10,6 +10,15 @@
     <p>{{ $findings->count() }} condition {{ $findings->count() === 1 ? 'issue' : 'issues' }} · {{ $itemIssues }} assigned items with shortages or damage</p>
     <section aria-labelledby="condition-heading-{{ $room->id }}">
         <h3 id="condition-heading-{{ $room->id }}">Room condition checks</h3>
+        @if($canAssignStock)
+            @foreach($rows as $row)
+                <form id="room-adjust-{{ $room->id }}-{{ $row->inventory_item_id }}" method="POST" action="{{ route('admin.rooms.checklist.assign', $room) }}" hidden>
+                    @csrf
+                    <input type="hidden" name="item_id" value="{{ $row->inventory_item_id }}">
+                    <button type="submit" disabled></button>
+                </form>
+            @endforeach
+        @endif
         <form method="POST" action="{{ route('admin.rooms.checklist.condition', $room) }}">
             @csrf
             @php
@@ -55,9 +64,11 @@
                             <li>
                                 <span>{{ $row->name }} <strong>× {{ number_format($row->quantity) }}</strong>@if($row->under_repair) <small> · {{ $row->under_repair }} under repair</small>@endif</span>
                                 @if($canAssignStock)
+                                    @php($adjustForm = 'room-adjust-'.$room->id.'-'.$row->inventory_item_id)
                                     <div class="room-item-adjustments">
-                                <button type="button" class="room-item-adjust" data-stock-item="{{ $row->inventory_item_id }}" aria-label="Return {{ $row->name }}" aria-haspopup="dialog" aria-controls="room-return-{{ $room->id }}" @disabled($row->quantity <= 0) onclick="const dialog = document.getElementById(this.getAttribute('aria-controls')); const form = dialog.querySelector('form'); form.reset(); form.elements.item_id.value = this.dataset.stockItem; dialog.showModal(); form.elements.amount.focus()">−</button>
-                                <button type="button" class="room-item-adjust" data-stock-item="{{ $row->inventory_item_id }}" aria-label="Assign more {{ $row->name }}" aria-haspopup="dialog" aria-controls="room-assign-{{ $room->id }}" @disabled(!$stockChoices->contains('id', $row->inventory_item_id)) onclick="const dialog = document.getElementById(this.getAttribute('aria-controls')); const form = dialog.querySelector('form'); form.reset(); form.elements.item_id.value = this.dataset.stockItem; dialog.showModal(); form.elements.amount.focus()">+</button>
+                                        <button form="{{ $adjustForm }}" type="submit" class="room-item-adjust" formaction="{{ route('admin.rooms.checklist.return', $room) }}" aria-label="Return entered quantity of {{ $row->name }}" @disabled($row->quantity <= 0)>−</button>
+                                        <label class="room-item-amount">Qty<input form="{{ $adjustForm }}" type="number" name="amount" min="1" max="1000000" required value="1" inputmode="numeric" aria-label="Quantity to add or return for {{ $row->name }}"></label>
+                                        <button form="{{ $adjustForm }}" type="submit" class="room-item-adjust" aria-label="Assign entered quantity of {{ $row->name }}" @disabled(!$stockChoices->contains('id', $row->inventory_item_id))>+</button>
                                     </div>
                                 @endif
                             </li>
