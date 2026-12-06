@@ -1,0 +1,209 @@
+.dss-page { display: grid; gap: 18px; min-width: 0; }
+        .dss-page > *, .dss-settings-grid > *, .dss-grid > * { min-width: 0; }
+        .dss-lead { max-width: 850px; color: var(--muted); line-height: 1.6; }
+        .dss-overview-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 16px 0; }
+        .dss-overview-item { display: flex; min-width: 0; align-items: center; gap: 10px; padding: 11px 13px; border: 1px solid #eadbca; border-radius: 11px; background: #faf5ef; }
+        button.dss-overview-item { width: 100%; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease; }
+        button.dss-overview-item:hover, button.dss-overview-item[aria-pressed="true"] { border-color: #d69b5d; box-shadow: 0 3px 12px rgba(122, 69, 19, .09); }
+        button.dss-overview-item:focus-visible { outline: 3px solid color-mix(in srgb, var(--orange) 35%, transparent); outline-offset: 2px; }
+        .dss-overview-item strong { color: #30251d; font-size: 16px; line-height: 1.1; }
+        .dss-overview-item small { color: #71645a; font-size: 11px; line-height: 1.35; }
+        .dss-review-banner { display: flex; align-items: center; gap: 12px; margin: 0 0 17px; padding: 13px 14px; border: 1px solid #e8c995; border-radius: 12px; background: #fff6e8; color: #533a1e; font-size: 13px; line-height: 1.45; }
+        .dss-review-count { display: grid; width: 38px; height: 38px; flex: 0 0 38px; place-items: center; border-radius: 11px; background: #f0dfc6; color: #8d4b0b; font-size: 15px; font-weight: 800; }
+        .dss-review-copy { display: grid; flex: 1; gap: 2px; min-width: 0; }
+        .dss-review-copy strong { color: #533a1e; font-size: 13px; }
+        .dss-review-copy small { color: #71645a; font-size: 11px; }
+        .dss-review-banner a { flex: 0 0 auto; color: #8d4b0b; font-weight: 800; text-decoration: none; }
+        .dss-review-banner a:hover { text-decoration: underline; }
+        .dss-reminder-panel { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; }
+        .dss-reminder-copy { display: grid; gap: 3px; min-width: 0; }
+        .dss-reminder-copy .admin-kicker { margin: 0; font-size: 10px; }
+        .dss-reminder-copy h2 { margin: 0; color: var(--ink); font-size: 15px; }
+        .dss-reminder-copy p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
+        .dss-reminder-status { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 0!important; border: 0!important; border-radius: 0!important; background: transparent!important; box-shadow: none!important; }
+        .dss-reminder-status > span { min-width: max-content; color: var(--muted); font-size: 12px; font-weight: 700; }
+        .dss-reminder-status form { width: auto; margin: 0; }
+        @media(max-width:600px) { .dss-reminder-panel { align-items: flex-start; flex-direction: column; gap: 10px; } .dss-reminder-status { width: 100%; justify-content: space-between; } .dss-reminder-status > span { min-width: 0; } .dss-reminder-status button { width: auto; } }
+        html.dark-mode .dss-overview-item { border-color: rgba(255,220,182,.14); background: rgba(255,255,255,.035); }
+        html.dark-mode .dss-overview-item strong { color: #fff4e8; }
+        html.dark-mode .dss-overview-item small { color: #cdbbae; }
+        html.dark-mode .dss-review-banner { border-color: rgba(255,193,107,.28); background: rgba(227,138,0,.1); color: #f5dfc2; }
+        html.dark-mode .dss-review-count { background: rgba(227,138,0,.18); color: #ffc16b; }
+        html.dark-mode .dss-review-copy strong { color: #fff0dc; }
+        html.dark-mode .dss-review-copy small { color: #cdbbae; }
+        html.dark-mode .dss-review-banner a[data-carol-promo-link] {
+            background: #914507 !important;
+            color: #fff8ee !important;
+            border-color: #bc7536 !important;
+        }
+        html.dark-mode .dss-review-banner a[data-carol-promo-link]:is(:hover, :focus-visible) {
+            background: #a34f0a !important;
+        }
+        .dss-settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+        .dss-settings-card { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+        .dss-page .panel-heading { flex-wrap: wrap; gap: 12px; }
+        .dss-form { display: grid; gap: 11px; }
+        .dss-form label { display: grid; gap: 5px; color: var(--muted); font-size: 12px; font-weight: 700; }
+        .dss-form input, .dss-form select { width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; }
+        .dss-form input[type="number"] { max-width: 170px; }
+        .dss-primary, .dss-secondary { width: fit-content; padding: 10px 14px; border: 0; border-radius: 8px; background: var(--orange); color: #fff; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+        .dss-secondary { padding: 7px 10px; background: transparent; color: var(--orange-dark); }
+        .dss-promo-drafts { display: grid; gap: 10px; margin: 14px 0; }
+        .dss-promo-review { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+        .dss-promo-review h3,.dss-promo-review p { margin: 0; }
+        .dss-promo-review h3 { font-size: 15px; }
+        .dss-promo-review p,.dss-promo-review small { color: var(--muted); line-height: 1.45; }
+        .dss-promo-review-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .dss-promo-review-actions form { margin: 0; }
+        .dss-promo-room-details, .dss-promo-edit { margin-top: 8px; }
+        .dss-promo-room-details summary, .dss-promo-edit summary { width: fit-content; padding: 5px 0; color: var(--orange-dark); font-weight: 700; cursor: pointer; }
+        .dss-promo-edit[open] ~ .dss-promo-review-actions { display: none; }
+        .dss-promo-editor { display: grid; gap: 12px; margin: 8px 0; }
+        .dss-promo-editor .promo-form-section, .dss-promo-editor .room-fieldset { display: grid; gap: 9px; min-width: 0; padding: 12px; margin: 0; border: 1px solid var(--line); border-radius: 8px; }
+        .dss-promo-editor .promo-form-section-heading :is(.promo-step, p), .dss-promo-editor .room-fieldset > p { display: none; }
+        .dss-promo-editor :is(.promo-grid, .room-checks) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 9px; }
+        .dss-promo-editor .room-checks label { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+        .dss-promo-editor input[type="checkbox"] { width: 17px; min-height: 17px; margin: 0; accent-color: var(--orange); }
+        .dss-promo-editor textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; }
+        .dss-promo-room-table { overflow-x: auto; }
+        .dss-promo-room-table table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        .dss-promo-room-table :is(th, td) { padding: 7px 6px; border-bottom: 1px solid var(--line); text-align: start; }
+        .dss-promo-result { margin: 0; color: var(--orange-dark); font-size: 12px; font-weight: 700; }
+        .dss-promo-edit[hidden], .dss-promo-review-actions[hidden], .dss-promo-result[hidden], [data-carol-promo-caught-up][hidden] { display: none !important; }
+        .dss-primary:focus-visible, .dss-secondary:focus-visible, .dss-review-banner a:focus-visible, .dss-card .dss-action:focus-visible { outline: 3px solid #ffc16b; outline-offset: 3px; }
+        .dss-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 13px; }
+        .dss-card { display: flex; min-width: 0; flex-direction: column; padding: 16px; border: 1px solid #eadbca; border-radius: 14px; background: #fffdf9; color: #30251d; box-shadow: 0 5px 16px rgba(48,31,14,.05); }
+        .dss-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+        .dss-card h3 { margin: 0; color: #30251d; font-size: 17px; line-height: 1.3; }
+        .dss-card-date { margin: 5px 0 0; color: #71645a; font-size: 13px; }
+        .dss-tag { display: inline-flex; flex: 0 0 auto; padding: 6px 9px; border-radius: 999px; background: #fff0d8; color: #8d4b0b; font-size: 11px; font-weight: 800; }
+        .dss-utilization { display: grid; gap: 7px; margin-top: 12px; }
+        .dss-utilization-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+        .dss-utilization-head span { color: #71645a; font-size: 12px; font-weight: 650; }
+        .dss-utilization-head strong { color: #30251d; font-size: 15px; }
+        .dss-utilization-track { position: relative; height: 9px; border-radius: 99px; background: #eee5da; }
+        .dss-utilization-track::after { position: absolute; top: -3px; left: var(--dss-threshold); width: 2px; height: 15px; border-radius: 2px; background: #8d4b0b; content: ''; }
+        .dss-utilization-track > span { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#d98914,#b85b00); }
+        .dss-utilization-note { color: #71645a; font-size: 11px; }
+        .dss-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0 0; }
+        .dss-metrics > div { display: grid; gap: 5px; padding: 10px; border: 1px solid #eee3d7; border-radius: 10px; background: #f8f4ee; }
+        .dss-metrics small { color: #71645a; font-size: 11px; line-height: 1.4; }
+        .dss-metrics strong { color: #30251d; font-size: 19px; line-height: 1.2; }
+        .dss-card p { margin: 10px 0 0; line-height: 1.5; }
+        .dss-card .dss-card-date { margin: 5px 0 0; }
+        .dss-season-context { display: inline-flex; width: fit-content; padding: 6px 10px; border-radius: 999px; background: #fff4e1; color: #8d4b0b; font-size: 12px; font-weight: 700; }
+        .dss-card small, .dss-note { color: #71645a; font-size: 12px; line-height: 1.5; }
+        .dss-card > small { display: block; margin-top: 11px; }
+        .dss-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 13px; }
+        .dss-draft-label { color: #71645a; font-size: 11px; font-weight: 700; }
+        .dss-card .dss-action { margin: 0; padding: 7px 9px; border: 1px solid #ead2b2; border-radius: 8px; color: #8d4b0b; }
+        .dss-card .dss-action:hover { background: #fff4e1; text-decoration: none; }
+        html.dark-mode .dss-card { border-color: rgba(255,220,182,.16); background: linear-gradient(145deg,#30231b,#241a15); color: #fff4e8; box-shadow: 0 8px 22px rgba(0,0,0,.18); }
+        html.dark-mode .dss-card h3, html.dark-mode .dss-metrics strong { color: #fff4e8; }
+        html.dark-mode .dss-card-date, html.dark-mode .dss-metrics small, html.dark-mode .dss-card > small { color: #cdbbae; }
+        html.dark-mode .dss-note { color: #cdbbae; }
+        html.dark-mode .dss-tag, html.dark-mode .dss-season-context { background: rgba(215,132,25,.16); color: #ffc16b; }
+        html.dark-mode .dss-utilization-head span, html.dark-mode .dss-utilization-note { color: #cdbbae; }
+        html.dark-mode .dss-utilization-head strong { color: #fff4e8; }
+        html.dark-mode .dss-utilization-track { background: rgba(255,220,182,.14); }
+        html.dark-mode .dss-utilization-track::after { background: #ffc16b; }
+        html.dark-mode .dss-metrics > div { border-color: rgba(255,220,182,.12); background: rgba(17,13,10,.38); }
+        html.dark-mode .dss-draft-label { color: #cdbbae; }
+        html.dark-mode .dss-card .dss-action { border-color: rgba(255,193,107,.28); color: #ffc16b; }
+        html.dark-mode .dss-card .dss-action:hover { background: rgba(227,138,0,.12); }
+        .dss-action { display: inline-flex; margin-top: 10px; color: var(--orange-dark); font-size: 12px; font-weight: 700; text-decoration: none; }
+        .dss-action:hover { text-decoration: underline; }
+        .dss-season-list { display: grid; gap: 8px; margin-top: 14px; }
+        .dss-season-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+        .dss-season-row > span { min-width: 0; overflow-wrap: anywhere; }
+        .dss-season-row form { margin: 0; }
+        .dss-table-wrap { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+        .dss-table { width: 100%; min-width: 620px; border-collapse: collapse; }
+        .dss-table th, .dss-table td { padding: 11px 9px; border-bottom: 1px solid var(--line); text-align: left; font-size: 12px; }
+        .dss-table th { color: var(--muted); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+        .dss-error { color: #b42318; font-size: 11px; }
+        .dss-controls { padding: 0; overflow: hidden; }
+        .dss-controls > summary { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 17px 18px; color: var(--ink); font-weight: 700; cursor: pointer; list-style: none; }
+        .dss-controls > summary::-webkit-details-marker { display: none; }
+        .dss-controls > summary span { display: grid; gap: 4px; }
+        .dss-controls > summary small { color: var(--muted); font-size: 11px; font-weight: 400; }
+        .dss-controls > summary::after { content: '+'; color: var(--orange-dark); font-size: 22px; line-height: 1; }
+        .dss-controls[open] > summary::after { content: '−'; }
+        .dss-controls-body { display: grid; gap: 12px; padding: 0 16px 16px; border-top: 1px solid var(--line); }
+        .dss-how-it-works { color: var(--muted); font-size: 12px; line-height: 1.6; }
+        .dss-how-it-works summary { width: fit-content; margin: 12px 0 6px; color: var(--orange-dark); font-weight: 700; cursor: pointer; }
+        .dss-how-it-works p { max-width: 900px; margin: 6px 0 0; }
+        .dss-operations-deck { display: grid; gap: 10px; }
+        .dss-operations-deck .carol-recommendation-card { display: grid; gap: 9px; padding: 16px; border: 1px solid #ead3b8; border-radius: 12px; background: #fffaf4; color: #30251d; }
+        .dss-operations-deck .carol-recommendation-heading { display: flex; align-items: center; gap: 7px; color: #995006; font-size: 10px; font-weight: 800; letter-spacing: .08em; }
+        .dss-operations-deck .carol-recommendation-heading span:first-child { font-size: 15px; }
+        .dss-operations-deck .carol-recommendation-card h3 { margin: 0; color: #30251d; font-size: 17px; line-height: 1.35; }
+        .dss-operations-deck .carol-recommendation-card p { margin: 0; color: #65594f; font-size: 13px; line-height: 1.5; }
+        .dss-operations-deck .carol-maintenance-summary { display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); gap: 14px; padding-bottom: 10px; border-bottom: 1px solid #eadbca; }
+        .dss-operations-deck .carol-maintenance-summary strong { display: block; color: #30251d; font-size: 12px; }
+        .dss-operations-deck .carol-maintenance-cause span { display: inline-flex; margin-top: 7px; padding: 4px 8px; border-radius: 999px; background: #fff0d8; color: #8d4b0b; font-size: 11px; font-weight: 800; }
+        .dss-operations-deck .carol-maintenance-evidence ul,.dss-operations-deck .carol-maintenance-active-orders { display: grid; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
+        .dss-operations-deck .carol-maintenance-evidence li,.dss-operations-deck .carol-maintenance-active-orders li { display: grid; gap: 3px; color: #30251d; font-size: 12px; line-height: 1.4; }
+        .dss-operations-deck .carol-maintenance-evidence li span,.dss-operations-deck .carol-maintenance-active-orders li span,.dss-operations-deck .carol-maintenance-review-note { color: #71645a; font-size: 11px; }
+        .dss-operations-deck .carol-maintenance-active-orders li { grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 10px; }
+        .dss-operations-deck .carol-maintenance-order-copy { display: grid; gap: 3px; min-width: 0; }
+        .dss-operations-deck .carol-maintenance-active-orders form,.dss-operations-deck .carol-recommendation-actions form { margin: 0; }
+        .dss-operations-deck .carol-recommendation-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .dss-operations-deck .carol-action-button { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 8px 12px; border: 1px solid #ead2b2; border-radius: 8px; background: transparent; color: #8d4b0b; font: inherit; font-size: 12px; font-weight: 800; text-decoration: none; cursor: pointer; }
+        .dss-operations-deck .carol-action-button.is-primary { border-color: #a1500a; background: #a1500a; color: #fff; }
+        .dss-operations-deck .carol-action-button:focus-visible { outline: 3px solid #ffc16b; outline-offset: 3px; }
+        .dss-operations-deck .carol-maintenance-dialog,.dss-operations-deck .carol-confirm-dialog { width: min(560px,calc(100vw - 28px)); max-width: none; max-height: min(88dvh,780px); margin: auto; padding: 0; overflow: hidden; border: 1px solid #ead3b8; border-radius: 14px; background: #fffaf4; color: #30251d; box-shadow: 0 24px 72px rgba(30,18,8,.3); }
+        .dss-operations-deck .carol-maintenance-dialog::backdrop,.dss-operations-deck .carol-confirm-dialog::backdrop { background: rgba(28,20,15,.62); backdrop-filter: blur(2px); }
+        .dss-operations-deck .carol-maintenance-dialog form { display: grid; max-height: min(88dvh,780px); overflow: auto; }
+        .dss-operations-deck .carol-maintenance-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 17px 19px 13px; border-bottom: 1px solid #eadbca; }
+        .dss-operations-deck .carol-maintenance-dialog-head .admin-kicker { margin: 0 0 4px; color: #995006; font-size: 10px; font-weight: 800; letter-spacing: .08em; }
+        .dss-operations-deck .carol-maintenance-dialog-head h2,.dss-operations-deck .carol-confirm-dialog h2 { margin: 0; color: #30251d; font-size: 18px; line-height: 1.35; }
+        .dss-operations-deck .carol-maintenance-dialog-order { margin: 3px 0 0!important; font-size: 11px!important; }
+        .dss-operations-deck .carol-maintenance-dialog-close { display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px; border: 1px solid #e2c8ae; border-radius: 50%; background: transparent; color: #30251d; font: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
+        .dss-operations-deck .carol-maintenance-dialog-body,.dss-operations-deck .carol-confirm-dialog-content { display: grid; gap: 12px; padding: 15px 19px 18px; }
+        .dss-operations-deck .carol-maintenance-dialog-body>p,.dss-operations-deck .carol-confirm-dialog-content>p { margin: 0; color: #65594f; font-size: 13px; line-height: 1.5; }
+        .dss-operations-deck .carol-maintenance-dialog-body>label,.dss-operations-deck .carol-maintenance-cost-row label { display: grid; gap: 5px; min-width: 0; color: #30251d; font-size: 12px; font-weight: 800; }
+        .dss-operations-deck .carol-maintenance-dialog-body label span { color: #71645a; font-size: 11px; font-weight: 500; }
+        .dss-operations-deck .carol-maintenance-dialog :is(input,select,textarea) { box-sizing: border-box; width: 100%; min-width: 0; min-height: 38px; padding: 8px 9px; border: 1px solid #d9c3ad; border-radius: 7px; background: #fff; color: #382c22; font: inherit; font-size: 12px; }
+        .dss-operations-deck .carol-maintenance-dialog textarea { min-height: 64px; resize: vertical; }
+        .dss-operations-deck .carol-inspection-room-schedules,.dss-operations-deck .carol-maintenance-cost-row { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+        .dss-operations-deck .carol-inspection-room-schedules fieldset { display: grid; gap: 7px; min-width: 0; margin: 0; padding: 9px; border: 1px solid #eadbca; border-radius: 8px; }
+        .dss-operations-deck .carol-inspection-room-schedules legend { padding: 0 4px; color: #30251d; font-size: 12px; font-weight: 800; }
+        .dss-operations-deck .carol-inspection-room-schedules label { display: grid; gap: 4px; color: #71645a; font-size: 11px; font-weight: 700; }
+        .dss-operations-deck .carol-maintenance-dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+        .dss-operations-deck .carol-maintenance-dialog-error:not([hidden]) { padding: 9px 10px; border: 1px solid #e2a29a; border-radius: 7px; background: #fff0ed; color: #8f2e22; font-size: 12px; }
+        .dss-operations-deck .carol-confirm-dialog-content { padding: 20px; }
+        .dss-operations-deck .carol-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+        .dss-promo-content,.dss-promo-results { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+        .dss-promo-content>.dss-lead { margin-top: 0; }
+        html.dark-mode .dss-operations-deck .carol-recommendation-card { border-color: #715133; background: #28241f; color: #f2eee7; }
+        html.dark-mode .dss-operations-deck .carol-recommendation-card h3,html.dark-mode .dss-operations-deck .carol-maintenance-summary strong,html.dark-mode .dss-operations-deck .carol-maintenance-evidence li,html.dark-mode .dss-operations-deck .carol-maintenance-active-orders li { color: #f2eee7; }
+        html.dark-mode .dss-operations-deck .carol-recommendation-card p,html.dark-mode .dss-operations-deck .carol-maintenance-evidence li span,html.dark-mode .dss-operations-deck .carol-maintenance-active-orders li span,html.dark-mode .dss-operations-deck .carol-maintenance-review-note { color: #cdbbae; }
+        html.dark-mode .dss-operations-deck .carol-maintenance-summary { border-color: #715133; }
+        html.dark-mode .dss-operations-deck .carol-maintenance-dialog,html.dark-mode .dss-operations-deck .carol-confirm-dialog { border-color: #715133; background: #28241f; color: #f2eee7; }
+        html.dark-mode .dss-operations-deck .carol-maintenance-dialog :is(input,select,textarea) { border-color: #715133; background: #1f201d; color: #f2eee7; }
+        html.dark-mode .dss-operations-deck .carol-maintenance-dialog-head { border-color: #715133; }
+        html.dark-mode .dss-operations-deck .carol-maintenance-dialog-head h2,html.dark-mode .dss-operations-deck .carol-confirm-dialog h2 { color: #f2eee7; }
+        html.dark-mode .dss-operations-deck .carol-maintenance-dialog-body>p,html.dark-mode .dss-operations-deck .carol-confirm-dialog-content>p { color: #cdbbae; }
+        @media(max-width:700px) { .dss-operations-deck .carol-maintenance-summary,.dss-operations-deck .carol-inspection-room-schedules,.dss-operations-deck .carol-maintenance-cost-row { grid-template-columns: 1fr; } .dss-operations-deck .carol-maintenance-summary>div+div { padding-top: 9px; border-top: 1px solid #eadbca; } .dss-operations-deck .carol-maintenance-active-orders li { grid-template-columns: 1fr; justify-items: start; } }
+        @media(max-width: 850px) {
+            .dss-settings-grid, .dss-grid { grid-template-columns: minmax(0, 1fr); }
+        }
+        @media(max-width: 600px) {
+            .dss-page { gap: 14px; }
+            .dss-page .panel { padding: 14px; }
+            .dss-lead { font-size: 13px; }
+            .dss-overview-strip { grid-template-columns: minmax(0, 1fr); gap: 7px; margin: 13px 0; }
+            .dss-overview-item { padding: 9px 11px; }
+            .dss-review-banner { align-items: flex-start; flex-wrap: wrap; }
+            .dss-review-copy { min-width: calc(100% - 54px); }
+            .dss-review-banner a { margin-left: 50px; }
+            .dss-settings-grid { gap: 12px; }
+            .dss-card { padding: 13px; }
+            .dss-card-top { flex-wrap: wrap; align-items: center; }
+            .dss-season-row { align-items: flex-start; }
+            .dss-controls > summary { padding: 15px 14px; }
+            .dss-controls-body { padding: 0 12px 12px; }
+            .dss-page .panel-heading > .dss-primary { width: 100%; justify-content: center; text-align: center; }
+            .dss-table-wrap::after { content: 'Swipe horizontally to see all promo results'; display: block; padding: 8px 2px 0; color: var(--muted); font-size: 10px; }
+        }

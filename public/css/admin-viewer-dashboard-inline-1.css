@@ -1,0 +1,1 @@
+.viewer-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.viewer-summary article{background:#fff;border:1px solid var(--line);border-radius:10px;padding:17px}.viewer-summary strong{display:block;font-size:28px;margin-top:6px}@media(max-width:700px){.viewer-summary{grid-template-columns:1fr}}

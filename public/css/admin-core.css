@@ -60,6 +60,36 @@ body.admin-dark:has(.admin-shell) dialog {
 }
 .admin-shell .admin-kicker { color: var(--amber-deep); font-size: 11px; letter-spacing: .14em; }
 .admin-shell .admin-subtitle { color: var(--muted); }
+.admin-shell :is(.booking-action-note.refund-ineligible,.booking-action-note.refund-ineligible .refund-note-icon) {
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+}
+.admin-shell .guest-note {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-2);
+}
+.admin-shell .viewer-summary article {
+    background: var(--surface);
+    border-radius: 15px;
+}
+.admin-shell .ops-queue-board [data-work-status] > .ops-queue-lane-title {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+.admin-shell .room-condition-table tbody th { background: inherit; }
+.booking-calendar-page .booking-calendar-grid .booking-calendar-marker.calendar-status-pending {
+    border-radius: 0;
+    transform: rotate(45deg) scale(.78);
+}
+.booking-calendar-page .booking-calendar-grid .booking-calendar-marker:is(.calendar-status-canceled,.calendar-status-cancelled) {
+    background: transparent;
+    border: 1px solid currentColor;
+}
 .admin-shell .admin-sidebar { background: var(--surface); border-inline-end: 1px solid var(--border); box-shadow: none; }
 .admin-shell .admin-nav :is(a,summary) { border-radius: 12px; }
 .admin-shell .admin-nav .admin-ops-submenu { border: 0; }

@@ -1,0 +1,9 @@
+.reservation-donut-layout{grid-template-columns:minmax(0,1.2fr) minmax(150px,1fr);gap:20px}
+.reservation-donut-graphic{max-width:260px}
+.reservation-donut-center strong{font-size:32px}
+.reservation-donut-center span{font-size:11px}
+.reservation-donut-legend{gap:26px}
+.reservation-donut-legend li{grid-template-columns:12px minmax(0,1fr) auto;gap:10px;font-size:14px;font-weight:600}
+.reservation-donut-legend strong{font-size:15px;font-weight:700}
+.reservation-donut-dot{width:12px;height:12px}
+@media(min-width:701px) and (max-width:1100px){.reservation-donut-layout{grid-template-columns:1fr}.reservation-donut-graphic{max-width:150px}.reservation-donut-legend{gap:12px}}

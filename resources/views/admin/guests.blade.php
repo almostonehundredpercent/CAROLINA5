@@ -5,11 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Guests · Carolina</title>
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
-    <style>
-        .guest-filter { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
-        .guest-filter input { min-width:min(100%,280px); padding:10px; border:1px solid var(--line); border-radius:7px; font:inherit; }
-        .guest-filter button { border:0; border-radius:7px; background:var(--orange); color:#fff; padding:10px 14px; font-weight:700; cursor:pointer; }
-    </style>
+<link rel="stylesheet" href="{{ asset('css/admin-guests-view.css') }}?v={{ filemtime(public_path('css/admin-guests-view.css')) }}">
 </head>
 <body>
 <div class="admin-shell">

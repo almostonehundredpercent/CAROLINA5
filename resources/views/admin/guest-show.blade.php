@@ -5,9 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $guest->guest_name ?? $guest->user?->name ?? 'Guest' }} · Carolina</title>
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
-    <style>
-        .guest-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.guest-grid .wide{grid-column:1/-1}.guest-note{border-left:3px solid var(--orange);padding:10px 12px;background:#fffaf3;margin:8px 0}.guest-note small{color:var(--muted)}.note-form textarea,.restriction-form input{width:100%;border:1px solid var(--line);border-radius:7px;padding:10px;font:inherit;box-sizing:border-box}.note-form button,.restriction-form button{margin-top:8px;border:0;border-radius:7px;padding:10px 13px;background:var(--orange);color:#fff;font-weight:700;cursor:pointer}.restriction-form button.danger{background:#a84336}@media(max-width:700px){.guest-grid{grid-template-columns:1fr}.guest-grid .wide{grid-column:auto}}
-    </style>
+<link rel="stylesheet" href="{{ asset('css/admin-guest-show-view.css') }}?v={{ filemtime(public_path('css/admin-guest-show-view.css')) }}">
 </head>
 <body>
 <div class="admin-shell">
