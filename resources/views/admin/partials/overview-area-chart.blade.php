@@ -39,6 +39,16 @@ await import({{ \Illuminate\Support\Js::from(\Illuminate\Support\Facades\Vite::a
   document.getElementById('overview-chart-empty').hidden=true;
   if(chart)chart.update(options);
   else chart=window.CarolinaAreaChart.render(plot,options);
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches
+      && root.dataset.perf!=='lite' && root.dataset.motion!=='reduced'){
+   const timing={duration:650,easing:'cubic-bezier(.22,1,.36,1)'};
+   plot.querySelectorAll('.cac-line,.cac-glow').forEach(path=>path.animate?.([
+    {clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}
+   ],timing));
+   plot.querySelectorAll('svg > path[clip-path],.cac-dot,.cac-endgrp').forEach(mark=>mark.animate?.([
+    {opacity:0},{opacity:1}
+   ],{...timing,duration:500,delay:100,fill:'backwards'}));
+  }
  }
  document.querySelectorAll('[data-overview-metric]').forEach(button=>button.addEventListener('click',()=>{metric=Number(button.dataset.overviewMetric);document.querySelectorAll('[data-overview-metric]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));render();}));
  const menu=document.querySelector('.overview-range-menu');
