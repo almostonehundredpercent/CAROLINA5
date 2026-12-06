@@ -2,6 +2,10 @@
     const dialog = document.getElementById('cleaning-materials-dialog');
     if (!dialog) return;
     const form = dialog.querySelector('[data-cleaning-materials-form]');
+    const tools = dialog.querySelector('[data-cleaning-tools-form]');
+    const updateTools = () => {
+        tools.querySelector('[type="submit"]').disabled = !tools.querySelector('input[type="checkbox"]:checked:not(:disabled)');
+    };
     const rows = [...dialog.querySelectorAll('[data-cleaning-item]')];
     const update = () => {
         const totals = new Map();
@@ -27,11 +31,19 @@
     document.querySelectorAll('[data-cleaning-usage-url]').forEach(button => {
         button.addEventListener('click', () => {
             dialog.querySelector('[data-cleaning-room-label]').textContent = button.dataset.cleaningRoom;
+            if (tools) {
+                tools.reset();
+                tools.action = button.dataset.cleaningToolsUrl;
+            }
             dialog.querySelectorAll('[data-cleaning-tool]').forEach(row => {
                 const onLoan = row.dataset.cleaningTool.split(',').includes(button.dataset.cleaningRoomId);
+                const checkbox = row.querySelector('input[type="checkbox"]');
+                checkbox.checked = onLoan;
+                checkbox.disabled = onLoan || Number(checkbox.dataset.toolStock) <= 0 || button.dataset.cleaningActive !== 'yes';
                 row.querySelector('[data-tool-loan-status]').textContent = onLoan ? 'On loan to this room' : 'Not on loan to this room';
                 row.classList.toggle('is-on-loan', onLoan);
             });
+            if (tools) updateTools();
             if (form) {
                 form.reset();
                 form.action = button.dataset.cleaningUsageUrl;
@@ -40,6 +52,7 @@
             dialog.showModal();
         });
     });
+    tools?.addEventListener('change', updateTools);
     form?.addEventListener('input', event => {
         if (event.target.matches('[data-cleaning-select]')) return;
         update();

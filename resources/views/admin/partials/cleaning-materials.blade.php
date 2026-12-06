@@ -6,12 +6,14 @@
         </header>
         <div class="dashboard-detail-body">
             <details class="cleaning-tool-section">
-                <summary><strong>Reusable cleaning tools</strong> <span>Automatic loans</span></summary>
-                <p>Tools on loan to this room return to the stockroom when cleaning ends. They aren’t included in the usage deduction.</p>
+                <summary><strong>Reusable cleaning tools</strong></summary>
+                <p>Choose the tools to lend to this room. They return automatically when cleaning ends.</p>
+                <form method="POST" data-cleaning-tools-form>
+                    @csrf
                 <ul class="cleaning-tool-list">
                     @forelse($cleaningTools as $tool)
                         <li data-cleaning-tool="{{ $cleaningToolLoans->get($tool->id, collect())->pluck('room_id')->join(',') }}">
-                            <strong>{{ $tool->name }}</strong>
+                            <label><input type="checkbox" name="tool_ids[]" value="{{ $tool->id }}" data-tool-stock="{{ $tool->stock }}" disabled> <strong>{{ $tool->name }}</strong></label>
                             <small>{{ number_format($tool->stock) }} in stockroom</small>
                             <span class="cleaning-material-stock" data-tool-loan-status></span>
                         </li>
@@ -19,7 +21,10 @@
                         <li>No reusable cleaning tools in inventory.</li>
                     @endforelse
                 </ul>
+                    <button type="submit" class="status-select" disabled>Assign selected tools</button>
+                </form>
             </details>
+            <section class="cleaning-consumables-section">
             <h3 class="cleaning-consumables-heading">Consumables used</h3>
             @if($cleaningMaterials->isEmpty())
                 <p>No cleaning consumables yet. Add them under Inventory → Add stock item first.</p>
@@ -67,6 +72,7 @@
                     </div>
                 </form>
             @endif
+            </section>
         </div>
     </div>
 </dialog>

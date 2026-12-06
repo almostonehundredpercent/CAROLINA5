@@ -10,19 +10,24 @@ use App\Support\PropertyTime;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 
-test('cleaning borrows available tools once and returns only temporary loans', function () {
+test('staff assign cleaning tools once and sync only returns temporary loans', function () {
     $room = adminDayRoom('cleaning-tool-room');
-    $room->update(['operational_status' => 'cleaning']);
+    $block = $room->blocks()->create(['status' => 'cleaning', 'starts_at' => PropertyTime::now()->subMinute(), 'ends_at' => PropertyTime::now()->addHour()]);
     $db = \Illuminate\Support\Facades\DB::connection();
     $tool = $db->table('inventory_items')->insertGetId(['name' => 'Test broom', 'category' => 'cleaning', 'unit' => 'Piece', 'stock' => 2, 'minimum' => 0]);
     $db->table('inventory_items')->insert(['name' => 'Unavailable mop', 'category' => 'cleaning', 'unit' => 'Piece', 'stock' => 0, 'minimum' => 0]);
     $db->table('room_inventory')->insert(['room_id' => $room->id, 'inventory_item_id' => $tool, 'quantity' => 1]);
     $loans = app(\App\Services\CleaningStockLoans::class);
     $loans->sync();
+    $this->assertDatabaseCount('cleaning_stock_loans', 0);
+    $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
+    $url = route('admin.frontdesk.cleaning-tools', $block);
+    $this->post($url, ['tool_ids' => [$tool]])->assertRedirect()->assertSessionHasNoErrors();
+    $this->post($url, ['tool_ids' => [$tool]])->assertRedirect()->assertSessionHasNoErrors();
     $loans->sync();
     $this->assertDatabaseCount('cleaning_stock_loans', 1);
     $this->assertDatabaseHas('inventory_items', ['id' => $tool, 'stock' => 1]);
-    $room->update(['operational_status' => 'available']);
+    $block->update(['completed_at' => now()]);
     $loans->sync();
     $loans->sync();
     $this->assertDatabaseCount('cleaning_stock_loans', 0);
@@ -39,7 +44,8 @@ test('reclassified cleaning consumables release stale loans even while cleaning 
         'name' => 'Previously loaned cleaner', 'category' => 'cleaning', 'unit' => 'Milliliter', 'stock' => 100, 'minimum' => 0,
     ]);
     $loans = app(\App\Services\CleaningStockLoans::class);
-    $loans->sync();
+    $block = $room->blocks()->create(['status' => 'cleaning', 'starts_at' => PropertyTime::now()->subMinute(), 'ends_at' => PropertyTime::now()->addHour()]);
+    $loans->assign($block, [$item], User::factory()->create()->id);
     $this->assertDatabaseHas('cleaning_stock_loans', ['inventory_item_id' => $item, 'room_id' => $room->id]);
     $db->table('inventory_items')->where('id', $item)->update(['category' => 'cleaning_consumables']);
     $loans->sync();
@@ -53,8 +59,9 @@ test('ending cleaning returns temporary tools without removing room assignments'
     $db = \Illuminate\Support\Facades\DB::connection();
     $tool = $db->table('inventory_items')->insertGetId(['name' => 'Loan broom', 'category' => 'cleaning', 'unit' => 'Piece', 'stock' => 2, 'minimum' => 0]);
     $db->table('room_inventory')->insert(['room_id' => $room->id, 'inventory_item_id' => $tool, 'quantity' => 1]);
-    $job = $db->table('room_work_orders')->insertGetId(['room_id' => $room->id, 'kind' => 'cleaning', 'status' => 'in_progress', 'notes' => 'Clean room']);
-    app(\App\Services\CleaningStockLoans::class)->sync();
+    $block = $room->blocks()->create(['status' => 'cleaning', 'starts_at' => PropertyTime::now()->subMinute(), 'ends_at' => PropertyTime::now()->addHour()]);
+    $job = $db->table('room_work_orders')->insertGetId(['room_id' => $room->id, 'room_block_id' => $block->id, 'kind' => 'cleaning', 'status' => 'in_progress', 'notes' => 'Clean room']);
+    app(\App\Services\CleaningStockLoans::class)->assign($block, [$tool], User::factory()->create()->id);
     $this->assertDatabaseHas('inventory_items', ['id' => $tool, 'stock' => 1]);
     $this->actingAsStaff(User::factory()->create(['staff_role' => 'housekeeping']))
         ->patch(route('admin.room-operations.update', $job), ['status' => 'complete'])

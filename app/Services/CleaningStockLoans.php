@@ -2,17 +2,49 @@
 
 namespace App\Services;
 
+use App\Models\RoomBlock;
 use App\Support\PropertyTime;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class CleaningStockLoans
 {
+    public function assign(RoomBlock $block, array $itemIds, int $userId): void
+    {
+        DB::transaction(function () use ($block, $itemIds, $userId) {
+            $block = RoomBlock::query()->lockForUpdate()->findOrFail($block->id);
+            $now = PropertyTime::now();
+            abort_unless($block->status === 'cleaning' && !$block->completed_at
+                && $block->starts_at->lte($now) && $block->ends_at->gt($now)
+                && (!$block->hold_expires_at || $block->hold_expires_at->gt(now()))
+                && !DB::table('room_work_orders')->where('room_block_id', $block->id)->where('status', 'complete')->exists(), 409, 'Cleaning is no longer active.');
+            sort($itemIds, SORT_NUMERIC);
+            foreach ($itemIds as $id) {
+                $item = DB::table('inventory_items')->where('category', 'cleaning')->lockForUpdate()->find($id);
+                if (!$item) {
+                    throw ValidationException::withMessages(['tool_ids' => 'Select reusable cleaning tools from inventory.']);
+                }
+                $key = ['room_id' => $block->room_id, 'inventory_item_id' => $id];
+                if (DB::table('cleaning_stock_loans')->where($key)->exists()) {
+                    continue;
+                }
+                $reserved = DB::table('booking_supplies')->where('inventory_item_id', $id)->whereNull('deducted')->sum('quantity');
+                if ($item->stock <= $reserved) {
+                    throw ValidationException::withMessages(['tool_ids' => 'No unreserved stock is available for '.$item->name.'.']);
+                }
+                DB::table('cleaning_stock_loans')->insert($key + ['assigned_at' => now()]);
+                DB::table('inventory_items')->where('id', $id)->decrement('stock');
+                $this->record((int) $id, $block->room_id, -1, 'Cleaning tool loaned', $userId);
+            }
+        }, 3);
+    }
+
     public function sync(): void
     {
         $now = PropertyTime::now();
         DB::transaction(function () use ($now) {
-            $items = DB::table('inventory_items')->where('category', 'cleaning')
-                ->orWhereIn('id', DB::table('cleaning_stock_loans')->select('inventory_item_id'))
+            $items = DB::table('inventory_items')
+                ->whereIn('id', DB::table('cleaning_stock_loans')->select('inventory_item_id'))
                 ->orderBy('id')->lockForUpdate()->get();
             $active = DB::table('room_blocks')->where('status', 'cleaning')->whereNull('completed_at')
                 ->where('starts_at', '<=', $now)->where('ends_at', '>', $now)
@@ -33,15 +65,6 @@ class CleaningStockLoans
                     $this->record($item->id, $room, 1, $item->category === 'cleaning' ? 'Cleaning tool returned' : 'Incorrect cleaning loan reversed');
                     $stock++;
                 }
-                if ($item->category === 'cleaning' && $active->isNotEmpty()) {
-                    $reserved = DB::table('booking_supplies')->where('inventory_item_id', $item->id)->whereNull('deducted')->sum('quantity');
-                    foreach ($active->diff($borrowers) as $room) {
-                        if ($stock <= $reserved) break;
-                        DB::table('cleaning_stock_loans')->insert(['room_id' => $room, 'inventory_item_id' => $item->id, 'assigned_at' => now()]);
-                        $this->record($item->id, $room, -1, 'Cleaning tool loaned');
-                        $stock--;
-                    }
-                }
                 if ($stock !== (int) $item->stock) {
                     DB::table('inventory_items')->where('id', $item->id)->update(['stock' => $stock]);
                 }
@@ -49,10 +72,10 @@ class CleaningStockLoans
         }, 3);
     }
 
-    private function record(int $item, int $room, int $delta, string $reason): void
+    private function record(int $item, int $room, int $delta, string $reason, ?int $userId = null): void
     {
         DB::table('inventory_movements')->insert([
-            'inventory_item_id' => $item, 'room_id' => $room, 'stock_delta' => $delta,
+            'inventory_item_id' => $item, 'room_id' => $room, 'stock_delta' => $delta, 'user_id' => $userId,
             'reason' => $reason, 'created_at' => now(), 'movement_date' => PropertyTime::today(),
         ]);
     }

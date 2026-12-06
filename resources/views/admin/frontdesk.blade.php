@@ -526,7 +526,7 @@
                             </td><td>
                             @if($block->checkoutCheckup)<a class="status-select" href="{{ route('admin.room-operations', ['view' => 'checklists', 'room_id' => $block->room_id]) }}#room-inspection">Room checkup</a>@endif
                             @if($block->status === 'cleaning' && $block->starts_at->lte($propertyNow) && \App\Support\AdminPermissions::allows(auth()->user(), 'inventory'))
-                                <button class="status-select" type="button" data-cleaning-usage-url="{{ route('admin.frontdesk.cleaning-materials', $block) }}" data-cleaning-room="{{ $block->room?->name }}" data-cleaning-room-id="{{ $block->room_id }}" aria-haspopup="dialog" aria-controls="cleaning-materials-dialog">Record materials</button>
+                                <button class="status-select" type="button" data-cleaning-usage-url="{{ route('admin.frontdesk.cleaning-materials', $block) }}" data-cleaning-tools-url="{{ route('admin.frontdesk.cleaning-tools', $block) }}" data-cleaning-active="{{ $block->ends_at->gt($propertyNow) ? 'yes' : 'no' }}" data-cleaning-room="{{ $block->room?->name }}" data-cleaning-room-id="{{ $block->room_id }}" aria-haspopup="dialog" aria-controls="cleaning-materials-dialog">Record materials</button>
                             @endif
                             <strong class="today-work-countdown" role="timer" data-work-window data-start="{{ $block->starts_at->timestamp - $propertyNow->timestamp }}" data-end="{{ $block->ends_at->timestamp - $propertyNow->timestamp }}">{{ $block->starts_at->gt($propertyNow) ? 'Scheduled' : ($block->ends_at->gt($propertyNow) ? 'Work in progress' : 'Work window ended') }}</strong>
                         </td></tr>

@@ -19,6 +19,17 @@ use Illuminate\Validation\ValidationException;
 
 class InventoryOperationsController extends Controller
 {
+    public function assignCleaningTools(Request $request, RoomBlock $block, CleaningStockLoans $loans)
+    {
+        $data = $request->validate([
+            'tool_ids' => 'required|array|min:1|max:100',
+            'tool_ids.*' => 'required|integer|min:1|distinct',
+        ]);
+        $loans->assign($block, $data['tool_ids'], $request->user()->id);
+
+        return redirect(route('admin.frontdesk').'#shift-operations')->with('success', 'Cleaning tools assigned. They will return when cleaning ends.');
+    }
+
     public function recordCleaningMaterials(Request $request, RoomBlock $block)
     {
         $data = $request->validate([
