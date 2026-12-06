@@ -9,7 +9,11 @@
     --line: #ebe7e1;
     --white: #fff;
     --green: #35a56a;
-    --blue: #5a85d9;
+    --blue: #a85f00;
+    --deep: #773c12;
+    --admin-rail: #fffaf3;
+    --admin-card: #fffaf3;
+    --admin-canvas: #f7efe6;
 }
 * {
     box-sizing: border-box;
@@ -464,32 +468,13 @@ td small {
     }
 }
 
-/* Carolina palette refresh: color-only overrides; preserve the existing admin layout. */
-:root {
-    --orange: #C97900;
-    --orange-dark: #773C12;
-    --deep: #773C12;
-    --ink: #39393A;
-    --muted: #565B5E;
-    --paper: #E7ECEF;
-    --line: rgba(57, 57, 58, .22);
-    --white: #E7ECEF;
-    --admin-rail: #773C12;
-    --admin-card: #F4F6F7;
-    --admin-canvas: #E7ECEF;
-    --blue: #648DE5;
-}
-
-body, .admin-shell, .admin-main { background-color: var(--admin-canvas); color: var(--ink); }
 .admin-sidebar { background: var(--admin-rail); color: var(--paper); border-color: var(--line); }
 .admin-nav a, .admin-logout button { color: var(--paper); }
 .admin-nav a:hover, .admin-nav a.active { background: rgba(201, 121, 0, .18); color: var(--paper); }
 .admin-home { border-color: rgba(231, 236, 239, .55) !important; color: var(--paper) !important; }
 .admin-logout .logout-button { background: rgba(5, 5, 5, .18); border-color: rgba(231, 236, 239, .55); color: var(--paper); }
 .admin-logout .logout-button:hover { background: var(--paper); color: var(--deep); }
-.metric-grid article, .panel, .transaction-grid > div, .admin-table-wrap, .report-table-wrap, table { background-color: var(--admin-card); border-color: var(--line); color: var(--ink); }
 .admin-theme-toggle, .admin-mobile-menu-toggle, .period-form select, .report-period button, .rooms-table select, .admin-main input, .admin-main select, .admin-main textarea { background-color: var(--admin-card); color: var(--ink); border-color: var(--line); }
-.admin-main input, .admin-main select, .admin-main textarea, .walkin-card input, .walkin-card select { background-color: var(--admin-card) !important; color: var(--ink) !important; border-color: var(--line) !important; }
 .admin-main .button, .walkin-submit { color: #050505; }
 .admin-kicker, .metric-grid article > span, .metric-grid em, .bar-item b, .report-bars b, .transaction-grid strong { color: var(--orange-dark); }
 .admin-theme-toggle:hover, .admin-mobile-menu-toggle:hover { border-color: var(--orange); }
@@ -499,9 +484,9 @@ body, .admin-shell, .admin-main { background-color: var(--admin-canvas); color: 
 .report-booking-metrics article { background: var(--orange); color: #050505; }
 
 body.admin-dark {
-    --orange: #C97900; --orange-dark: #E7ECEF; --deep: #773C12; --ink: #E7ECEF;
-    --muted: #C3C8CB; --paper: #050505; --line: rgba(231, 236, 239, .2);
-    --white: #39393A; --admin-rail: #050505; --admin-card: #39393A; --admin-canvas: #050505;
+    --orange: #C97900; --orange-dark: #fbf5ee; --deep: #773C12; --ink: #fbf5ee;
+    --muted: #b9a99d; --paper: #1c110d; --line: rgb(255 255 255 / 10%);
+    --white: #1c110d; --admin-rail: #1c110d; --admin-card: #1c110d; --admin-canvas: #140a08;
     color: var(--ink); background-color: var(--admin-canvas);
 }
 body.admin-dark .admin-shell, body.admin-dark .admin-main, body.admin-dark .admin-table-wrap, body.admin-dark .report-table-wrap, body.admin-dark table { background-color: var(--admin-canvas); color: var(--ink); }
@@ -725,91 +710,9 @@ html.dark-mode .admin-confirm-dialog.is-cancellation .admin-confirm-accept {
         display: none;
     }
 }
-:root {
-    --available: #318e51;
-    --reserved: #346bdb;
-    --occupied: #d33d3d;
-    --cleaning: #38a9d9;
-    --maintenance: #df7d00;
-}
 .admin-subtitle {
     margin: 6px 0 0;
     color: var(--muted);
-}
-.room-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin: 0 0 18px;
-}
-.room-legend span,
-.room-status {
-    display: inline-flex;
-    align-items: center;
-    border-radius: 20px;
-    padding: 7px 11px;
-    font-size: 11px;
-    font-weight: 700;
-}
-.room-legend .available,
-.room-status.available {
-    background: #dff3e5;
-    color: var(--available);
-}
-.room-legend .reserved,
-.room-status.reserved {
-    background: #e3eaff;
-    color: var(--reserved);
-}
-.room-legend .occupied,
-.room-status.occupied {
-    background: #ffe3e1;
-    color: var(--occupied);
-}
-.room-legend .cleaning,
-.room-status.cleaning {
-    background: #ddf4fc;
-    color: #167da9;
-}
-.room-legend .maintenance,
-.room-status.maintenance {
-    background: #ffedcf;
-    color: #aa5b00;
-}
-.rooms-panel {
-    padding: 20px 0 0;
-}
-.rooms-panel thead th {
-    padding-left: 20px;
-}
-.rooms-panel td {
-    padding-left: 20px;
-}
-.rooms-table tr.room-row {
-}
-.rooms-table tr.room-row.available {
-    background: #f7fcf8;
-}
-.rooms-table tr.room-row.reserved {
-    background: #f7f9ff;
-}
-.rooms-table tr.room-row.occupied {
-    background: #fff8f8;
-}
-.rooms-table tr.room-row.cleaning {
-    background: #f5fcff;
-}
-.rooms-table tr.room-row.maintenance {
-    background: #fffaf4;
-}
-.rooms-table select {
-    font: 600 12px "DM Sans";
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    padding: 7px 9px;
-    background: #fff;
-    color: var(--ink);
-    cursor: pointer;
 }
 @media (max-width: 700px) {
     .room-legend {
@@ -821,13 +724,6 @@ html.dark-mode .admin-confirm-dialog.is-cancellation .admin-confirm-accept {
     .rooms-panel {
         padding-top: 14px;
     }
-}
-:root {
-    --available: #318e51;
-    --reserved: #346bdb;
-    --occupied: #d33d3d;
-    --cleaning: #38a9d9;
-    --maintenance: #df7d00;
 }
 .booking-stat-grid {
     display: grid;
@@ -2797,9 +2693,6 @@ body {
         ),
         #110e0c !important;
 }
-.admin-shell {
-    background: transparent !important;
-}
 .admin-sidebar {
     background: linear-gradient(
         180deg,
@@ -2810,14 +2703,8 @@ body {
     border-right-color: rgba(255, 214, 172, 0.14) !important;
     box-shadow: 18px 0 45px rgba(0, 0, 0, 0.22) !important;
 }
-.admin-brand {
-    color: #fff7ee !important;
-}
 .admin-brand small {
     color: #e9a44a !important;
-}
-.admin-nav::before {
-    color: #a99688 !important;
 }
 .admin-nav a,
 .admin-nav a:focus,
@@ -2825,33 +2712,12 @@ body {
     color: #e6d8cc !important;
     background: transparent !important;
 }
-.admin-nav a i {
-    color: #d4aa72 !important;
-}
 .admin-nav a:hover {
     background: rgba(255, 255, 255, 0.075) !important;
     color: #fff8f1 !important;
 }
-.admin-nav a.active,
-.admin-nav a.active:hover,
-.admin-nav a.active:focus,
-.admin-nav a.active:active {
-    border-color: rgba(255, 181, 84, 0.34) !important;
-    background: linear-gradient(
-        135deg,
-        rgba(145, 80, 25, 0.64),
-        rgba(72, 42, 24, 0.72)
-    ) !important;
-    color: #fff8f1 !important;
-    box-shadow:
-        inset 0 1px rgba(255, 238, 211, 0.1),
-        0 5px 16px rgba(0, 0, 0, 0.17) !important;
-}
 .admin-nav a.active i {
     color: #ffc46b !important;
-}
-.admin-more {
-    border-top-color: rgba(255, 214, 172, 0.14) !important;
 }
 .admin-more summary {
     color: #e6d8cc !important;
@@ -2860,17 +2726,9 @@ body {
     background: rgba(255, 255, 255, 0.075) !important;
     color: #fff8f1 !important;
 }
-.admin-sidebar > a.admin-home {
-    color: #cdbcae !important;
-}
 .admin-sidebar > a.admin-home:hover {
     background: rgba(255, 255, 255, 0.075) !important;
     color: #fff8f1 !important;
-}
-.admin-logout .logout-button {
-    border-color: rgba(255, 214, 172, 0.22) !important;
-    background: rgba(255, 255, 255, 0.045) !important;
-    color: #eadbce !important;
 }
 .admin-topbar h1,
 .panel h2,
@@ -2880,24 +2738,13 @@ body {
 td b {
     color: #fff8f1 !important;
 }
-.admin-kicker {
-    color: #efaa4c !important;
-}
 .admin-subtitle,
 .admin-user small,
 .empty-copy {
     color: #cbbcaf !important;
 }
-.admin-user {
-    border-color: rgba(255, 220, 182, 0.17) !important;
-    background: rgba(51, 35, 27, 0.58) !important;
-}
 .admin-user b {
     color: #fff8f1 !important;
-}
-.avatar {
-    background: rgba(199, 112, 23, 0.22) !important;
-    color: #ffd08a !important;
 }
 .panel,
 .room-summary-card,
@@ -2915,27 +2762,8 @@ td b {
         inset 0 1px rgba(255, 241, 221, 0.055),
         0 15px 36px rgba(0, 0, 0, 0.24) !important;
 }
-.metric-grid article,
-.booking-stat-grid article,
-.report-booking-metrics article {
-    border-color: rgba(255, 220, 182, 0.16) !important;
-    background: linear-gradient(
-        145deg,
-        rgba(67, 44, 30, 0.95),
-        rgba(36, 24, 18, 0.96)
-    ) !important;
-    color: #fff8f1 !important;
-    box-shadow:
-        inset 0 1px rgba(255, 241, 221, 0.055),
-        0 13px 28px rgba(0, 0, 0, 0.2) !important;
-}
 .metric-grid article > span {
     color: #ffc269 !important;
-}
-.metric-grid article strong,
-.booking-stat-grid strong,
-.report-booking-metrics strong {
-    color: #fff8f1 !important;
 }
 .metric-grid small,
 .booking-stat-grid small,
@@ -2945,53 +2773,26 @@ td b {
 .report-booking-metrics em {
     color: #cbbcaf !important;
 }
-.pill,
-.booking-count {
-    border-color: rgba(255, 185, 92, 0.24) !important;
-    background: rgba(159, 85, 18, 0.22) !important;
-    color: #ffd08a !important;
-}
 .status-row span,
 .status-row b {
     color: #f5e8dc !important;
 }
-.status-row i {
-    background: rgba(255, 241, 222, 0.12) !important;
-}
 .status-row i:after {
     background: linear-gradient(90deg, #d87600, #ffbd5b) !important;
 }
-.bar,
-.report-bars span {
-    background: linear-gradient(180deg, #f9bd5b, #c86a00) !important;
-}
 .bar-item b {
     color: #ffd08a !important;
-}
-.booking-line {
-    stroke: #ffae40 !important;
 }
 .booking-dot {
     fill: #2f2019 !important;
     stroke: #ffae40 !important;
 }
-.admin-table-wrap {
-    border-color: rgba(255, 220, 182, 0.14) !important;
-    background: rgba(19, 14, 12, 0.44) !important;
-}
 th {
     background: rgba(14, 11, 10, 0.42) !important;
     color: #cbbcaf !important;
 }
-td {
-    border-color: rgba(255, 220, 182, 0.11) !important;
-    color: #e6d8cc !important;
-}
 td small {
     color: #cbbcaf !important;
-}
-tbody tr:hover {
-    background: rgba(255, 255, 255, 0.035) !important;
 }
 .status-select,
 .booking-actions .status-select,
@@ -3004,24 +2805,10 @@ tbody tr:hover {
     background: rgba(255, 255, 255, 0.055) !important;
     color: #ffe0b3 !important;
 }
-.status-select.confirmed,
-.today-actions .confirmed,
-.walkin-submit,
-.housekeeping-button,
-.operation-save {
-    border-color: #d87900 !important;
-    background: linear-gradient(135deg, #da8000, #a85100) !important;
-    color: #fff !important;
-}
 .status-select.cancelled {
     border-color: rgba(239, 128, 119, 0.38) !important;
     background: rgba(128, 39, 31, 0.28) !important;
     color: #ffc6bf !important;
-}
-.booking-filters,
-.period-form {
-    border-color: rgba(255, 220, 182, 0.14) !important;
-    background: rgba(17, 13, 11, 0.4) !important;
 }
 .booking-filters input,
 .booking-filters select,
@@ -3034,82 +2821,35 @@ tbody tr:hover {
     background: rgba(16, 12, 10, 0.67) !important;
     color: #fff8f1 !important;
 }
-.booking-filters input::placeholder {
-    color: #a99688;
-}
 .booking-filters button {
     border-color: #d87900 !important;
     background: linear-gradient(135deg, #da8000, #a85100) !important;
 }
-.report-tabs {
-    border-color: rgba(255, 220, 182, 0.14) !important;
-    background: rgba(21, 16, 14, 0.66) !important;
-}
 .report-tabs > a {
     color: #cbbcaf !important;
 }
-.report-tabs > a.active {
-    background: linear-gradient(
-        135deg,
-        rgba(131, 70, 24, 0.86),
-        rgba(77, 43, 24, 0.88)
-    ) !important;
-    color: #fff8f1 !important;
-}
 .report-period {
     border-color: rgba(255, 220, 182, 0.2) !important;
-}
-.report-period button {
-    background: rgba(22, 16, 13, 0.78) !important;
-    color: #cbbcaf !important;
 }
 .report-period button.active {
     background: rgba(151, 82, 24, 0.58) !important;
     color: #fff0dd !important;
 }
-.pagination .page-link {
-    border-color: rgba(255, 220, 182, 0.18) !important;
-    background: rgba(255, 255, 255, 0.05) !important;
-    color: #eadbce !important;
-}
 .pagination .active .page-link {
     border-color: #d87900 !important;
     background: #c86a00 !important;
-}
-.room-operations-note {
-    border-color: rgba(255, 185, 92, 0.24) !important;
-    background: rgba(116, 60, 17, 0.27) !important;
-    color: #f2d2a7 !important;
 }
 .room-manage,
 .room-manage[open] {
     background: rgba(14, 11, 9, 0.32) !important;
 }
-.room-manage summary {
-    color: #ffc269 !important;
-}
 .room-create-button,
 .frontdesk-walkin {
     background: linear-gradient(135deg, #da8000, #a85100) !important;
 }
-.schedule-item,
-.operation-moment,
-.schedule-timer,
-.housekeeping-state {
-    border-color: rgba(255, 220, 182, 0.15) !important;
-    background: rgba(17, 13, 11, 0.37) !important;
-}
 .schedule-item b,
 .schedule-timer-value {
     color: #fff8f1 !important;
-}
-.schedule-item small,
-.schedule-item span,
-.operation-field label,
-.operation-moment-title,
-.operation-help,
-.schedule-timer-label {
-    color: #cbbcaf !important;
 }
 @media (max-width: 700px) {
     .admin-sidebar {
@@ -4146,19 +3886,8 @@ html:not(.dark-mode) .housekeeping-counts span {
 
 /* Theme switch: light mode intentionally restores a calm, high-contrast workspace.
    The glass treatment above remains the only dark-mode treatment. */
-html:not(.dark-mode) {
-    --orange: #bd6800 !important;
-    --orange-dark: #8d4b0b !important;
-    --ink: #2b211b !important;
-    --muted: #74685e !important;
-    --paper: #f7f4ef !important;
-    --line: #e5ddd4 !important;
-}
 html:not(.dark-mode) body {
     color: #2b211b !important;
-    background: #f7f4ef !important;
-}
-html:not(.dark-mode) .admin-shell {
     background: #f7f4ef !important;
 }
 html:not(.dark-mode) .admin-sidebar {
@@ -4166,14 +3895,8 @@ html:not(.dark-mode) .admin-sidebar {
     color: #2b211b !important;
     border-right-color: #e5ddd4 !important;
 }
-html:not(.dark-mode) .admin-brand {
-    color: #2b211b !important;
-}
 html:not(.dark-mode) .admin-brand small {
     color: #a85b08 !important;
-}
-html:not(.dark-mode) .admin-nav::before {
-    color: #8a7b70 !important;
 }
 html:not(.dark-mode) .admin-nav a,
 html:not(.dark-mode) .admin-nav a:focus,
@@ -4181,27 +3904,12 @@ html:not(.dark-mode) .admin-nav a:active {
     color: #4a3b31 !important;
     background: transparent !important;
 }
-html:not(.dark-mode) .admin-nav a i {
-    color: #a85b08 !important;
-}
 html:not(.dark-mode) .admin-nav a:hover {
     background: #f1e7dc !important;
     color: #2b211b !important;
 }
-html:not(.dark-mode) .admin-nav a.active,
-html:not(.dark-mode) .admin-nav a.active:hover {
-    border-color: #efd2ad !important;
-    background: linear-gradient(135deg, #fff0dd, #f8dfbf) !important;
-    color: #8d4b0b !important;
-}
 html:not(.dark-mode) .admin-more summary,
 html:not(.dark-mode) .admin-sidebar > a.admin-home {
-    color: #4a3b31 !important;
-}
-html:not(.dark-mode) .admin-logout .logout-button,
-html:not(.dark-mode) .admin-theme-toggle {
-    border-color: #e0d3c5 !important;
-    background: #fffaf4 !important;
     color: #4a3b31 !important;
 }
 html:not(.dark-mode) .admin-topbar h1,
@@ -4212,24 +3920,13 @@ html:not(.dark-mode) .today-item b,
 html:not(.dark-mode) td b {
     color: #2b211b !important;
 }
-html:not(.dark-mode) .admin-kicker {
-    color: #a85b08 !important;
-}
 html:not(.dark-mode) .admin-subtitle,
 html:not(.dark-mode) .admin-user small,
 html:not(.dark-mode) .empty-copy {
     color: #74685e !important;
 }
-html:not(.dark-mode) .admin-user {
-    border-color: #e5ddd4 !important;
-    background: #fffaf4 !important;
-}
 html:not(.dark-mode) .admin-user b {
     color: #2b211b !important;
-}
-html:not(.dark-mode) .avatar {
-    background: #fff0dd !important;
-    color: #a85b08 !important;
 }
 html:not(.dark-mode) .panel,
 html:not(.dark-mode) .room-summary-card,
@@ -4241,26 +3938,11 @@ html:not(.dark-mode) .transaction-grid > div {
     background: rgba(255, 253, 249, 0.94) !important;
     box-shadow: 0 10px 28px rgba(63, 38, 20, 0.06) !important;
 }
-html:not(.dark-mode) .metric-grid article,
-html:not(.dark-mode) .booking-stat-grid article,
-html:not(.dark-mode) .report-booking-metrics article {
-    border-color: #e5ddd4 !important;
-    background: #fffdf9 !important;
-    color: #2b211b !important;
-}
 html:not(.dark-mode) .metric-grid article > span,
 html:not(.dark-mode) .metric-grid article strong,
 html:not(.dark-mode) .booking-stat-grid strong,
 html:not(.dark-mode) .report-booking-metrics strong {
     color: #2b211b !important;
-}
-html:not(.dark-mode) .metric-grid small,
-html:not(.dark-mode) .booking-stat-grid small,
-html:not(.dark-mode) .report-booking-metrics small,
-html:not(.dark-mode) .metric-grid em,
-html:not(.dark-mode) .booking-stat-grid em,
-html:not(.dark-mode) .report-booking-metrics em {
-    color: #74685e !important;
 }
 html:not(.dark-mode) .pill,
 html:not(.dark-mode) .booking-count {
@@ -4268,51 +3950,23 @@ html:not(.dark-mode) .booking-count {
     background: #fff0dd !important;
     color: #8d4b0b !important;
 }
-html:not(.dark-mode) .status-row span,
-html:not(.dark-mode) .status-row b {
-    color: #3d3027 !important;
-}
 html:not(.dark-mode) .status-row i {
     background: #eee3d7 !important;
-}
-html:not(.dark-mode) .status-row i:after {
-    background: linear-gradient(90deg, #c66b00, #eea445) !important;
 }
 html:not(.dark-mode) .bar,
 html:not(.dark-mode) .report-bars span {
     background: linear-gradient(180deg, #f6bd73, #c66b00) !important;
 }
-html:not(.dark-mode) .bar-item b {
-    color: #8d4b0b !important;
-}
 html:not(.dark-mode) .admin-table-wrap {
     border-color: #e5ddd4 !important;
     background: #fffdf9 !important;
-}
-html:not(.dark-mode) th {
-    background: #f4eee7 !important;
-    color: #74685e !important;
 }
 html:not(.dark-mode) td {
     border-color: #eee5dc !important;
     color: #4a3b31 !important;
 }
-html:not(.dark-mode) td small {
-    color: #74685e !important;
-}
 html:not(.dark-mode) tbody tr:hover {
     background: #fff8ef !important;
-}
-html:not(.dark-mode) .status-select,
-html:not(.dark-mode) .booking-actions .status-select,
-html:not(.dark-mode) .today-actions .status-select,
-html:not(.dark-mode) .detail-actions .status-select,
-html:not(.dark-mode) .walkin-submit,
-html:not(.dark-mode) .housekeeping-button,
-html:not(.dark-mode) .operation-save {
-    border-color: #e0c9ad !important;
-    background: #fffaf4 !important;
-    color: #8d4b0b !important;
 }
 html:not(.dark-mode) .status-select.confirmed,
 html:not(.dark-mode) .today-actions .confirmed,
@@ -4323,11 +3977,6 @@ html:not(.dark-mode) .booking-filters button {
     border-color: #b96100 !important;
     background: linear-gradient(135deg, #d67a00, #ad5100) !important;
     color: #fff !important;
-}
-html:not(.dark-mode) .booking-filters,
-html:not(.dark-mode) .period-form {
-    border-color: #e5ddd4 !important;
-    background: #f4eee7 !important;
 }
 html:not(.dark-mode) .booking-filters input,
 html:not(.dark-mode) .booking-filters select,
@@ -4340,24 +3989,12 @@ html:not(.dark-mode) .detail-card select {
     background: #fffdf9 !important;
     color: #2b211b !important;
 }
-html:not(.dark-mode) .report-tabs {
-    border-color: #e5ddd4 !important;
-    background: #f1e9e0 !important;
-}
 html:not(.dark-mode) .report-tabs > a {
     color: #74685e !important;
-}
-html:not(.dark-mode) .report-tabs > a.active {
-    background: #fffdf9 !important;
-    color: #2b211b !important;
 }
 html:not(.dark-mode) .report-period button {
     background: #fffaf4 !important;
     color: #74685e !important;
-}
-html:not(.dark-mode) .report-period button.active {
-    background: #fff0dd !important;
-    color: #8d4b0b !important;
 }
 html:not(.dark-mode) .room-operations-note {
     border-color: #f0ce9d !important;
@@ -4367,16 +4004,8 @@ html:not(.dark-mode) .room-operations-note {
 html:not(.dark-mode) .room-operations-note b {
     color: inherit !important;
 }
-html:not(.dark-mode) .room-manage,
-html:not(.dark-mode) .room-manage[open] {
-    background: #fffaf4 !important;
-}
 html:not(.dark-mode) .room-manage summary {
     color: #a85b08 !important;
-}
-html:not(.dark-mode) .room-create-button,
-html:not(.dark-mode) .frontdesk-walkin {
-    background: linear-gradient(135deg, #d67a00, #ad5100) !important;
 }
 html:not(.dark-mode) .schedule-item,
 html:not(.dark-mode) .operation-moment,
@@ -4385,10 +4014,6 @@ html:not(.dark-mode) .housekeeping-state {
     border-color: #e8ddd1 !important;
     background: #fffaf4 !important;
 }
-html:not(.dark-mode) .schedule-item b,
-html:not(.dark-mode) .schedule-timer-value {
-    color: #2b211b !important;
-}
 html:not(.dark-mode) .schedule-item small,
 html:not(.dark-mode) .schedule-item span,
 html:not(.dark-mode) .operation-field label,
@@ -4396,20 +4021,6 @@ html:not(.dark-mode) .operation-moment-title,
 html:not(.dark-mode) .operation-help,
 html:not(.dark-mode) .schedule-timer-label {
     color: #74685e !important;
-}
-html:not(.dark-mode) .admin-theme-toggle {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-    min-height: 40px;
-    margin: 14px 0 4px;
-    padding: 10px 12px;
-    border: 1px solid #e0d3c5;
-    border-radius: 10px;
-    font: 650 13px var(--admin-font);
-    cursor: pointer;
-    text-align: left;
 }
 html.dark-mode .admin-theme-toggle {
     display: flex;
@@ -4470,9 +4081,6 @@ body {
         ),
         #110e0c !important;
 }
-.admin-shell {
-    background: transparent !important;
-}
 .admin-sidebar {
     background: linear-gradient(
         180deg,
@@ -4482,9 +4090,6 @@ body {
     border-right-color: rgba(255, 214, 172, 0.14) !important;
     box-shadow: 18px 0 45px rgba(0, 0, 0, 0.16) !important;
 }
-.admin-brand {
-    color: #fff7ee !important;
-}
 .admin-brand small {
     color: #e9a44a !important;
 }
@@ -4492,16 +4097,10 @@ body {
 .admin-sidebar .admin-brand span {
     box-shadow: 0 5px 18px rgba(0, 0, 0, 0.38) !important;
 }
-.admin-nav::before {
-    color: #a99688 !important;
-}
 .admin-nav a,
 .admin-nav a:focus,
 .admin-nav a:active {
     color: #e6d8cc !important;
-}
-.admin-nav a i {
-    color: #d4aa72 !important;
 }
 .admin-nav a:hover {
     background: rgba(255, 255, 255, 0.075) !important;
@@ -4525,9 +4124,6 @@ body {
         inset 0 1px rgba(255, 238, 211, 0.1),
         0 5px 16px rgba(0, 0, 0, 0.17) !important;
 }
-.admin-nav a.active i {
-    color: #ffc46b !important;
-}
 .admin-more {
     border-top-color: rgba(255, 214, 172, 0.14) !important;
 }
@@ -4546,11 +4142,6 @@ body {
     background: rgba(255, 255, 255, 0.075) !important;
     color: #fff8f1 !important;
 }
-.admin-logout .logout-button {
-    border-color: rgba(255, 214, 172, 0.22) !important;
-    background: rgba(255, 255, 255, 0.045) !important;
-    color: #eadbce !important;
-}
 .admin-logout .logout-button:hover {
     border-color: rgba(255, 191, 104, 0.5) !important;
     background: rgba(128, 69, 26, 0.38) !important;
@@ -4559,15 +4150,8 @@ body {
 .admin-topbar h1 {
     color: #fff8f1 !important;
 }
-.admin-kicker {
-    color: #efaa4c !important;
-}
 .admin-subtitle {
     color: #cbbcaf !important;
-}
-.admin-user {
-    border-color: rgba(255, 220, 182, 0.17) !important;
-    background: rgba(51, 35, 27, 0.58) !important;
 }
 .admin-user b {
     color: #fff8f1 !important;
@@ -4575,30 +4159,10 @@ body {
 .admin-user small {
     color: #cbbcaf !important;
 }
-.avatar {
-    background: rgba(199, 112, 23, 0.22) !important;
-    color: #ffd08a !important;
-}
 .admin-flash {
     border-color: rgba(112, 213, 150, 0.35) !important;
     background: rgba(26, 95, 54, 0.32) !important;
     color: #b4efcb !important;
-}
-.panel,
-.room-summary-card,
-.room-card,
-.housekeeping-card,
-.today-item,
-.transaction-grid > div {
-    border-color: rgba(255, 220, 182, 0.16) !important;
-    background: linear-gradient(
-        145deg,
-        rgba(58, 39, 29, 0.89),
-        rgba(32, 23, 19, 0.95)
-    ) !important;
-    box-shadow:
-        inset 0 1px rgba(255, 241, 221, 0.055),
-        0 15px 36px rgba(0, 0, 0, 0.24) !important;
 }
 .panel h2,
 .room-card-title,
@@ -4625,43 +4189,20 @@ td b {
         inset 0 1px rgba(255, 241, 221, 0.055),
         0 13px 28px rgba(0, 0, 0, 0.2) !important;
 }
-.metric-grid article > span {
-    color: #ffc269 !important;
-}
 .metric-grid article strong,
 .booking-stat-grid strong,
 .report-booking-metrics strong {
     color: #fff8f1 !important;
 }
-.metric-grid small,
-.booking-stat-grid small,
-.report-booking-metrics small,
-.metric-grid em,
-.booking-stat-grid em,
-.report-booking-metrics em {
-    color: #cbbcaf !important;
-}
 .status-row span,
 .status-row b {
     color: #f5e8dc !important;
 }
-.status-row i {
-    background: rgba(255, 241, 222, 0.12) !important;
-}
 .status-row i:after {
     background: linear-gradient(90deg, #d87600, #ffbd5b) !important;
 }
-.pill,
-.booking-count {
-    border-color: rgba(255, 185, 92, 0.24) !important;
-    background: rgba(159, 85, 18, 0.22) !important;
-    color: #ffd08a !important;
-}
 .bar {
     background: linear-gradient(180deg, #f9bd5b, #c86a00) !important;
-}
-.bar-item b {
-    color: #ffd08a !important;
 }
 .booking-line {
     stroke: #ffae40 !important;
@@ -4673,23 +4214,12 @@ td b {
 .report-bars span {
     background: linear-gradient(180deg, #f9bd5b, #c86a00) !important;
 }
-.admin-table-wrap {
-    border-color: rgba(255, 220, 182, 0.14) !important;
-    background: rgba(19, 14, 12, 0.44) !important;
-}
 th {
     background: rgba(14, 11, 10, 0.42) !important;
     color: #cbbcaf !important;
 }
-td {
-    border-color: rgba(255, 220, 182, 0.11) !important;
-    color: #e6d8cc !important;
-}
 td small {
     color: #cbbcaf !important;
-}
-tbody tr:hover {
-    background: rgba(255, 255, 255, 0.035) !important;
 }
 .status-select,
 .booking-actions .status-select,
@@ -4710,24 +4240,10 @@ tbody tr:hover {
     background: rgba(148, 79, 24, 0.35) !important;
     color: #fff5e9 !important;
 }
-.status-select.confirmed,
-.today-actions .confirmed,
-.walkin-submit,
-.housekeeping-button,
-.operation-save {
-    border-color: #d87900 !important;
-    background: linear-gradient(135deg, #da8000, #a85100) !important;
-    color: #fff !important;
-}
 .status-select.cancelled {
     border-color: rgba(239, 128, 119, 0.38) !important;
     background: rgba(128, 39, 31, 0.28) !important;
     color: #ffc6bf !important;
-}
-.booking-filters,
-.period-form {
-    border-color: rgba(255, 220, 182, 0.14) !important;
-    background: rgba(17, 13, 11, 0.4) !important;
 }
 .booking-filters input,
 .booking-filters select,
@@ -4751,16 +4267,9 @@ tbody tr:hover {
     outline-color: rgba(255, 177, 71, 0.25) !important;
     border-color: #e58e17 !important;
 }
-.booking-filters button {
-    border-color: #d87900 !important;
-    background: linear-gradient(135deg, #da8000, #a85100) !important;
-}
 .report-tabs {
     border-color: rgba(255, 220, 182, 0.14) !important;
     background: rgba(21, 16, 14, 0.66) !important;
-}
-.report-tabs > a {
-    color: #cbbcaf !important;
 }
 .report-tabs > a.active {
     background: linear-gradient(
@@ -4779,10 +4288,6 @@ tbody tr:hover {
     color: #cbbcaf !important;
     border-color: rgba(255, 220, 182, 0.14) !important;
 }
-.report-period button.active {
-    background: rgba(151, 82, 24, 0.58) !important;
-    color: #fff0dd !important;
-}
 .pagination .page-link {
     border-color: rgba(255, 220, 182, 0.18) !important;
     background: rgba(255, 255, 255, 0.05) !important;
@@ -4797,11 +4302,6 @@ tbody tr:hover {
     border-color: #d87900 !important;
     background: #c86a00 !important;
 }
-.room-operations-note {
-    border-color: rgba(255, 185, 92, 0.24) !important;
-    background: rgba(116, 60, 17, 0.27) !important;
-    color: #f2d2a7 !important;
-}
 .room-operations-note b {
     color: #ffe4bf !important;
 }
@@ -4809,9 +4309,6 @@ tbody tr:hover {
 .room-manage[open] {
     background: rgba(14, 11, 9, 0.32) !important;
     border-top-color: rgba(255, 220, 182, 0.14) !important;
-}
-.room-manage summary {
-    color: #ffc269 !important;
 }
 .room-create-button,
 .frontdesk-walkin {
@@ -4822,23 +4319,8 @@ tbody tr:hover {
 .frontdesk-walkin:hover {
     background: linear-gradient(135deg, #ef9500, #bd5c00) !important;
 }
-.schedule-item,
-.operation-moment,
-.schedule-timer,
-.housekeeping-state {
-    border-color: rgba(255, 220, 182, 0.15) !important;
-    background: rgba(17, 13, 11, 0.37) !important;
-}
 .schedule-item.empty {
     background: rgba(255, 255, 255, 0.04) !important;
-}
-.schedule-item small,
-.schedule-item span,
-.operation-field label,
-.operation-moment-title,
-.operation-help,
-.schedule-timer-label {
-    color: #cbbcaf !important;
 }
 .schedule-item b,
 .schedule-timer-value {

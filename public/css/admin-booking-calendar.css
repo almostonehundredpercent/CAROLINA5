@@ -347,7 +347,7 @@ html.dark-mode .booking-calendar-page .booking-calendar-views a.active { color: 
 .booking-calendar-page .booking-calendar-counts span,
 .booking-calendar-page .booking-calendar-legend li b { font-size: .75rem; }
 .booking-calendar-page .booking-calendar-counts strong { font-size: 1.35rem; }
-.booking-calendar-page .booking-calendar-sidebar > .booking-calendar-day-panel { border-inline-start: 3px solid var(--cal-selection); }
+.booking-calendar-page .booking-calendar-sidebar > .booking-calendar-day-panel {  }
 @media (max-width: 1050px) {
     .booking-calendar-page .booking-calendar-layout { grid-template-columns: minmax(0, 1fr); }
 }

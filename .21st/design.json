@@ -33,8 +33,8 @@
     "patterns": []
   },
   "constraints": {
-    "must": [],
-    "avoid": []
+    "must": ["warm tokens from admin-core.css", "solid surfaces, no backdrop-filter", "one button, chip, table and dialog system", "minimal motion"],
+    "avoid": ["colored left-edge accents", "blue/cool grey", "inline <style> in views", "new !important"]
   },
   "decisions": ["Today uses an action-first layout: compact shift metrics, then Needs attention beside Room status, then supporting recommendations, activity and payments.",
     "Booking Calendar uses a background-free header, a full-height calendar grid without internal scrolling, and a selected-day agenda above the summary and status key. Small screens show daily counts and stack the agenda below.",

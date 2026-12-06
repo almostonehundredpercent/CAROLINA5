@@ -178,7 +178,7 @@ html.dark-mode .admin-main .report-breakdown-card > .report-period-change[data-d
     font: inherit;
     font-size: 12px;
 }
-.equipment-report-period > span { display: inline-flex; align-items: center; padding-inline: 10px; border-inline-start: 2px solid var(--line); color: var(--ink); font-size: .9375rem; font-weight: 600; line-height: 1.4; }
+.equipment-report-period > span { display: inline-flex; align-items: center; padding-inline: 10px; color: var(--ink); font-size: .9375rem; font-weight: 600; line-height: 1.4; }
 .equipment-report-period button {
     min-height: 38px;
     padding: 0 14px;
@@ -534,7 +534,6 @@ html.dark-mode .admin-main :is(.report-booking-metrics, .report-area-card) {
     display: block;
     flex-basis: 100%;
     width: fit-content;
-    border-inline-start: 3px solid var(--report-accent);
     padding: 4px 10px;
     color: var(--report-text);
     font-size: clamp(1rem, 2vw, 1.35rem);

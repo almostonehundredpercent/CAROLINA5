@@ -28,8 +28,8 @@
 .account-primary { justify-self: start; min-height: 44px; margin-top: 2px; padding: 10px 16px; border: 1px solid var(--orange); border-radius: 10px; background: var(--orange); color: #17110a; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; transition: filter .15s ease, transform .15s ease; }
 .account-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
 .account-primary:focus-visible { outline: 3px solid rgba(220,133,0,.36); outline-offset: 2px; }
-html.dark-mode .account-settings-card { border-color: rgba(231,236,239,.2); background: linear-gradient(145deg,#30251e,#211a15); color: #e7ecef; }
-html.dark-mode .account-card-heading h2, html.dark-mode .account-settings-form label { color: #e7ecef; }
+html.dark-mode .account-settings-card { border-color: rgba(231,236,239,.2); background: linear-gradient(145deg,#30251e,#211a15); color: #fbf5ee; }
+html.dark-mode .account-card-heading h2, html.dark-mode .account-settings-form label { color: #fbf5ee; }
 html.dark-mode .account-card-icon { border-color: rgba(255,193,107,.2); background: rgba(220,133,0,.12); color: #ffc16b; }
 html.dark-mode .account-settings-form input { background: #15110e !important; color: #fff4e8 !important; border-color: #594838 !important; }
 html.dark-mode .account-password-toggle { color: #ffc16b; }
