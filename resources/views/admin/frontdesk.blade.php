@@ -188,7 +188,7 @@
                             <article class="today-item">
                                 <b>{{ $booking->reference }} · {{ $booking->guest_name ?? $booking->user?->name ?? 'Guest' }}</b>
                                 <small>{{ $booking->room?->name }} · Requested {{ $booking->early_checkout_requested_at?->format('M j, g:i A') }}</small>
-                                @php($earlyCheckoutBalance = \App\Support\FinancialSummary::forBooking($booking)['outstanding'])
+                                @php $earlyCheckoutBalance = \App\Support\FinancialSummary::forBooking($booking)['outstanding']; @endphp
                                 <div class="today-actions">
                                     <form method="POST" action="{{ route('admin.bookings.early-checkout.resolve', $booking) }}" data-admin-confirm data-confirm-title="Confirm early check-out?" data-confirm-message="Confirm {{ $booking->guest_name ?? $booking->user?->name ?? 'this guest' }}’s departure now? This marks the booking checked out and starts room cleaning. The booking total stays the same; refunds are handled separately." data-confirm-action="Confirm check-out">
                                         @csrf<input type="hidden" name="decision" value="confirm"><button class="checkout-action-button" type="submit" @disabled($earlyCheckoutBalance > 0.001)>Confirm check-out</button>
@@ -252,7 +252,7 @@
                     <table class="shift-details-table"><thead><tr><th scope="col">Guest &amp; status</th><th scope="col">Room &amp; payment</th><th scope="col">Stay schedule</th><th scope="col">Actions</th></tr></thead><tbody>
                     @forelse($activeStays as $booking)
                         <tr><td>
-                            @php($activeStayBalance = \App\Support\FinancialSummary::forBooking($booking)['outstanding'])
+                            @php $activeStayBalance = \App\Support\FinancialSummary::forBooking($booking)['outstanding']; @endphp
                             <b>{{ $booking->reference }} · {{ $booking->guest_name ?? $booking->user?->name ?? 'Guest' }}</b><span class="today-arrival-status">Checked in</span></td><td><div class="shift-room-payment"><span>{{ $booking->room?->name }}</span><span class="shift-payment-status {{ $booking->payment_status === 'paid' ? 'is-paid' : 'is-pending' }}">Payment: {{ ucfirst((string) ($booking->payment_status ?: 'Not recorded')) }}</span></div>
                             </td><td>
                             <dl class="today-schedule">
@@ -283,7 +283,7 @@
                     <table class="shift-details-table"><thead><tr><th scope="col">Guest &amp; status</th><th scope="col">Room &amp; payment</th><th scope="col">Stay schedule</th><th scope="col">Actions</th></tr></thead><tbody>
                     @forelse($departures as $booking)
                         <tr><td>
-                            @php($departureBalance = \App\Support\FinancialSummary::forBooking($booking)['outstanding'])
+                            @php $departureBalance = \App\Support\FinancialSummary::forBooking($booking)['outstanding']; @endphp
                             <b>{{ $booking->reference }} · {{ $booking->guest_name ?? $booking->user?->name ?? 'Guest' }}</b><span class="today-arrival-status">Checked in</span></td><td><div class="shift-room-payment"><span>{{ $booking->room?->name }}</span><span class="shift-payment-status {{ $booking->payment_status === 'paid' ? 'is-paid' : 'is-pending' }}">Payment: {{ ucfirst((string) ($booking->payment_status ?: 'Not recorded')) }}</span></div>
                             </td><td>
                             <dl class="today-schedule">
@@ -364,7 +364,7 @@
                     @endif
                     <div class="frontdesk-status-list">
                         <div><span><i class="is-available"></i>Available</span><strong>{{ $roomStatusCounts['available'] }}</strong></div>
-                        <div class="today-reserved"<span><i class="is-reserved"></i>Of available, reserved later</span><strong>{{ $roomStatusCounts['reserved'] }}</strong></div>
+                        <div class="today-reserved"><span><i class="is-reserved"></i>Of available, reserved later</span><strong>{{ $roomStatusCounts['reserved'] }}</strong></div>
                         <div><span><i class="is-occupied"></i>Occupied or held now</span><strong>{{ $roomStatusCounts['occupied'] }}</strong></div>
                         <div><span><i class="is-cleaning"></i>Cleaning / maintenance</span><strong>{{ $roomStatusCounts['cleaning'] + $roomStatusCounts['maintenance'] }}</strong></div>
                     </div>
@@ -533,7 +533,7 @@
                             <div class="dashboard-detail-table-wrap" role="region" aria-label="Early check-out requests waiting for confirmation" tabindex="0">
                                 <table class="dashboard-detail-table"><thead><tr><th>Guest / reference</th><th>Room</th><th>Scheduled check-out</th><th>Requested</th><th>Balance</th><th>Action</th></tr></thead><tbody>
                                     @foreach($earlyCheckoutRequests as $earlyCheckoutRequest)
-                                        @php($earlyCheckoutBalance = \App\Support\FinancialSummary::forBooking($earlyCheckoutRequest)['outstanding'])
+                                        @php $earlyCheckoutBalance = \App\Support\FinancialSummary::forBooking($earlyCheckoutRequest)['outstanding']; @endphp
                                         <tr>
                                             <td><strong>{{ $earlyCheckoutRequest->guest_name ?? $earlyCheckoutRequest->user?->name ?? 'Guest' }}</strong><small>{{ $earlyCheckoutRequest->reference }}</small></td><td>{{ $earlyCheckoutRequest->room?->name ?? 'Room removed' }}</td><td>{{ $earlyCheckoutRequest->check_out_at?->format('M j, Y · g:i A') ?? $earlyCheckoutRequest->check_out?->format('M j, Y') }}</td><td>{{ $earlyCheckoutRequest->early_checkout_requested_at?->format('M j · g:i A') ?? '—' }}</td><td>₱{{ number_format($earlyCheckoutBalance, 2) }}@if($earlyCheckoutBalance > 0.001)<small>Pay before check-out</small>@endif</td>
                                             <td><div class="frontdesk-request-actions">
@@ -587,7 +587,7 @@
                         <div class="dashboard-detail-table-wrap" role="region" aria-label="All room statuses" tabindex="0">
                             <table class="dashboard-detail-table"><thead><tr><th scope="col">Room</th><th scope="col">Status</th><th scope="col">Guest / activity</th><th scope="col">Schedule</th></tr></thead><tbody>
                                 @foreach($roomDetails as $roomDetail)
-                                    @php($roomStatusLabel = match($roomDetail->display_status) { 'occupied' => 'Occupied or held', 'reserved' => 'Reserved later', 'cleaning' => 'Cleaning', 'maintenance' => 'Maintenance', default => 'Available' })
+                                    @php $roomStatusLabel = match($roomDetail->display_status) { 'occupied' => 'Occupied or held', 'reserved' => 'Reserved later', 'cleaning' => 'Cleaning', 'maintenance' => 'Maintenance', default => 'Available' }; @endphp
                                     <tr>
                                         <td><strong>{{ $roomDetail->name }}</strong><small>{{ $roomDetail->room_type ?: 'Room' }}</small></td>
                                         <td><span class="dashboard-detail-status is-{{ $roomDetail->display_status }}">{{ $roomStatusLabel }}</span></td>
