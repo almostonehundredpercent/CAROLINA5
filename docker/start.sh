@@ -1,6 +1,10 @@
 #!/usr/bin/env sh
 set -eu
 
+if [ "${DB_CONNECTION:-}" = "sqlite" ] && [ "${DB_DATABASE:-}" = "/tmp/carolina-preview.sqlite" ]; then
+    touch "$DB_DATABASE"
+fi
+
 if [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
     php artisan migrate --force
 fi
