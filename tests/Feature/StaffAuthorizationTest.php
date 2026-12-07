@@ -13,16 +13,16 @@ function staffAccount(string $role): User
     ]);
 }
 
-test('staff must set up mfa after password login while customers reach My bookings', function (string $role, string $destination) {
+test('staff and customers reach their role-specific pages after password login', function (string $role, string $destination) {
     $user = staffAccount($role);
     $this->post(route('login.submit'), ['email' => $user->email, 'password' => 'secure-password'])
         ->assertRedirect($destination);
 })->with([
-    'administrator' => ['admin', '/staff/mfa/setup'],
-    'front desk' => ['front_desk', '/staff/mfa/setup'],
-    'housekeeping' => ['housekeeping', '/staff/mfa/setup'],
-    'viewer' => ['viewer', '/staff/mfa/setup'],
-    'guest' => ['guest', '/bookings'],
+    'administrator' => ['admin', '/admin/dashboard'],
+    'front desk' => ['front_desk', '/admin/today'],
+    'housekeeping' => ['housekeeping', '/admin/rooms'],
+    'viewer' => ['viewer', '/admin/dashboard'],
+    'guest' => ['guest', '/profile'],
 ]);
 
 test('role boundaries are enforced on direct administrative URLs', function () {

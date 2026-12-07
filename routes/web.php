@@ -11,9 +11,7 @@ use App\Http\Controllers\PayMongoWebhookController;
 use App\Http\Controllers\PromoCodeController;
 use App\Http\Controllers\RoomController;
 use App\Http\Controllers\RoomPriceApprovalController;
-use App\Http\Controllers\StaffMfaController;
 use App\Http\Controllers\StayController;
-use App\Http\Middleware\RequireStaffMfaEnabled;
 use App\Models\Room;
 use App\Models\Review;
 use App\Support\RoomAvailability;
@@ -123,15 +121,6 @@ Route::post('/email/verification-notification', function (Request $request) {
 })->middleware(['auth', 'throttle:6,1'])->name('verification.send');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-Route::middleware(['auth', RequireStaffMfaEnabled::class])->prefix('staff/mfa')->name('admin.mfa.')->group(function () {
-    Route::get('/setup', [StaffMfaController::class, 'setup'])->name('setup');
-    Route::post('/setup', [StaffMfaController::class, 'beginSetup'])->middleware('throttle:5,1')->name('begin');
-    Route::post('/confirm', [StaffMfaController::class, 'confirmSetup'])->middleware('throttle:5,1')->name('confirm');
-    Route::get('/challenge', [StaffMfaController::class, 'challenge'])->name('challenge');
-    Route::post('/challenge', [StaffMfaController::class, 'verifyChallenge'])->middleware('throttle:5,1')->name('verify');
-    Route::get('/recovery-codes', [StaffMfaController::class, 'recoveryCodes'])->name('recovery');
-});
-
 Route::get('/rooms/{room:slug}/book', [BookingController::class, 'create'])->name('bookings.create');
 Route::post('/booking/guest-draft', [BookingController::class, 'saveGuestDraft'])->middleware('throttle:30,1')->name('bookings.guest-draft.save');
 Route::post('/rooms/{room:slug}/book', [BookingController::class, 'store'])->middleware('throttle:10,1')->name('bookings.store');
@@ -153,7 +142,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/bookings/{booking}/review', [BookingController::class, 'submitReview'])->name('bookings.review');
 });
 
-Route::middleware(['auth', 'admin', 'staff.mfa', \App\Http\Middleware\AdminResponseTiming::class])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'admin', \App\Http\Middleware\AdminResponseTiming::class])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/arrivals', [StayController::class, 'board'])->middleware('admin.permission:frontdesk')->name('arrivals');
     Route::patch('/arrivals/{booking}', [StayController::class, 'readiness'])->middleware('admin.permission:frontdesk')->name('arrivals.update');
     Route::post('/stay-notices', [StayController::class, 'notice'])->middleware('admin.permission:frontdesk')->name('stay-notices.store');

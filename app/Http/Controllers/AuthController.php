@@ -71,28 +71,15 @@ class AuthController extends Controller
             ])->onlyInput('email');
         }
 
-        $request->session()->forget(['staff_mfa_user_id', 'staff_mfa_stamp', 'staff_mfa_setup_user_id', 'staff_mfa_setup_at']);
         auth()->login($user);
         $request->session()->regenerate();
 
         if ($user->hasStaffAccess()) {
-            if (config('auth.staff_mfa_enabled') === false) {
-                ActivityLog::create([
-                    'user_id' => $user->id,
-                    'event' => 'staff_login',
-                    'description' => 'Staff signed in with a password.',
-                ]);
-
-                return redirect()->intended(route(AdminPermissions::landingRoute($user)));
-            }
-
             ActivityLog::create([
                 'user_id' => $user->id,
-                'event' => 'staff_password_accepted',
-                'description' => 'Staff password accepted; MFA is still required.',
+                'event' => 'staff_login',
+                'description' => 'Staff signed in with a password.',
             ]);
-
-            return redirect()->route($user->mfa_confirmed_at ? 'admin.mfa.challenge' : 'admin.mfa.setup');
         }
 
         return redirect()->intended(route(AdminPermissions::landingRoute($user)));

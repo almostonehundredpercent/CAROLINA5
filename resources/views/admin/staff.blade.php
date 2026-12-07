@@ -16,7 +16,7 @@
         </div></header>
         @include('admin.partials.flash')
         <section class="panel">
-            <p class="role-help"><b>Organization Admin</b> manages the organization, including operations and staff access. <b>Front desk</b> handles bookings and guest service. <b>Housekeeping</b> manages room tasks. <b>Viewer</b> has read-only access. @if (config('auth.staff_mfa_enabled')) Every staff role requires an authenticator at sign-in. @else Staff sign in with a password only. @endif</p>
+            <p class="role-help"><b>Organization Admin</b> manages the organization, including operations and staff access. <b>Front desk</b> handles bookings and guest service. <b>Housekeeping</b> manages room tasks. <b>Viewer</b> has read-only access. Staff sign in with a password.</p>
             <div class="admin-table-wrap"><table class="staff-access-table">
                 <thead><tr><th>Staff member</th><th>Email</th><th>Role</th><th>Save</th></tr></thead>
                 <tbody>

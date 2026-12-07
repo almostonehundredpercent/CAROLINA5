@@ -43,10 +43,10 @@ test('legacy date-only stays also leave time for cleaning', function () {
     expect($room->bookings()->blocking()->overlapping($day->copy()->addDay()->addHours(2), $day->copy()->addDays(2))->exists())->toBeFalse();
 });
 
-test('an administrator can sign in with a fresh session and must complete mfa', function () {
+test('an administrator can sign in with a fresh session', function () {
     $admin = User::factory()->create(['is_admin' => true, 'password' => 'password']);
     $this->post(route('login.submit'), ['email' => $admin->email, 'password' => 'password'])
-        ->assertRedirect(route('admin.mfa.setup'));
+        ->assertRedirect(route('admin.dashboard'));
     $this->assertAuthenticatedAs($admin);
 });
 
