@@ -17,13 +17,15 @@ php artisan config:cache
 php artisan storage:link --relative --force >/dev/null 2>&1 || true
 # Keep mail delivery outside the HTTP request. Failed messages are retried and
 # retained in failed_jobs for inspection instead of blocking receipt rendering.
-php artisan queue:work database --queue=mail --sleep=3 --tries=3 --backoff=30 --timeout=45 &
-MAIL_WORKER_PID=$!
-php artisan schedule:work --no-interaction &
-SCHEDULER_PID=$!
+if [ "${RUN_BACKGROUND_JOBS:-true}" = "true" ]; then
+    php artisan queue:work database --queue=mail --sleep=3 --tries=3 --backoff=30 --timeout=45 &
+    MAIL_WORKER_PID=$!
+    php artisan schedule:work --no-interaction &
+    SCHEDULER_PID=$!
+fi
 # Keep a slow HTTP request from monopolizing the only listener worker.
 # Render runs this container on Linux, where PHP supports multiple CLI workers.
 PHP_CLI_SERVER_WORKERS="${PHP_CLI_SERVER_WORKERS:-3}" php -S 0.0.0.0:"${PORT:-8000}" -t public docker/router.php &
 WEB_SERVER_PID=$!
-trap 'kill "$MAIL_WORKER_PID" "$SCHEDULER_PID" "$WEB_SERVER_PID" 2>/dev/null || true' EXIT TERM INT
+trap 'kill "${MAIL_WORKER_PID:-$WEB_SERVER_PID}" "${SCHEDULER_PID:-$WEB_SERVER_PID}" "$WEB_SERVER_PID" 2>/dev/null || true' EXIT TERM INT
 wait "$WEB_SERVER_PID"
