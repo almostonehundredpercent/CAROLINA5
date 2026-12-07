@@ -27,6 +27,12 @@ class AdminResponseTiming
                 (hrtime(true) - $startedAt) / 1e6,
                 max(0, $connection->totalQueryDuration() - $queryTime),
             ), false);
+            if ($request->attributes->has('room_block_refresh_ms')) {
+                $response->headers->set('Server-Timing', sprintf(
+                    'room-block-refresh;dur=%.2F',
+                    $request->attributes->get('room_block_refresh_ms'),
+                ), false);
+            }
         }
 
         return $response;

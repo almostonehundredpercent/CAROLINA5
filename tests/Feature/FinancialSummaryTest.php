@@ -29,6 +29,7 @@ test('the payment ledger distinguishes booked value, payments, refunds, and outs
 
     Payment::create(['booking_id' => $paid->id, 'amount' => 900, 'method' => 'cash', 'status' => 'paid', 'paid_at' => now()]);
     Payment::create(['booking_id' => $paid->id, 'amount' => 200, 'method' => 'cash', 'status' => 'refunded', 'paid_at' => now()]);
+    expect(FinancialSummary::paymentLedgerTotals())->toBe(FinancialSummary::forPayments(Payment::all()));
 
     $metrics = FinancialSummary::forBookings(Booking::with('payments')->get());
 

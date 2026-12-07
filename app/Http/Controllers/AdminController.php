@@ -96,12 +96,15 @@ class AdminController extends Controller
             'monthlyBookingDetails' => $monthlyBookings->with(['user', 'room'])->latest()->orderByDesc('id')->take(8)->get(),
         ]);
         try {
+            $roomBlockRefreshStarted = hrtime(true);
             try {
                 $this->refreshInventory();
             } catch (QueryException $exception) {
                 // Existing inventory is still shown below; only the automatic
                 // completion marker is deferred until the database is updated.
                 Log::warning('Room-block completion refresh skipped.', ['exception' => $exception]);
+            } finally {
+                request()->attributes->set('room_block_refresh_ms', (hrtime(true) - $roomBlockRefreshStarted) / 1e6);
             }
             [$revenue, $paymentPending, $paymentSourceLabel] = $this->paymentDashboardMetrics();
             $recentBookings = Booking::with(['user', 'room'])->latest()->take(8)->get();
@@ -2342,12 +2345,9 @@ class AdminController extends Controller
     private function paymentDashboardMetrics(): array
     {
         try {
-            $ledger = FinancialSummary::forPayments(Payment::whereIn('status', ['paid', 'refunded'])->get());
+            $ledger = FinancialSummary::paymentLedgerTotals();
             $stockExpenses = DB::table('inventory_movements')->where('purchase_source', 'Business Funds')
-                ->where('stock_delta', '<', 0)->sum('total_cost');
-            // Restock movements add stock; their cost reduces available business funds.
-            $stockExpenses += DB::table('inventory_movements')->where('purchase_source', 'Business Funds')
-                ->where('stock_delta', '>', 0)->sum('total_cost');
+                ->where('stock_delta', '!=', 0)->sum('total_cost');
 
             return [
                 $ledger['net_collected'] - $stockExpenses,

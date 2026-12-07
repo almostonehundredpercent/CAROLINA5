@@ -46,6 +46,17 @@ final class FinancialSummary
         return ['paid' => $paid, 'refunds' => $refunds, 'net_collected' => $paid - $refunds];
     }
 
+    /** @return array{paid: float, refunds: float, net_collected: float} */
+    public static function paymentLedgerTotals(): array
+    {
+        $totals = Payment::query()->whereIn('status', ['paid', 'refunded'])
+            ->selectRaw('status, SUM(amount) AS total')->groupBy('status')->pluck('total', 'status');
+        $paid = (float) ($totals['paid'] ?? 0);
+        $refunds = (float) ($totals['refunded'] ?? 0);
+
+        return ['paid' => $paid, 'refunds' => $refunds, 'net_collected' => $paid - $refunds];
+    }
+
     /** @return array{booked_value: float, confirmed_value: float, paid_revenue: float, refunds: float, net_collected_revenue: float, outstanding_balance: float} */
     public static function forBookings(Collection $bookings): array
     {
