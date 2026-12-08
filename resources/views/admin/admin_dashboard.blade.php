@@ -142,10 +142,10 @@
             @include('admin.partials.overview-area-chart')
         </section>
         </section>
+        <h2 class="overview-lower-heading" id="overview-operations-title">Shift priorities</h2>
         <div class="overview-lower-grid">
             <div class="overview-shift-stack">
         <section class="overview-section" id="overview-operations" aria-labelledby="overview-operations-title">
-        <h2 id="overview-operations-title">Shift priorities</h2>
         <div class="dashboard-summary-grid">
             <article class="panel dashboard-summary-panel dashboard-shift-panel">
                 <div class="panel-heading"><span class="summary-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 8v5m0 3h.01M10.3 4.8 3 17.5A1.7 1.7 0 0 0 4.5 20h15a1.7 1.7 0 0 0 1.5-2.5L13.7 4.8a2 2 0 0 0-3.4 0Z"/></svg></span><div><h2>Needs attention</h2></div></div>
