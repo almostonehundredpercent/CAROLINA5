@@ -71,3 +71,16 @@
             .frontdesk-page .today-layout .frontdesk-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
             .frontdesk-page .today-layout .today-layout-priorities{grid-template-columns:minmax(0,1fr)}
         }
+
+.frontdesk-page .frontdesk-secondary-summary {
+    margin-block-start: 24px;
+}
+.frontdesk-page .frontdesk-priority-list .frontdesk-priority-row {
+    min-height: 44px;
+}
+.frontdesk-page .frontdesk-priority-list .frontdesk-priority-row strong {
+    padding-inline: 8px;
+}
+.frontdesk-page .shift-jump .shift-tab {
+    min-height: 44px;
+}
