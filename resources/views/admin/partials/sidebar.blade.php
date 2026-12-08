@@ -50,11 +50,13 @@
             <span aria-hidden="true">+</span> New walk-in
         </a>
     @endif
+    @unless($hideSidebarAccountActions ?? false)
     <button class="admin-theme-toggle" type="button" data-admin-theme-toggle role="switch" aria-label="Dark mode" aria-checked="false">
         <span data-admin-theme-label>Dark mode</span>
         <span class="theme-switch-track" aria-hidden="true"><span class="theme-switch-thumb"><svg viewBox="0 0 24 24"></svg></span></span>
     </button>
     <form method="POST" action="{{ route('logout') }}" class="admin-logout">@csrf<button class="logout-button" type="submit"><i aria-hidden="true">⎋</i>Log out</button></form>
+    @endunless
 </aside>
 <script>
     (() => {

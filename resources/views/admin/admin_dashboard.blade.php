@@ -12,9 +12,22 @@
 </head>
 <body>
 <div class="admin-shell">
-    @include('admin.partials.sidebar')
+    @include('admin.partials.sidebar', ['hideSidebarAccountActions' => true])
     <main class="admin-main overview-workspace">
-        <header class="admin-topbar"><div><h1>Overview</h1><p class="admin-subtitle">Carolina Transient House</p></div><div class="admin-user"><span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span><div><b>{{ auth()->user()->name }}</b><small>Organization Admin</small></div></div></header>
+        <header class="admin-topbar"><div><h1>Overview</h1><p class="admin-subtitle">Carolina Transient House</p></div><div class="overview-account-actions"><div class="admin-user"><span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span><div><b>{{ auth()->user()->name }}</b><small>Organization Admin</small></div></div><button class="theme-toggle overview-theme-toggle" type="button" role="switch" aria-label="Dark mode" aria-checked="false">
+                    <svg class="nav-theme-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <g class="nav-theme-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+                        <path class="nav-theme-moon" d="M20.8 15A9 9 0 0 1 9 3.2 9 9 0 1 0 20.8 15Z"/>
+                    </svg>
+                </button>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button class="overview-logout" type="submit">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m9-8h7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-7"/></svg>
+                        Log out
+                    </button>
+                </form>
+            </div></header>
         @if(session('success'))<div class="admin-flash" role="status">{{ session('success') }}</div>@endif
         @if($errors->any())
             <div class="admin-flash dashboard-save-error" role="alert">{{ $errors->first() }}</div>

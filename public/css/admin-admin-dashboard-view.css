@@ -702,3 +702,64 @@ html body .admin-shell .overview-workspace article.overview-revenue {
     margin: 0 0 12px;
     font-size: 1.25rem;
 }
+
+.overview-account-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+}
+.overview-account-actions form {
+    margin: 0;
+}
+.overview-account-actions :is(.overview-theme-toggle, .overview-logout) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--workspace-control, var(--line));
+    border-radius: 24px;
+    background: var(--admin-card);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+.overview-account-actions .overview-theme-toggle {
+    padding: 8px;
+}
+.overview-account-actions svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.overview-theme-toggle .nav-theme-sun,
+.overview-theme-toggle[aria-checked="true"] .nav-theme-moon {
+    display: none;
+}
+.overview-theme-toggle[aria-checked="true"] .nav-theme-sun {
+    display: inline;
+}
+.overview-account-actions .overview-logout:hover {
+    color: var(--warm-danger);
+    background: var(--warm-danger-fill);
+    border-color: currentColor;
+}
+@media (max-width: 700px) {
+    .overview-workspace .admin-topbar {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .overview-account-actions {
+        justify-content: flex-start;
+    }
+}
