@@ -26,6 +26,11 @@
             <a class="{{ request()->routeIs($item['route'], $item['route'].'.*') ? 'active' : '' }}" href="{{ route($item['route']) }}">@include('admin.partials.sidebar-icon', ['route' => $item['route']]){{ $item['label'] }}</a>
         @endforeach
     </nav>
+    @if(\App\Support\AdminPermissions::allows(auth()->user(), 'frontdesk'))
+        <a class="admin-sidebar-walkin" href="{{ route('admin.walk-ins.create') }}">
+            <span aria-hidden="true">+</span> New walk-in
+        </a>
+    @endif
     <button class="admin-theme-toggle" type="button" data-admin-theme-toggle role="switch" aria-label="Dark mode" aria-checked="false">
         <span data-admin-theme-label>Dark mode</span>
         <span class="theme-switch-track" aria-hidden="true"><span class="theme-switch-thumb"><svg viewBox="0 0 24 24"></svg></span></span>
