@@ -170,11 +170,20 @@
                                         @php($expiredCashHold = $booking->isExpiredHoldRecord() || (! $hasPayMongoPayment && ($booking->payment_method === 'cash' || $booking->payment_method === null) && $booking->hasExpiredHold()))
                                         @php($timeAdjustment = $booking->timeAdjustments->sortByDesc('id')->first())
                                         @php($paymentStatus = $booking->payment_status ?? 'pending')
-                                        @php($paymentStatusClass = match ($paymentStatus) { 'paid' => 'confirmed', 'refunded', 'failed' => 'cancelled', default => '' })
                                         @php($paymentMethodLabel = $hasPayMongoPayment ? 'PayMongo · GCash' : match ($paymentStatus) { 'failed' => 'GCash checkout failed', 'paid', 'partial', 'refunded' => strtoupper($booking->payment_method ?? 'Payment recorded'), default => $booking->payment_method ? strtoupper($booking->payment_method) : 'Not paid yet' })
                                         <div class="booking-status-stack">
-                                            <span class="mini-status {{ $expiredCashHold ? 'hold-expired' : $booking->status }}" aria-label="Booking status: {{ $expiredCashHold ? 'Hold expired' : ($booking->status === 'pending' ? 'Pending staff confirmation' : ucfirst($booking->status)) }}">{{ $expiredCashHold ? 'Hold expired' : ($booking->status === 'pending' ? 'Pending staff confirmation' : ucfirst($booking->status)) }}</span>
-                                            <span class="mini-status booking-payment-status {{ $paymentStatus }} {{ $paymentStatusClass }}" aria-label="Payment status: {{ ucfirst($paymentStatus) }}">Payment {{ ucfirst($paymentStatus) }}</span>
+                                            @include('admin.partials.status-action', [
+                                                'href' => route('admin.bookings.show', $booking),
+                                                'action' => 'Open booking details',
+                                                'label' => $expiredCashHold ? 'Hold expired' : ($booking->status === 'pending' ? 'Pending staff confirmation' : ucfirst($booking->status)),
+                                                'variant' => $expiredCashHold ? 'expired' : match ($booking->status) { 'confirmed' => 'success', 'cancelled' => 'failed', default => 'pending' },
+                                            ])
+                                            @include('admin.partials.status-action', [
+                                                'href' => route('admin.bookings.show', $booking).'#payment-details',
+                                                'action' => 'Open payment details',
+                                                'label' => 'Payment '.ucfirst($paymentStatus),
+                                                'variant' => match ($paymentStatus) { 'paid' => 'success', 'failed' => 'failed', 'refunded' => 'submitted', 'partial' => 'progress', default => 'pending' },
+                                            ])
                                         </div>
                                         @if($booking->cancellation_request_status === 'requested' && $booking->status !== 'cancelled')
                                             <span class="hold-expiry" role="status">Cancellation requested · {{ $booking->cancellation_requested_at?->format('M j, g:i A') }}</span>
