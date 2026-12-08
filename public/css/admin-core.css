@@ -267,3 +267,26 @@ body:has(.admin-shell) dialog .admin-confirm-actions button:hover { transform: n
     .admin-nav .admin-ops-menu summary:focus-visible { outline:2px solid var(--orange); outline-offset:-2px; }
     .admin-nav .admin-ops-submenu { display:grid; gap:3px; margin:4px 0 6px 22px; padding-inline-start:8px; }
     .admin-nav .admin-ops-submenu > a { width:auto; min-width:0; min-height:34px; padding:6px 10px; font-size:.8125rem; }
+
+.admin-shell .admin-sidebar .admin-sidebar-walkin {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-block: 8px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: #914507;
+    color: #fff;
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+.admin-shell .admin-sidebar .admin-sidebar-walkin:hover {
+    background: #773705;
+}
+.admin-shell .admin-sidebar .admin-sidebar-walkin:focus-visible {
+    outline: 2px solid var(--orange);
+    outline-offset: 2px;
+}
