@@ -212,10 +212,9 @@
             </dialog>
         @endif
 
-        <div class="today-workspace">
-        <div class="today-workspace-main">
-        <div class="frontdesk-details-heading"><h2>Shift queue</h2>
-            <nav class="shift-jump" aria-label="Shift queue" data-shift-tabs data-vertical-at="1100">
+        <section class="today-workspace-main" aria-labelledby="today-shift-heading">
+        <div class="frontdesk-details-heading"><h2 id="today-shift-heading">Shift board</h2>
+            <nav class="shift-jump" aria-labelledby="today-shift-heading" data-shift-tabs>
                 <a class="shift-tab" href="#shift-arrivals">Arrivals <b>{{ $arrivals->count() }}</b></a>
                 <a class="shift-tab" href="#shift-in-house">In house <b>{{ $activeStays->count() }}</b></a>
                 <a class="shift-tab" href="#shift-departures">Departures <b>{{ $departures->count() }}</b></a>
@@ -402,9 +401,9 @@
                 </div>
             </section>
         </section>
-        </div>
-        </div>
-        <aside class="frontdesk-summary today-layout today-workspace-sidebar" aria-label="Shift priorities and room status">
+        </section>
+        <section class="frontdesk-summary today-layout today-operations" aria-labelledby="today-operations-heading">
+            <h2 id="today-operations-heading">Operations overview</h2>
             <div class="today-layout-column today-layout-priorities">
                 <section class="frontdesk-feature frontdesk-attention">
                     <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">!</span><div><h2>Needs attention</h2></div></div>
@@ -434,7 +433,7 @@
                     <button class="frontdesk-text-link frontdesk-rooms-open" type="button" data-frontdesk-rooms-open aria-haspopup="dialog" aria-controls="frontdesk-rooms-dialog">View all rooms <span aria-hidden="true">→</span></button>
                 </section>
             </div>
-        </aside>
+        </section>
         <section class="frontdesk-summary today-layout today-shift-summary" aria-label="Shift totals">
             <div class="frontdesk-metrics">
                 <button class="frontdesk-metric" type="button" data-frontdesk-metric-panel="shift-arrivals" aria-haspopup="dialog" aria-controls="frontdesk-metric-dialog"><span class="frontdesk-metric-icon" aria-hidden="true">↗</span><span class="frontdesk-metric-label">Arrivals</span><strong>{{ $arrivals->count() }}</strong><small>Awaiting check-in</small></button>
