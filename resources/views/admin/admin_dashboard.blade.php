@@ -32,10 +32,28 @@
         </div>
         <section class="overview-section" id="overview-performance" aria-labelledby="overview-performance-title">
         <h2 id="overview-performance-title">Performance</h2>
-        <div class="overview-revenue">
-            <button class="metric-card metric-card--payments metric-card--interactive" type="button" data-dashboard-dialog-open="dashboard-payments-dialog" aria-haspopup="dialog" aria-controls="dashboard-payments-dialog"><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6.5A3.5 3.5 0 0 1 6.5 3h10A2.5 2.5 0 0 1 19 5.5V7h1a2 2 0 0 1 2 2v8.5a3.5 3.5 0 0 1-3.5 3.5h-12A3.5 3.5 0 0 1 3 17.5v-11Zm16 3.5h-4a2 2 0 1 0 0 4h4v-4Zm-4 1.25a.75.75 0 1 1 0 1.5.75.75 0 0 1 0-1.5Z"/></svg></span><small>Net payments recorded</small><strong>₱{{ number_format($revenue) }}</strong><em>{{ $paymentSourceLabel }}</em><span class="metric-card-detail-cue">View payment details</span></button>
-            <a href="#reports" class="dashboard-shift-link">View booking activity <span aria-hidden="true">→</span></a>
-        </div>
+        @php($paymentTrend = $metricTrends[0] ?? [])
+        <article class="overview-revenue" aria-labelledby="overview-net-payments">
+            <header><h3 id="overview-net-payments">{{ $paymentTrend['title'] ?? 'Net payments recorded' }}</h3><span>PHP</span></header>
+            <strong class="overview-revenue-value">₱{{ number_format($paymentTrend['value'] ?? $revenue, 2, '.', ',') }}</strong>
+            <div class="overview-revenue-context">
+                @if(!empty($paymentTrend['comparison']))
+                    <span class="overview-revenue-comparison">{{ $paymentTrend['comparison'] }}</span>
+                @endif
+                <span>{{ $paymentTrend['period'] ?? $paymentSourceLabel }}</span>
+            </div>
+            <div class="overview-revenue-actions">
+                <a href="#reports">View booking activity <span aria-hidden="true">↗</span></a>
+                <button type="button" data-dashboard-dialog-open="dashboard-payments-dialog" aria-haspopup="dialog" aria-controls="dashboard-payments-dialog">View payment details <span aria-hidden="true">→</span></button>
+            </div>
+            @if($paymentModalTotals !== null)
+                <dl class="overview-revenue-breakdown">
+                    @foreach(['paid' => 'Total paid', 'refunds' => 'Refunds', 'expenses' => 'Stock purchases'] as $key => $label)
+                        <div><dt>{{ $label }}</dt><dd>₱{{ number_format($paymentModalTotals[$key], 2) }}</dd></div>
+                    @endforeach
+                </dl>
+            @endif
+        </article>
         <div class="metric-grid" id="rooms">
             <button class="metric-card metric-card--bookings metric-card--interactive" type="button" data-dashboard-dialog-open="dashboard-bookings-dialog" aria-haspopup="dialog" aria-controls="dashboard-bookings-dialog"><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 2a2 2 0 0 0-2 2H5a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3h-1a2 2 0 0 0-2-2H8Zm0 2h8v2H8V4Zm-2 6h2v2H6v-2Zm4 0h8v2h-8v-2Zm-4 4h2v2H6v-2Zm4 0h8v2h-8v-2Zm-4 4h2v2H6v-2Zm4 0h8v2h-8v-2Z"/></svg></span><small>Total bookings</small><strong>{{ $bookingCount }}</strong><em>All reservations</em><span class="metric-card-detail-cue">View booking breakdown</span></button>
             <button class="metric-card metric-card--confirmed metric-card--interactive" type="button" data-dashboard-dialog-open="dashboard-confirmed-dialog" aria-haspopup="dialog" aria-controls="dashboard-confirmed-dialog"><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm4.78-12.88a1 1 0 0 0-1.56-1.24l-4.18 5.22-2.33-2.33a1 1 0 0 0-1.42 1.42l3.12 3.12a1 1 0 0 0 1.49-.08l4.88-6.11Z" clip-rule="evenodd"/></svg></span><small>Confirmed</small><strong>{{ $confirmedCount }}</strong><em>Ready for arrival</em><span class="metric-card-detail-cue">View confirmed stays</span></button>
@@ -43,7 +61,8 @@
             <div class="overview-pending-metric"><small>Requests awaiting review</small><strong>{{ $alerts['pending'] }}</strong><a href="#overview-operations">View shift priorities <span aria-hidden="true">→</span></a></div>
         </div>
         <script>
-        document.querySelectorAll('#overview-performance .metric-card').forEach((card, index) => {
+        document.querySelectorAll('#rooms .metric-card').forEach((card, position) => {
+            const index = position + 1;
             const trends = {{ Illuminate\Support\Js::from($metricTrends ?? []) }};
             const trend = trends[index];
             if (trend && trend.values) {

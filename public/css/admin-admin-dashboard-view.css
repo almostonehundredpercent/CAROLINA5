@@ -505,3 +505,79 @@ html.dark-mode .overview-workspace {
         height: 100%;
     }
 }
+
+.admin-shell .overview-workspace .overview-revenue {
+    align-content: start;
+    gap: 8px;
+    background: linear-gradient(145deg, #4c3b32, #302722);
+    color: #fff5e9;
+}
+.overview-revenue > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.overview-revenue > header h3 { margin: 0; font-size: 14px; }
+.overview-revenue > header span,
+.overview-revenue-comparison {
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: #534339;
+    font-size: 12px;
+    font-weight: 700;
+}
+.overview-revenue .overview-revenue-value {
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    line-height: 1.05;
+    letter-spacing: -.045em;
+    overflow-wrap: anywhere;
+}
+.overview-revenue-context {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    font-size: 12px;
+}
+.overview-revenue-comparison { background: #214d43; color: #b6f5df; }
+.overview-revenue-actions,
+.overview-revenue-breakdown {
+    display: grid;
+    gap: 6px;
+}
+.overview-revenue-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.overview-revenue-actions > :is(a, button) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 6px 8px;
+    border: 1px solid #ac9180;
+    border-radius: 24px;
+    background: #493a33;
+    color: #fff5e9;
+    font: inherit;
+    font-weight: 700;
+    font-size: 12px;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+}
+.overview-revenue-actions > a { background: #f3dcc8; color: #30241f; }
+.overview-revenue-actions > :is(a, button):hover { text-decoration: underline; }
+.overview-revenue-breakdown {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    padding: 8px;
+    border-radius: 12px;
+    background: #463831;
+}
+.overview-revenue-breakdown dt { font-size: 11px; }
+.overview-revenue-breakdown dd {
+    margin: 2px 0 0;
+    font-size: 12px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
