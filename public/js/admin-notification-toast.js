@@ -3,6 +3,8 @@
     if (!toast) return;
 
     const message = toast.querySelector('[data-admin-notice-message]');
+    const count = toast.querySelector('[data-admin-notice-count]');
+    const detail = toast.querySelector('[data-admin-notice-detail]');
     const badge = document.querySelector('[data-admin-notification-count]');
     let cursor = Number(toast.dataset.after);
     let busy = false;
@@ -26,9 +28,12 @@
                 badge.setAttribute('aria-label', unread >= 100 ? '100 or more unread' : `${unread} unread`);
             }
             if (!events.length) return;
-            cursor = events[events.length - 1].id;
+            const latest = events[events.length - 1];
+            cursor = latest.id;
             toast.hidden = false;
-            message.textContent = events.length === 1 ? events[0].title : `${events.length} new notifications · ${events[events.length - 1].title}`;
+            count.textContent = events.length === 1 ? 'New notification' : `${events.length} new notifications · Latest`;
+            message.textContent = latest.title;
+            detail.textContent = [latest.room, latest.reference && `Booking ${latest.reference}`, latest.time].filter(Boolean).join(' · ');
         } catch {
             // Retry on the next check; the inbox remains available.
         } finally {

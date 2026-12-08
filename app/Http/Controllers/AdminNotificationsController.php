@@ -54,11 +54,15 @@ class AdminNotificationsController extends Controller
         $input = $request->validate(['after' => 'required|integer|min:0']);
         $staff = $request->user();
         $events = self::unread($staff)->where('activity_logs.id', '>', $input['after'])
-            ->orderBy('activity_logs.id')->limit(20)->get(['id', 'event']);
+            ->with(['booking:id,reference,room_id', 'booking.room:id,name'])
+            ->orderBy('activity_logs.id')->limit(20)->get(['id', 'event', 'booking_id', 'created_at']);
 
         return response()->json([
             'events' => $events->map(fn (ActivityLog $log) => [
                 'id' => $log->id, 'title' => \Illuminate\Support\Str::headline($log->event),
+                'reference' => $log->booking?->reference,
+                'room' => $log->booking?->room?->name,
+                'time' => $log->created_at?->copy()->setTimezone('Asia/Manila')->format('M j, g:i A'),
             ]),
             'unread' => self::unreadCount($staff),
         ])->header('Cache-Control', 'private, no-store');

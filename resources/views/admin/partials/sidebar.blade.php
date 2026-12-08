@@ -47,8 +47,12 @@
 </aside>
 @if(\App\Support\AdminPermissions::allows(auth()->user(), 'bookings') || \App\Support\AdminPermissions::allows(auth()->user(), 'room_operations'))
     <div class="admin-live-notice" data-admin-notice data-recent-url="{{ route('admin.notifications.recent') }}" data-after="{{ \App\Http\Controllers\AdminNotificationsController::latestId(auth()->user()) }}" hidden>
-        <p role="status" data-admin-notice-message></p>
-        <a href="{{ route('admin.notifications') }}">Open notifications</a>
+        <div role="status" aria-atomic="true">
+            <p class="admin-live-notice-kicker" data-admin-notice-count></p>
+            <p class="admin-live-notice-title" data-admin-notice-message></p>
+            <p class="admin-live-notice-detail" data-admin-notice-detail></p>
+        </div>
+        <a href="{{ route('admin.notifications') }}">Open notifications <span aria-hidden="true">→</span></a>
         <button type="button" data-admin-notice-dismiss aria-label="Dismiss notification">×</button>
     </div>
     <script defer src="{{ asset('js/admin-notification-toast.js') }}?v={{ filemtime(public_path('js/admin-notification-toast.js')) }}"></script>
