@@ -13,13 +13,26 @@
 <body>
 <div class="admin-shell">
     @include('admin.partials.sidebar')
-    <main class="admin-main">
-        <header class="admin-topbar"><div><h1>Dashboard</h1></div><div class="admin-user"><span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span><div><b>{{ auth()->user()->name }}</b><small>Organization Admin</small></div></div></header>
+    <main class="admin-main overview-workspace">
+        <header class="admin-topbar"><div><h1>Overview</h1><p class="admin-subtitle">Carolina Transient House</p></div><div class="admin-user"><span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span><div><b>{{ auth()->user()->name }}</b><small>Organization Admin</small></div></div></header>
         @if(session('success'))<div class="admin-flash" role="status">{{ session('success') }}</div>@endif
         @if($errors->any())
             <div class="admin-flash dashboard-save-error" role="alert">{{ $errors->first() }}</div>
         @endif
-        <section class="dashboard-summary-grid" aria-label="Today's operations">
+        @once('admin-status-assets')
+            @vite(['resources/css/status-badge.css', 'resources/js/components/ui/demo.tsx'])
+        @endonce
+        <div data-overview-navigation>
+            <nav class="overview-navigation" aria-label="Overview sections">
+                <a href="#overview-operations">Shift priorities</a>
+                <a href="#overview-performance">Performance</a>
+                <a href="#bookings">Recent bookings</a>
+                <a href="#overview-planning">Room planning</a>
+            </nav>
+        </div>
+        <section class="overview-section" id="overview-operations" aria-labelledby="overview-operations-title">
+        <h2 id="overview-operations-title">Shift priorities</h2>
+        <div class="dashboard-summary-grid">
             <article class="panel dashboard-summary-panel dashboard-shift-panel">
                 <div class="panel-heading"><span class="summary-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 8v5m0 3h.01M10.3 4.8 3 17.5A1.7 1.7 0 0 0 4.5 20h15a1.7 1.7 0 0 0 1.5-2.5L13.7 4.8a2 2 0 0 0-3.4 0Z"/></svg></span><div><h2>Needs attention</h2></div></div>
                 <div class="status-row"><span>Arrivals ready to check in</span><b @class(['dashboard-action-count' => $alerts['arrivals'] > 0])>{{ $alerts['arrivals'] }}</b></div>
@@ -44,13 +57,16 @@
                 <div class="status-row"><span>Cancelled reservations (all time)</span><b>{{ $cancelledCount }}</b></div>
                 <details class="summary-explanation"><summary>About payment records</summary><p>PayMongo payments are reflected after verification; cash payments are entered by staff. See Reports for paid, refunded, net, and outstanding totals.</p></details>
             </article>
+        </div>
         </section>
-        <section class="metric-grid" id="rooms">
+        <section class="overview-section" id="overview-performance" aria-labelledby="overview-performance-title">
+        <h2 id="overview-performance-title">Performance</h2>
+        <div class="metric-grid" id="rooms">
             <button class="metric-card metric-card--payments metric-card--interactive" type="button" data-dashboard-dialog-open="dashboard-payments-dialog" aria-haspopup="dialog" aria-controls="dashboard-payments-dialog"><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6.5A3.5 3.5 0 0 1 6.5 3h10A2.5 2.5 0 0 1 19 5.5V7h1a2 2 0 0 1 2 2v8.5a3.5 3.5 0 0 1-3.5 3.5h-12A3.5 3.5 0 0 1 3 17.5v-11Zm16 3.5h-4a2 2 0 1 0 0 4h4v-4Zm-4 1.25a.75.75 0 1 1 0 1.5.75.75 0 0 1 0-1.5Z"/></svg></span><small>Net payments recorded</small><strong>₱{{ number_format($revenue) }}</strong><em>{{ $paymentSourceLabel }}</em><span class="metric-card-detail-cue">View payment details</span></button>
             <button class="metric-card metric-card--bookings metric-card--interactive" type="button" data-dashboard-dialog-open="dashboard-bookings-dialog" aria-haspopup="dialog" aria-controls="dashboard-bookings-dialog"><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 2a2 2 0 0 0-2 2H5a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3h-1a2 2 0 0 0-2-2H8Zm0 2h8v2H8V4Zm-2 6h2v2H6v-2Zm4 0h8v2h-8v-2Zm-4 4h2v2H6v-2Zm4 0h8v2h-8v-2Zm-4 4h2v2H6v-2Zm4 0h8v2h-8v-2Z"/></svg></span><small>Total bookings</small><strong>{{ $bookingCount }}</strong><em>All reservations</em><span class="metric-card-detail-cue">View booking breakdown</span></button>
             <button class="metric-card metric-card--confirmed metric-card--interactive" type="button" data-dashboard-dialog-open="dashboard-confirmed-dialog" aria-haspopup="dialog" aria-controls="dashboard-confirmed-dialog"><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm4.78-12.88a1 1 0 0 0-1.56-1.24l-4.18 5.22-2.33-2.33a1 1 0 0 0-1.42 1.42l3.12 3.12a1 1 0 0 0 1.49-.08l4.88-6.11Z" clip-rule="evenodd"/></svg></span><small>Confirmed</small><strong>{{ $confirmedCount }}</strong><em>Ready for arrival</em><span class="metric-card-detail-cue">View confirmed stays</span></button>
             <button class="metric-card metric-card--available metric-card--interactive" type="button" data-dashboard-dialog-open="dashboard-available-dialog" aria-haspopup="dialog" aria-controls="dashboard-available-dialog"><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12.67 2.5a1 1 0 0 0-1.34 0l-9 8A1 1 0 0 0 3 12.25h1V20a2 2 0 0 0 2 2h4v-6h4v6h4a2 2 0 0 0 2-2v-7.75h1a1 1 0 0 0 .67-1.75l-9-8Z"/></svg></span><small>Available now</small><strong>{{ $roomsByStatus['available'] }}</strong><em>{{ $roomCount }} active room{{ $roomCount === 1 ? '' : 's' }}</em><span class="metric-card-detail-cue">View available rooms</span></button>
-        </section>
+        </div>
         <script>
         document.querySelectorAll('.metric-grid .metric-card').forEach((card, index) => {
             const trends = {{ Illuminate\Support\Js::from($metricTrends ?? []) }};
@@ -136,7 +152,27 @@
             @include('admin.partials.overview-area-chart')
             @include('admin.partials.reservation-donut')
         </section>
-        <section class="decision-support-grid" aria-label="CAROL operational decision support">
+        </section>
+        <section class="panel bookings-panel" id="bookings"><div class="panel-heading"><div><h2>Recent bookings</h2></div>@if(\App\Support\AdminPermissions::allows(auth()->user(), 'bookings'))
+                <a class="dashboard-shift-link" href="{{ route('admin.bookings') }}">All bookings <span aria-hidden="true">→</span></a>
+            @endif</div><div class="admin-table-wrap"><table><thead><tr><th>Guest</th><th>Room</th><th>Stay dates</th><th>Total</th><th>Status</th></tr></thead><tbody>@forelse($bookings as $booking)<tr><td><b>{{ $booking->guest_name ?? $booking->user?->name ?? 'Guest' }}</b><small>{{ $booking->guest_email ?? $booking->user?->email }} · {{ $booking->reference }}</small></td><td>{{ $booking->room?->name ?? 'Room removed' }}</td><td>{{ $booking->check_in->format('M j') }} - {{ $booking->check_out->format('M j, Y') }}</td><td>₱{{ number_format($booking->total_amount) }}@if((float) $booking->deposit_amount > 0)<small>Deposit ₱{{ number_format((float) $booking->deposit_amount, 2) }} · {{ $booking->deposit_status === 'verified' || $booking->deposit_verified_at ? 'verified' : 'awaiting' }}</small>@endif</td><td>@if(\App\Support\AdminPermissions::allows(auth()->user(), 'bookings'))
+                @include('admin.partials.status-action', [
+                    'href' => route('admin.bookings.show', $booking),
+                    'action' => 'Open booking details',
+                    'label' => ucfirst($booking->status),
+                    'variant' => match ($booking->status) { 'confirmed' => 'success', 'cancelled' => 'failed', default => 'pending' },
+                ])
+                @include('admin.partials.status-action', [
+                    'href' => route('admin.bookings.show', $booking).'#payment-details',
+                    'action' => 'Open payment details',
+                    'label' => 'Payment '.ucfirst($booking->payment_status ?? 'pending'),
+                    'variant' => match ($booking->payment_status) { 'paid' => 'success', 'failed' => 'failed', 'refunded' => 'submitted', 'partial' => 'progress', default => 'pending' },
+                ])
+            @endif
+            @if($booking->status === 'pending' && (float) $booking->deposit_amount > 0 && $booking->deposit_status !== 'verified' && ! $booking->deposit_verified_at)<a class="status-select" href="{{ route('admin.bookings.show', $booking) }}">Verify downpayment</a>@else<form class="dashboard-booking-status" method="POST" action="{{ route('admin.bookings.update', $booking) }}">@csrf @method('PATCH')<select class="status-select {{ $booking->status }}" name="status" aria-label="Status for booking {{ $booking->reference }}">@foreach(['pending','confirmed','cancelled'] as $status)@if($status !== 'confirmed' || (float) $booking->deposit_amount <= 0 || $booking->deposit_status === 'verified' || $booking->deposit_verified_at)<option value="{{ $status }}" @selected($booking->status === $status)>{{ ucfirst($status) }}</option>@endif @endforeach</select><button type="submit" class="dashboard-status-save" aria-label="Save status for booking {{ $booking->reference }}">Save</button></form>@endif</td></tr>@empty<tr><td colspan="5" class="no-bookings">No bookings have been placed yet.</td></tr>@endforelse</tbody></table></div></section>
+        <section class="overview-section" id="overview-planning" aria-labelledby="overview-planning-title">
+        <h2 id="overview-planning-title">Room planning</h2>
+        <div class="decision-support-grid">
             <article class="panel">
                 <div class="panel-heading">
                     <div>
@@ -170,18 +206,8 @@
                     <p class="empty-copy">No active rooms are available to compare.</p>
                 @endforelse
             </article>
+        </div>
         </section>
-        <section class="panel bookings-panel" id="bookings"><div class="panel-heading"><div><p class="admin-kicker">LATEST ACTIVITY</p><h2>Recent bookings</h2></div>@if(\App\Support\AdminPermissions::allows(auth()->user(), 'bookings'))
-                <a class="dashboard-shift-link" href="{{ route('admin.bookings') }}">All bookings <span aria-hidden="true">→</span></a>
-            @endif</div><div class="admin-table-wrap"><table><thead><tr><th>Guest</th><th>Room</th><th>Stay dates</th><th>Total</th><th>Status</th></tr></thead><tbody>@forelse($bookings as $booking)<tr><td><b>{{ $booking->guest_name ?? $booking->user?->name ?? 'Guest' }}</b><small>{{ $booking->guest_email ?? $booking->user?->email }} · {{ $booking->reference }}</small></td><td>{{ $booking->room?->name ?? 'Room removed' }}</td><td>{{ $booking->check_in->format('M j') }} - {{ $booking->check_out->format('M j, Y') }}</td><td>₱{{ number_format($booking->total_amount) }}@if((float) $booking->deposit_amount > 0)<small>Deposit ₱{{ number_format((float) $booking->deposit_amount, 2) }} · {{ $booking->deposit_status === 'verified' || $booking->deposit_verified_at ? 'verified' : 'awaiting' }}</small>@endif</td><td>@if(\App\Support\AdminPermissions::allows(auth()->user(), 'bookings'))
-                @include('admin.partials.status-action', [
-                    'href' => route('admin.bookings.show', $booking),
-                    'action' => 'Open booking details',
-                    'label' => ucfirst($booking->status),
-                    'variant' => match ($booking->status) { 'confirmed' => 'success', 'cancelled' => 'failed', default => 'pending' },
-                ])
-            @endif
-            @if($booking->status === 'pending' && (float) $booking->deposit_amount > 0 && $booking->deposit_status !== 'verified' && ! $booking->deposit_verified_at)<a class="status-select" href="{{ route('admin.bookings.show', $booking) }}">Verify downpayment</a>@else<form class="dashboard-booking-status" method="POST" action="{{ route('admin.bookings.update', $booking) }}">@csrf @method('PATCH')<select class="status-select {{ $booking->status }}" name="status" aria-label="Status for booking {{ $booking->reference }}">@foreach(['pending','confirmed','cancelled'] as $status)@if($status !== 'confirmed' || (float) $booking->deposit_amount <= 0 || $booking->deposit_status === 'verified' || $booking->deposit_verified_at)<option value="{{ $status }}" @selected($booking->status === $status)>{{ ucfirst($status) }}</option>@endif @endforeach</select><button type="submit" class="dashboard-status-save" aria-label="Save status for booking {{ $booking->reference }}">Save</button></form>@endif</td></tr>@empty<tr><td colspan="5" class="no-bookings">No bookings have been placed yet.</td></tr>@endforelse</tbody></table></div></section>
     </main>
 </div>
 <script>

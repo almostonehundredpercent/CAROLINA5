@@ -1,4 +1,4 @@
-@once
+@once('admin-status-assets')
     @vite(['resources/css/status-badge.css', 'resources/js/components/ui/demo.tsx'])
 @endonce
 <a class="admin-status-action" href="{{ $href }}" aria-label="{{ $action }}: {{ $label }}">

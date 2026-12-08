@@ -268,3 +268,60 @@ html.dark-mode .dashboard-shift-panel .status-row .dashboard-action-count {
 .dashboard-summary-panel .status-row b {
     padding-inline: 8px;
 }
+
+.overview-workspace {
+    --overview-outline: #b59b85;
+}
+html.dark-mode .overview-workspace {
+    --overview-outline: #796454;
+}
+.overview-workspace .overview-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-block: 16px 24px;
+}
+.overview-workspace .overview-navigation a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--overview-outline);
+    border-radius: 8px;
+    background: var(--admin-card);
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: none;
+}
+.overview-workspace .overview-navigation a:hover {
+    text-decoration: underline;
+}
+.overview-workspace .overview-navigation a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+.overview-workspace :is(.overview-section, #bookings) {
+    margin-block: 0 24px;
+    scroll-margin-top: 16px;
+}
+.overview-workspace .overview-section > h2 {
+    margin: 0 0 12px;
+    font-size: 1.25rem;
+}
+.overview-workspace :is(.dashboard-summary-grid, .metric-grid, .dashboard-grid, .decision-support-grid) {
+    gap: 12px;
+}
+.overview-workspace .dashboard-summary-grid > .dashboard-summary-panel,
+.overview-workspace .dashboard-grid > .panel,
+.overview-workspace .decision-support-grid > .panel,
+.overview-workspace .bookings-panel {
+    border: 1px solid var(--overview-outline);
+    box-shadow: none;
+}
+.overview-workspace .dashboard-save-error {
+    border-inline-start: 0;
+}
+.overview-workspace .metric-grid {
+    margin-bottom: 12px;
+}
