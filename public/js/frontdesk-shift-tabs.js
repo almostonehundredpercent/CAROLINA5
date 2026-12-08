@@ -6,6 +6,12 @@
     if (!tabs.length || panels.some(panel => !panel)) return;
 
     nav.setAttribute('role', 'tablist');
+    const vertical = nav.dataset.verticalAt
+        ? window.matchMedia(`(min-width: ${nav.dataset.verticalAt}px)`)
+        : null;
+    const syncOrientation = () => nav.setAttribute('aria-orientation', vertical?.matches ? 'vertical' : 'horizontal');
+    vertical?.addEventListener('change', syncOrientation);
+    syncOrientation();
     panels[0].parentElement.classList.add('shift-tabbed');
     tabs.forEach((tab, i) => {
         tab.id = panels[i].id + '-tab';
@@ -39,7 +45,9 @@
             activate(i);
         });
         tab.addEventListener('keydown', event => {
-            const next = { ArrowLeft: (i + tabs.length - 1) % tabs.length, ArrowRight: (i + 1) % tabs.length,
+            const previousKey = vertical?.matches ? 'ArrowUp' : 'ArrowLeft';
+            const nextKey = vertical?.matches ? 'ArrowDown' : 'ArrowRight';
+            const next = { [previousKey]: (i + tabs.length - 1) % tabs.length, [nextKey]: (i + 1) % tabs.length,
                 Home: 0, End: tabs.length - 1 }[event.key];
             if (event.key === ' ') {
                 event.preventDefault();

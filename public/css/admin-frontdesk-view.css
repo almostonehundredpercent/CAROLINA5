@@ -85,41 +85,42 @@
     min-height: 44px;
 }
 
+
 .frontdesk-page .today-workspace {
+    margin-block-start: 16px;
+}
+.frontdesk-page .today-workspace-main {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
-    gap: 16px;
-    margin-block-start: 20px;
-}
-.today-workspace-main {
-    min-width: 0;
     border: 1px solid var(--frontdesk-border);
     border-radius: 16px;
     background: var(--frontdesk-soft);
     padding: 12px;
+    gap: 12px;
 }
 .frontdesk-page .today-workspace-main .frontdesk-details-heading {
-    margin: 0 0 12px;
+    margin: 0;
 }
 .frontdesk-page .today-workspace-main .shift-jump {
     width: 100%;
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 4px;
+    border-radius: 12px;
 }
 .frontdesk-page .today-workspace-main .shift-tab {
-    flex: 1 1 auto;
-    justify-content: center;
+    display: flex;
+    justify-content: space-between;
+    border-radius: 8px;
+    padding-inline: 10px;
 }
 .frontdesk-page .today-workspace-main .today-grid {
+    min-width: 0;
     grid-template-columns: minmax(0, 1fr);
 }
-.frontdesk-page .today-workspace-sidebar .today-layout-priorities {
-    grid-template-columns: minmax(0, 1fr);
-}
-.frontdesk-page .today-layout .frontdesk-metric {
-    min-height: 88px;
+.frontdesk-page :is(.today-workspace-sidebar, .today-shift-summary) {
+    margin-block-start: 16px;
 }
 .frontdesk-page .today-layout .frontdesk-priority-row {
     padding-block: 6px;
@@ -127,11 +128,13 @@
 .frontdesk-page .today-layout .frontdesk-attention > p {
     margin-block: 8px;
 }
-@media (min-width: 1360px) {
-    .frontdesk-page .today-workspace {
-        grid-template-columns: minmax(0, 1fr) minmax(280px, 28%);
-    }
-    .today-workspace-main {
+@media (min-width: 1100px) {
+    .frontdesk-page .today-workspace-main {
+        grid-template-columns: 196px minmax(0, 1fr);
         padding: 16px;
+        gap: 16px;
+    }
+    .frontdesk-page .today-workspace-main .shift-jump {
+        grid-template-columns: minmax(0, 1fr);
     }
 }

@@ -61,12 +61,6 @@
                 </div>
             </section>
             @include('admin.partials.frontdesk-upcoming-arrivals')
-            <div class="frontdesk-metrics">
-                <button class="frontdesk-metric" type="button" data-frontdesk-metric-panel="shift-arrivals" aria-haspopup="dialog" aria-controls="frontdesk-metric-dialog"><span class="frontdesk-metric-icon" aria-hidden="true">↗</span><span class="frontdesk-metric-label">Arrivals</span><strong>{{ $arrivals->count() }}</strong><small>Awaiting check-in</small></button>
-                <button class="frontdesk-metric" type="button" data-frontdesk-metric-panel="shift-in-house" aria-haspopup="dialog" aria-controls="frontdesk-metric-dialog"><span class="frontdesk-metric-icon" aria-hidden="true">⌂</span><span class="frontdesk-metric-label">In house</span><strong>{{ $activeStays->count() }}</strong><small>Active stays</small></button>
-                <button class="frontdesk-metric" type="button" data-frontdesk-metric-panel="shift-departures" aria-haspopup="dialog" aria-controls="frontdesk-metric-dialog"><span class="frontdesk-metric-icon" aria-hidden="true">↗</span><span class="frontdesk-metric-label">Departures</span><strong>{{ $departures->count() }}</strong><small>Due today</small></button>
-                <button class="frontdesk-metric" type="button" data-frontdesk-metric-panel="ready-rooms" aria-haspopup="dialog" aria-controls="frontdesk-metric-dialog"><span class="frontdesk-metric-icon" aria-hidden="true">✓</span><span class="frontdesk-metric-label">Rooms ready</span><strong>{{ $roomStatusCounts['available'] }}</strong><small>Available right now</small></button>
-            </div>
             @if($canSeeDecisionSupport)
                 <dialog class="dashboard-detail-dialog frontdesk-payments-dialog" id="frontdesk-payments-dialog" aria-labelledby="frontdesk-payments-dialog-title">
                     <div class="dashboard-detail-shell">
@@ -220,8 +214,8 @@
 
         <div class="today-workspace">
         <div class="today-workspace-main">
-        <div class="frontdesk-details-heading"><div><h2>Shift details</h2></div>
-            <nav class="shift-jump" aria-label="Shift details" data-shift-tabs>
+        <div class="frontdesk-details-heading"><h2>Shift queue</h2>
+            <nav class="shift-jump" aria-label="Shift queue" data-shift-tabs data-vertical-at="1100">
                 <a class="shift-tab" href="#shift-arrivals">Arrivals <b>{{ $arrivals->count() }}</b></a>
                 <a class="shift-tab" href="#shift-in-house">In house <b>{{ $activeStays->count() }}</b></a>
                 <a class="shift-tab" href="#shift-departures">Departures <b>{{ $departures->count() }}</b></a>
@@ -409,6 +403,7 @@
             </section>
         </section>
         </div>
+        </div>
         <aside class="frontdesk-summary today-layout today-workspace-sidebar" aria-label="Shift priorities and room status">
             <div class="today-layout-column today-layout-priorities">
                 <section class="frontdesk-feature frontdesk-attention">
@@ -440,7 +435,14 @@
                 </section>
             </div>
         </aside>
-        </div>
+        <section class="frontdesk-summary today-layout today-shift-summary" aria-label="Shift totals">
+            <div class="frontdesk-metrics">
+                <button class="frontdesk-metric" type="button" data-frontdesk-metric-panel="shift-arrivals" aria-haspopup="dialog" aria-controls="frontdesk-metric-dialog"><span class="frontdesk-metric-icon" aria-hidden="true">↗</span><span class="frontdesk-metric-label">Arrivals</span><strong>{{ $arrivals->count() }}</strong><small>Awaiting check-in</small></button>
+                <button class="frontdesk-metric" type="button" data-frontdesk-metric-panel="shift-in-house" aria-haspopup="dialog" aria-controls="frontdesk-metric-dialog"><span class="frontdesk-metric-icon" aria-hidden="true">⌂</span><span class="frontdesk-metric-label">In house</span><strong>{{ $activeStays->count() }}</strong><small>Active stays</small></button>
+                <button class="frontdesk-metric" type="button" data-frontdesk-metric-panel="shift-departures" aria-haspopup="dialog" aria-controls="frontdesk-metric-dialog"><span class="frontdesk-metric-icon" aria-hidden="true">↗</span><span class="frontdesk-metric-label">Departures</span><strong>{{ $departures->count() }}</strong><small>Due today</small></button>
+                <button class="frontdesk-metric" type="button" data-frontdesk-metric-panel="ready-rooms" aria-haspopup="dialog" aria-controls="frontdesk-metric-dialog"><span class="frontdesk-metric-icon" aria-hidden="true">✓</span><span class="frontdesk-metric-label">Rooms ready</span><strong>{{ $roomStatusCounts['available'] }}</strong><small>Available right now</small></button>
+            </div>
+        </section>
 
             @if($canSeeDecisionSupport || ($canManageMaintenanceRecommendations ?? false))
             <section class="frontdesk-summary today-layout frontdesk-secondary-summary" aria-label="Recommendations, activity and payments">
