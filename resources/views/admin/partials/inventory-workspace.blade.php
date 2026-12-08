@@ -240,9 +240,15 @@ const filterStock=()=>{
     stockList.scrollTop=0;
     sizeStockList();
 };
+let stockFade;
 tabs.forEach(tab=>tab.addEventListener('click',()=>{
+    if(tab.getAttribute('aria-pressed')==='true')return;
     tabs.forEach(other=>other.setAttribute('aria-pressed',String(other===tab)));
     filterStock();
+    if(window.matchMedia('(prefers-reduced-motion: no-preference)').matches){
+        stockFade?.cancel();
+        stockFade=stockList.animate([{opacity:0.65},{opacity:1}],{duration:140,easing:'ease-out'});
+    }
 }));
 search.addEventListener('input',filterStock);
 document.querySelector('.inventory-header-actions a[href="#add-stock-item"]').addEventListener('click',()=>{

@@ -261,14 +261,3 @@ html.dark-mode .frontdesk-page {
 .frontdesk-page .today-operations .frontdesk-primary-link:hover {
     background: #773705;
 }
-
-@media (prefers-reduced-motion: no-preference) {
-    .frontdesk-page .today-workspace-main .today-grid.shift-tabbed > [role="tabpanel"]:not([hidden]) {
-        animation: today-shift-panel-enter 140ms ease-out;
-    }
-
-    @keyframes today-shift-panel-enter {
-        from { opacity: 0.65; }
-        to { opacity: 1; }
-    }
-}
