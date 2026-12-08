@@ -325,3 +325,93 @@ html.dark-mode .overview-workspace {
 .overview-workspace .metric-grid {
     margin-bottom: 12px;
 }
+
+.overview-workspace #overview-performance {
+    display: grid;
+    gap: 12px;
+}
+.overview-workspace #overview-performance > h2,
+.overview-workspace #overview-performance > .metric-grid,
+.overview-workspace #overview-performance > .dashboard-grid {
+    margin-block: 0;
+}
+.overview-workspace #overview-performance > .dashboard-grid {
+    grid-template-columns: minmax(0, 1fr);
+}
+.overview-workspace .overview-pending-metric {
+    display: grid;
+    align-content: center;
+    gap: 6px;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--overview-outline);
+    border-radius: 16px;
+    background: var(--admin-card);
+    color: var(--ink);
+}
+.overview-workspace .overview-pending-metric strong {
+    font-size: 1.75rem;
+    line-height: 1.2;
+}
+.overview-workspace .overview-pending-metric a {
+    color: inherit;
+}
+.overview-workspace .overview-lower-grid,
+.overview-workspace .overview-shift-stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    margin-block-end: 24px;
+}
+.overview-workspace .overview-lower-grid :is(#bookings, #overview-operations, .overview-shift-stack) {
+    min-width: 0;
+    margin-block-end: 0;
+}
+.overview-workspace .overview-shift-stack .dashboard-summary-grid {
+    grid-template-columns: minmax(0, 1fr);
+    margin-bottom: 0;
+}
+@media (min-width: 1180px) {
+    .overview-workspace #overview-performance,
+    .overview-workspace .overview-lower-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .overview-workspace #overview-performance > h2 {
+        grid-column: 1 / -1;
+    }
+    .overview-workspace #overview-performance > .metric-grid {
+        grid-column: span 2;
+        grid-template-columns: subgrid;
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+    .overview-workspace #overview-performance > .metric-grid > .metric-card--payments {
+        grid-column: 1;
+        grid-row: span 2;
+        background: #293c34;
+        color: #fff8ee;
+    }
+    .overview-workspace #overview-performance > .metric-grid > :not(.metric-card--payments) {
+        grid-column: 2;
+        grid-row: 1;
+        min-height: 0;
+        padding: 12px !important;
+    }
+    .overview-workspace #overview-performance > .metric-grid > :is(.metric-card--confirmed, .overview-pending-metric) {
+        grid-row: 2;
+    }
+    .overview-workspace #overview-performance > .metric-grid > :is(.metric-card--bookings, .metric-card--confirmed) {
+        width: calc(50% - 6px);
+        justify-self: start;
+    }
+    .overview-workspace #overview-performance > .metric-grid > :is(.metric-card--available, .overview-pending-metric) {
+        width: calc(50% - 6px);
+        justify-self: end;
+    }
+    .overview-workspace #overview-performance .metric-grid > :not(.metric-card--payments) :is(.metric-icon, .metric-sparkline) {
+        display: none;
+    }
+    .overview-workspace .overview-lower-grid > #bookings {
+        grid-column: span 2;
+    }
+}
