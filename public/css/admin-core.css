@@ -416,3 +416,79 @@ body:has(.admin-shell) dialog .admin-confirm-actions button:hover { transform: n
     font: inherit;
     cursor: pointer;
 }
+/* Shared staff workspace */
+.admin-shell {
+    --workspace-canvas: #f3eee8;
+    --workspace-surface: #fffdfa;
+    --workspace-secondary: #f7efe5;
+    --workspace-outline: #cbb7a6;
+    --workspace-control: #946e53;
+    --workspace-action: #874208;
+    --workspace-focus: #8d460d;
+}
+html.dark-mode .admin-shell,
+body.admin-dark .admin-shell {
+    --workspace-canvas: #17120f;
+    --workspace-surface: #241c17;
+    --workspace-secondary: #30251e;
+    --workspace-outline: #776356;
+    --workspace-control: #b59b85;
+    --workspace-action: #904b13;
+    --workspace-focus: #ffc47e;
+}
+.admin-shell .admin-main {
+    background: var(--workspace-canvas);
+}
+.admin-shell .admin-sidebar {
+    background: var(--workspace-secondary);
+    border-inline-end-color: var(--workspace-outline);
+}
+.admin-shell .admin-sidebar .admin-nav {
+    gap: 4px;
+}
+.admin-shell .admin-sidebar .admin-nav::before {
+    content: none;
+}
+.admin-shell .admin-nav-section-label {
+    display: block;
+    margin: 12px 0 2px;
+    padding-inline: 12px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+}
+.admin-shell .admin-sidebar .admin-nav a[aria-current="page"] {
+    border: 1px solid var(--workspace-control);
+    background: var(--workspace-surface);
+    color: var(--ink);
+}
+.admin-shell .admin-main .admin-topbar {
+    margin-block-end: 20px;
+    padding-block-end: 16px;
+    border-block-end: 1px solid var(--workspace-outline);
+}
+.admin-shell .admin-main :is(.panel, .stat-card, .room-detail-panel) {
+    border: 1px solid var(--workspace-outline);
+    background: var(--workspace-surface);
+    border-radius: 14px;
+}
+.admin-shell .admin-main :is(.admin-table-wrap, .shift-table-scroll, .ops-table-wrap, .rooms-table-wrap) {
+    border-color: var(--workspace-outline);
+}
+.admin-shell .admin-main :is(.admin-table-wrap, .shift-table-scroll, .ops-table-wrap, .rooms-table-wrap) thead th {
+    background: var(--workspace-secondary);
+    color: var(--ink);
+}
+.admin-shell :is(.admin-button.primary, .admin-button.is-primary, .button.primary, .carol-action-button.is-primary) {
+    color: #fff;
+    background: var(--workspace-action);
+    border-color: var(--workspace-action);
+    box-shadow: none;
+}
+.admin-shell :is(.admin-button.secondary, .button-outline, .admin-status-action) {
+    border-color: var(--workspace-control);
+}
+.admin-shell :is(a, button, select, summary):focus-visible {
+    outline: 2px solid var(--workspace-focus);
+    outline-offset: 2px;
+}
