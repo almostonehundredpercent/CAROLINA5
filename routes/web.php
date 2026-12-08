@@ -144,6 +144,7 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware(['auth', 'admin', \App\Http\Middleware\AdminResponseTiming::class])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/notifications', [\App\Http\Controllers\AdminNotificationsController::class, 'index'])->name('notifications');
+    Route::get('/notifications/recent', [\App\Http\Controllers\AdminNotificationsController::class, 'recent'])->name('notifications.recent');
     Route::post('/notifications/read-all', [\App\Http\Controllers\AdminNotificationsController::class, 'markAllRead'])->name('notifications.read-all');
     Route::post('/notifications/{notification}/read', [\App\Http\Controllers\AdminNotificationsController::class, 'markRead'])
         ->whereNumber('notification')->name('notifications.read');

@@ -44,6 +44,26 @@ class AdminNotificationsController extends Controller
         return self::unread($staff)->latest('id')->limit(100)->get(['id'])->count();
     }
 
+    public static function latestId(User $staff): int
+    {
+        return (int) self::feed($staff)->max('id');
+    }
+
+    public function recent(Request $request)
+    {
+        $input = $request->validate(['after' => 'required|integer|min:0']);
+        $staff = $request->user();
+        $events = self::unread($staff)->where('activity_logs.id', '>', $input['after'])
+            ->orderBy('activity_logs.id')->limit(20)->get(['id', 'event']);
+
+        return response()->json([
+            'events' => $events->map(fn (ActivityLog $log) => [
+                'id' => $log->id, 'title' => \Illuminate\Support\Str::headline($log->event),
+            ]),
+            'unread' => self::unreadCount($staff),
+        ])->header('Cache-Control', 'private, no-store');
+    }
+
     public function index(Request $request)
     {
         $staff = $request->user();

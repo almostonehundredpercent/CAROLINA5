@@ -36,9 +36,7 @@
         <a href="{{ route('admin.notifications') }}" @if(request()->routeIs('admin.notifications')) class="active" aria-current="page" @endif>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg>
             Notifications
-            @if($unreadNotifications)
-                <span class="admin-notification-badge" aria-label="{{ $unreadNotifications === 100 ? '100 or more' : $unreadNotifications }} unread">{{ $unreadNotifications === 100 ? '99+' : $unreadNotifications }}</span>
-            @endif
+            <span class="admin-notification-badge" data-admin-notification-count @if(!$unreadNotifications) hidden @endif aria-label="{{ $unreadNotifications === 100 ? '100 or more' : $unreadNotifications }} unread">{{ $unreadNotifications === 100 ? '99+' : $unreadNotifications }}</span>
         </a>
     </nav>
     <button class="admin-theme-toggle" type="button" data-admin-theme-toggle role="switch" aria-label="Dark mode" aria-checked="false">
@@ -47,6 +45,14 @@
     </button>
     <form method="POST" action="{{ route('logout') }}" class="admin-logout">@csrf<button class="logout-button" type="submit"><i aria-hidden="true">⎋</i>Log out</button></form>
 </aside>
+@if(\App\Support\AdminPermissions::allows(auth()->user(), 'bookings') || \App\Support\AdminPermissions::allows(auth()->user(), 'room_operations'))
+    <div class="admin-live-notice" data-admin-notice data-recent-url="{{ route('admin.notifications.recent') }}" data-after="{{ \App\Http\Controllers\AdminNotificationsController::latestId(auth()->user()) }}" hidden>
+        <p role="status" data-admin-notice-message></p>
+        <a href="{{ route('admin.notifications') }}">Open notifications</a>
+        <button type="button" data-admin-notice-dismiss aria-label="Dismiss notification">×</button>
+    </div>
+    <script defer src="{{ asset('js/admin-notification-toast.js') }}?v={{ filemtime(public_path('js/admin-notification-toast.js')) }}"></script>
+@endif
 <script>
     (() => {
         const root = document.documentElement;
