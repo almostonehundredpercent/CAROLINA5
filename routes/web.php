@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\GuestIssueController;
+use App\Http\Controllers\MaintenanceVisitController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DecisionSupportController;
 use App\Http\Controllers\PayMongoWebhookController;
@@ -161,6 +162,8 @@ Route::middleware(['auth', 'admin', \App\Http\Middleware\AdminResponseTiming::cl
     });
     Route::get('/today/payments-total', [AdminController::class, 'todayPayments'])->middleware('admin.permission:reports')->name('frontdesk.payments-total');
     Route::get('/rooms', [AdminController::class, 'rooms'])->middleware('admin.permission:rooms')->name('rooms');
+    Route::match(['get', 'post'], '/room-operations/maintenance-visit', MaintenanceVisitController::class)
+        ->middleware('admin.permission:room_operations')->name('room-operations.maintenance-visit');
     Route::controller(\App\Http\Controllers\InventoryOperationsController::class)->group(function () {
         Route::middleware('admin.permission:inventory')->group(function () {
             Route::get('/inventory', 'inventory')->name('inventory');

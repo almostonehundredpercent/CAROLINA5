@@ -84,6 +84,13 @@
     start.type = 'hidden';
     calendar.hidden = false;
     const output = form.querySelector('[data-block-end]');
+    const conflictPanel = form.querySelector('[data-carol-schedule-conflict]');
+    const conflictTitle = conflictPanel?.querySelector('[data-carol-conflict-title]');
+    const conflictMessage = conflictPanel?.querySelector('[data-carol-conflict-message]');
+    const conflictDetails = conflictPanel?.querySelector('[data-carol-conflict-details]');
+    const conflictAlternatives = conflictPanel?.querySelector('[data-carol-conflict-alternatives]');
+    const submitButton = form.querySelector('[data-kind-submit]');
+    const submitInitiallyDisabled = submitButton?.disabled ?? false;
     for (const summary of [trigger, timeTrigger]) {
         summary.addEventListener('click', event => {
             if (summary.getAttribute('aria-disabled') === 'true') event.preventDefault();
@@ -95,7 +102,14 @@
         const amount = Number(days ? dayDuration.value : hourDuration.value);
         const room = form.querySelector('[name="room_id"]:checked');
         const windows = JSON.parse(room?.dataset.busyWindows || '[]').map(window => window.map(value => Date.parse(value + 'Z')));
-        return { days, room, windows, duration: amount * (days ? 86400000 : 3600000) };
+        const readDetails = (raw, fallback) => JSON.parse(raw || '[]').map(item => ({
+            from: Date.parse(item.start + 'Z'),
+            until: Date.parse(item.end + 'Z'),
+            label: item.reference ? 'Booking ' + item.reference : (item.label || fallback),
+        })).filter(item => Number.isFinite(item.from) && Number.isFinite(item.until));
+        const bookingWindows = readDetails(room?.dataset.bookingWindows, 'Booking');
+        const blockWindows = readDetails(room?.dataset.blockWindows, 'Room block');
+        return { days, room, windows, bookingWindows, blockWindows, duration: amount * (days ? 86400000 : 3600000) };
     };
     const slotStatus = (day, clock, config) => {
         const starts = Date.parse(day + 'T' + clock + 'Z');
@@ -114,7 +128,8 @@
     };
     calendar.isDateUnavailable = day => {
         const config = selection();
-        return config.days ? blocked(day, '00:00', config) : slots.every(([, clock]) => blocked(day, clock, config));
+        if (day < calendar.dataset.minDate) return true;
+        return !config.days && slots.every(([, clock]) => slotStatus(day, clock, config) === 'past');
     };
     function render() {
         const kind = form.elements.kind.value;
@@ -155,10 +170,9 @@
         for (const [button, clock] of slots) {
             const status = calendarDate.value ? slotStatus(calendarDate.value, clock, config) : 'neutral';
             button.dataset.availability = status;
-            button.disabled = status !== 'available';
-            button.setAttribute('aria-label', button.textContent + (status === 'blocked' ? ' — conflicts with booking or block' : status === 'past' ? ' — past time' : ''));
+            button.disabled = status === 'past' || status === 'neutral';
+            button.setAttribute('aria-label', button.textContent + (status === 'blocked' ? ' — select to view CAROL conflict advice' : status === 'past' ? ' — past time' : ''));
         }
-        if (!days && time.value && calendarDate.value && blocked(calendarDate.value, time.value, config)) time.value = '';
         const validTime = /^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(time.value);
         const validDate = Boolean(config.room && calendarDate.value && !calendar.isDateUnavailable(calendarDate.value));
         timeTrigger.setAttribute('aria-disabled', String(!validDate));
@@ -186,18 +200,90 @@
             button.setAttribute('aria-pressed', String(option.selected));
             button.setAttribute('aria-label', option.textContent + (conflicts ? ' — unavailable for this start time' : ''));
         });
-        const dayConflict = days && config.room && calendarDate.value && config.duration
-            && calendarDate.value >= calendar.dataset.minDate && blocked(calendarDate.value, '00:00', config);
-        dayDuration.setCustomValidity(dayConflict ? 'This duration overlaps a booking or room block. Choose fewer days or another start date.' : '');
+        dayDuration.setCustomValidity('');
         const duration = days ? dayDuration : hourDuration;
-        const end = Date.parse(start.value + (days ? 'T00:00Z' : 'Z')) + Number(duration.value) * (days ? 86400000 : 3600000);
-        output.textContent = config.room && calendarDate.value && calendar.isDateUnavailable(calendarDate.value) ? 'No available start time for this date and duration.'
-            : start.value && duration.value && duration.validity.valid && Number.isFinite(end)
-            ? 'Block ends ' + date.format(end) + '.' : '';
+        const requestStart = start.value
+            ? Date.parse(start.value + (days ? 'T00:00Z' : 'Z'))
+            : NaN;
+        const requestEnd = requestStart + Number(duration.value) * (days ? 86400000 : 3600000);
+        output.textContent = start.value && duration.value && Number.isFinite(requestEnd)
+            ? 'Block ends ' + date.format(requestEnd) + '.'
+            : '';
+
+        const overlaps = (window, from, until) => window.from < until && window.until > from;
+        const hasInterval = Number.isFinite(requestStart) && Number.isFinite(requestEnd) && requestEnd > requestStart;
+        const bookingConflicts = hasInterval ? config.bookingWindows.filter(window => overlaps(window, requestStart, requestEnd)) : [];
+        const blockConflicts = hasInterval ? config.blockWindows.filter(window => overlaps(window, requestStart, requestEnd)) : [];
+        const conflicts = bookingConflicts.concat(blockConflicts);
+        if (conflictPanel) {
+            conflictPanel.hidden = conflicts.length === 0;
+            if (conflicts.length) {
+                const roomName = config.room.closest('.ops-room-choice')?.querySelector('.ops-room-bottom > span')?.textContent.trim() || 'this room';
+                conflictTitle.textContent = bookingConflicts.length && blockConflicts.length
+                    ? 'CAROL · Booking and room-block conflict'
+                    : bookingConflicts.length ? 'CAROL · Booking conflict' : 'CAROL · Room-block conflict';
+                conflictMessage.textContent = 'This ' + (days ? 'room block' : 'work window') + ' overlaps a scheduled booking or room block in ' + roomName + '. Choose a free time or switch to an available room.';
+                conflictDetails.replaceChildren();
+                conflicts.forEach(item => {
+                    const line = document.createElement('li');
+                    line.textContent = item.label + ' · ' + date.format(item.from) + '–' + date.format(item.until);
+                    conflictDetails.append(line);
+                });
+                conflictAlternatives.replaceChildren();
+                const alternatives = [...form.querySelectorAll('[name="room_id"]')]
+                    .filter(input => input !== config.room)
+                    .filter(input => JSON.parse(input.dataset.busyWindows || '[]')
+                        .map(window => window.map(value => Date.parse(value + 'Z')))
+                        .every(([from, until]) => requestStart >= until || requestEnd <= from));
+                alternatives.slice(0, 5).forEach(input => {
+                    const button = document.createElement('button');
+                    const name = input.closest('.ops-room-choice')?.querySelector('.ops-room-bottom > span')?.textContent.trim() || 'another room';
+                    button.type = 'button';
+                    button.className = 'ops-carol-conflict-action';
+                    button.textContent = 'Use ' + name;
+                    button.addEventListener('click', () => {
+                        input.checked = true;
+                        input.dispatchEvent(new Event('change', { bubbles: true }));
+                    });
+                    conflictAlternatives.append(button);
+                });
+                if (alternatives.length === 0 && !days) {
+                    const nextFree = slots.find(([, clock]) => {
+                        const candidate = Date.parse(calendarDate.value + 'T' + clock + 'Z');
+                        return candidate > requestStart && slotStatus(calendarDate.value, clock, config) === 'available';
+                    });
+                    if (nextFree) {
+                        const button = document.createElement('button');
+                        button.type = 'button';
+                        button.className = 'ops-carol-conflict-action';
+                        button.textContent = 'Use next free time · ' + formatTime(nextFree[1]);
+                        button.addEventListener('click', () => {
+                            time.value = nextFree[1];
+                            render();
+                            timeTrigger.focus();
+                        });
+                        conflictAlternatives.append(button);
+                    }
+                }
+                if (!conflictAlternatives.childElementCount) {
+                    const help = document.createElement('p');
+                    help.textContent = alternatives.length
+                        ? 'Choose an available room above or select a different time.'
+                        : 'No other room is free for this window. Choose another available start time or date.';
+                    conflictAlternatives.append(help);
+                }
+            }
+        }
+        if (submitButton) submitButton.disabled = submitInitiallyDisabled || conflicts.length > 0;
     }
     form.addEventListener('input', render);
     form.addEventListener('change', render);
     form.addEventListener('submit', event => {
+        if (conflictPanel && !conflictPanel.hidden) {
+            event.preventDefault();
+            conflictPanel.focus?.();
+            return;
+        }
         if (calendarDate.value && calendarDate.value >= calendar.dataset.minDate && start.value) return;
         event.preventDefault();
         output.textContent = unit.value === 'days' ? 'Choose a future start date.' : 'Choose a start date and time.';
