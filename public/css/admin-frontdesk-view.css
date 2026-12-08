@@ -37,7 +37,7 @@
         @media(max-width:1250px){.today-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
         @media(max-width:700px){.today-grid{grid-template-columns:1fr;gap:12px}.today-schedule{gap:6px}.today-schedule>div{padding:8px}}
         .frontdesk-page .frontdesk-summary.today-layout{grid-template-columns:minmax(0,1fr);gap:16px}
-        .today-layout-column{display:grid;gap:16px;min-width:0;align-items:start}
+        .today-layout-column{display:grid;gap:12px;min-width:0;align-items:start}
         .frontdesk-page .today-layout .today-layout-priorities{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
         .frontdesk-page .today-layout .today-layout-secondary{grid-template-columns:minmax(0,1fr)}
         .frontdesk-page .today-layout .today-layout-column > *{grid-area:auto;order:0;min-width:0}
@@ -57,7 +57,7 @@
         .frontdesk-page .today-attention-activity .frontdesk-activity-row strong{font-size:14px;line-height:18px}
         .frontdesk-page .today-attention-activity .frontdesk-activity-row small{font-size:12px;line-height:16px}
         .frontdesk-page .today-layout-column > :is(.frontdesk-attention,.frontdesk-status) .frontdesk-feature-title{margin-bottom:8px}
-        .frontdesk-page .today-layout .frontdesk-priority-row,.frontdesk-page .today-layout .frontdesk-status .frontdesk-status-list>div{min-height:44px;padding-block:5px}
+        .frontdesk-page .today-layout .frontdesk-priority-row,.frontdesk-page .today-layout .frontdesk-status .frontdesk-status-list>div{min-height:44px;padding-block:6px}
         .frontdesk-page .today-layout .frontdesk-status>.today-panel-note{margin-bottom:8px}
         .frontdesk-page .today-layout .frontdesk-attention>p{margin:7px 0}
         .frontdesk-page .today-layout .frontdesk-attention>.frontdesk-primary-link{align-self:flex-start;min-height:40px}
@@ -65,7 +65,7 @@
             .frontdesk-page .today-layout .today-layout-secondary{grid-template-columns:repeat(2,minmax(0,1fr))}
         }
         @container (min-width:1060px){
-            .frontdesk-page .today-layout .today-layout-secondary:has(.frontdesk-carol):has(.frontdesk-recent-grid){grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr))}
+            .frontdesk-page .today-layout .today-layout-secondary:has(.frontdesk-carol):has(.frontdesk-recent-grid){grid-template-columns:minmax(0,calc((100% - 12px) * 0.4)) repeat(2,minmax(0,1fr))}
         }
         @container (max-width:759px){
             .frontdesk-page .today-layout .frontdesk-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -73,7 +73,7 @@
         }
 
 .frontdesk-page .frontdesk-secondary-summary {
-    margin-block-start: 24px;
+    margin-block-start: 12px;
 }
 .frontdesk-page .frontdesk-priority-list .frontdesk-priority-row {
     min-height: 44px;
