@@ -174,3 +174,50 @@
         grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     }
 }
+
+.frontdesk-page .today-workspace-main .shift-jump {
+    display: flex;
+    width: fit-content;
+    margin: 0;
+    padding: 4px;
+}
+.frontdesk-page .today-workspace-main .shift-tab {
+    justify-content: flex-start;
+    gap: 6px;
+    padding: 6px 10px;
+}
+.frontdesk-page .today-operations .frontdesk-status .frontdesk-status-list {
+    margin-block: 8px 12px;
+}
+.frontdesk-room-status-tile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 8px;
+    align-items: baseline;
+    padding: 8px 10px;
+    border: 1px solid var(--frontdesk-border);
+    border-radius: 8px;
+    background: var(--frontdesk-soft);
+    color: var(--frontdesk-ink);
+    text-align: start;
+    font: inherit;
+    cursor: pointer;
+}
+.frontdesk-room-status-tile strong,
+.frontdesk-room-status-tile [data-room-filter-label] {
+    grid-column: 1;
+}
+.frontdesk-room-status-tile [aria-hidden] {
+    grid-column: 2;
+    grid-row: 1;
+}
+.frontdesk-room-status-tile:hover {
+    border-color: currentColor;
+}
+.frontdesk-room-status-tile:focus-visible {
+    outline: 2px solid var(--orange);
+    outline-offset: 2px;
+}
+#frontdesk-rooms-dialog [hidden] {
+    display: none !important;
+}

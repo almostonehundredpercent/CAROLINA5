@@ -421,10 +421,16 @@
                 <section class="frontdesk-feature frontdesk-status">
                     <div class="frontdesk-feature-title"><h3>Room status</h3></div>
                     <div class="frontdesk-status-list">
-                        <div><span><i class="is-available"></i>Available</span><strong>{{ $roomStatusCounts['available'] }}</strong></div>
-                        <div><span><i class="is-occupied"></i>Occupied or held now</span><strong>{{ $roomStatusCounts['occupied'] }}</strong></div>
-                        <div><span><i class="is-reserved"></i>Available rooms reserved later</span><strong>{{ $roomStatusCounts['reserved'] }}</strong></div>
-                        <div><span><i class="is-cleaning"></i>Cleaning / maintenance</span><strong>{{ $roomStatusCounts['cleaning'] + $roomStatusCounts['maintenance'] }}</strong></div>
+                        @foreach([
+                            ['Available', 'available reserved', $roomStatusCounts['available']],
+                            ['Occupied or held now', 'occupied', $roomStatusCounts['occupied']],
+                            ['Available rooms reserved later', 'reserved', $roomStatusCounts['reserved']],
+                            ['Cleaning / maintenance', 'cleaning maintenance', $roomStatusCounts['cleaning'] + $roomStatusCounts['maintenance']],
+                        ] as [$label, $statuses, $count])
+                            <button type="button" class="frontdesk-room-status-tile" data-frontdesk-rooms-open data-room-statuses="{{ $statuses }}" aria-haspopup="dialog" aria-controls="frontdesk-rooms-dialog">
+                                <strong>{{ $count }}</strong><span data-room-filter-label>{{ $label }}</span><span aria-hidden="true">↗</span>
+                            </button>
+                        @endforeach
                     </div>
                     <p class="today-panel-note">Held arrivals count here before staff records the guest’s check-in.</p>
                     <button class="frontdesk-text-link frontdesk-rooms-open" type="button" data-frontdesk-rooms-open aria-haspopup="dialog" aria-controls="frontdesk-rooms-dialog">View all rooms <span aria-hidden="true">→</span></button>
@@ -489,14 +495,15 @@
         </dialog>
         <dialog class="dashboard-detail-dialog frontdesk-rooms-dialog" id="frontdesk-rooms-dialog" aria-labelledby="frontdesk-rooms-dialog-title">
             <div class="dashboard-detail-shell">
-                <header class="dashboard-detail-header"><div><p class="admin-kicker">LIVE INVENTORY</p><h2 id="frontdesk-rooms-dialog-title">All rooms · {{ $roomDetails->count() }}</h2><p>Current room availability and the next stay or work window.</p></div><button class="dashboard-detail-close" type="button" data-frontdesk-rooms-close aria-label="Close room status">×</button></header>
+                <header class="dashboard-detail-header"><div><p class="admin-kicker">LIVE INVENTORY</p><h2 id="frontdesk-rooms-dialog-title" data-room-dialog-title>All rooms · {{ $roomDetails->count() }}</h2><p>Current room availability and the next stay or work window.</p></div><button class="dashboard-detail-close" type="button" data-frontdesk-rooms-close aria-label="Close room status">×</button></header>
                 <div class="dashboard-detail-body">
                     @if($roomDetails->isNotEmpty())
-                        <div class="dashboard-detail-table-wrap" role="region" aria-label="All room statuses" tabindex="0">
+                        <p class="dashboard-detail-empty" data-room-filter-empty hidden>No rooms match this status.</p>
+                        <div class="dashboard-detail-table-wrap" data-room-filter-table role="region" aria-label="Room statuses" tabindex="0">
                             <table class="dashboard-detail-table"><thead><tr><th scope="col">Room</th><th scope="col">Status</th><th scope="col">Guest / activity</th><th scope="col">Schedule</th></tr></thead><tbody>
                                 @foreach($roomDetails as $roomDetail)
                                     @php($roomStatusLabel = match($roomDetail->display_status) { 'occupied' => 'Occupied or held', 'reserved' => 'Reserved later', 'cleaning' => 'Cleaning', 'maintenance' => 'Maintenance', default => 'Available' })
-                                    <tr>
+                                    <tr data-room-status="{{ $roomDetail->display_status }}">
                                         <td><strong>{{ $roomDetail->name }}</strong><small>{{ $roomDetail->room_type ?: 'Room' }}</small></td>
                                         <td><span class="dashboard-detail-status is-{{ $roomDetail->display_status }}">{{ $roomStatusLabel }}</span></td>
                                         @if($roomDetail->display_booking)
