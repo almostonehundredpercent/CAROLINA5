@@ -686,3 +686,14 @@ html body .admin-shell .overview-workspace article.overview-revenue {
         max-block-size: none;
     }
 }
+
+.overview-workspace .overview-revenue {
+    grid-template-rows: auto minmax(min-content, 1fr) auto auto auto;
+    gap: 12px;
+}
+.overview-revenue .overview-revenue-value {
+    align-self: center;
+}
+.overview-revenue-breakdown {
+    padding: 12px;
+}

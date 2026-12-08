@@ -32,15 +32,11 @@
         </div>
         <section class="overview-section" id="overview-performance" aria-labelledby="overview-performance-title">
         <h2 id="overview-performance-title">Performance</h2>
-        @php($paymentTrend = $metricTrends[0] ?? [])
         <article class="overview-revenue" aria-labelledby="overview-net-payments">
-            <header><h3 id="overview-net-payments">{{ $paymentTrend['title'] ?? 'Net payments recorded' }}</h3><span>PHP</span></header>
-            <strong class="overview-revenue-value">₱{{ number_format($paymentTrend['value'] ?? $revenue, 2, '.', ',') }}</strong>
+            <header><h3 id="overview-net-payments">Net payments today</h3><span>PHP</span></header>
+            <strong class="overview-revenue-value">{{ $paymentModalTotals === null ? 'Unavailable' : '₱'.number_format($paymentModalTotals['net_collected'], 2) }}</strong>
             <div class="overview-revenue-context">
-                @if(!empty($paymentTrend['comparison']))
-                    <span class="overview-revenue-comparison">{{ $paymentTrend['comparison'] }}</span>
-                @endif
-                <span>{{ $paymentTrend['period'] ?? $paymentSourceLabel }}</span>
+                <span>{{ $paymentDay }} · Philippine time</span>
             </div>
             <div class="overview-revenue-actions">
                 <a href="#reports">View booking activity <span aria-hidden="true">↗</span></a>
@@ -89,10 +85,10 @@
         </script>
         <dialog class="dashboard-detail-dialog" id="dashboard-payments-dialog" aria-labelledby="dashboard-payments-title">
             <div class="dashboard-detail-shell">
-                <header class="dashboard-detail-header"><div><p class="admin-kicker">PAYMENT LEDGER</p><h2 id="dashboard-payments-title">Net payments this month</h2><p>{{ $paymentMonth }} · Month to date (Philippine time)</p></div><button class="dashboard-detail-close" type="button" data-dashboard-dialog-close aria-label="Close payment details">×</button></header>
+                <header class="dashboard-detail-header"><div><p class="admin-kicker">PAYMENT LEDGER</p><h2 id="dashboard-payments-title">Net payments today</h2><p>{{ $paymentDay }} · Philippine time</p></div><button class="dashboard-detail-close" type="button" data-dashboard-dialog-close aria-label="Close payment details">×</button></header>
                 <div class="dashboard-detail-body">
                     @if($paymentModalTotals === null)
-                    <p class="dashboard-detail-empty">This month’s payment ledger is unavailable.</p>
+                    <p class="dashboard-detail-empty">Today’s payment ledger is unavailable.</p>
                     @else
                     <div class="dashboard-detail-metrics">
                         <div><small>Total paid</small><strong>₱{{ number_format($paymentModalTotals['paid'], 2) }}</strong></div>
@@ -102,8 +98,8 @@
                     </div>
                     <section class="dashboard-detail-section"><h3>Latest payment and refund entries</h3>
                         @if($paymentDetails->isNotEmpty())<div class="dashboard-detail-table-wrap" role="region" aria-label="Latest payment and refund records" tabindex="0"><table class="dashboard-detail-table"><thead><tr><th>Recorded</th><th>Reference</th><th>Guest</th><th>Method</th><th>Status</th><th>Amount</th></tr></thead><tbody>
-                            @foreach($paymentDetails as $paymentEntry)<tr><td>{{ ($paymentEntry->paid_at ?? $paymentEntry->created_at)?->copy()->timezone('Asia/Manila')->format('M j, Y') ?? '—' }}</td><td>{{ $paymentEntry->booking?->reference ?? '—' }}</td><td>{{ $paymentEntry->booking?->guest_name ?? $paymentEntry->booking?->user?->name ?? 'Guest' }}</td><td>{{ ucfirst($paymentEntry->method ?? '—') }}</td><td><span class="dashboard-detail-status">{{ ucfirst($paymentEntry->status) }}</span></td><td>{{ $paymentEntry->status === 'refunded' ? '−' : '' }}₱{{ number_format((float) $paymentEntry->amount, 2) }}</td></tr>@endforeach
-                        </tbody></table></div>@else<p class="dashboard-detail-empty">No payments or refunds recorded this month.</p>@endif
+                            @foreach($paymentDetails as $paymentEntry)<tr><td>{{ ($paymentEntry->paid_at ?? $paymentEntry->created_at)?->copy()->timezone('Asia/Manila')->format('g:i A') ?? '—' }}</td><td>{{ $paymentEntry->booking?->reference ?? '—' }}</td><td>{{ $paymentEntry->booking?->guest_name ?? $paymentEntry->booking?->user?->name ?? 'Guest' }}</td><td>{{ ucfirst($paymentEntry->method ?? '—') }}</td><td><span class="dashboard-detail-status">{{ ucfirst($paymentEntry->status) }}</span></td><td>{{ $paymentEntry->status === 'refunded' ? '−' : '' }}₱{{ number_format((float) $paymentEntry->amount, 2) }}</td></tr>@endforeach
+                        </tbody></table></div>@else<p class="dashboard-detail-empty">No payments or refunds recorded today.</p>@endif
                     </section>
                     @endif
                 </div>
