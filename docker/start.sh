@@ -7,6 +7,9 @@ fi
 
 if [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
     php artisan migrate --force
+else
+    # The staff sidebar depends on this additive migration before serving traffic.
+    php artisan migrate --force --path=database/migrations/2026_12_08_000001_create_admin_notification_reads.php
 fi
 
 if [ "${RUN_INITIAL_SEED:-false}" = "true" ]; then
