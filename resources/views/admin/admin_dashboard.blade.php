@@ -155,7 +155,6 @@
             </article>
         </div>
         </section>
-                @include('admin.partials.reservation-donut')
             </div>
         <section class="panel bookings-panel" id="bookings"><div class="panel-heading"><div><h2>Recent bookings</h2></div>@if(\App\Support\AdminPermissions::allows(auth()->user(), 'bookings'))
                 <a class="dashboard-shift-link" href="{{ route('admin.bookings') }}">All bookings <span aria-hidden="true">→</span></a>
