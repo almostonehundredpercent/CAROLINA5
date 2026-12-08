@@ -76,6 +76,7 @@ class AdminController extends Controller
         $metricTrends = [];
         $paymentAsOf = now('Asia/Manila');
         view()->share('paymentMonth', $paymentAsOf->format('F Y'));
+        view()->share('paymentDay', $paymentAsOf->format('M j, Y'));
         try {
             $metricTrends = \App\Support\DashboardTrends::build($paymentAsOf);
         } catch (\Throwable $exception) {
@@ -114,29 +115,29 @@ class AdminController extends Controller
             $paymentModalTotals = null;
             $paymentDetails = collect();
             try {
-                $monthStart = $paymentAsOf->copy()->startOfMonth();
-                $monthlyPayments = \App\Support\DashboardTrends::paymentEntries($monthStart, $paymentAsOf);
-                $paymentTotalsByStatus = (clone $monthlyPayments)
+                $dayStart = $paymentAsOf->copy()->startOfDay();
+                $dailyPayments = \App\Support\DashboardTrends::paymentEntries($dayStart, $paymentAsOf);
+                $paymentTotalsByStatus = (clone $dailyPayments)
                     ->selectRaw('status, SUM(amount) as total')
                     ->groupBy('status')
                     ->get()
                     ->keyBy('status');
                 $paidTotal = (float) ($paymentTotalsByStatus->get('paid')?->total ?? 0);
                 $refundTotal = (float) ($paymentTotalsByStatus->get('refunded')?->total ?? 0);
-                $expenses = \App\Support\DashboardTrends::stockExpenses($monthStart, $paymentAsOf);
+                $expenses = \App\Support\DashboardTrends::stockExpenses($dayStart, $paymentAsOf);
                 $paymentModalTotals = [
                     'paid' => $paidTotal,
                     'refunds' => $refundTotal,
                     'expenses' => $expenses,
                     'net_collected' => $paidTotal - $refundTotal - $expenses,
                 ];
-                $paymentDetails = $monthlyPayments->with(['booking.user'])
+                $paymentDetails = $dailyPayments->with(['booking.user'])
                     ->orderByRaw('COALESCE(paid_at, created_at) DESC')->orderByDesc('id')
                     ->take(12)
                     ->get();
             } catch (QueryException $exception) {
                 $paymentModalTotals = null;
-                Log::warning('Monthly payment detail modal unavailable.', [
+                Log::warning('Daily payment detail modal unavailable.', [
                     'exception' => $exception,
                 ]);
             }
