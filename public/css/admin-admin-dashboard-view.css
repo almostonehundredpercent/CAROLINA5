@@ -581,3 +581,8 @@ html.dark-mode .overview-workspace {
     font-weight: 700;
     overflow-wrap: anywhere;
 }
+
+html body .admin-shell .overview-workspace article.overview-revenue {
+    background: linear-gradient(145deg, #4c3b32, #302722) !important;
+    color: #fff5e9 !important;
+}
