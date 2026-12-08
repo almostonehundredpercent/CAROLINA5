@@ -67,35 +67,6 @@
                 <button class="frontdesk-metric" type="button" data-frontdesk-metric-panel="shift-departures" aria-haspopup="dialog" aria-controls="frontdesk-metric-dialog"><span class="frontdesk-metric-icon" aria-hidden="true">↗</span><span class="frontdesk-metric-label">Departures</span><strong>{{ $departures->count() }}</strong><small>Due today</small></button>
                 <button class="frontdesk-metric" type="button" data-frontdesk-metric-panel="ready-rooms" aria-haspopup="dialog" aria-controls="frontdesk-metric-dialog"><span class="frontdesk-metric-icon" aria-hidden="true">✓</span><span class="frontdesk-metric-label">Rooms ready</span><strong>{{ $roomStatusCounts['available'] }}</strong><small>Available right now</small></button>
             </div>
-            <div class="today-layout-column today-layout-priorities">
-                <section class="frontdesk-feature frontdesk-attention">
-                    <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">!</span><div><h2>Needs attention</h2></div></div>
-                    <div class="frontdesk-priority-list">
-                        <div class="frontdesk-priority-row"><span>Bookings waiting for confirmation</span><strong>{{ $pendingRequests }}</strong></div>
-                        <a class="frontdesk-priority-row" href="#shift-arrivals"><span>Arrivals awaiting check-in</span><strong>{{ $arrivals->count() }}</strong></a>
-                        <a class="frontdesk-priority-row" href="#shift-departures"><span>Departures due today</span><strong>{{ $departures->count() }}</strong></a>
-                        <a class="frontdesk-priority-row" href="#shift-operations"><span>Room operations today</span><strong>{{ $roomOperationBlocks->count() }}</strong></a>
-                        <button class="frontdesk-priority-row frontdesk-guest-issue-row" type="button" data-guest-issues-open aria-haspopup="dialog" aria-controls="frontdesk-guest-issues-dialog"><span>Guest issues waiting</span><strong data-guest-issue-open-count>{{ $guestIssueUnreadCount }}</strong></button>
-                    </div>
-                    @if($pastPendingBookings->isNotEmpty())<p><strong>{{ $pastPendingBookings->count() }}</strong> past booking{{ $pastPendingBookings->count() === 1 ? '' : 's' }} still marked pending</p>@endif
-                    @if($cancellationRequests->isNotEmpty())<p><strong>{{ $cancellationRequests->count() }}</strong> cancellation request{{ $cancellationRequests->count() === 1 ? '' : 's' }} from the previous approval workflow</p>@endif
-                    @if($earlyCheckoutRequests->isNotEmpty())<p><strong>{{ $earlyCheckoutRequests->count() }}</strong> early check-out request{{ $earlyCheckoutRequests->count() === 1 ? '' : 's' }} waiting for confirmation</p>@endif
-                    @if($pendingRequests || $pastPendingBookings->isNotEmpty() || $cancellationRequests->isNotEmpty() || $earlyCheckoutRequests->isNotEmpty())
-                        <button class="frontdesk-primary-link" type="button" data-frontdesk-request-dialog-open>View request details <span aria-hidden="true">→</span></button>
-                    @endif
-                </section>
-                <section class="frontdesk-feature frontdesk-status">
-                    <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">⌂</span><div><p class="admin-kicker">LIVE INVENTORY</p><h2>Room status</h2></div></div>
-                    <div class="frontdesk-status-list">
-                        <div><span><i class="is-available"></i>Available</span><strong>{{ $roomStatusCounts['available'] }}</strong></div>
-                        <div><span><i class="is-occupied"></i>Occupied or held now</span><strong>{{ $roomStatusCounts['occupied'] }}</strong></div>
-                        <div><span><i class="is-reserved"></i>Of available, reserved later</span><strong>{{ $roomStatusCounts['reserved'] }}</strong></div>
-                        <div><span><i class="is-cleaning"></i>Cleaning / maintenance</span><strong>{{ $roomStatusCounts['cleaning'] + $roomStatusCounts['maintenance'] }}</strong></div>
-                    </div>
-                    <p class="today-panel-note">Held arrivals count here before staff records the guest’s check-in.</p>
-                    <button class="frontdesk-text-link frontdesk-rooms-open" type="button" data-frontdesk-rooms-open aria-haspopup="dialog" aria-controls="frontdesk-rooms-dialog">View all rooms <span aria-hidden="true">→</span></button>
-                </section>
-            </div>
             @if($canSeeDecisionSupport)
                 <dialog class="dashboard-detail-dialog frontdesk-payments-dialog" id="frontdesk-payments-dialog" aria-labelledby="frontdesk-payments-dialog-title">
                     <div class="dashboard-detail-shell">
@@ -247,6 +218,8 @@
             </dialog>
         @endif
 
+        <div class="today-workspace">
+        <div class="today-workspace-main">
         <div class="frontdesk-details-heading"><div><h2>Shift details</h2></div>
             <nav class="shift-jump" aria-label="Shift details" data-shift-tabs>
                 <a class="shift-tab" href="#shift-arrivals">Arrivals <b>{{ $arrivals->count() }}</b></a>
@@ -435,6 +408,40 @@
                 </div>
             </section>
         </section>
+        </div>
+        <aside class="frontdesk-summary today-layout today-workspace-sidebar" aria-label="Shift priorities and room status">
+            <div class="today-layout-column today-layout-priorities">
+                <section class="frontdesk-feature frontdesk-attention">
+                    <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">!</span><div><h2>Needs attention</h2></div></div>
+                    <div class="frontdesk-priority-list">
+                        <div class="frontdesk-priority-row"><span>Bookings waiting for confirmation</span><strong>{{ $pendingRequests }}</strong></div>
+                        <a class="frontdesk-priority-row" href="#shift-arrivals"><span>Arrivals awaiting check-in</span><strong>{{ $arrivals->count() }}</strong></a>
+                        <a class="frontdesk-priority-row" href="#shift-departures"><span>Departures due today</span><strong>{{ $departures->count() }}</strong></a>
+                        <a class="frontdesk-priority-row" href="#shift-operations"><span>Room operations today</span><strong>{{ $roomOperationBlocks->count() }}</strong></a>
+                        <button class="frontdesk-priority-row frontdesk-guest-issue-row" type="button" data-guest-issues-open aria-haspopup="dialog" aria-controls="frontdesk-guest-issues-dialog"><span>Guest issues waiting</span><strong data-guest-issue-open-count>{{ $guestIssueUnreadCount }}</strong></button>
+                    </div>
+                    @if($pastPendingBookings->isNotEmpty())<p><strong>{{ $pastPendingBookings->count() }}</strong> past booking{{ $pastPendingBookings->count() === 1 ? '' : 's' }} still marked pending</p>@endif
+                    @if($cancellationRequests->isNotEmpty())<p><strong>{{ $cancellationRequests->count() }}</strong> cancellation request{{ $cancellationRequests->count() === 1 ? '' : 's' }} from the previous approval workflow</p>@endif
+                    @if($earlyCheckoutRequests->isNotEmpty())<p><strong>{{ $earlyCheckoutRequests->count() }}</strong> early check-out request{{ $earlyCheckoutRequests->count() === 1 ? '' : 's' }} waiting for confirmation</p>@endif
+                    @if($pendingRequests || $pastPendingBookings->isNotEmpty() || $cancellationRequests->isNotEmpty() || $earlyCheckoutRequests->isNotEmpty())
+                        <button class="frontdesk-primary-link" type="button" data-frontdesk-request-dialog-open>View request details <span aria-hidden="true">→</span></button>
+                    @endif
+                </section>
+                <section class="frontdesk-feature frontdesk-status">
+                    <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">⌂</span><div><p class="admin-kicker">LIVE INVENTORY</p><h2>Room status</h2></div></div>
+                    <div class="frontdesk-status-list">
+                        <div><span><i class="is-available"></i>Available</span><strong>{{ $roomStatusCounts['available'] }}</strong></div>
+                        <div><span><i class="is-occupied"></i>Occupied or held now</span><strong>{{ $roomStatusCounts['occupied'] }}</strong></div>
+                        <div><span><i class="is-reserved"></i>Of available, reserved later</span><strong>{{ $roomStatusCounts['reserved'] }}</strong></div>
+                        <div><span><i class="is-cleaning"></i>Cleaning / maintenance</span><strong>{{ $roomStatusCounts['cleaning'] + $roomStatusCounts['maintenance'] }}</strong></div>
+                    </div>
+                    <p class="today-panel-note">Held arrivals count here before staff records the guest’s check-in.</p>
+                    <button class="frontdesk-text-link frontdesk-rooms-open" type="button" data-frontdesk-rooms-open aria-haspopup="dialog" aria-controls="frontdesk-rooms-dialog">View all rooms <span aria-hidden="true">→</span></button>
+                </section>
+            </div>
+        </aside>
+        </div>
+
             @if($canSeeDecisionSupport || ($canManageMaintenanceRecommendations ?? false))
             <section class="frontdesk-summary today-layout frontdesk-secondary-summary" aria-label="Recommendations, activity and payments">
             <div class="today-layout-column today-layout-secondary">
