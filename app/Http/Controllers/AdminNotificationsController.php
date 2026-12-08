@@ -51,7 +51,7 @@ class AdminNotificationsController extends Controller
         $read = DB::table('admin_notification_reads')->where('user_id', $staff->id)
             ->whereIn('activity_log_id', $logs->pluck('id'))->pluck('activity_log_id')->flip();
 
-        return view('admin.notifications', compact('logs', 'read'));
+        return view('admin.notifications', ['logs' => $logs, 'read' => $read, 'unreadNotifications' => self::unreadCount($staff)]);
     }
 
     public function markRead(Request $request, int $notification)
@@ -63,5 +63,16 @@ class AdminNotificationsController extends Controller
         ]);
 
         return back();
+    }
+
+    public function markAllRead(Request $request)
+    {
+        $staff = $request->user();
+        DB::table('admin_notification_reads')->insertOrIgnoreUsing(
+            ['user_id', 'activity_log_id'],
+            self::unread($staff)->selectRaw('? as user_id, activity_logs.id', [$staff->id])->toBase(),
+        );
+
+        return redirect()->route('admin.notifications');
     }
 }

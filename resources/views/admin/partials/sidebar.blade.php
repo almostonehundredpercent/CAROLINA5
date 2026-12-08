@@ -1,7 +1,7 @@
 @php
     $adminNavigation = collect(\App\Support\AdminPermissions::navigation(auth()->user()))
         ->filter(fn ($item) => \App\Support\AdminPermissions::allows(auth()->user(), $item['ability']));
-    $unreadNotifications = \App\Http\Controllers\AdminNotificationsController::unreadCount(auth()->user());
+    $unreadNotifications ??= \App\Http\Controllers\AdminNotificationsController::unreadCount(auth()->user());
 @endphp
 <link rel="stylesheet" href="{{ asset('css/admin-core.css') }}?v={{ filemtime(public_path('css/admin-core.css')) }}">
 <aside class="admin-sidebar">

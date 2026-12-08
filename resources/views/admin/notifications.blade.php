@@ -9,7 +9,7 @@
 <body>
 <div class="admin-shell">
     @include('admin.partials.sidebar')
-    <main class="admin-main">
+    <main class="admin-main admin-inbox">
         <header class="admin-topbar">
             <div>
                 <p class="admin-kicker">STAFF INBOX</p>
@@ -18,10 +18,17 @@
             </div>
         </header>
         <section class="panel admin-notifications" aria-label="Notification inbox">
+            <div class="admin-inbox-toolbar">
+                <h2>Inbox</h2>
+                <form method="POST" action="{{ route('admin.notifications.read-all') }}">
+                    @csrf
+                    <button class="admin-inbox-button is-primary" type="submit" @disabled(!$unreadNotifications)>Mark all as read</button>
+                </form>
+            </div>
             @forelse($logs as $log)
-                <article class="admin-notification">
+                <article class="admin-notification @unless($read->has($log->id)) is-unread @endunless">
                     <div>
-                        <h2>{{ \Illuminate\Support\Str::headline($log->event) }}</h2>
+                        <h3>{{ \Illuminate\Support\Str::headline($log->event) }}</h3>
                         <time datetime="{{ $log->created_at->toAtomString() }}">{{ $log->created_at->copy()->setTimezone('Asia/Manila')->format('M j, Y · g:i A') }}</time>
                         @if($log->booking)
                             <a href="{{ route('admin.bookings.show', $log->booking) }}">Booking {{ $log->booking->reference }} →</a>
@@ -30,11 +37,11 @@
                         @endif
                     </div>
                     @if($read->has($log->id))
-                        <span>Read</span>
+                        <span class="admin-inbox-read">Read</span>
                     @else
                         <form method="POST" action="{{ route('admin.notifications.read', $log->id) }}">
                             @csrf
-                            <button class="button secondary" type="submit" aria-label="Mark {{ \Illuminate\Support\Str::headline($log->event) }} notification as read">Mark as read</button>
+                            <button class="admin-inbox-button" type="submit" aria-label="Mark {{ \Illuminate\Support\Str::headline($log->event) }} notification as read">Mark as read</button>
                         </form>
                     @endif
                 </article>
