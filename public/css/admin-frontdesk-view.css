@@ -221,3 +221,43 @@
 #frontdesk-rooms-dialog [hidden] {
     display: none !important;
 }
+
+.frontdesk-page {
+    --today-card-outline: #b59b85;
+    --today-control-outline: #936e51;
+    --today-control-hover: #f0e1d0;
+    --today-primary-action: #914507;
+}
+html.dark-mode .frontdesk-page {
+    --today-card-outline: #796454;
+    --today-control-outline: #b79b82;
+    --today-control-hover: #49362b;
+    --today-primary-action: #914507;
+}
+.frontdesk-page :is(.today-operations, .frontdesk-secondary-summary) .frontdesk-feature {
+    border: 1px solid var(--today-card-outline);
+    box-shadow: none !important;
+}
+.frontdesk-page .today-operations :is(.frontdesk-room-status-tile, .frontdesk-rooms-open) {
+    border: 1px solid var(--today-control-outline) !important;
+    background: var(--frontdesk-surface);
+    color: var(--frontdesk-ink);
+}
+.frontdesk-page .today-operations :is(.frontdesk-room-status-tile, .frontdesk-rooms-open):hover {
+    background: var(--today-control-hover);
+}
+.frontdesk-page .today-operations .frontdesk-room-status-tile [aria-hidden] {
+    font-size: 16px;
+    font-weight: 700;
+}
+.frontdesk-page .today-operations .frontdesk-guest-issue-row span:first-child {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.frontdesk-page .today-operations .frontdesk-primary-link {
+    background: var(--today-primary-action);
+    color: #fff;
+}
+.frontdesk-page .today-operations .frontdesk-primary-link:hover {
+    background: #773705;
+}
