@@ -11,7 +11,6 @@
     <link rel="stylesheet" href="{{ asset('css/frontdesk.css') }}?v={{ filemtime(public_path('css/frontdesk.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/cleaning-stepper.css') }}?v={{ filemtime(public_path('css/cleaning-stepper.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/cleaning-picker.css') }}?v={{ filemtime(public_path('css/cleaning-picker.css')) }}">
-    <link rel="stylesheet" href="{{ asset('css/today-payment-card.css') }}?v={{ filemtime(public_path('css/today-payment-card.css')) }}">
     <script src="{{ asset('js/cleaning-countdown.js') }}?v={{ filemtime(public_path('js/cleaning-countdown.js')) }}" defer></script>
     <script src="{{ asset('js/room-work-countdown.js') }}?v={{ filemtime(public_path('js/room-work-countdown.js')) }}" defer></script>
 <link rel="stylesheet" href="{{ asset('css/admin-frontdesk-view.css') }}?v={{ filemtime(public_path('css/admin-frontdesk-view.css')) }}">
@@ -62,14 +61,6 @@
                 </div>
             </section>
             @include('admin.partials.frontdesk-upcoming-arrivals')
-            @if($canSeeDecisionSupport)
-                <dialog class="dashboard-detail-dialog frontdesk-payments-dialog" id="frontdesk-payments-dialog" aria-labelledby="frontdesk-payments-dialog-title">
-                    <div class="dashboard-detail-shell">
-                        <header class="dashboard-detail-header"><div><p class="admin-kicker">CONFIRMED PAYMENTS</p><h2 id="frontdesk-payments-dialog-title">Payments collected today</h2><p>Each paid transaction included in today’s gross total.</p></div><button class="dashboard-detail-close" type="button" data-frontdesk-payments-close aria-label="Close payment breakdown">×</button></header>
-                        <div class="dashboard-detail-body" data-frontdesk-payments-content aria-live="polite">Loading payment breakdown…</div>
-                    </div>
-                </dialog>
-            @endif
         </section>
 
         <div hidden data-guest-issue-center data-summary-url="{{ route('admin.today.guest-issues.summary') }}" data-index-url="{{ route('admin.today.guest-issues.index') }}" data-work-orders-url="{{ route('admin.room-operations') }}#work-table-all" data-can-create-work-orders="{{ \App\Support\AdminPermissions::allows(auth()->user(), 'room_operations') ? 'true' : 'false' }}" data-initial-latest-id="{{ $latestGuestIssueMessageId }}"></div>
@@ -439,7 +430,7 @@
             </div>
         </section>
             @if($canSeeDecisionSupport || ($canManageMaintenanceRecommendations ?? false))
-            <section class="frontdesk-summary today-layout frontdesk-secondary-summary" aria-label="Recommendations, activity and payments">
+            <section class="frontdesk-summary today-layout frontdesk-secondary-summary" aria-label="Recommendations and recent activity">
             <div class="today-layout-column today-layout-secondary">
                 <section class="frontdesk-feature frontdesk-carol">
                     <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">✦</span><div><p class="admin-kicker">CAROL · DECISION SUPPORT</p><h2>Recommendation</h2></div></div>
@@ -454,18 +445,6 @@
                             <p class="frontdesk-empty">No recent activity recorded.</p>
                         @endforelse
                     </section>
-                    <div class="frontdesk-recent-grid">
-                        <a class="frontdesk-feature frontdesk-payments frontdesk-payment-trigger" id="payments-collected-today" href="#payments-collected-today" data-today-payments="{{ route('admin.frontdesk.payments-total') }}" data-frontdesk-payments-open aria-haspopup="dialog" aria-controls="frontdesk-payments-dialog">
-                            <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">₱</span><div><p class="admin-kicker">CONFIRMED PAYMENTS</p><h2>Payments collected today</h2></div></div>
-                            <strong class="frontdesk-payment-total" data-today-payments-total>{{ $todayPaymentsLabel }}</strong>
-                            <span class="today-payment-balance-label">Total collected</span>
-                            <svg class="today-payment-sparkline" data-today-payment-chart viewBox="0 0 160 70" preserveAspectRatio="none" role="img" aria-label="Payments collected each hour today"></svg>
-                            <small class="today-payment-comparison" data-today-payment-comparison>Loading comparison…</small>
-                            <small class="today-payment-legend"><span>Today</span><span>Yesterday (same time)</span></small>
-                            <p class="frontdesk-empty">Gross payments confirmed today, before refunds.</p>
-                            <small class="frontdesk-payment-cue">View payment breakdown <span aria-hidden="true">→</span></small>
-                        </a>
-                    </div>
                 @endif
             </div>
             </section>
@@ -540,7 +519,6 @@
 @endif
 @include('admin.partials.confirmation-dialog')
 @if($canSeeDecisionSupport)
-<script src="{{ asset('js/frontdesk-today-payments.js') }}?v={{ filemtime(public_path('js/frontdesk-today-payments.js')) }}" defer></script>
 @endif
 <script src="{{ asset('js/frontdesk-shift-tabs.js') }}?v={{ filemtime(public_path('js/frontdesk-shift-tabs.js')) }}" defer></script>
 <script src="{{ asset('js/frontdesk-metric-dialog.js') }}?v={{ filemtime(public_path('js/frontdesk-metric-dialog.js')) }}" defer></script>
