@@ -47,7 +47,7 @@ class AdminNotificationsController extends Controller
     public function index(Request $request)
     {
         $staff = $request->user();
-        $logs = self::feed($staff)->with('booking:id,reference')->latest('id')->paginate(25);
+        $logs = self::feed($staff)->with(['booking:id,reference,room_id', 'booking.room:id,name'])->latest('id')->paginate(25);
         $read = DB::table('admin_notification_reads')->where('user_id', $staff->id)
             ->whereIn('activity_log_id', $logs->pluck('id'))->pluck('activity_log_id')->flip();
 

@@ -332,6 +332,17 @@ body:has(.admin-shell) dialog .admin-confirm-actions button:hover { transform: n
 .admin-shell .admin-notification.is-unread { background: var(--surface-2); }
 .admin-shell .admin-notification > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; min-width: 0; }
 .admin-shell .admin-notification h3 { margin: 0; flex-basis: 100%; font-size: 1rem; }
+.admin-shell .admin-notification-room {
+    display: inline-block;
+    margin-inline-start: 6px;
+    padding: 2px 8px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: .75rem;
+    vertical-align: middle;
+}
 .admin-shell .admin-notification :is(time, .admin-inbox-read) { color: var(--muted); font-size: .8125rem; }
 .admin-shell .admin-notification a { color: var(--amber-deep); overflow-wrap: anywhere; }
 .admin-shell .admin-inbox-button {

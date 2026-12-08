@@ -28,7 +28,12 @@
             @forelse($logs as $log)
                 <article class="admin-notification @unless($read->has($log->id)) is-unread @endunless">
                     <div>
-                        <h3>{{ \Illuminate\Support\Str::headline($log->event) }}</h3>
+                        <h3>
+                            {{ \Illuminate\Support\Str::headline($log->event) }}
+                            @if($log->booking?->room)
+                                <span class="admin-notification-room">{{ $log->booking->room->name }}</span>
+                            @endif
+                        </h3>
                         <time datetime="{{ $log->created_at->toAtomString() }}">{{ $log->created_at->copy()->setTimezone('Asia/Manila')->format('M j, Y · g:i A') }}</time>
                         @if($log->booking)
                             <a href="{{ route('admin.bookings.show', $log->booking) }}">Booking {{ $log->booking->reference }} →</a>
