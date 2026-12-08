@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\ActivityLog;
+use App\Models\User;
+use App\Support\AdminPermissions;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class AdminNotificationsController extends Controller
+{
+    private static function feed(User $staff): Builder
+    {
+        $bookings = AdminPermissions::allows($staff, 'bookings');
+        $work = AdminPermissions::allows($staff, 'room_operations');
+
+        return ActivityLog::query()->where(function (Builder $query) use ($bookings, $work) {
+            $query->whereRaw('1 = 0');
+            if ($bookings) {
+                $query->orWhereNotNull('booking_id');
+            }
+            if ($work) {
+                $query->orWhereIn('event', [
+                    'work_order_created', 'work_order_updated', 'repair_work_order_completed',
+                    'work_order_auto_started', 'work_order_auto_completed', 'work_order_awaiting_closeout',
+                    'work_order_missed', 'work_order_stock_blocked',
+                ]);
+            }
+        });
+    }
+
+    private static function unread(User $staff): Builder
+    {
+        return self::feed($staff)->whereNotExists(function ($query) use ($staff) {
+            $query->selectRaw('1')->from('admin_notification_reads')
+                ->whereColumn('activity_log_id', 'activity_logs.id')->where('user_id', $staff->id);
+        });
+    }
+
+    public static function unreadCount(User $staff): int
+    {
+        return self::unread($staff)->latest('id')->limit(100)->get(['id'])->count();
+    }
+
+    public function index(Request $request)
+    {
+        $staff = $request->user();
+        $logs = self::feed($staff)->with('booking:id,reference')->latest('id')->paginate(25);
+        $read = DB::table('admin_notification_reads')->where('user_id', $staff->id)
+            ->whereIn('activity_log_id', $logs->pluck('id'))->pluck('activity_log_id')->flip();
+
+        return view('admin.notifications', compact('logs', 'read'));
+    }
+
+    public function markRead(Request $request, int $notification)
+    {
+        $staff = $request->user();
+        $log = self::feed($staff)->findOrFail($notification);
+        DB::table('admin_notification_reads')->insertOrIgnore([
+            'user_id' => $staff->id, 'activity_log_id' => $log->id,
+        ]);
+
+        return back();
+    }
+}

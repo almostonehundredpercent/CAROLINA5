@@ -143,6 +143,9 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware(['auth', 'admin', \App\Http\Middleware\AdminResponseTiming::class])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/notifications', [\App\Http\Controllers\AdminNotificationsController::class, 'index'])->name('notifications');
+    Route::post('/notifications/{notification}/read', [\App\Http\Controllers\AdminNotificationsController::class, 'markRead'])
+        ->whereNumber('notification')->name('notifications.read');
     Route::get('/arrivals', [StayController::class, 'board'])->middleware('admin.permission:frontdesk')->name('arrivals');
     Route::patch('/arrivals/{booking}', [StayController::class, 'readiness'])->middleware('admin.permission:frontdesk')->name('arrivals.update');
     Route::post('/stay-notices', [StayController::class, 'notice'])->middleware('admin.permission:frontdesk')->name('stay-notices.store');
