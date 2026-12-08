@@ -7,13 +7,6 @@
 <aside class="admin-sidebar">
     <a class="admin-brand" href="{{ route('home') }}"><img src="{{ asset('images/carolina-logo.jpg') }}" alt="Carolina logo"><b>Carolina</b><small>TRANSIENT HOUSE</small></a>
     <nav class="admin-nav" aria-label="Staff navigation">
-        <a href="{{ route('admin.notifications') }}" @if(request()->routeIs('admin.notifications')) class="active" aria-current="page" @endif>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg>
-            Notifications
-            @if($unreadNotifications)
-                <span class="admin-notification-badge" aria-label="{{ $unreadNotifications === 100 ? '100 or more' : $unreadNotifications }} unread">{{ $unreadNotifications === 100 ? '99+' : $unreadNotifications }}</span>
-            @endif
-        </a>
         @foreach($adminNavigation as $item)
             @if($item['route'] === 'admin.room-operations')
                 <details class="admin-ops-menu" @if(request()->routeIs('admin.room-operations', 'admin.room-operations.*', 'admin.rooms.checklist')) open @endif>
@@ -39,6 +32,15 @@
             <span aria-hidden="true">+</span> New walk-in
         </a>
     @endif
+    <nav class="admin-nav" aria-label="Staff notifications">
+        <a href="{{ route('admin.notifications') }}" @if(request()->routeIs('admin.notifications')) class="active" aria-current="page" @endif>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg>
+            Notifications
+            @if($unreadNotifications)
+                <span class="admin-notification-badge" aria-label="{{ $unreadNotifications === 100 ? '100 or more' : $unreadNotifications }} unread">{{ $unreadNotifications === 100 ? '99+' : $unreadNotifications }}</span>
+            @endif
+        </a>
+    </nav>
     <button class="admin-theme-toggle" type="button" data-admin-theme-toggle role="switch" aria-label="Dark mode" aria-checked="false">
         <span data-admin-theme-label>Dark mode</span>
         <span class="theme-switch-track" aria-hidden="true"><span class="theme-switch-thumb"><svg viewBox="0 0 24 24"></svg></span></span>
