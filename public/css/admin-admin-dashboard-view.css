@@ -586,3 +586,58 @@ html body .admin-shell .overview-workspace article.overview-revenue {
     background: linear-gradient(145deg, #4c3b32, #302722) !important;
     color: #fff5e9 !important;
 }
+
+.overview-workspace #bookings {
+    container: overview-bookings / inline-size;
+}
+.overview-workspace #bookings .admin-table-wrap table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+}
+.overview-workspace #bookings :is(th, td) {
+    padding-inline: 8px !important;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.overview-workspace #bookings th:last-child {
+    width: 30%;
+}
+.overview-workspace #bookings .admin-status-action {
+    max-width: 100%;
+    white-space: normal;
+}
+.overview-workspace #bookings .dashboard-booking-status {
+    flex-wrap: wrap;
+    margin-block-start: 4px;
+}
+.overview-workspace #bookings .status-select {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+}
+@container overview-bookings (max-width: 540px) {
+    .overview-workspace #bookings .admin-table-wrap :is(table, tbody, tr) {
+        display: block;
+    }
+    .overview-workspace #bookings .admin-table-wrap thead {
+        position: absolute;
+        clip-path: inset(50%);
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+    }
+    .overview-workspace #bookings tbody td:not(.no-bookings) {
+        display: block;
+        width: auto;
+        padding-block: 6px !important;
+    }
+    .overview-workspace #bookings tbody td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        font-weight: 700;
+    }
+    .overview-workspace #bookings tbody tr + tr {
+        border-top: 1px solid var(--line);
+    }
+}
