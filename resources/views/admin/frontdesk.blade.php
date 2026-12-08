@@ -69,7 +69,7 @@
             </div>
             <div class="today-layout-column today-layout-priorities">
                 <section class="frontdesk-feature frontdesk-attention">
-                    <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">!</span><div><p class="admin-kicker">SHIFT PRIORITIES</p><h2>Needs attention</h2></div></div>
+                    <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">!</span><div><h2>Needs attention</h2></div></div>
                     <div class="frontdesk-priority-list">
                         <div class="frontdesk-priority-row"><span>Bookings waiting for confirmation</span><strong>{{ $pendingRequests }}</strong></div>
                         <a class="frontdesk-priority-row" href="#shift-arrivals"><span>Arrivals awaiting check-in</span><strong>{{ $arrivals->count() }}</strong></a>
@@ -96,36 +96,6 @@
                     <button class="frontdesk-text-link frontdesk-rooms-open" type="button" data-frontdesk-rooms-open aria-haspopup="dialog" aria-controls="frontdesk-rooms-dialog">View all rooms <span aria-hidden="true">→</span></button>
                 </section>
             </div>
-            @if($canSeeDecisionSupport || ($canManageMaintenanceRecommendations ?? false))
-            <div class="today-layout-column today-layout-secondary">
-                <section class="frontdesk-feature frontdesk-carol">
-                    <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">✦</span><div><p class="admin-kicker">CAROL · DECISION SUPPORT</p><h2>Recommendation</h2></div></div>
-                    @include('admin.partials.carol-recommendation-deck', ['signals' => $carolSignals ?? collect()])
-                </section>
-                @if($canSeeDecisionSupport)
-                    <section class="frontdesk-feature today-attention-activity" aria-label="Recent activity" data-frontdesk-recent-activity>
-                        <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">◷</span><h2>Recent activity</h2></div>
-                        @forelse($recentActivity as $activity)
-                            <div class="frontdesk-activity-row"><span class="frontdesk-activity-dot" aria-hidden="true"></span><div><strong>{{ $activity->description ?: str_replace('_', ' ', ucfirst($activity->event)) }}</strong><small>{{ $activity->created_at?->diffForHumans() }}</small></div></div>
-                        @empty
-                            <p class="frontdesk-empty">No recent activity recorded.</p>
-                        @endforelse
-                    </section>
-                    <div class="frontdesk-recent-grid">
-                        <a class="frontdesk-feature frontdesk-payments frontdesk-payment-trigger" id="payments-collected-today" href="#payments-collected-today" data-today-payments="{{ route('admin.frontdesk.payments-total') }}" data-frontdesk-payments-open aria-haspopup="dialog" aria-controls="frontdesk-payments-dialog">
-                            <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">₱</span><div><p class="admin-kicker">CONFIRMED PAYMENTS</p><h2>Payments collected today</h2></div></div>
-                            <strong class="frontdesk-payment-total" data-today-payments-total>{{ $todayPaymentsLabel }}</strong>
-                            <span class="today-payment-balance-label">Total collected</span>
-                            <svg class="today-payment-sparkline" data-today-payment-chart viewBox="0 0 160 70" preserveAspectRatio="none" role="img" aria-label="Payments collected each hour today"></svg>
-                            <small class="today-payment-comparison" data-today-payment-comparison>Loading comparison…</small>
-                            <small class="today-payment-legend"><span>Today</span><span>Yesterday (same time)</span></small>
-                            <p class="frontdesk-empty">Gross payments confirmed today, before refunds.</p>
-                            <small class="frontdesk-payment-cue">View payment breakdown <span aria-hidden="true">→</span></small>
-                        </a>
-                    </div>
-                @endif
-            </div>
-            @endif
             @if($canSeeDecisionSupport)
                 <dialog class="dashboard-detail-dialog frontdesk-payments-dialog" id="frontdesk-payments-dialog" aria-labelledby="frontdesk-payments-dialog-title">
                     <div class="dashboard-detail-shell">
@@ -277,7 +247,7 @@
             </dialog>
         @endif
 
-        <div class="frontdesk-details-heading"><div><p class="admin-kicker">FRONT DESK</p><h2>Shift details</h2></div>
+        <div class="frontdesk-details-heading"><div><h2>Shift details</h2></div>
             <nav class="shift-jump" aria-label="Shift details" data-shift-tabs>
                 <a class="shift-tab" href="#shift-arrivals">Arrivals <b>{{ $arrivals->count() }}</b></a>
                 <a class="shift-tab" href="#shift-in-house">In house <b>{{ $activeStays->count() }}</b></a>
@@ -465,6 +435,38 @@
                 </div>
             </section>
         </section>
+            @if($canSeeDecisionSupport || ($canManageMaintenanceRecommendations ?? false))
+            <section class="frontdesk-summary today-layout frontdesk-secondary-summary" aria-label="Recommendations, activity and payments">
+            <div class="today-layout-column today-layout-secondary">
+                <section class="frontdesk-feature frontdesk-carol">
+                    <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">✦</span><div><p class="admin-kicker">CAROL · DECISION SUPPORT</p><h2>Recommendation</h2></div></div>
+                    @include('admin.partials.carol-recommendation-deck', ['signals' => $carolSignals ?? collect()])
+                </section>
+                @if($canSeeDecisionSupport)
+                    <section class="frontdesk-feature today-attention-activity" aria-label="Recent activity" data-frontdesk-recent-activity>
+                        <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">◷</span><h2>Recent activity</h2></div>
+                        @forelse($recentActivity as $activity)
+                            <div class="frontdesk-activity-row"><span class="frontdesk-activity-dot" aria-hidden="true"></span><div><strong>{{ $activity->description ?: str_replace('_', ' ', ucfirst($activity->event)) }}</strong><small>{{ $activity->created_at?->diffForHumans() }}</small></div></div>
+                        @empty
+                            <p class="frontdesk-empty">No recent activity recorded.</p>
+                        @endforelse
+                    </section>
+                    <div class="frontdesk-recent-grid">
+                        <a class="frontdesk-feature frontdesk-payments frontdesk-payment-trigger" id="payments-collected-today" href="#payments-collected-today" data-today-payments="{{ route('admin.frontdesk.payments-total') }}" data-frontdesk-payments-open aria-haspopup="dialog" aria-controls="frontdesk-payments-dialog">
+                            <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">₱</span><div><p class="admin-kicker">CONFIRMED PAYMENTS</p><h2>Payments collected today</h2></div></div>
+                            <strong class="frontdesk-payment-total" data-today-payments-total>{{ $todayPaymentsLabel }}</strong>
+                            <span class="today-payment-balance-label">Total collected</span>
+                            <svg class="today-payment-sparkline" data-today-payment-chart viewBox="0 0 160 70" preserveAspectRatio="none" role="img" aria-label="Payments collected each hour today"></svg>
+                            <small class="today-payment-comparison" data-today-payment-comparison>Loading comparison…</small>
+                            <small class="today-payment-legend"><span>Today</span><span>Yesterday (same time)</span></small>
+                            <p class="frontdesk-empty">Gross payments confirmed today, before refunds.</p>
+                            <small class="frontdesk-payment-cue">View payment breakdown <span aria-hidden="true">→</span></small>
+                        </a>
+                    </div>
+                @endif
+            </div>
+            </section>
+            @endif
         <section class="panel" id="ready-rooms" hidden>
             <div class="panel-heading"><div><p class="admin-kicker">ROOM AVAILABILITY</p><h2>{{ $readyRooms->count() }} room{{ $readyRooms->count() === 1 ? '' : 's' }} ready now</h2></div></div>
             <div class="shift-table-scroll" role="region" aria-label="Rooms ready now" tabindex="0">
