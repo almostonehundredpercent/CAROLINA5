@@ -15,6 +15,7 @@
     <script src="{{ asset('js/cleaning-countdown.js') }}?v={{ filemtime(public_path('js/cleaning-countdown.js')) }}" defer></script>
     <script src="{{ asset('js/room-work-countdown.js') }}?v={{ filemtime(public_path('js/room-work-countdown.js')) }}" defer></script>
 <link rel="stylesheet" href="{{ asset('css/admin-frontdesk-view.css') }}?v={{ filemtime(public_path('css/admin-frontdesk-view.css')) }}">
+    @vite(['resources/css/status-badge.css', 'resources/js/components/ui/demo.tsx'])
 </head>
 <body class="frontdesk-page">
 <header class="frontdesk-mobile-header">
@@ -428,7 +429,7 @@
                             ['Cleaning / maintenance', 'cleaning maintenance', $roomStatusCounts['cleaning'] + $roomStatusCounts['maintenance']],
                         ] as [$label, $statuses, $count])
                             <button type="button" class="frontdesk-room-status-tile" data-frontdesk-rooms-open data-room-statuses="{{ $statuses }}" aria-haspopup="dialog" aria-controls="frontdesk-rooms-dialog">
-                                <strong>{{ $count }}</strong><span data-room-filter-label>{{ $label }}</span><span aria-hidden="true">↗</span>
+                                <strong>{{ $count }}</strong><span data-room-filter-label data-react-status="{{ match ($statuses) { 'available reserved' => 'success', 'occupied' => 'progress', 'reserved' => 'submitted', default => 'pending' } }}">{{ $label }}</span><span aria-hidden="true">↗</span>
                             </button>
                         @endforeach
                     </div>
