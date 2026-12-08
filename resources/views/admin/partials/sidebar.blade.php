@@ -1,6 +1,14 @@
 @php
     $adminNavigation = collect(\App\Support\AdminPermissions::navigation(auth()->user()))
         ->filter(fn ($item) => \App\Support\AdminPermissions::allows(auth()->user(), $item['ability']));
+    $navigationSections = [
+        'Front desk' => ['admin.dashboard', 'admin.frontdesk', 'admin.bookings', 'admin.calendar', 'admin.rooms'],
+        'Property operations' => ['admin.room-operations', 'admin.inventory', 'admin.decision-support'],
+        'Guests and business' => ['admin.guests', 'admin.reviews', 'admin.promos', 'admin.reports'],
+    ];
+    $navigationRoutes = collect($navigationSections)->flatten();
+    $navigationSections['Administration'] = $adminNavigation->pluck('route')->diff($navigationRoutes)->all();
+    $navigationSections = collect($navigationSections)->map(fn ($routes) => $adminNavigation->whereIn('route', $routes))->filter(fn ($items) => $items->isNotEmpty());
     $unreadNotifications = \App\Http\Controllers\AdminNotificationsController::unreadCount(auth()->user());
 @endphp
 <link rel="stylesheet" href="{{ asset('css/admin-core.css') }}?v={{ filemtime(public_path('css/admin-core.css')) }}">
@@ -14,7 +22,9 @@
                 <span class="admin-notification-badge" aria-label="{{ $unreadNotifications === 100 ? '100 or more' : $unreadNotifications }} unread">{{ $unreadNotifications === 100 ? '99+' : $unreadNotifications }}</span>
             @endif
         </a>
-        @foreach($adminNavigation as $item)
+        @foreach($navigationSections as $sectionName => $sectionItems)
+            <span class="admin-nav-section-label">{{ $sectionName }}</span>
+            @foreach($sectionItems as $item)
             @if($item['route'] === 'admin.room-operations')
                 <details class="admin-ops-menu" @if(request()->routeIs('admin.room-operations', 'admin.room-operations.*', 'admin.rooms.checklist')) open @endif>
                     <summary>@include('admin.partials.sidebar-icon', ['route' => $item['route']]) Room operations</summary>
@@ -31,7 +41,8 @@
                 </details>
                 @continue
             @endif
-            <a class="{{ request()->routeIs($item['route'], $item['route'].'.*') ? 'active' : '' }}" href="{{ route($item['route']) }}">@include('admin.partials.sidebar-icon', ['route' => $item['route']]){{ $item['label'] }}</a>
+            <a class="{{ request()->routeIs($item['route'], $item['route'].'.*') ? 'active' : '' }}" @if(request()->routeIs($item['route'], $item['route'].'.*')) aria-current="page" @endif href="{{ route($item['route']) }}">@include('admin.partials.sidebar-icon', ['route' => $item['route']]){{ $item['label'] }}</a>
+            @endforeach
         @endforeach
     </nav>
     @if(\App\Support\AdminPermissions::allows(auth()->user(), 'frontdesk'))
