@@ -290,3 +290,15 @@ body:has(.admin-shell) dialog .admin-confirm-actions button:hover { transform: n
     outline: 2px solid var(--orange);
     outline-offset: 2px;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+    .admin-shell .admin-main,
+    .admin-shell :is([role="tabpanel"], [data-carol-panel], [data-equipment-detail-panel]):not([hidden]) {
+        animation: admin-content-enter 140ms ease-out;
+    }
+
+    @keyframes admin-content-enter {
+        from { opacity: 0.65; }
+        to { opacity: 1; }
+    }
+}
