@@ -697,3 +697,8 @@ html body .admin-shell .overview-workspace article.overview-revenue {
 .overview-revenue-breakdown {
     padding: 12px;
 }
+
+.overview-workspace .overview-lower-heading {
+    margin: 0 0 12px;
+    font-size: 1.25rem;
+}
