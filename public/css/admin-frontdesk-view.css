@@ -261,3 +261,55 @@ html.dark-mode .frontdesk-page {
 .frontdesk-page .today-operations .frontdesk-primary-link:hover {
     background: #773705;
 }
+
+.frontdesk-page .today-layout .carol-room-readiness {
+    background: var(--frontdesk-surface);
+    border-color: var(--workspace-outline);
+}
+.frontdesk-page .carol-readiness-header {
+    padding: 8px 12px;
+}
+.frontdesk-page [data-carol-readiness-list] {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+    gap: 8px;
+    padding: 8px;
+}
+.frontdesk-page .carol-readiness-alert,
+.frontdesk-page .carol-readiness-alert + .carol-readiness-alert {
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--workspace-outline);
+    border-radius: 10px;
+    background: var(--frontdesk-surface);
+}
+.frontdesk-page .carol-readiness-alert-top h3 {
+    font-size: 1rem;
+    line-height: 1.4;
+}
+.frontdesk-page .carol-readiness-alert .carol-readiness-reason {
+    margin: 4px 0 8px;
+    color: var(--frontdesk-ink);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+.frontdesk-page .carol-readiness-times {
+    margin: 0 0 8px;
+    padding: 6px 0;
+    gap: 4px;
+    background: var(--frontdesk-soft);
+}
+.frontdesk-page .carol-readiness-times > div {
+    padding-inline: 8px;
+    border-inline-start: 0;
+}
+.frontdesk-page .carol-readiness-actions :is(.carol-readiness-checkup, summary) {
+    padding: 6px 10px;
+}
+.frontdesk-page .today-workspace-main {
+    background: var(--frontdesk-surface);
+    border-color: var(--workspace-outline);
+}
+.frontdesk-page .today-workspace-main .shift-tab {
+    font-size: 0.875rem;
+}
