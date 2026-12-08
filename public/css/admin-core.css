@@ -313,7 +313,7 @@ body:has(.admin-shell) dialog .admin-confirm-actions button:hover { transform: n
     font-size: .75rem;
     font-weight: 750;
 }
-.admin-shell .admin-notifications { max-width: 68rem; }
+.admin-shell .admin-main.admin-inbox { max-width: none; }
 .admin-shell :is(.admin-inbox-toolbar, .admin-notification) {
     display: flex;
     flex-wrap: wrap;
