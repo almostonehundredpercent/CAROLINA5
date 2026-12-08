@@ -92,7 +92,7 @@
 
         .dss-signal p,
         .turnover-item p {
-            margin: 7px 0;
+            margin: 8px 0;
             line-height: 1.5;
         }
 
@@ -158,11 +158,11 @@
         .metric-grid .metric-card .metric-icon { top: 16px; left: 18px; right: auto; width: 34px; height: 34px; border-radius: 10px; background: #ffead5 !important; color: #9a611b !important; }
         .metric-grid .metric-card .metric-icon svg,.metric-grid .metric-card .metric-icon path { fill: currentColor !important; }
         html.dark-mode .metric-grid .metric-card .metric-icon { background: #49351f !important; color: #ffd18d !important; }
-        .metric-grid .metric-card.metric-card--interactive small { color: #565b56; font-size: 12px; margin-bottom: 5px; }
+        .metric-grid .metric-card.metric-card--interactive small { color: #565b56; font-size: 12px; margin-bottom: 6px; }
         .metric-grid .metric-card.metric-card--interactive strong { color: inherit; font-size: 28px; line-height: 1.2; }
         .metric-grid .metric-card.metric-card--interactive em { color: #626b62; font-size: 11px; line-height: 1.4; margin-top: 8px; }
         .metric-grid .metric-card--payments.metric-card--interactive small,.metric-grid .metric-card--payments.metric-card--interactive em,.metric-grid .metric-card--payments .metric-card-detail-cue { color: #c9d0c7; }
-        .metric-grid .metric-card .metric-card-detail-cue { margin-top: 7px; color: #496c52; font-size: 10px; }
+        .metric-grid .metric-card .metric-card-detail-cue { margin-top: 8px; color: #496c52; font-size: 10px; }
         .metric-sparkline { position: absolute; right: 16px; top: 62px; width: 78px; height: 56px; color: #e6a32e; }
         html.dark-mode .metric-grid .metric-card--interactive:not(.metric-card--payments) { background: #282b28; color: #f5f5ef; }
         html.dark-mode .metric-grid .metric-card--interactive small,html.dark-mode .metric-grid .metric-card--interactive em,html.dark-mode .metric-grid .metric-card-detail-cue { color: #ccd4ca; }
@@ -172,19 +172,19 @@
         .decision-support-grid .panel-heading{margin-bottom:18px;justify-content:flex-start;gap:10px;align-items:center}
         .decision-support-grid .panel-heading::before{content:'';width:6px;height:24px;border-radius:3px;background:#f2a531;flex-shrink:0}
         .decision-support-grid h2{font:700 16px 'DM Sans',sans-serif;margin:0}
-        .decision-support-grid .dss-brand-expansion{font-size:11px;margin-top:5px}
+        .decision-support-grid .dss-brand-expansion{font-size:11px;margin-top:6px}
         .decision-support-grid .carol-reminder-status{padding:10px 12px!important;margin:0 0 14px!important;background:var(--paper)!important;border:1px solid var(--line)!important;border-radius:9px!important;box-shadow:none!important;font-size:12px;gap:10px}
         .decision-support-grid .carol-recommendation-card{padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
         .decision-support-grid .carol-recommendation-heading{display:none}
         .decision-support-grid .carol-recommendation-card h3{font-size:15px;line-height:1.4;margin:0 0 6px}
-        .decision-support-grid .carol-recommendation-card p{font-size:13px;line-height:1.45;margin:0 0 7px}
+        .decision-support-grid .carol-recommendation-card p{font-size:13px;line-height:1.45;margin:0 0 8px}
         .decision-support-grid .carol-recommendation-card > small{display:block;margin-top:6px}
         .decision-support-grid .carol-recommendation-actions{border-top:1px solid var(--line);padding-top:10px;margin-top:10px;gap:8px}
         .decision-support-grid .carol-action-button{min-height:38px;padding:8px 12px;font-size:12px;border-radius:8px}
-        .decision-support-grid .empty-copy{margin:0;padding:15px;background:var(--paper);border-radius:9px;font-size:12px;line-height:1.5}
+        .decision-support-grid .empty-copy{margin:0;padding:16px;background:var(--paper);border-radius:9px;font-size:12px;line-height:1.5}
         .decision-support-grid .turnover-item{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:10px 0}
         .decision-support-grid .turnover-item p{font-size:12px}
-        .decision-support-grid .demand-room-row{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:10px;margin:0;padding:13px 0;border-bottom:1px solid var(--line);font-size:13px}
+        .decision-support-grid .demand-room-row{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:10px;margin:0;padding:14px 0;border-bottom:1px solid var(--line);font-size:13px}
         .decision-support-grid .demand-room-row:last-child{border-bottom:0}
         .demand-room-rank{display:grid;place-items:center;width:24px;height:24px;background:var(--paper);color:var(--muted);border-radius:6px;font-size:11px}
         .demand-room-row b{display:flex;gap:6px;align-items:baseline;font-size:16px;font-variant-numeric:tabular-nums}
@@ -205,3 +205,66 @@
                 height: 1.9rem;
             }
         }
+
+/* Overview shift priorities and booking controls */
+.dashboard-summary-grid > .dashboard-shift-panel {
+    border-inline-start: 3px solid var(--orange);
+}
+.dashboard-shift-panel .status-row .dashboard-action-count {
+    background: #ffead5;
+    color: #773c12;
+}
+html.dark-mode .dashboard-shift-panel .status-row .dashboard-action-count {
+    background: #49351f;
+    color: #ffd18d;
+}
+.dashboard-shift-link,
+.dashboard-status-save {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--admin-card);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+}
+.dashboard-shift-panel .dashboard-shift-link {
+    align-self: flex-start;
+    margin-top: 12px;
+}
+.dashboard-shift-link:hover,
+.dashboard-status-save:hover {
+    border-color: currentColor;
+}
+.dashboard-shift-link:focus-visible,
+.dashboard-booking-status :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+.dashboard-booking-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.dashboard-booking-status .status-select {
+    min-height: 44px;
+}
+.dashboard-status-save {
+    cursor: pointer;
+}
+.dashboard-save-error {
+    border-inline-start: 3px solid #b3422e;
+}
+
+.dashboard-summary-panel .status-row {
+    padding-block: 10px;
+}
+.dashboard-summary-panel .status-row b {
+    padding-inline: 8px;
+}
