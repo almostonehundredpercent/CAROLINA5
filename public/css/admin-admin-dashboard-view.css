@@ -372,44 +372,89 @@ html.dark-mode .overview-workspace {
     grid-template-columns: minmax(0, 1fr);
     margin-bottom: 0;
 }
+
+.overview-workspace {
+    --overview-glass: rgb(255 250 242 / 88%);
+    --overview-glass-edge: #fffaf3;
+    background: linear-gradient(135deg, rgb(245 233 216 / 76%), rgb(195 174 153 / 81%)),
+        url('/images/home-hero/lobby-bg-1200.webp') center / cover fixed !important;
+    color: #282018;
+}
+html.dark-mode .overview-workspace {
+    --overview-glass: rgb(40 31 25 / 94%);
+    --overview-glass-edge: #8f7868;
+    background: linear-gradient(135deg, rgb(36 28 22 / 90%), rgb(42 29 22 / 93%)),
+        url('/images/home-hero/lobby-bg-1200.webp') center / cover fixed !important;
+    color: #fff7ee;
+}
+.admin-shell .overview-workspace :is(.overview-revenue, #rooms, .overview-area-chart, .dashboard-summary-panel, .bookings-panel, .decision-support-grid > .panel) {
+    min-width: 0;
+    background: var(--overview-glass);
+    border: 1px solid var(--overview-glass-edge);
+    border-radius: 20px;
+    box-shadow: 0 4px 12px rgb(48 34 23 / 12%);
+}
+.overview-workspace .overview-revenue {
+    display: grid;
+    align-content: center;
+    gap: 12px;
+    padding: 16px;
+}
+.overview-revenue .metric-card--payments {
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: start;
+    font: inherit;
+    cursor: pointer;
+}
+.overview-revenue .metric-card--payments > strong {
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    line-height: 1;
+    overflow-wrap: anywhere;
+}
+.overview-revenue .metric-card--payments :is(.metric-icon, .metric-sparkline) {
+    display: none;
+}
+.overview-revenue .dashboard-shift-link {
+    justify-self: start;
+    border-radius: 24px;
+}
+.overview-workspace #overview-performance > #rooms {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 6px;
+}
+.overview-workspace #overview-performance #rooms > .metric-card {
+    min-height: 0;
+    min-width: 0;
+    padding: 12px !important;
+}
+.overview-workspace #rooms :is(.metric-icon, .metric-sparkline) {
+    display: none;
+}
+.admin-shell .overview-workspace #overview-performance #rooms .metric-card--bookings {
+    background: #14584b;
+    color: #fff;
+}
+.overview-workspace #rooms .metric-card--bookings :is(small, em, .metric-card-detail-cue, .metric-comparison, .metric-comparison span) {
+    color: inherit !important;
+}
+.overview-workspace .overview-lower-grid .bookings-panel .admin-table-wrap {
+    background: var(--overview-glass);
+}
 @media (min-width: 1180px) {
     .overview-workspace #overview-performance,
     .overview-workspace .overview-lower-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: 1fr .96fr 1fr;
     }
     .overview-workspace #overview-performance > h2 {
         grid-column: 1 / -1;
-    }
-    .overview-workspace #overview-performance > .metric-grid {
-        grid-column: span 2;
-        grid-template-columns: subgrid;
-        grid-template-rows: repeat(2, minmax(0, 1fr));
-    }
-    .overview-workspace #overview-performance > .metric-grid > .metric-card--payments {
-        grid-column: 1;
-        grid-row: span 2;
-        background: #293c34;
-        color: #fff8ee;
-    }
-    .overview-workspace #overview-performance > .metric-grid > :not(.metric-card--payments) {
-        grid-column: 2;
-        grid-row: 1;
-        min-height: 0;
-        padding: 12px !important;
-    }
-    .overview-workspace #overview-performance > .metric-grid > :is(.metric-card--confirmed, .overview-pending-metric) {
-        grid-row: 2;
-    }
-    .overview-workspace #overview-performance > .metric-grid > :is(.metric-card--bookings, .metric-card--confirmed) {
-        width: calc(50% - 6px);
-        justify-self: start;
-    }
-    .overview-workspace #overview-performance > .metric-grid > :is(.metric-card--available, .overview-pending-metric) {
-        width: calc(50% - 6px);
-        justify-self: end;
-    }
-    .overview-workspace #overview-performance .metric-grid > :not(.metric-card--payments) :is(.metric-icon, .metric-sparkline) {
-        display: none;
     }
     .overview-workspace .overview-lower-grid > #bookings {
         grid-column: span 2;
