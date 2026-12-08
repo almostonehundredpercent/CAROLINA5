@@ -35,7 +35,7 @@ await import({{ \Illuminate\Support\Js::from(\Illuminate\Support\Facades\Vite::a
   const all=data.values, offset=range.value==='week'?Math.max(0,all.length-7):0, values=all.slice(offset);
   const month=new Date().toLocaleString('en-US',{month:'short',timeZone:'Asia/Manila'});
   document.getElementById('overview-chart-period').textContent=`${metric===0?'Net payments after refunds and stock purchases':'Reservations created'} · ${month} ${offset+1}–${all.length}`;
-  const options={labels:values.map((_,i)=>`${month} ${offset+i+1}`),values:values.map(value=>value??0),format:metric===0?'peso':'count',ariaLabel:document.getElementById('overview-chart-period').textContent};
+  const options={height:164,heightSmall:164,labels:values.map((_,i)=>`${month} ${offset+i+1}`),values:values.map(value=>value??0),format:metric===0?'peso':'count',ariaLabel:document.getElementById('overview-chart-period').textContent};
   document.getElementById('overview-chart-empty').hidden=true;
   if(chart)chart.update(options);
   else chart=window.CarolinaAreaChart.render(plot,options);

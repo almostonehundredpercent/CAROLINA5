@@ -460,3 +460,48 @@ html.dark-mode .overview-workspace {
         grid-column: span 2;
     }
 }
+
+.overview-workspace .overview-revenue {
+    align-content: start;
+    padding: 16px;
+}
+.admin-shell .overview-workspace .overview-revenue > .metric-card--payments {
+    width: 100%;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    border-radius: 8px;
+}
+.overview-workspace .overview-revenue .metric-card-detail-cue {
+    display: inline-flex;
+    padding: 8px 12px;
+    border-radius: 24px;
+    color: #fffaf3;
+    background: #352720;
+}
+.overview-workspace .overview-revenue .dashboard-shift-link {
+    background: var(--overview-glass);
+}
+.overview-workspace #overview-performance #rooms :is(.metric-card > em, .metric-card-detail-cue) {
+    display: none;
+}
+.overview-workspace #overview-performance #rooms .metric-card strong {
+    margin-block: 4px;
+}
+.overview-workspace .overview-area-chart .overview-chart-plot {
+    min-height: 164px;
+}
+.overview-workspace .overview-area-chart {
+    padding: 16px;
+}
+.overview-workspace .overview-chart-header {
+    margin-bottom: 8px;
+}
+@media (min-width: 1180px) {
+    .overview-workspace #overview-performance > :is(.overview-revenue, #rooms, #reports) {
+        min-height: 264px;
+    }
+    .overview-workspace #reports > .overview-area-chart {
+        height: 100%;
+    }
+}
