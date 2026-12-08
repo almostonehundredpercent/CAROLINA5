@@ -138,3 +138,39 @@
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
+
+.frontdesk-page .today-operations .today-layout-priorities {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+}
+.frontdesk-page .today-operations .frontdesk-feature h3 {
+    margin: 0;
+    font-size: 1rem;
+}
+.frontdesk-page .today-operations .frontdesk-status .frontdesk-status-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+.frontdesk-page .today-operations .frontdesk-status .frontdesk-status-list > div {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 4px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--frontdesk-soft);
+}
+.frontdesk-page .today-operations .frontdesk-status .frontdesk-status-list strong {
+    font-size: 1.375rem;
+}
+.frontdesk-page .today-operations .frontdesk-status-list i {
+    display: none;
+}
+@media (min-width: 1000px) {
+    .frontdesk-page .today-operations .today-layout-priorities {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+}
