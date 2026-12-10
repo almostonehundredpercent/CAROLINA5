@@ -12,7 +12,7 @@
     $unreadNotifications ??= \App\Http\Controllers\AdminNotificationsController::unreadCount(auth()->user());
 @endphp
 <link rel="stylesheet" href="{{ asset('css/admin-core.css') }}?v={{ filemtime(public_path('css/admin-core.css')) }}">
-<aside class="admin-sidebar">
+<aside @class(['admin-sidebar', 'today-sticky-sidebar' => request()->routeIs('admin.frontdesk')])>
     <a class="admin-brand" href="{{ route('home') }}"><img src="{{ asset('images/carolina-logo.jpg') }}" alt="Carolina logo"><b>Carolina</b><small>TRANSIENT HOUSE</small></a>
     <nav class="admin-nav" aria-label="Staff navigation">
         @foreach($navigationSections as $sectionName => $sectionItems)
@@ -38,7 +38,7 @@
             @endforeach
         @endforeach
     </nav>
-    @if(\App\Support\AdminPermissions::allows(auth()->user(), 'frontdesk'))
+    @if(!request()->routeIs('admin.frontdesk') && \App\Support\AdminPermissions::allows(auth()->user(), 'frontdesk'))
         <a class="admin-sidebar-walkin" href="{{ route('admin.walk-ins.create') }}">
             <span aria-hidden="true">+</span> New walk-in
         </a>

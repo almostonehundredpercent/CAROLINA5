@@ -4,19 +4,62 @@
         @php($category = in_array($kind, ['carol_maintenance', 'carol_repair_cost_review'], true) ? 'recurring' : (in_array($kind, ['carol_maintenance_active', 'carol_quote_followup_active'], true) ? 'work-orders' : 'alerts'))
         <section class="carol-recommendation-card @if(in_array($kind, ['carol_maintenance', 'carol_repair_cost_review'], true)) carol-maintenance-draft @elseif(in_array($kind, ['carol_maintenance_active', 'carol_quote_followup_active'], true)) carol-maintenance-active @endif" data-carol-card data-carol-category="{{ $category }}" aria-label="CAROL recommendation" @if($index > 0) hidden @endif>
             <div class="carol-recommendation-heading"><span aria-hidden="true">✦</span><span>CAROL · DECISION SUPPORT</span></div>
-            <h3>{{ $signal['title'] }}</h3>
+            @if(($todayLayout ?? false) && $kind === 'carol_maintenance')
+                <?php
+                    $roomNames = collect($signal['affected_rooms'])->pluck('name');
+                    $title = $signal['title'];
+                    if ($roomNames->count() > 1 && str_contains($title, ' found in ')) {
+                        $numericRooms = $roomNames->every(fn ($room) => preg_match('/^Room \d+$/i', $room));
+                        $rooms = $numericRooms ? 'Rooms '.$roomNames->map(fn ($room) => substr($room, 5))->join(', ', ' and ') : $roomNames->join(', ', ' and ');
+                        $title = Str::before($title, ' found in ').' in '.$rooms;
+                    }
+                ?>
+                <div class="today-recommendation-title"><h3>{{ $title }}</h3><span>{{ $signal['confidence'] }} confidence</span></div>
+            @else
+                <h3>{{ $signal['title'] }}</h3>
+            @endif
             <p>{{ $signal['evidence'] }}</p>
             @if($kind === 'carol_maintenance')
                 <div class="carol-maintenance-summary">
-                    <div class="carol-maintenance-cause"><strong>Possible cause</strong><p>{{ $signal['possible_cause'] }}</p><span>{{ $signal['confidence'] }} confidence</span></div>
+                    <div class="carol-maintenance-cause"><strong>Possible cause</strong><p>{{ $signal['possible_cause'] }}</p>@unless($todayLayout ?? false)<span>{{ $signal['confidence'] }} confidence</span>@endunless</div>
                     <div class="carol-maintenance-evidence"><strong>Evidence from work records</strong><ul>
                         @foreach($signal['evidence_items'] as $item)
-                            <li><b>{{ $item['room'] }} · {{ $item['date'] }}</b><span>{{ $item['note'] }}</span></li>
+                            @if($todayLayout ?? false)
+                                <?php
+                                    $fields = [];
+                                    foreach (explode(' · ', $item['note'] ?? '') as $entry) {
+                                        [$label, $value] = array_pad(explode(': ', $entry, 2), 2, '');
+                                        $value = trim($value);
+                                        if ($value !== '' && !preg_match('/^(?:[.\s…]+|none[.]*|n\/a|null)$/i', $value)) {
+                                            $fields[$label] = $value;
+                                        }
+                                    }
+                                ?>
+                                <li class="today-evidence-row">
+                                    <b>{{ $item['room'] }} · {{ $item['date'] }}</b>
+                                    <span>Problem · {{ $fields['Reported problem'] ?? $fields['Work-order notes'] ?? 'Not recorded' }}</span>
+                                    <span>Cause · {{ $fields['Confirmed cause'] ?? 'Not recorded' }}</span>
+                                    @if(isset($fields['Repair performed']))<span>Repair performed · {{ $fields['Repair performed'] }}</span>@endif
+                                </li>
+                            @else
+                                <li><b>{{ $item['room'] }} · {{ $item['date'] }}</b><span>{{ $item['note'] }}</span></li>
+                            @endif
                         @endforeach
                     </ul></div>
                 </div>
-                <p class="carol-recommendation-copy"><strong>Suggested inspection:</strong> {{ $signal['inspection_step'] }}</p>
-                <small class="carol-maintenance-review-note">Review before applying · No inspection has been scheduled yet.</small>
+                @if($todayLayout ?? false)
+                    <div class="today-inspection-checklist">
+                        <strong>Suggested inspection</strong>
+                        <ol>
+                            <li>Review the reported problem and any recorded repairs.</li>
+                            <li>{{ $signal['inspection_step'] }}</li>
+                            <li>Record the confirmed cause and any repair needed.</li>
+                        </ol>
+                    </div>
+                @else
+                    <p class="carol-recommendation-copy"><strong>Suggested inspection:</strong> {{ $signal['inspection_step'] }}</p>
+                    <small class="carol-maintenance-review-note">Review before applying · No inspection has been scheduled yet.</small>
+                @endif
                 @php($defaultInspectionStart = \App\Support\PropertyTime::now()->copy()->addHours(2)->startOfHour())
                 @once
                     <link rel="stylesheet" href="{{ asset('css/admin-report-calendar.css') }}?v={{ filemtime(public_path('css/admin-report-calendar.css')) }}">
@@ -30,6 +73,7 @@
                         <button class="carol-action-button" type="submit">Discard</button>
                     </form>
                 </div>
+                @if($todayLayout ?? false)<p class="today-recommendation-status" data-carol-unscheduled>Status: Inspection not scheduled</p>@endif
                 <div class="carol-action-result" data-carol-result role="status" aria-live="polite" hidden></div>
                 <button class="carol-action-button carol-next-button" type="button" data-carol-next hidden>Next recommendation</button>
                 <dialog class="carol-maintenance-dialog" data-carol-maintenance-dialog data-carol-schedule-dialog data-carol-calendar-module="{{ asset('js/admin-report-calendar.mjs') }}?v={{ filemtime(public_path('js/admin-report-calendar.mjs')) }}" aria-labelledby="carol-schedule-title-{{ $signal['recommendation_id'] }}">
@@ -40,7 +84,7 @@
                             <button class="carol-maintenance-dialog-close" type="button" data-carol-dialog-close aria-label="Close inspection schedule">×</button>
                         </header>
                         <div class="carol-maintenance-dialog-body">
-                            <p>Choose a date, start time, and duration for each room. Times are in Manila. Work orders stay open through repair.</p>
+                            <p>This creates one inspection work order per room for the date and time selected below. Times are in Manila. Work orders stay open through repair.</p>
                             <input type="hidden" name="signature" value="{{ $signal['signature'] }}">
                             <div class="carol-inspection-room-schedules">
                                 @foreach($signal['affected_rooms'] as $room)

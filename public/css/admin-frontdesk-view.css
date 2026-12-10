@@ -313,3 +313,227 @@ html.dark-mode .frontdesk-page {
 .frontdesk-page .today-workspace-main .shift-tab {
     font-size: 0.875rem;
 }
+
+/* Today workspace */
+.frontdesk-page {
+    --today-helper: #665345;
+    --today-focus: #9c5100;
+    --today-chip: #f4e2c6;
+    --today-chip-ink: #673900;
+    --today-green: #206146;
+    --today-blue: #24567b;
+    --today-purple: #644487;
+    --today-red: #9a381d;
+}
+html.dark-mode .frontdesk-page {
+    --today-helper: #d5c3b3;
+    --today-focus: #ffb957;
+    --today-chip: #51351d;
+    --today-chip-ink: #ffe0ac;
+    --today-green: #92dbb0;
+    --today-blue: #a0d6ff;
+    --today-purple: #dfbdff;
+    --today-red: #ffbb9f;
+}
+.frontdesk-page .today-sticky-sidebar .admin-nav-section-label {
+    color: var(--today-helper);
+    font-size: 12px;
+}
+@media (min-width: 901px) {
+    .frontdesk-page .admin-shell > .today-sticky-sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    .frontdesk-page .today-sticky-sidebar > * {
+        flex-shrink: 0;
+    }
+    .frontdesk-page .today-sticky-sidebar > .admin-nav {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 4px;
+    }
+}
+.frontdesk-page .admin-main :is(button, a, summary, select):focus-visible {
+    outline: 2px solid var(--today-focus);
+    outline-offset: 2px;
+}
+.frontdesk-page .admin-main :is(button, a, summary, .panel, .frontdesk-feature) {
+    transition-duration: 150ms;
+}
+.frontdesk-page .admin-main :is(.today-panel-note, .frontdesk-empty, .today-attention-activity small, .today-attention-activity time, .carol-readiness-reason, .carol-readiness-times dt, .frontdesk-carol small) {
+    color: var(--today-helper);
+    font-size: 13px;
+}
+.frontdesk-page .today-layout-column > .frontdesk-feature,
+.frontdesk-page .today-workspace-main,
+.frontdesk-page .today-grid > .panel {
+    border-radius: 16px;
+}
+.frontdesk-page .today-arrivals-empty {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    padding: 24px 16px;
+    text-align: center;
+}
+.today-arrivals-empty p { margin: 0; }
+.today-arrivals-empty > span { color: var(--today-focus); font-size: 20px; }
+.frontdesk-page .shift-tab b,
+.frontdesk-page .frontdesk-priority-row strong {
+    padding: 4px 8px;
+    border-radius: 12px;
+    background: var(--today-chip);
+    color: var(--today-chip-ink);
+    font-size: 13px;
+    line-height: 1;
+}
+.frontdesk-page .shift-tab b.is-empty,
+.frontdesk-page .frontdesk-priority-row strong[data-empty] {
+    background: var(--frontdesk-soft);
+    color: var(--today-helper);
+}
+.frontdesk-page .shift-tab { font-size: 13px; }
+.frontdesk-page .frontdesk-priority-list button.frontdesk-priority-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+}
+.frontdesk-page .today-operations .frontdesk-guest-issue-row span:first-child { text-decoration: none; }
+.frontdesk-page .frontdesk-priority-list button:not(:disabled):hover > span:first-child { text-decoration: underline; }
+.frontdesk-page .frontdesk-priority-list button:disabled { color: var(--today-helper); cursor: default; }
+.today-attention-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-block-start: 12px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: var(--today-chip);
+    color: var(--today-chip-ink);
+    font-size: 13px;
+}
+.today-attention-row button {
+    margin-inline-start: auto;
+    padding: 8px 4px;
+    background: transparent;
+    color: inherit;
+    border: 0;
+    text-decoration: underline;
+    cursor: pointer;
+}
+.frontdesk-page .today-operations .frontdesk-status .frontdesk-feature-title {
+    justify-content: space-between;
+    gap: 8px;
+}
+.frontdesk-page .frontdesk-status .frontdesk-feature-title > span {
+    color: var(--today-helper);
+    font-size: 13px;
+}
+.frontdesk-page .today-operations .frontdesk-room-status-tile {
+    --tile-ink: var(--today-helper);
+    grid-template-rows: auto 1fr;
+    padding: 12px;
+    border-radius: 12px;
+    border-color: var(--frontdesk-border) !important;
+    background: var(--frontdesk-soft);
+    font-size: 13px;
+}
+.frontdesk-page .frontdesk-room-status-tile[data-tone="available"] { --tile-ink: var(--today-green); }
+.frontdesk-page .frontdesk-room-status-tile[data-tone="occupied"] { --tile-ink: var(--today-blue); }
+.frontdesk-page .frontdesk-room-status-tile[data-tone="reserved"] { --tile-ink: var(--today-purple); }
+.frontdesk-page .frontdesk-room-status-tile[data-tone="cleaning"] { --tile-ink: var(--today-red); }
+.frontdesk-page .frontdesk-room-status-tile :is(strong, [data-room-filter-label]) { color: var(--tile-ink); }
+.frontdesk-page .today-operations .frontdesk-room-status-tile:hover { border-color: var(--tile-ink) !important; }
+.frontdesk-page .today-layout .today-layout-secondary { align-items: stretch; }
+.frontdesk-page .frontdesk-carol .carol-maintenance-summary > div + div {
+    border: 0;
+    padding-inline-start: 0;
+}
+.frontdesk-page .today-recommendation-title {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.today-recommendation-title > span {
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: 12px;
+    padding: 4px 8px;
+    background: var(--today-chip);
+    color: var(--today-chip-ink);
+}
+.frontdesk-page .carol-maintenance-evidence .today-evidence-row {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--frontdesk-border);
+    font-size: 13px;
+}
+.frontdesk-page .carol-maintenance-evidence .today-evidence-row span {
+    display: block;
+    color: var(--today-helper);
+    font-size: 13px;
+}
+.today-inspection-checklist { margin-block: 12px; font-size: 13px; }
+.today-inspection-checklist ol { padding-inline-start: 24px; margin: 4px 0 0; }
+.today-inspection-checklist li + li { margin-top: 4px; }
+.frontdesk-page .today-recommendation-status { margin-top: 12px; color: var(--today-helper); }
+.frontdesk-page .carol-recommendation-actions form .carol-action-button:not(.is-primary) {
+    background: transparent;
+    color: var(--today-helper);
+}
+.frontdesk-page .today-attention-activity .frontdesk-feature-title {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.today-attention-activity .frontdesk-feature-title a { color: inherit; font-size: 13px; }
+.today-event-icon { color: var(--today-focus); }
+.today-attention-activity time { display: block; }
+@media (max-width: 1099px) {
+    .frontdesk-page .today-operations .today-layout-priorities,
+    .frontdesk-page .today-layout .today-layout-secondary {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .frontdesk-page .admin-main :is(button, a, summary, .panel, .frontdesk-feature) { transition: none; }
+}
+
+.frontdesk-page .carol-recommendation-card:has([data-carol-actions][hidden]) [data-carol-unscheduled] {
+    display: none;
+}
+.frontdesk-page .carol-readiness-times > div {
+    border-inline-start: 0;
+}
+
+.frontdesk-page .frontdesk-room-status-tile[data-tone="cleaning"] {
+    --tile-ink: var(--today-chip-ink);
+}
+.frontdesk-page .frontdesk-room-status-tile[data-tone="cleaning"] strong {
+    color: var(--today-red);
+}
+.frontdesk-page .frontdesk-carol .carol-maintenance-evidence .today-evidence-row b,
+.frontdesk-page .frontdesk-carol .carol-maintenance-summary strong {
+    font-size: 13px;
+}
+.frontdesk-page .frontdesk-carol .today-evidence-row::before {
+    content: none;
+}
+
+.frontdesk-page .today-sticky-sidebar :is(button, a, summary, .theme-switch-track, .theme-switch-thumb) {
+    transition-duration: 150ms;
+}
+@media (prefers-reduced-motion: reduce) {
+    .frontdesk-page .today-sticky-sidebar :is(button, a, summary, .theme-switch-track, .theme-switch-thumb) {
+        transition: none;
+    }
+}

@@ -14,7 +14,6 @@
     <script src="{{ asset('js/cleaning-countdown.js') }}?v={{ filemtime(public_path('js/cleaning-countdown.js')) }}" defer></script>
     <script src="{{ asset('js/room-work-countdown.js') }}?v={{ filemtime(public_path('js/room-work-countdown.js')) }}" defer></script>
 <link rel="stylesheet" href="{{ asset('css/admin-frontdesk-view.css') }}?v={{ filemtime(public_path('css/admin-frontdesk-view.css')) }}">
-    @vite(['resources/css/status-badge.css', 'resources/js/components/ui/demo.tsx'])
 </head>
 <body class="frontdesk-page">
 <header class="frontdesk-mobile-header">
@@ -60,7 +59,6 @@
                     @include('admin.partials.carol-room-readiness')
                 </div>
             </section>
-            @include('admin.partials.frontdesk-upcoming-arrivals')
         </section>
 
         <div hidden data-guest-issue-center data-summary-url="{{ route('admin.today.guest-issues.summary') }}" data-index-url="{{ route('admin.today.guest-issues.index') }}" data-work-orders-url="{{ route('admin.room-operations') }}#work-table-all" data-can-create-work-orders="{{ \App\Support\AdminPermissions::allows(auth()->user(), 'room_operations') ? 'true' : 'false' }}" data-initial-latest-id="{{ $latestGuestIssueMessageId }}"></div>
@@ -207,10 +205,10 @@
         <section class="today-workspace-main" aria-labelledby="today-shift-heading">
         <div class="frontdesk-details-heading"><h2 id="today-shift-heading">Shift board</h2>
             <nav class="shift-jump" aria-labelledby="today-shift-heading" data-shift-tabs>
-                <a class="shift-tab" href="#shift-arrivals">Arrivals <b>{{ $arrivals->count() }}</b></a>
-                <a class="shift-tab" href="#shift-in-house">In house <b>{{ $activeStays->count() }}</b></a>
-                <a class="shift-tab" href="#shift-departures">Departures <b>{{ $departures->count() }}</b></a>
-                <a class="shift-tab" href="#shift-operations">Room operations <b>{{ $roomOperationBlocks->count() }}</b></a>
+                <a class="shift-tab" href="#shift-arrivals">Arrivals <b @class(['is-empty' => $arrivals->isEmpty()])>{{ $arrivals->count() }}</b></a>
+                <a class="shift-tab" href="#shift-in-house">In house <b @class(['is-empty' => $activeStays->isEmpty()])>{{ $activeStays->count() }}</b></a>
+                <a class="shift-tab" href="#shift-departures">Departures <b @class(['is-empty' => $departures->isEmpty()])>{{ $departures->count() }}</b></a>
+                <a class="shift-tab" href="#shift-operations">Room operations <b @class(['is-empty' => $roomOperationBlocks->isEmpty()])>{{ $roomOperationBlocks->count() }}</b></a>
             </nav>
         </div>
 
@@ -268,11 +266,18 @@
             @endif
 
             <section class="panel" id="shift-arrivals" tabindex="-1">
-                <div class="panel-heading"><div><p class="admin-kicker">ARRIVALS</p><h2>{{ $arrivals->count() }} awaiting check-in</h2></div></div>
+                <div class="panel-heading"><div><p class="admin-kicker">ARRIVALS</p><h2>Arrivals awaiting check-in</h2></div></div>
+                @if($arrivals->isEmpty())
+                    <div class="today-arrivals-empty">
+                        <span aria-hidden="true">▣</span>
+                        <p>No arrivals need check-in today.</p>
+                        <a class="dashboard-shift-link" href="{{ route('admin.walk-ins.create') }}">Create walk-in</a>
+                    </div>
+                @else
                 <p class="today-panel-note">A guest appears under In house after staff records their actual arrival.</p>
                 <div class="shift-table-scroll">
                 <table class="shift-details-table"><thead><tr><th scope="col">Guest &amp; status</th><th scope="col">Room &amp; payment</th><th scope="col">Stay schedule</th><th scope="col">Actions</th></tr></thead><tbody>
-                    @forelse($arrivals as $booking)
+                    @foreach($arrivals as $booking)
                         <tr><td>
                             <b>{{ $booking->reference }} · {{ $booking->guest_name ?? $booking->user?->name ?? 'Guest' }}</b>
                             @if($booking->check_in_at && $booking->check_in_at->lte($propertyNow))
@@ -299,11 +304,10 @@
                                 @endif
                             </div>
                         </td></tr>
-                    @empty
-                        <tr><td colspan="4" class="empty-copy">No arrivals need check-in today.</td></tr>
-                    @endforelse
+                    @endforeach
                 </tbody></table>
                 </div>
+                @endif
             </section>
 
 <section class="panel" id="shift-in-house" tabindex="-1">
@@ -400,18 +404,15 @@
                 <section class="frontdesk-feature frontdesk-attention">
                     <div class="frontdesk-feature-title"><h3>Requests and guest issues</h3></div>
                     <div class="frontdesk-priority-list">
-                        <div class="frontdesk-priority-row"><span>Bookings waiting for confirmation</span><strong>{{ $pendingRequests }}</strong></div>
-                        <button class="frontdesk-priority-row frontdesk-guest-issue-row" type="button" data-guest-issues-open aria-haspopup="dialog" aria-controls="frontdesk-guest-issues-dialog"><span>Guest issues waiting <span aria-hidden="true">→</span></span><strong data-guest-issue-open-count>{{ $guestIssueUnreadCount }}</strong></button>
+                        <button class="frontdesk-priority-row" type="button" @disabled(!$pendingRequests && $pastPendingBookings->isEmpty() && $cancellationRequests->isEmpty() && $earlyCheckoutRequests->isEmpty()) data-frontdesk-request-dialog-open aria-haspopup="dialog" aria-controls="frontdesk-request-dialog"><span>Bookings waiting for confirmation</span><strong @if(!$pendingRequests) data-empty @endif>{{ $pendingRequests }}</strong><span aria-hidden="true">›</span></button>
+                        <button class="frontdesk-priority-row frontdesk-guest-issue-row" type="button" data-guest-issues-open aria-haspopup="dialog" aria-controls="frontdesk-guest-issues-dialog"><span>Guest issues waiting</span><strong data-guest-issue-open-count>{{ $guestIssueUnreadCount }}</strong><span aria-hidden="true">›</span></button>
                     </div>
-                    @if($pastPendingBookings->isNotEmpty())<p><strong>{{ $pastPendingBookings->count() }}</strong> past booking{{ $pastPendingBookings->count() === 1 ? '' : 's' }} still marked pending</p>@endif
-                    @if($cancellationRequests->isNotEmpty())<p><strong>{{ $cancellationRequests->count() }}</strong> cancellation request{{ $cancellationRequests->count() === 1 ? '' : 's' }} from the previous approval workflow</p>@endif
-                    @if($earlyCheckoutRequests->isNotEmpty())<p><strong>{{ $earlyCheckoutRequests->count() }}</strong> early check-out request{{ $earlyCheckoutRequests->count() === 1 ? '' : 's' }} waiting for confirmation</p>@endif
-                    @if($pendingRequests || $pastPendingBookings->isNotEmpty() || $cancellationRequests->isNotEmpty() || $earlyCheckoutRequests->isNotEmpty())
-                        <button class="frontdesk-primary-link" type="button" data-frontdesk-request-dialog-open>View request details <span aria-hidden="true">→</span></button>
+                    @if($pastPendingBookings->isNotEmpty())
+                        <div class="today-attention-row"><span aria-hidden="true">⚠</span><span>{{ $pastPendingBookings->count() }} past {{ Str::plural('booking', $pastPendingBookings->count()) }} still pending</span><button type="button" data-frontdesk-request-dialog-open aria-haspopup="dialog" aria-controls="frontdesk-request-dialog">Review</button></div>
                     @endif
                 </section>
                 <section class="frontdesk-feature frontdesk-status">
-                    <div class="frontdesk-feature-title"><h3>Room status</h3></div>
+                    <div class="frontdesk-feature-title"><h3>Room status</h3><span>{{ $roomDetails->count() }} rooms total</span></div>
                     <div class="frontdesk-status-list">
                         @foreach([
                             ['Available', 'available reserved', $roomStatusCounts['available']],
@@ -419,8 +420,8 @@
                             ['Available rooms reserved later', 'reserved', $roomStatusCounts['reserved']],
                             ['Cleaning / maintenance', 'cleaning maintenance', $roomStatusCounts['cleaning'] + $roomStatusCounts['maintenance']],
                         ] as [$label, $statuses, $count])
-                            <button type="button" class="frontdesk-room-status-tile" data-frontdesk-rooms-open data-room-statuses="{{ $statuses }}" aria-haspopup="dialog" aria-controls="frontdesk-rooms-dialog">
-                                <strong>{{ $count }}</strong><span data-room-filter-label data-react-status="{{ match ($statuses) { 'available reserved' => 'success', 'occupied' => 'progress', 'reserved' => 'submitted', default => 'pending' } }}">{{ $label }}</span><span aria-hidden="true">↗</span>
+                            <button type="button" class="frontdesk-room-status-tile" data-tone="{{ $count === 0 ? 'neutral' : explode(' ', $statuses)[0] }}" data-frontdesk-rooms-open data-room-statuses="{{ $statuses }}" aria-haspopup="dialog" aria-controls="frontdesk-rooms-dialog">
+                                <strong>{{ $count }}</strong><span data-room-filter-label>{{ $label }}</span><span aria-hidden="true">↗</span>
                             </button>
                         @endforeach
                     </div>
@@ -434,13 +435,47 @@
             <div class="today-layout-column today-layout-secondary">
                 <section class="frontdesk-feature frontdesk-carol">
                     <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">✦</span><div><p class="admin-kicker">CAROL · DECISION SUPPORT</p><h2>Recommendation</h2></div></div>
-                    @include('admin.partials.carol-recommendation-deck', ['signals' => $carolSignals ?? collect()])
+                    @include('admin.partials.carol-recommendation-deck', ['signals' => $carolSignals ?? collect(), 'todayLayout' => true])
                 </section>
                 @if($canSeeDecisionSupport)
                     <section class="frontdesk-feature today-attention-activity" aria-label="Recent activity" data-frontdesk-recent-activity>
-                        <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">◷</span><h2>Recent activity</h2></div>
-                        @forelse($recentActivity as $activity)
-                            <div class="frontdesk-activity-row"><span class="frontdesk-activity-dot" aria-hidden="true"></span><div><strong>{{ $activity->description ?: str_replace('_', ' ', ucfirst($activity->event)) }}</strong><small>{{ $activity->created_at?->diffForHumans() }}</small></div></div>
+                        <div class="frontdesk-feature-title">
+                            <h2>Recent activity</h2>
+                            @if(\App\Support\AdminPermissions::allows(auth()->user(), 'activity'))
+                                <a href="{{ route('admin.activity') }}">View activity log</a>
+                            @endif
+                        </div>
+                        <?php
+                            $activityGroups = [];
+                            foreach ($recentActivity as $activity) {
+                                $last = array_key_last($activityGroups);
+                                $previous = $last === null ? null : $activityGroups[$last]['activity'];
+                                if ($previous && [$previous->event, $previous->description, $previous->user_id, $previous->booking_id] === [$activity->event, $activity->description, $activity->user_id, $activity->booking_id]) {
+                                    $activityGroups[$last]['count']++;
+                                } else {
+                                    $activityGroups[] = ['activity' => $activity, 'count' => 1];
+                                }
+                            }
+                        ?>
+                        @forelse(array_slice($activityGroups, 0, 3) as ['activity' => $activity, 'count' => $count])
+                            <?php
+                                $icon = match (true) {
+                                    $activity->event === 'staff_login' => '↪',
+                                    str_contains($activity->event, 'payment') => '₱',
+                                    $activity->booking_id !== null => '▣',
+                                    default => '◷',
+                                };
+                                $time = $activity->created_at?->copy()->timezone('Asia/Manila');
+                            ?>
+                            <div class="frontdesk-activity-row">
+                                <span class="today-event-icon" aria-hidden="true">{{ $icon }}</span>
+                                <div>
+                                    <strong>{{ $activity->event === 'staff_login' ? 'Staff signed in' : ($activity->description ?: Str::headline($activity->event)) }}@if($count > 1) · {{ $count }} times
+                                    @endif</strong>
+                                    <small>{{ $activity->user?->name ?? 'System or unknown user' }}@if($activity->user) · {{ Str::headline(\App\Support\AdminPermissions::role($activity->user)) }}@endif</small>
+                                    @if($time)<time datetime="{{ $time->toIso8601String() }}" title="{{ $time->format('M j, Y · g:i A') }} Manila">{{ $time->diffForHumans() }}</time>@endif
+                                </div>
+                            </div>
                         @empty
                             <p class="frontdesk-empty">No recent activity recorded.</p>
                         @endforelse
@@ -526,19 +561,6 @@
 <script src="{{ asset('js/frontdesk-booking-dialog.js') }}?v={{ filemtime(public_path('js/frontdesk-booking-dialog.js')) }}" defer></script>
 <script src="{{ asset('js/frontdesk-rooms-dialog.js') }}?v={{ filemtime(public_path('js/frontdesk-rooms-dialog.js')) }}" defer></script>
 <script src="{{ asset('js/frontdesk-guest-issues.js') }}?v={{ filemtime(public_path('js/frontdesk-guest-issues.js')) }}" defer></script>
-<script>
-    (() => {
-        const trigger = document.querySelector('[data-frontdesk-request-dialog-open]');
-        const dialog = document.getElementById('frontdesk-request-dialog');
-        if (!trigger || !dialog || typeof dialog.showModal !== 'function') return;
-
-        trigger.addEventListener('click', () => dialog.showModal());
-        dialog.querySelector('[data-frontdesk-request-dialog-close]')?.addEventListener('click', () => dialog.close());
-        dialog.addEventListener('click', (event) => {
-            if (event.target === dialog) dialog.close();
-        });
-        dialog.addEventListener('close', () => trigger.focus());
-    })();
-</script>
+<script src="{{ asset('js/frontdesk-today.js') }}?v={{ filemtime(public_path('js/frontdesk-today.js')) }}" defer></script>
 </body>
 </html>

@@ -871,17 +871,6 @@ class AdminController extends Controller
         ])->header('Cache-Control', 'no-store');
     }
 
-    private function todayPaymentsLabel(): string
-    {
-        $start = now('Asia/Manila')->startOfDay();
-        $total = Payment::where('status', 'paid')
-            ->where('paid_at', '>=', $start->copy()->utc())
-            ->where('paid_at', '<', $start->copy()->addDay()->utc())
-            ->sum('amount');
-
-        return '₱'.number_format((float) $total, 2);
-    }
-
     public function frontdesk(OperationalDecisionSupport $decisionSupport, RoomReadinessDecisionSupport $readiness)
     {
         $today = PropertyTime::today();
@@ -963,8 +952,7 @@ class AdminController extends Controller
             'pastPendingBookings' => $pastPendingBookings,
             'guestIssueUnreadCount' => $guestIssueUnreadCount,
             'latestGuestIssueMessageId' => $latestGuestIssueMessageId,
-            'recentActivity' => $canSeeDecisionSupport ? ActivityLog::latest()->take(3)->get() : collect(),
-            'todayPaymentsLabel' => $canSeeDecisionSupport ? $this->todayPaymentsLabel() : null,
+            'recentActivity' => $canSeeDecisionSupport ? ActivityLog::with('user')->latest()->orderByDesc('id')->take(12)->get() : collect(),
             'carolSignals' => $canSeeDecisionSupport
                 ? $this->todayCarolSignals($decisionSupport, $rooms)
                 : ($canManageMaintenanceRecommendations
