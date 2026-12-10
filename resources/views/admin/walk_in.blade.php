@@ -1,16 +1,20 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Walk-in booking · Carolina</title>
-    <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
-    <link rel="stylesheet" href="{{ asset('css/admin-walk-in.css') }}?v={{ filemtime(public_path('css/admin-walk-in.css')) }}">
-</head>
-<body>
-<div class="admin-shell">
-    @include('admin.partials.sidebar')
-    <main class="admin-main walkin-page">
+@extends('layouts.admin')
+
+@section('pageTitle')
+Walk-in booking
+@endsection
+@section('documentTitle')
+Walk-in booking · Carolina
+@endsection
+@section('mainAttributes')
+ class="admin-main walkin-page"
+@endsection
+
+@push('styles')
+<link rel="stylesheet" href="{{ asset('css/admin-walk-in.css') }}?v={{ filemtime(public_path('css/admin-walk-in.css')) }}">
+@endpush
+
+@section('content')
         <header class="admin-topbar walkin-header">
             <div>
                 <p class="admin-kicker">FRONT DESK</p>
@@ -137,8 +141,8 @@
                 </div>
             </form>
         </section>
-    </main>
-</div>
+@endsection
+
+@push('scripts')
 <script src="{{ asset('js/admin-walk-in.js') }}?v={{ filemtime(public_path('js/admin-walk-in.js')) }}" defer></script>
-</body>
-</html>
+@endpush

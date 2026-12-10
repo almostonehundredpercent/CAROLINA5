@@ -11,60 +11,6 @@
     padding: 38px clamp(24px, 3vw, 52px) 72px;
 }
 
-.frontdesk-page .admin-sidebar {
-    background: #281c16 !important;
-    border-right: 1px solid #4b3529 !important;
-}
-
-html:not(.dark-mode) .frontdesk-page .admin-sidebar {
-    background: #281c16 !important;
-    border-right-color: #4b3529 !important;
-    color: #fff7eb !important;
-}
-
-html:not(.dark-mode) .frontdesk-page .admin-sidebar .admin-brand {
-    color: #fff7eb !important;
-}
-
-html:not(.dark-mode) .frontdesk-page .admin-sidebar .admin-brand small,
-html:not(.dark-mode) .frontdesk-page .admin-sidebar .admin-nav::before {
-    color: #eeb470 !important;
-}
-
-html:not(.dark-mode) .frontdesk-page .admin-sidebar .admin-nav a,
-html:not(.dark-mode) .frontdesk-page .admin-sidebar .admin-nav a:focus,
-html:not(.dark-mode) .frontdesk-page .admin-sidebar .admin-nav a:active {
-    color: #e8d9cc !important;
-}
-
-html:not(.dark-mode) .frontdesk-page .admin-sidebar .admin-nav a:hover,
-html:not(.dark-mode) .frontdesk-page .admin-sidebar .admin-nav a.active {
-    background: #493023 !important;
-    border-color: #785038 !important;
-    color: #fff7ed !important;
-}
-
-html:not(.dark-mode) .frontdesk-page .admin-sidebar .admin-nav a i {
-    color: #edaa62 !important;
-}
-
-html:not(.dark-mode) .frontdesk-page .admin-sidebar .admin-theme-toggle,
-html:not(.dark-mode) .frontdesk-page .admin-sidebar .admin-logout .logout-button {
-    background: #39281f !important;
-    border-color: #71503c !important;
-    color: #fff7ed !important;
-}
-
-.frontdesk-page .admin-sidebar .admin-nav a {
-    color: #e8d9cc !important;
-}
-
-.frontdesk-page .admin-sidebar .admin-nav a:hover,
-.frontdesk-page .admin-sidebar .admin-nav a.active {
-    background: #493023 !important;
-    color: #fff7ed !important;
-}
-
 .frontdesk-page .admin-topbar {
     margin-bottom: 28px;
     gap: 18px;
@@ -359,7 +305,6 @@ html.dark-mode .frontdesk-page .frontdesk-feature-title .admin-kicker { color: #
 }
 
 @media (max-width: 700px) {
-    .frontdesk-page .admin-sidebar { display: none !important; }
     .frontdesk-page .admin-main { padding: 24px 16px 100px; }
     .frontdesk-mobile-header { position: relative; z-index: 30; display: flex; align-items: center; justify-content: space-between; min-height: 62px; padding: 8px 16px; background: #281c16; border-bottom: 1px solid #66442c; }
     .frontdesk-mobile-brand { display: flex; align-items: center; gap: 9px; color: #fff7eb; text-decoration: none; }
@@ -401,35 +346,6 @@ html.dark-mode .frontdesk-page .frontdesk-feature-title .admin-kicker { color: #
 @media (prefers-reduced-motion: no-preference) {
     .frontdesk-primary-link, .frontdesk-page .frontdesk-walkin { transition: background-color .18s ease, transform .18s ease; }
     .frontdesk-primary-link:hover, .frontdesk-page .frontdesk-walkin:hover { transform: translateY(-2px); }
-}
-
-/* Keep the Today navigation in the same theme as its main content. */
-html:not(.dark-mode) .frontdesk-page .admin-sidebar {
-    background: linear-gradient(180deg, #fffdf9, #f4eee7) !important;
-    border-right-color: #e5ddd4 !important;
-    box-shadow: 4px 0 14px rgba(63, 38, 20, .06) !important;
-    color: #2b211b !important;
-    backdrop-filter: none;
-}
-html:not(.dark-mode) .frontdesk-page .admin-sidebar .admin-brand { color: #2b211b !important; }
-html:not(.dark-mode) .frontdesk-page .admin-sidebar .admin-brand small,
-html:not(.dark-mode) .frontdesk-page .admin-sidebar .admin-nav::before { color: #a85b08 !important; }
-html:not(.dark-mode) .frontdesk-page .admin-sidebar .admin-nav a,
-html:not(.dark-mode) .frontdesk-page .admin-sidebar .admin-nav a:focus,
-html:not(.dark-mode) .frontdesk-page .admin-sidebar .admin-nav a:active { color: #4a3b31 !important; background: transparent !important; }
-html:not(.dark-mode) .frontdesk-page .admin-sidebar .admin-nav a i { color: #a85b08 !important; }
-html:not(.dark-mode) .frontdesk-page .admin-sidebar .admin-nav a:hover { background: #f1e7dc !important; color: #2b211b !important; }
-html:not(.dark-mode) .frontdesk-page .admin-sidebar .admin-nav a.active,
-html:not(.dark-mode) .frontdesk-page .admin-sidebar .admin-nav a.active:hover {
-    border-color: #efd2ad !important;
-    background: linear-gradient(135deg, #fff0dd, #f8dfbf) !important;
-    color: #8d4b0b !important;
-}
-html:not(.dark-mode) .frontdesk-page .admin-sidebar .admin-theme-toggle,
-html:not(.dark-mode) .frontdesk-page .admin-sidebar .admin-logout .logout-button {
-    border-color: #e0d3c5 !important;
-    background: #fffaf4 !important;
-    color: #4a3b31 !important;
 }
 
 @media (max-width: 700px) {

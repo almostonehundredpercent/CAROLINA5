@@ -1,7 +1,21 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Reports - Carolina Admin</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}"><link rel="stylesheet" href="{{ asset('css/admin-report-calendar.css') }}?v={{ filemtime(public_path('css/admin-report-calendar.css')) }}"><link rel="stylesheet" href="{{ asset('css/admin-reports-toolbar.css') }}?v={{ filemtime(public_path('css/admin-reports-toolbar.css')) }}"><link rel="stylesheet" href="{{ asset('css/admin-reports-inline-2.css') }}?v={{ filemtime(public_path('css/admin-reports-inline-2.css')) }}"></head>
-<body class="reports-page"><div class="admin-shell">@include('admin.partials.sidebar')
-<main class="admin-main"><header class="admin-topbar"><div><p class="admin-kicker">ANALYTICS</p><h1>Reports</h1><p class="admin-subtitle">Track collected payments, bookings, and guest activity.</p></div><div class="admin-user"><span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span><div><b>{{ auth()->user()->name }}</b><small>Organization Admin</small></div></div></header>
+@extends('layouts.admin')
+
+@section('pageTitle')
+Reports
+@endsection
+@section('documentTitle')
+Reports - Carolina Admin
+@endsection
+@section('bodyAttributes')
+ class="reports-page"
+@endsection
+
+@push('styles')
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="{{ asset('css/admin-report-calendar.css') }}?v={{ filemtime(public_path('css/admin-report-calendar.css')) }}"><link rel="stylesheet" href="{{ asset('css/admin-reports-toolbar.css') }}?v={{ filemtime(public_path('css/admin-reports-toolbar.css')) }}"><link rel="stylesheet" href="{{ asset('css/admin-reports-inline-2.css') }}?v={{ filemtime(public_path('css/admin-reports-inline-2.css')) }}">
+@endpush
+
+@section('content')
+<header class="admin-topbar"><div><p class="admin-kicker">ANALYTICS</p><h1>Reports</h1><p class="admin-subtitle">Track collected payments, bookings, and guest activity.</p></div><div class="admin-user"><span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span><div><b>{{ auth()->user()->name }}</b><small>Organization Admin</small></div></div></header>
 <nav class="report-tabs report-type-tabs" aria-label="Report sections" style="margin-bottom: 14px"><a class="active" aria-current="page" href="{{ route('admin.reports') }}">Payments, bookings &amp; guests</a><a href="{{ route('admin.reports.equipment') }}">Equipment &amp; operations</a></nav>
 <section class="report-toolbar" aria-label="Report filters"><nav class="report-tabs report-type-tabs" aria-label="Report type"><a class="{{ $metric === 'payments' ? 'active' : '' }}" href="{{ route('admin.reports', ['metric' => 'payments', 'period' => $period] + $range) }}">Payments collected</a><a class="{{ $metric === 'bookings' ? 'active' : '' }}" href="{{ route('admin.reports', ['metric' => 'bookings', 'period' => $period] + $range) }}">Bookings</a><a class="{{ $metric === 'guests' ? 'active' : '' }}" href="{{ route('admin.reports', ['metric' => 'guests', 'period' => $period] + $range) }}">Guests</a></nav><div class="report-toolbar-actions"><form method="GET" class="report-period" aria-label="Report period"><input type="hidden" name="metric" value="{{ $metric }}"><button name="period" value="today" class="{{ $period === 'today' ? 'active' : '' }}">Today</button><button name="period" value="daily" class="{{ $period === 'daily' ? 'active' : '' }}">Daily</button><button name="period" value="weekly" class="{{ $period === 'weekly' ? 'active' : '' }}">Weekly</button><button name="period" value="monthly" class="{{ $period === 'monthly' ? 'active' : '' }}">Monthly</button><button name="period" value="yearly" class="{{ $period === 'yearly' ? 'active' : '' }}">Yearly</button></form><a class="report-export" href="{{ route('admin.reports', array_merge(request()->query(), ['export' => 'csv'])) }}">Export CSV <span aria-hidden="true">↓</span></a></div></section>
 @php($rangeError = $errors->first('from') ?: $errors->first('to'))
@@ -99,8 +113,9 @@
     </div>
 </section>
 <section class="report-bottom-grid report-bottom-grid-single"><article class="panel"><div class="panel-heading"><div><p class="admin-kicker">BOOKING DETAIL · SELECTED PERIOD</p><h2>Latest bookings</h2></div></div><div class="report-table-wrap"><table class="report-table"><thead><tr><th>Date</th><th>Guest</th><th>Room</th><th>Room rate at booking</th><th>Total</th></tr></thead><tbody>@forelse($latestBookings as $booking)<tr><td>{{ $booking->created_at->format('Y-m-d') }}</td><td>{{ $booking->guest_name ?? $booking->user?->name ?? 'Guest' }}</td><td>{{ $booking->room?->name ?? '—' }}</td><td>{{ $booking->room_rate_at_booking !== null ? '₱'.number_format((float) $booking->room_rate_at_booking, 2) : 'Not recorded' }}</td><td>₱{{ number_format($booking->total_amount) }}</td></tr>@empty<tr><td colspan="5" class="no-bookings">No bookings were created in this period.</td></tr>@endforelse</tbody></table></div></article></section>
+@endsection
 
-</main></div>
+@push('scripts')
 <script>
 (() => {
     const dialog = document.querySelector('[data-report-breakdown-dialog]');
@@ -126,4 +141,4 @@
 </script>
 <script type="module">import { mountReportDateCalendars } from "{{ asset('js/admin-report-calendar.mjs') }}?v={{ filemtime(public_path('js/admin-report-calendar.mjs')) }}"; mountReportDateCalendars(document.querySelector('[data-report-date-calendars]'));</script>
 <script type="module" src="{{ asset('js/admin-report-scrubber.mjs') }}?v={{ filemtime(public_path('js/admin-report-scrubber.mjs')) }}"></script>
-</body></html>
+@endpush

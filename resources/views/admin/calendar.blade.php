@@ -1,20 +1,24 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Booking Calendar - Carolina Admin</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
+@extends('layouts.admin')
+
+@section('pageTitle')
+Calendar
+@endsection
+@section('documentTitle')
+Booking Calendar - Carolina Admin
+@endsection
+@section('bodyAttributes')
+ class="booking-calendar-page" data-calendar-view="{{ $calendarView }}"
+@endsection
+
+@push('styles')
+<link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
-    <link rel="stylesheet" href="{{ asset('css/admin-booking-calendar.css') }}?v={{ filemtime(public_path('css/admin-booking-calendar.css')) }}">
-</head>
-<body class="booking-calendar-page" data-calendar-view="{{ $calendarView }}">
-<div class="admin-shell">
-    @include('admin.partials.sidebar')
 
-    <main class="admin-main">
+    <link rel="stylesheet" href="{{ asset('css/admin-booking-calendar.css') }}?v={{ filemtime(public_path('css/admin-booking-calendar.css')) }}">
+@endpush
+
+@section('content')
         <header class="admin-topbar booking-calendar-topbar">
             <div>
                 <p class="admin-kicker">BOOKINGS</p>
@@ -166,7 +170,4 @@
                 </section>
             </aside>
         </div>
-    </main>
-</div>
-</body>
-</html>
+@endsection

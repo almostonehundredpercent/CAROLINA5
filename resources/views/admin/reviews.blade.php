@@ -1,15 +1,13 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Guest reviews · Carolina Admin</title>
-    <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
-</head>
-<body>
-<div class="admin-shell">
-    @include('admin.partials.sidebar')
-    <main class="admin-main">
+@extends('layouts.admin')
+
+@section('pageTitle')
+Guest reviews
+@endsection
+@section('documentTitle')
+Guest reviews · Carolina Admin
+@endsection
+
+@section('content')
         @if(session('success'))<div class="admin-flash">{{ session('success') }}</div>@endif
         @if($errors->any())<div class="admin-flash" style="background:#fbe3e0;color:#a84336">{{ $errors->first() }}</div>@endif
 
@@ -63,8 +61,8 @@
                 </nav>
             @endif
         </section>
-    </main>
-</div>
+@endsection
+
+@push('scripts')
 @include('admin.partials.confirmation-dialog')
-</body>
-</html>
+@endpush

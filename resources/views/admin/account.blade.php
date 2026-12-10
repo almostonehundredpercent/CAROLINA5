@@ -1,19 +1,24 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Account settings · Carolina Admin</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
+@extends('layouts.admin')
+
+@section('pageTitle')
+Account settings
+@endsection
+@section('documentTitle')
+Account settings · Carolina Admin
+@endsection
+@section('mainAttributes')
+ class="admin-main account-page"
+@endsection
+
+@push('styles')
+<link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
+
     <link rel="stylesheet" href="{{ asset('css/admin-account.css') }}?v={{ filemtime(public_path('css/admin-account.css')) }}">
-</head>
-<body>
-<div class="admin-shell">
-    @include('admin.partials.sidebar')
-    <main class="admin-main account-page">
+@endpush
+
+@section('content')
         <header class="admin-topbar">
             <div>
                 <p class="admin-kicker">SECURITY &amp; PROFILE</p>
@@ -82,8 +87,9 @@
                 </form>
             </article>
         </section>
-    </main>
-</div>
+@endsection
+
+@push('scripts')
 <script>
     document.addEventListener('click', (event) => {
         const toggle = event.target.closest('[data-password-toggle]');
@@ -98,5 +104,4 @@
         toggle.setAttribute('aria-pressed', String(isVisible));
     });
 </script>
-</body>
-</html>
+@endpush

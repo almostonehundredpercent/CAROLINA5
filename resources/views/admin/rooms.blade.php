@@ -1,20 +1,24 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Room operations · Carolina</title>
-    <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
-    <script src="{{ asset('js/cleaning-countdown.js') }}?v={{ filemtime(public_path('js/cleaning-countdown.js')) }}" defer></script>
+@extends('layouts.admin')
+
+@section('pageTitle')
+Rooms
+@endsection
+@section('documentTitle')
+Room operations · Carolina
+@endsection
+@section('mainAttributes')
+ class="admin-main rooms-workspace"
+@endsection
+
+@push('styles')
+<script src="{{ asset('js/cleaning-countdown.js') }}?v={{ filemtime(public_path('js/cleaning-countdown.js')) }}" defer></script>
     <script src="{{ asset('js/room-work-countdown.js') }}?v={{ filemtime(public_path('js/room-work-countdown.js')) }}" defer></script>
     <script src="{{ asset('js/guest-stay-countdown.js') }}?v={{ filemtime(public_path('js/guest-stay-countdown.js')) }}" defer></script>
 <link rel="stylesheet" href="{{ asset('css/admin-rooms-styles-1.css') }}?v={{ filemtime(public_path('css/admin-rooms-styles-1.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/admin-rooms-styles-2.css') }}?v={{ filemtime(public_path('css/admin-rooms-styles-2.css')) }}">
-</head>
-<body>
-<div class="admin-shell">
-    @include('admin.partials.sidebar')
-    <main class="admin-main rooms-workspace">
+@endpush
+
+@section('content')
         <p class="rooms-breadcrumb">Workspace / Rooms</p>
         <header class="admin-topbar room-operations-header"><div><p class="admin-kicker">PROPERTY MANAGEMENT</p><h1>Rooms</h1><p class="admin-subtitle">A live view of every room, stay, and task.</p></div>@if(auth()->user()->isAdmin())<div class="room-operations-actions"><a class="room-create-button" href="{{ route('admin.rooms.create') }}">Add room</a></div>@endif</header>
         @if(session('success'))<div class="admin-flash">{{ session('success') }}</div>@endif
@@ -84,8 +88,9 @@
                 @endforeach
             </div>
         </section>
-    </main>
-</div>
+@endsection
+
+@push('scripts')
 <script>
     (() => {
         const roomButtons = [...document.querySelectorAll('[data-room-target]')];
@@ -136,5 +141,4 @@
 
     })();
 </script>
-</body>
-</html>
+@endpush

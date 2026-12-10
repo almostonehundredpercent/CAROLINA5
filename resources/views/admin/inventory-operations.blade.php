@@ -1,13 +1,24 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    @php
+@extends('layouts.admin')
+
+@php
         $title = match($section) { 'inventory' => 'Inventory', 'operations' => 'Cleaning, maintenance & repairs', 'equipment' => 'Equipment & operations', 'checklist' => $room->name.' checklist', 'checklists' => 'Room checkup', 'missing-items' => 'Missing items log' };
     @endphp
-    <title>{{ $title }} - Carolina Admin</title>
-    <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
-    <link rel="stylesheet" href="{{ asset('css/admin-inventory.css') }}?v={{ filemtime(public_path('css/admin-inventory.css')) }}">
+
+@section('pageTitle')
+{{ $title }}
+@endsection
+@section('documentTitle')
+{{ $title }} - Carolina Admin
+@endsection
+@section('mainAttributes')
+ class="admin-main ops-page" data-section="{{ $section }}"
+@endsection
+@section('bodyAttributes')
+ @if($section === 'equipment') class="reports-page" @endif
+@endsection
+
+@push('styles')
+<link rel="stylesheet" href="{{ asset('css/admin-inventory.css') }}?v={{ filemtime(public_path('css/admin-inventory.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/cleaning-stepper.css') }}?v={{ filemtime(public_path('css/cleaning-stepper.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/cleaning-picker.css') }}?v={{ filemtime(public_path('css/cleaning-picker.css')) }}">
     @if($section === 'missing-items')
@@ -22,9 +33,9 @@
     @if($section === 'operations')
         <link rel="stylesheet" href="{{ asset('css/admin-report-calendar.css') }}?v={{ filemtime(public_path('css/admin-report-calendar.css')) }}">
     @endif
-</head>
-<body @if($section === 'equipment') class="reports-page" @endif><div class="admin-shell">@include('admin.partials.sidebar')
-<main class="admin-main ops-page" data-section="{{ $section }}">
+@endpush
+
+@section('content')
     @if($section === 'equipment')
     <header class="admin-topbar"><div><p class="admin-kicker">ANALYTICS</p><h1>Equipment &amp; Operations Report</h1><p class="admin-subtitle">Track stock levels, room operations, cleaning, and repair work.</p></div><div class="admin-user"><span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span><div><b>{{ auth()->user()->name }}</b><small>Organization Admin</small></div></div></header>
     @elseif($section === 'inventory')
@@ -794,7 +805,9 @@
             </tbody></table></div>
         </section>
     @endif
-</main></div>
+@endsection
+
+@push('scripts')
 @if($section === 'checklist')
 <script>
 document.addEventListener('change', (event) => {
@@ -903,4 +916,4 @@ document.querySelectorAll('.ops-checkup-form').forEach(form => {
 <script src="{{ asset('js/carol-repair-review.js') }}?v={{ filemtime(public_path('js/carol-repair-review.js')) }}" defer></script>
 @endif
 <script src="{{ asset('js/completed-work-scroll.js') }}?v={{ filemtime(public_path('js/completed-work-scroll.js')) }}" defer></script>
-</body></html>
+@endpush

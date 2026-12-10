@@ -1,17 +1,21 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Property Damage Report · Carolina Admin</title>
-    <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
-    <link rel="stylesheet" href="{{ asset('css/property-damage.css') }}?v={{ filemtime(public_path('css/property-damage.css')) }}">
+@extends('layouts.admin')
+
+@section('pageTitle')
+Property Damage Report
+@endsection
+@section('documentTitle')
+Property Damage Report · Carolina Admin
+@endsection
+@section('mainAttributes')
+ class="admin-main damage-page"
+@endsection
+
+@push('styles')
+<link rel="stylesheet" href="{{ asset('css/property-damage.css') }}?v={{ filemtime(public_path('css/property-damage.css')) }}">
     <script src="{{ asset('js/property-damage.js') }}?v={{ filemtime(public_path('js/property-damage.js')) }}" defer></script>
-</head>
-<body>
-<div class="admin-shell">
-@include('admin.partials.sidebar')
-<main class="admin-main damage-page">
+@endpush
+
+@section('content')
     <header class="damage-header">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="M8 5H5v16h14V5h-3M8 3h8v4H8zM8 11h8m-8 4h6"/></svg>
         <div><h1>Property Damage Report</h1><p>Record and manage damaged or destroyed property in the rooms.</p></div>
@@ -144,7 +148,4 @@
         </dialog>
     @endforeach
     <script type="application/json" id="damage-room-items">@json($itemsByRoom)</script>
-</main>
-</div>
-</body>
-</html>
+@endsection

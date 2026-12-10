@@ -1,15 +1,18 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Staff access · Carolina</title>
-    <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
+@extends('layouts.admin')
+
+@section('pageTitle')
+Staff access
+@endsection
+@section('documentTitle')
+Staff access · Carolina
+@endsection
+
+@push('styles')
 <link rel="stylesheet" href="{{ asset('css/admin-staff-view.css') }}?v={{ filemtime(public_path('css/admin-staff-view.css')) }}">
     <script src="{{ asset('js/staff-role-picker.js') }}?v={{ filemtime(public_path('js/staff-role-picker.js')) }}" defer></script>
-</head>
-<body><div class="admin-shell">
-    @include('admin.partials.sidebar')
-    <main class="admin-main">
+@endpush
+
+@section('content')
         <header class="admin-topbar"><div>
             <p class="admin-kicker">ACCESS CONTROL</p><h1>Staff roles</h1>
             <p class="admin-subtitle">Give each team member only the tools they need.</p>
@@ -60,5 +63,4 @@
                 </tbody>
             </table></div>
         </section>
-    </main>
-</div></body></html>
+@endsection

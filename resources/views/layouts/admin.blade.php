@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@yield('documentTitle', 'Carolina Admin')</title>
+    <script>
+        (() => {
+            const root = document.documentElement;
+            let theme;
+            try {
+                theme = localStorage.getItem('carolina-theme');
+                root.dataset.csCollapsed = localStorage.getItem('carolina-sidebar-collapsed') ?? 'false';
+            } catch {}
+            root.classList.toggle('dark-mode', theme === 'dark' || (!theme && matchMedia('(prefers-color-scheme: dark)').matches));
+        })();
+    </script>
+    <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
+    @stack('styles')
+    <link rel="stylesheet" href="{{ asset('css/admin-core.css') }}?v={{ filemtime(public_path('css/admin-core.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/admin-shell.css') }}?v={{ filemtime(public_path('css/admin-shell.css')) }}">
+    <script defer src="{{ asset('js/theme-switch.js') }}?v={{ filemtime(public_path('js/theme-switch.js')) }}"></script>
+    <script defer src="{{ asset('js/admin-shell.js') }}?v={{ filemtime(public_path('js/admin-shell.js')) }}"></script>
+    <script defer src="{{ asset('js/admin-mobile-tables.js') }}?v={{ filemtime(public_path('js/admin-mobile-tables.js')) }}"></script>
+    @if(\Illuminate\Support\Facades\Vite::isRunningHot() || (is_file(public_path('build/manifest.json')) && str_contains(file_get_contents(public_path('build/manifest.json')), '"resources/js/theme-transition.js"')))
+        @vite('resources/js/theme-transition.js')
+    @endif
+</head>
+<body @yield('bodyAttributes')>
+    <a class="staff-skip" href="#staff-main">Skip to content</a>
+    <div class="admin-shell cs-shell">
+        @include('admin.partials.sidebar')
+        <main id="staff-main" tabindex="-1" @hasSection('mainAttributes') @yield('mainAttributes') @else class="admin-main" @endif>
+            @include('admin.partials.header')
+            @yield('content')
+        </main>
+    </div>
+    @stack('scripts')
+</body>
+</html>

@@ -1,4 +1,17 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Arrivals · Carolina</title><link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}"><link rel="stylesheet" href="{{ asset('css/stay.css') }}?v={{ filemtime(public_path('css/stay.css')) }}"></head><body><div class="admin-shell">@include('admin.partials.sidebar')<main class="admin-main">
+@extends('layouts.admin')
+
+@section('pageTitle')
+Arrivals
+@endsection
+@section('documentTitle')
+Arrivals · Carolina
+@endsection
+
+@push('styles')
+<link rel="stylesheet" href="{{ asset('css/stay.css') }}?v={{ filemtime(public_path('css/stay.css')) }}">
+@endpush
+
+@section('content')
 <header class="admin-topbar"><div><p class="admin-kicker">THE NEXT SEVEN DAYS</p><h1>Arrival confidence</h1><p>Keep room preparation and guest arrival details current.</p></div></header>
 @include('admin.partials.flash')
 <section class="stay-grid">
@@ -16,4 +29,4 @@
 <p><a href="{{ route('admin.bookings.show', $booking) }}">Open booking</a></p></article>
 @empty<p>No upcoming arrivals.</p>@endforelse
 </section>{{ $bookings->links() }}
-</main></div></body></html>
+@endsection

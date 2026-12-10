@@ -1,33 +1,25 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Admin Dashboard - Carolina</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
+@extends('layouts.admin')
+
+@section('pageTitle')
+Overview
+@endsection
+@section('documentTitle')
+Admin Dashboard - Carolina
+@endsection
+@section('mainAttributes')
+ class="admin-main overview-workspace"
+@endsection
+
+@push('styles')
+<link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
+
 <link rel="stylesheet" href="{{ asset('css/admin-admin-dashboard-view.css') }}?v={{ filemtime(public_path('css/admin-admin-dashboard-view.css')) }}">
-</head>
-<body>
-<div class="admin-shell">
-    @include('admin.partials.sidebar', ['hideSidebarAccountActions' => true])
-    <main class="admin-main overview-workspace">
-        <header class="admin-topbar"><div><h1>Overview</h1><p class="admin-subtitle">Carolina Transient House</p></div><div class="overview-account-actions"><div class="admin-user"><span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span><div><b>{{ auth()->user()->name }}</b><small>Organization Admin</small></div></div><button class="theme-toggle overview-theme-toggle" type="button" role="switch" aria-label="Dark mode" aria-checked="false">
-                    <svg class="nav-theme-icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <g class="nav-theme-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
-                        <path class="nav-theme-moon" d="M20.8 15A9 9 0 0 1 9 3.2 9 9 0 1 0 20.8 15Z"/>
-                    </svg>
-                </button>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button class="overview-logout" type="submit">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m9-8h7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-7"/></svg>
-                        Log out
-                    </button>
-                </form>
-            </div></header>
+@endpush
+
+@section('content')
+        <header class="admin-topbar"><div><h1>Overview</h1><p class="admin-subtitle">Carolina Transient House</p></div></header>
         @if(session('success'))<div class="admin-flash" role="status">{{ session('success') }}</div>@endif
         @if($errors->any())
             <div class="admin-flash dashboard-save-error" role="alert">{{ $errors->first() }}</div>
@@ -243,8 +235,9 @@
             </article>
         </div>
         </section>
-    </main>
-</div>
+@endsection
+
+@push('scripts')
 <script>
     (() => {
         document.querySelectorAll('[data-dashboard-dialog-open]').forEach((trigger) => {
@@ -260,5 +253,4 @@
         });
     })();
 </script>
-</body>
-</html>
+@endpush

@@ -8,8 +8,9 @@
     data-user="{{ $staff->id }}">
     <div class="staff-topbar-start">
         <button class="staff-icon-button staff-drawer-button" type="button" data-staff-drawer aria-controls="staff-sidebar-drawer" aria-expanded="false" aria-label="Open staff navigation"><x-admin.header-icon name="menu" /></button>
+        <button class="staff-icon-button cs-collapse" type="button" data-cs-collapse aria-controls="cs-sidebar" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar"><x-admin.header-icon name="menu" /></button>
         <nav class="staff-breadcrumb" aria-label="Breadcrumb">
-            <span>{{ $section ?? 'Front desk' }}</span><span aria-hidden="true">/</span><strong aria-current="page">{{ $title }}</strong>
+            <span>{{ $section ?? 'Front desk' }}</span><span aria-hidden="true">/</span><strong aria-current="page">@yield('pageTitle')</strong>
         </nav>
     </div>
     <button class="staff-icon-button staff-search-toggle" type="button" data-staff-search-toggle aria-controls="staff-search" aria-expanded="false" aria-label="Search"><x-admin.header-icon name="search" /></button>

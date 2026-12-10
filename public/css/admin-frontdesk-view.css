@@ -335,31 +335,6 @@ html.dark-mode .frontdesk-page {
     --today-purple: #dfbdff;
     --today-red: #ffbb9f;
 }
-.frontdesk-page .today-sticky-sidebar .admin-nav-section-label {
-    color: var(--today-helper);
-    font-size: 12px;
-}
-@media (min-width: 901px) {
-    .frontdesk-page .admin-shell > .today-sticky-sidebar {
-        position: sticky;
-        top: 0;
-        height: 100vh;
-        height: 100dvh;
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-    }
-    .frontdesk-page .today-sticky-sidebar > * {
-        flex-shrink: 0;
-    }
-    .frontdesk-page .today-sticky-sidebar > .admin-nav {
-        flex: 1 1 auto;
-        min-height: 0;
-        overflow-y: auto;
-        overscroll-behavior: contain;
-        padding: 4px;
-    }
-}
 .frontdesk-page .admin-main :is(button, a, summary, select):focus-visible {
     outline: 2px solid var(--today-focus);
     outline-offset: 2px;
@@ -527,13 +502,4 @@ html.dark-mode .frontdesk-page {
 }
 .frontdesk-page .frontdesk-carol .today-evidence-row::before {
     content: none;
-}
-
-.frontdesk-page .today-sticky-sidebar :is(button, a, summary, .theme-switch-track, .theme-switch-thumb) {
-    transition-duration: 150ms;
-}
-@media (prefers-reduced-motion: reduce) {
-    .frontdesk-page .today-sticky-sidebar :is(button, a, summary, .theme-switch-track, .theme-switch-thumb) {
-        transition: none;
-    }
 }

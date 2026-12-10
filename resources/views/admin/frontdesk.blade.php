@@ -1,28 +1,29 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Today · Carolina</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
+@extends('layouts.admin')
+
+@section('pageTitle')
+Today
+@endsection
+@section('documentTitle')
+Today · Carolina
+@endsection
+@section('bodyAttributes')
+ class="frontdesk-page"
+@endsection
+
+@push('styles')
+<link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;600;700&family=Poppins:wght@600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
+
     <link rel="stylesheet" href="{{ asset('css/frontdesk.css') }}?v={{ filemtime(public_path('css/frontdesk.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/cleaning-stepper.css') }}?v={{ filemtime(public_path('css/cleaning-stepper.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/cleaning-picker.css') }}?v={{ filemtime(public_path('css/cleaning-picker.css')) }}">
     <script src="{{ asset('js/cleaning-countdown.js') }}?v={{ filemtime(public_path('js/cleaning-countdown.js')) }}" defer></script>
     <script src="{{ asset('js/room-work-countdown.js') }}?v={{ filemtime(public_path('js/room-work-countdown.js')) }}" defer></script>
 <link rel="stylesheet" href="{{ asset('css/admin-frontdesk-view.css') }}?v={{ filemtime(public_path('css/admin-frontdesk-view.css')) }}">
-    <link rel="stylesheet" href="{{ asset('css/admin-top-header.css') }}?v={{ filemtime(public_path('css/admin-top-header.css')) }}">
-    <script src="{{ asset('js/admin-top-header.js') }}?v={{ filemtime(public_path('js/admin-top-header.js')) }}" defer></script>
-</head>
-<body class="frontdesk-page">
-<a class="staff-skip" href="#staff-main">Skip to content</a>
-<div class="admin-shell staff-header-shell">
-    @include('admin.partials.sidebar', ['hideSidebarAccountActions' => true])
-    <main class="admin-main" id="staff-main" tabindex="-1">
-        @include('admin.partials.top-header', ['title' => 'Today', 'section' => 'Front desk'])
+@endpush
+
+@section('content')
         <x-admin.page-header title="Today" subtitle="Front desk overview" :date="$propertyNow->format('l, F j, Y')">
             <x-slot:status><span data-staff-live-status>{{ $activeStays->count() }} in house · {{ $departures->count() }} departing · {{ $arrivals->count() }} arrivals</span></x-slot:status>
             <x-slot:actions>
@@ -523,8 +524,9 @@
                 </div>
             </div>
         </dialog>
-    </main>
-</div>
+@endsection
+
+@push('scripts')
 <nav class="frontdesk-mobile-tabs" aria-label="Quick staff navigation">
     @foreach(\App\Support\AdminPermissions::navigation(auth()->user()) as $item)
         @if($item['group'] === 'primary' && \App\Support\AdminPermissions::allows(auth()->user(), $item['ability']))
@@ -545,5 +547,4 @@
 <script src="{{ asset('js/frontdesk-rooms-dialog.js') }}?v={{ filemtime(public_path('js/frontdesk-rooms-dialog.js')) }}" defer></script>
 <script src="{{ asset('js/frontdesk-guest-issues.js') }}?v={{ filemtime(public_path('js/frontdesk-guest-issues.js')) }}" defer></script>
 <script src="{{ asset('js/frontdesk-today.js') }}?v={{ filemtime(public_path('js/frontdesk-today.js')) }}" defer></script>
-</body>
-</html>
+@endpush

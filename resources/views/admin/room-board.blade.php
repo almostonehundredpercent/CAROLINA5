@@ -1,15 +1,13 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Housekeeping · Carolina</title>
-    <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
-</head>
-<body>
-<div class="admin-shell">
-    @include('admin.partials.sidebar')
-    <main class="admin-main">
+@extends('layouts.admin')
+
+@section('pageTitle')
+Housekeeping
+@endsection
+@section('documentTitle')
+Housekeeping · Carolina
+@endsection
+
+@section('content')
         <header class="admin-topbar housekeeping-header">
             <div>
                 <p class="admin-kicker">HOUSEKEEPING</p>
@@ -119,8 +117,9 @@
                 <p class="empty-copy">No active rooms are configured.</p>
             @endforelse
         </section>
-    </main>
-</div>
+@endsection
+
+@push('scripts')
 <script src="{{ asset('js/cleaning-countdown.js') }}?v={{ filemtime(public_path('js/cleaning-countdown.js')) }}" defer></script>
 <script>
 const closeHousekeepingPickers = (except = null) => {
@@ -180,5 +179,4 @@ document.querySelectorAll('[data-time-picker]').forEach((picker) => {
 });
 document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeHousekeepingPickers(); });
 </script>
-</body>
-</html>
+@endpush

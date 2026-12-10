@@ -1,13 +1,20 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Funds · Carolina Admin</title>
-    <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
-    <link rel="stylesheet" href="{{ asset('css/admin-inventory.css') }}?v={{ filemtime(public_path('css/admin-inventory.css')) }}">
-</head>
-<body><div class="admin-shell">@include('admin.partials.sidebar')
-<main class="admin-main funds-page">
+@extends('layouts.admin')
+
+@section('pageTitle')
+Funds
+@endsection
+@section('documentTitle')
+Funds · Carolina Admin
+@endsection
+@section('mainAttributes')
+ class="admin-main funds-page"
+@endsection
+
+@push('styles')
+<link rel="stylesheet" href="{{ asset('css/admin-inventory.css') }}?v={{ filemtime(public_path('css/admin-inventory.css')) }}">
+@endpush
+
+@section('content')
     <header class="admin-topbar"><div><p class="admin-kicker">INVENTORY &amp; OPERATIONS</p><h1>Business funds</h1><p class="admin-subtitle">Set opening balances and track repair costs and recorded inventory purchases by source.</p></div></header>
     @if(session('success'))<div class="admin-flash" role="status">{{ session('success') }}</div>@endif
     @if($errors->any())<section class="ops-validation-alert" role="alert"><strong>Check the fund details</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></section>@endif
@@ -55,4 +62,4 @@
             </table>
         </div>
     </section>
-</main></div></body></html>
+@endsection

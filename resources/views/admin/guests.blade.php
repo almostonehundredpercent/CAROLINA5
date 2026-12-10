@@ -1,16 +1,17 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Guests · Carolina</title>
-    <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
+@extends('layouts.admin')
+
+@section('pageTitle')
+Guests
+@endsection
+@section('documentTitle')
+Guests · Carolina
+@endsection
+
+@push('styles')
 <link rel="stylesheet" href="{{ asset('css/admin-guests-view.css') }}?v={{ filemtime(public_path('css/admin-guests-view.css')) }}">
-</head>
-<body>
-<div class="admin-shell">
-    @include('admin.partials.sidebar')
-    <main class="admin-main">
+@endpush
+
+@section('content')
         <header class="admin-topbar">
             <div>
                 <p class="admin-kicker">GUEST MANAGEMENT</p>
@@ -56,7 +57,4 @@
             </div>
             {{ $guests->links() }}
         </section>
-    </main>
-</div>
-</body>
-</html>
+@endsection

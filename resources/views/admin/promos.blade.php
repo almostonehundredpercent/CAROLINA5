@@ -1,12 +1,17 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Promos · Carolina Admin</title>
-    <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
+@extends('layouts.admin')
+
+@section('pageTitle')
+Promos
+@endsection
+@section('documentTitle')
+Promos · Carolina Admin
+@endsection
+
+@push('styles')
 <link rel="stylesheet" href="{{ asset('css/admin-promos-view.css') }}?v={{ filemtime(public_path('css/admin-promos-view.css')) }}">
-</head>
-<body><div class="admin-shell">@include('admin.partials.sidebar')<main class="admin-main">
+@endpush
+
+@section('content')
     <header class="admin-topbar"><div><p class="admin-kicker">PRICING</p><h1>Promo codes</h1><p class="admin-subtitle">Create discounts and restrict them to selected rooms, stay lengths, dates, or redemption counts.</p></div></header>
     @include('admin.partials.flash')
     <section class="panel promo-offers-panel"><div class="panel-heading"><div><p class="admin-kicker">CAROL · NEEDS REVIEW</p><h2>Suggested promo drafts</h2><p class="promo-panel-note">CAROL prepares inactive offers from quiet dates. Review the rule and discount before activating any code.</p></div><span class="booking-count">{{ $promoDrafts->count() }} pending</span></div>
@@ -45,4 +50,4 @@
             @empty<p class="empty-copy">No promo codes yet.</p>@endforelse</div>
         </section>
     </div>
-</main></div></body></html>
+@endsection

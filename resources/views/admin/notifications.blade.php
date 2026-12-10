@@ -1,15 +1,16 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Notifications · Carolina</title>
-    <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
-</head>
-<body>
-<div class="admin-shell">
-    @include('admin.partials.sidebar')
-    <main class="admin-main admin-inbox">
+@extends('layouts.admin')
+
+@section('pageTitle')
+Notifications
+@endsection
+@section('documentTitle')
+Notifications · Carolina
+@endsection
+@section('mainAttributes')
+ class="admin-main admin-inbox"
+@endsection
+
+@section('content')
         <header class="admin-topbar">
             <div>
                 <p class="admin-kicker">STAFF INBOX</p>
@@ -55,7 +56,4 @@
             @endforelse
             {{ $logs->links() }}
         </section>
-    </main>
-</div>
-</body>
-</html>
+@endsection

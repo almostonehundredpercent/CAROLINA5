@@ -4,7 +4,7 @@
  const $=(s,p=h)=>p.querySelector(s), all=(s,p=h)=>[...p.querySelectorAll(s)];
  const search=$('.staff-search'), input=$('input',search), results=$('#staff-search-results'), popup=$('.staff-search-results');
  const toggle=$('[data-staff-search-toggle]'), status=$('[data-search-status]'), drawer=document.getElementById('staff-sidebar-drawer');
- const sidebar=document.querySelector('.staff-header-shell > .admin-sidebar'), drawerButton=$('[data-staff-drawer]');
+ const sidebar=document.querySelector('.cs-shell > .admin-sidebar'), drawerButton=$('[data-staff-drawer]');
  const key='carolina-admin-search-'+h.dataset.user;
  const json=async(url,options={})=>{
   const response=await fetch(url,{...options,headers:{Accept:'application/json'}});
@@ -102,15 +102,43 @@
  $('[data-staff-read-all]').onsubmit=async e=>{
   e.preventDefault();try{await json(e.target.action,{method:'POST',body:new FormData(e.target)});await notifications();}catch{$('[data-notification-status]').textContent='Could not mark notifications as read.';}
  };
- $('[data-header-theme]').onclick=()=>document.querySelector('.today-sticky-sidebar [role=switch]')?.click();
+ $('[data-header-theme]').onclick=()=>document.querySelector('.cs-sidebar [data-admin-theme-toggle]')?.click();
  const syncTheme=()=>{
   const dark=document.documentElement.classList.contains('dark-mode');
   $('[data-header-theme]').setAttribute('aria-checked',String(dark));$('[data-theme-state]').textContent=dark?'On':'Off';
  };
  syncTheme();window.addEventListener('carolina:themechange',syncTheme);
- drawerButton.onclick=()=>{drawer.append(sidebar);drawer.showModal();drawerButton.setAttribute('aria-expanded','true');};
+ const collapse=$('[data-cs-collapse]'),root=document.documentElement;
+ const syncSidebar=()=>{
+  const collapsed=root.dataset.csCollapsed==='true',label=collapsed?'Expand sidebar':'Collapse sidebar';
+  collapse.setAttribute('aria-expanded',String(!collapsed));collapse.setAttribute('aria-label',label);collapse.title=label;
+ };
+ syncSidebar();
+ collapse.onclick=()=>{
+  root.dataset.csCollapsed=String(root.dataset.csCollapsed!=='true');
+  try{localStorage.setItem('carolina-sidebar-collapsed',root.dataset.csCollapsed);}catch{}
+  syncSidebar();
+ };
+ const mobile=matchMedia('(max-width: 1023px)');
+ const drawerKey='carolina-sidebar-drawer';
+ const openDrawer=()=>{
+  drawer.append(sidebar);drawer.showModal();drawerButton.setAttribute('aria-expanded','true');
+  try{localStorage.setItem(drawerKey,'open');}catch{}
+ };
+ mobile.addEventListener('change',()=>{if(!mobile.matches&&drawer.open)drawer.close();});
+ drawerButton.onclick=openDrawer;
  $('[data-staff-drawer-close]',drawer).onclick=()=>drawer.close();
- drawer.onclose=()=>{document.querySelector('.staff-header-shell').prepend(sidebar);drawerButton.setAttribute('aria-expanded','false');drawerButton.focus();};
+ drawer.onclose=()=>{
+  document.querySelector('.cs-shell').prepend(sidebar);drawerButton.setAttribute('aria-expanded','false');
+  try{localStorage.removeItem(drawerKey);}catch{}
+  if(mobile.matches)drawerButton.focus();
+ };
+ try{if(mobile.matches&&localStorage.getItem(drawerKey)==='open')openDrawer();}catch{}
+ sidebar.querySelector('.admin-ops-menu summary')?.addEventListener('click',e=>{
+  if(!mobile.matches&&root.dataset.csCollapsed==='true'){
+   e.preventDefault();collapse.click();e.currentTarget.parentElement.open=true;
+  }
+ });
  document.addEventListener('click',e=>{
   if(menu&&!e.target.closest('.staff-menu'))closeMenu();
   if(!popup.hidden&&!search.contains(e.target)&&!toggle.contains(e.target))closeSearch();

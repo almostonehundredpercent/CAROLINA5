@@ -1,16 +1,17 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $guest->guest_name ?? $guest->user?->name ?? 'Guest' }} · Carolina</title>
-    <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
+@extends('layouts.admin')
+
+@section('pageTitle')
+{{ $guest->guest_name ?? $guest->user?->name ?? 'Guest' }}
+@endsection
+@section('documentTitle')
+{{ $guest->guest_name ?? $guest->user?->name ?? 'Guest' }} · Carolina
+@endsection
+
+@push('styles')
 <link rel="stylesheet" href="{{ asset('css/admin-guest-show-view.css') }}?v={{ filemtime(public_path('css/admin-guest-show-view.css')) }}">
-</head>
-<body>
-<div class="admin-shell">
-    @include('admin.partials.sidebar')
-    <main class="admin-main">
+@endpush
+
+@section('content')
         <header class="admin-topbar">
             <div>
                 <p class="admin-kicker">GUEST PROFILE</p>
@@ -51,7 +52,4 @@
                 @forelse($notes as $note)<div class="guest-note">{{ $note->content }}<br><small>{{ $note->author?->name ?? 'Staff' }} · {{ $note->created_at->format('M j, Y g:i A') }}</small></div>@empty<p class="empty-copy">No internal notes have been added.</p>@endforelse
             </article>
         </section>
-    </main>
-</div>
-</body>
-</html>
+@endsection

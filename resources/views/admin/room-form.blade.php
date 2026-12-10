@@ -1,16 +1,17 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $room->exists ? 'Edit room' : 'Add room' }} · Carolina</title>
-    <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
+@extends('layouts.admin')
+
+@section('pageTitle')
+{{ $room->exists ? 'Edit room' : 'Add room' }}
+@endsection
+@section('documentTitle')
+{{ $room->exists ? 'Edit room' : 'Add room' }} · Carolina
+@endsection
+
+@push('styles')
 <link rel="stylesheet" href="{{ asset('css/admin-room-form-view.css') }}?v={{ filemtime(public_path('css/admin-room-form-view.css')) }}">
-</head>
-<body>
-<div class="admin-shell">
-    @include('admin.partials.sidebar')
-    <main class="admin-main">
+@endpush
+
+@section('content')
         <header class="admin-topbar"><div><p class="admin-kicker">ROOM CATALOG</p><h1>{{ $room->exists ? 'Edit room' : 'Add room' }}</h1><p class="admin-subtitle">Room details are editable here. Existing room rates use owner approval.</p></div></header>
         @if(session('success'))<div class="admin-flash" role="status">{{ session('success') }}</div>@endif
         @if($errors->any())<div class="admin-error" role="alert">{{ $errors->first() }}</div>@endif
@@ -81,7 +82,4 @@
                 </section>
             @endif
         </div>
-    </main>
-</div>
-</body>
-</html>
+@endsection

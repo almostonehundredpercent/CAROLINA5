@@ -1,23 +1,27 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Bookings - Carolina Admin</title>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
+@extends('layouts.admin')
+
+@section('pageTitle')
+Bookings
+@endsection
+@section('documentTitle')
+Bookings - Carolina Admin
+@endsection
+@section('bodyAttributes')
+ class="bookings-page"
+@endsection
+
+@push('styles')
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="{{ asset('css/admin-report-calendar.css') }}?v={{ filemtime(public_path('css/admin-report-calendar.css')) }}">
     <script type="module">
         import { mountReportDateCalendars } from "{{ asset('js/admin-report-calendar.mjs') }}?v={{ filemtime(public_path('js/admin-report-calendar.mjs')) }}";
         mountReportDateCalendars(document.querySelector('[data-booking-date-calendar]'));
     </script>
 <link rel="stylesheet" href="{{ asset('css/admin-bookings-view.css') }}?v={{ filemtime(public_path('css/admin-bookings-view.css')) }}">
-</head>
-<body class="bookings-page">
-    <div class="admin-shell">
-        @include('admin.partials.sidebar')
+@endpush
 
-        <main class="admin-main">
+@section('content')
             <header class="admin-topbar">
                 <div>
                     <p class="admin-kicker">RESERVATION MANAGEMENT</p>
@@ -344,9 +348,10 @@
                 @include('admin.partials.booking-pagination')
             </section>
 
-        </main>
-    </div>
-    <script>
+@endsection
+
+@push('scripts')
+<script>
         (() => {
             document.querySelectorAll('[data-room-stat-dialog-open]').forEach((trigger) => {
                 const dialog = document.getElementById(trigger.dataset.roomStatDialogOpen);
@@ -362,5 +367,4 @@
         })();
     </script>
     @include('admin.partials.confirmation-dialog')
-</body>
-</html>
+@endpush
