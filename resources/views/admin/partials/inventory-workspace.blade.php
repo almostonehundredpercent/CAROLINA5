@@ -254,6 +254,7 @@ search.addEventListener('input',filterStock);
 document.querySelector('.inventory-header-actions a[href="#add-stock-item"]').addEventListener('click',()=>{
     document.getElementById('add-stock-item').open=true;
 });
+if(location.hash==='#add-stock-item')document.getElementById('add-stock-item').open=true;
 const actionTabs=document.querySelectorAll('[data-stock-action]');
 actionTabs.forEach(button=>button.addEventListener('click',()=>{
     form.elements.action.value=button.dataset.stockAction;

@@ -50,6 +50,9 @@
             <span class="admin-notification-badge" data-admin-notification-count @if(!$unreadNotifications) hidden @endif aria-label="{{ $unreadNotifications === 100 ? '100 or more' : $unreadNotifications }} unread">{{ $unreadNotifications === 100 ? '99+' : $unreadNotifications }}</span>
         </a>
     </nav>
+    @if(request()->routeIs('admin.frontdesk') && ($hideSidebarAccountActions ?? false))
+        <button hidden type="button" data-admin-theme-toggle role="switch" aria-label="Dark mode" aria-checked="false"></button>
+    @endif
     @unless($hideSidebarAccountActions ?? false)
     <button class="admin-theme-toggle" type="button" data-admin-theme-toggle role="switch" aria-label="Dark mode" aria-checked="false">
         <span data-admin-theme-label>Dark mode</span>

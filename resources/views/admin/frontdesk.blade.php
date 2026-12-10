@@ -6,7 +6,7 @@
     <title>Today · Carolina</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;600;700&family=Poppins:wght@600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/frontdesk.css') }}?v={{ filemtime(public_path('css/frontdesk.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/cleaning-stepper.css') }}?v={{ filemtime(public_path('css/cleaning-stepper.css')) }}">
@@ -14,39 +14,22 @@
     <script src="{{ asset('js/cleaning-countdown.js') }}?v={{ filemtime(public_path('js/cleaning-countdown.js')) }}" defer></script>
     <script src="{{ asset('js/room-work-countdown.js') }}?v={{ filemtime(public_path('js/room-work-countdown.js')) }}" defer></script>
 <link rel="stylesheet" href="{{ asset('css/admin-frontdesk-view.css') }}?v={{ filemtime(public_path('css/admin-frontdesk-view.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/admin-top-header.css') }}?v={{ filemtime(public_path('css/admin-top-header.css')) }}">
+    <script src="{{ asset('js/admin-top-header.js') }}?v={{ filemtime(public_path('js/admin-top-header.js')) }}" defer></script>
 </head>
 <body class="frontdesk-page">
-<header class="frontdesk-mobile-header">
-    <a class="frontdesk-mobile-brand" href="{{ route('admin.frontdesk') }}"><img src="{{ asset('images/carolina-logo.jpg') }}" alt=""><span><b>Carolina</b><small>STAFF WORKSPACE</small></span></a>
-    <details class="frontdesk-mobile-menu">
-        <summary aria-label="Open staff menu"><span></span><span></span><span></span></summary>
-        <div class="frontdesk-mobile-menu-content">
-            <nav aria-label="All staff pages">
-                @foreach(\App\Support\AdminPermissions::navigation(auth()->user()) as $item)
-                    @if(\App\Support\AdminPermissions::allows(auth()->user(), $item['ability']))
-                        <a href="{{ route($item['route']) }}" @if(request()->routeIs($item['route'])) aria-current="page" @endif>{{ $item['label'] }}</a>
-                    @endif
-                @endforeach
-            </nav>
-            <button class="admin-theme-toggle frontdesk-mobile-theme" type="button" data-admin-theme-toggle role="switch" aria-label="Dark mode" aria-checked="false"><span data-admin-theme-label>Dark mode</span><span class="theme-switch-track" aria-hidden="true"><span class="theme-switch-thumb"><svg viewBox="0 0 24 24"></svg></span></span></button>
-            <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">Log out</button></form>
-        </div>
-    </details>
-</header>
-<div class="admin-shell">
-    @include('admin.partials.sidebar')
-    <main class="admin-main">
-        <header class="admin-topbar">
-            <div>
-                <p class="admin-kicker">FRONT DESK</p>
-                <h1>Today</h1>
-                <p class="admin-subtitle">Front desk overview · {{ $propertyNow->format('l, F j, Y') }}</p>
-            </div>
-            <a class="frontdesk-walkin" href="{{ route('admin.walk-ins.create') }}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
-                New walk-in
-            </a>
-        </header>
+<a class="staff-skip" href="#staff-main">Skip to content</a>
+<div class="admin-shell staff-header-shell">
+    @include('admin.partials.sidebar', ['hideSidebarAccountActions' => true])
+    <main class="admin-main" id="staff-main" tabindex="-1">
+        @include('admin.partials.top-header', ['title' => 'Today', 'section' => 'Front desk'])
+        <x-admin.page-header title="Today" subtitle="Front desk overview" :date="$propertyNow->format('l, F j, Y')">
+            <x-slot:status><span data-staff-live-status>{{ $activeStays->count() }} in house · {{ $departures->count() }} departing · {{ $arrivals->count() }} arrivals</span></x-slot:status>
+            <x-slot:actions>
+                <a class="staff-primary" href="{{ route('admin.walk-ins.create') }}" data-staff-walk-in><x-admin.header-icon name="plus" /> New walk-in <kbd>N</kbd></a>
+                <button class="staff-refresh" type="button" data-staff-refresh><x-admin.header-icon name="refresh" /><span>Refresh <small aria-live="polite" data-staff-updated>Updated {{ $propertyNow->format('g:i A') }}</small></span></button>
+            </x-slot:actions>
+        </x-admin.page-header>
         @include('admin.partials.flash')
 
         <section class="frontdesk-summary today-layout" aria-label="Today's overview">

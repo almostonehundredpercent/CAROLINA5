@@ -1558,6 +1558,43 @@ class AdminController extends Controller
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
+    public function search(Request $request)
+    {
+        $query = trim($request->validate(['q' => 'nullable|string|max:80'])['q'] ?? '');
+        $groups = ['Bookings' => [], 'Guests' => [], 'Rooms' => []];
+        $staff = $request->user();
+        $pattern = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($query)).'%';
+
+        if (mb_strlen($query) >= 2) {
+            $matches = fn ($builder, $column) => $builder->whereRaw("LOWER($column) LIKE ? ESCAPE '!'", [$pattern]);
+            if (AdminPermissions::allows($staff, 'bookings')) {
+                $groups['Bookings'] = Booking::where(fn ($builder) => $matches($builder, 'reference')
+                    ->orWhere(fn ($builder) => $matches($builder, 'guest_name')))
+                    ->latest('id')->limit(5)->get(['id', 'reference', 'guest_name'])
+                    ->map(fn ($booking) => ['label' => $booking->reference.' · '.($booking->guest_name ?: 'Guest'), 'url' => route('admin.bookings.show', $booking)]);
+            }
+            if (AdminPermissions::allows($staff, 'guests')) {
+                $groups['Guests'] = Booking::with('user:id,name,email')
+                    ->where(fn ($builder) => $matches($builder, 'guest_name')
+                        ->orWhere(fn ($builder) => $matches($builder, 'guest_email'))
+                        ->orWhereHas('user', fn ($builder) => $matches($builder, 'name')))
+                    ->latest('id')->limit(50)->get(['id', 'user_id', 'guest_name', 'guest_email', 'guest_phone'])
+                    ->unique(fn ($booking) => $this->guestKey($booking))->take(5)->values()
+                    ->map(fn ($booking) => [
+                        'label' => $booking->guest_name ?: ($booking->user?->name ?? 'Guest'),
+                        'url' => route('admin.guests.show', $this->guestToken($this->guestKey($booking))),
+                    ]);
+            }
+            if (AdminPermissions::allows($staff, 'rooms')) {
+                $groups['Rooms'] = $matches(Room::query()->where('is_active', true), 'name')
+                    ->orderBy('name')->limit(5)->get(['id', 'name'])
+                    ->map(fn ($room) => ['label' => $room->name, 'url' => route('admin.rooms.checklist', $room)]);
+            }
+        }
+
+        return response()->json($groups)->header('Cache-Control', 'private, no-store');
+    }
+
     public function guests(Request $request)
     {
         $search = strtolower(trim((string) $request->input('search')));

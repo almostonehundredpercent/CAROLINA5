@@ -26,7 +26,7 @@
                 </form>
             </div>
             @forelse($logs as $log)
-                <article class="admin-notification @unless($read->has($log->id)) is-unread @endunless">
+                <article id="notification-{{ $log->id }}" class="admin-notification @unless($read->has($log->id)) is-unread @endunless">
                     <div>
                         <h3>
                             {{ \Illuminate\Support\Str::headline($log->event) }}

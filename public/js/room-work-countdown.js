@@ -1,7 +1,5 @@
 (() => {
-    const timers = [...document.querySelectorAll('[data-work-window]')];
-    if (!timers.length) return;
-    const loadedAt = Date.now();
+    let timers, loadedAt, timeout;
     function format(seconds) {
         const days = Math.floor(seconds / 86400);
         const parts = [Math.floor(seconds % 86400 / 3600), Math.floor(seconds % 3600 / 60), seconds % 60];
@@ -28,7 +26,14 @@
             }
             if (timer.textContent !== label) timer.textContent = label;
         }
-        if (active) setTimeout(tick, 1000);
+        if (active) timeout = setTimeout(tick, 1000);
     }
-    tick();
+    function initialize() {
+        clearTimeout(timeout);
+        timers = [...document.querySelectorAll('[data-work-window]')];
+        loadedAt = Date.now();
+        tick();
+    }
+    document.addEventListener('carolina:shift-refreshed', initialize);
+    initialize();
 })();

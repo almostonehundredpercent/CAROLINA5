@@ -68,6 +68,23 @@ class AdminNotificationsController extends Controller
         ])->header('Cache-Control', 'private, no-store');
     }
 
+    public function preview(Request $request)
+    {
+        $staff = $request->user();
+        $logs = self::feed($staff)->latest('id')->limit(8)->get(['id', 'event', 'booking_id', 'created_at']);
+        $unread = self::unread($staff)->whereIn('activity_logs.id', $logs->pluck('id'))->pluck('activity_logs.id')->flip();
+
+        return response()->json([
+            'items' => $logs->map(fn (ActivityLog $log) => [
+                'label' => \Illuminate\Support\Str::headline($log->event),
+                'time' => $log->created_at?->diffForHumans(),
+                'unread' => $unread->has($log->id),
+                'url' => route('admin.notifications').'#notification-'.$log->id,
+            ]),
+            'unread' => self::unreadCount($staff),
+        ])->header('Cache-Control', 'private, no-store');
+    }
+
     public function index(Request $request)
     {
         $staff = $request->user();
@@ -97,6 +114,6 @@ class AdminNotificationsController extends Controller
             self::unread($staff)->selectRaw('? as user_id, activity_logs.id', [$staff->id])->toBase(),
         );
 
-        return redirect()->route('admin.notifications');
+        return $request->expectsJson() ? response()->json(['unread' => 0]) : redirect()->route('admin.notifications');
     }
 }
