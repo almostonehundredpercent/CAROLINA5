@@ -224,8 +224,16 @@ class DecisionSupportController extends Controller
         $data = $request->validate([
             'signature' => ['required', 'regex:/^[a-f0-9]{64}$/'],
             'room_id' => ['nullable', 'integer', 'exists:rooms,id'],
+            'reason' => ['nullable', 'string', 'max:500'],
         ]);
         $this->rememberSignalDismissal($request, $data['signature']);
+        if (!empty($data['reason'])) {
+            \App\Models\ActivityLog::create([
+                'user_id' => $request->user()->id,
+                'event' => 'carol_recommendation_dismissed',
+                'description' => 'CAROL recommendation dismissed: '.$kind.' · '.trim($data['reason']),
+            ]);
+        }
         $message = 'CAROL dismissed this recommendation until its data changes.';
 
         if ($request->expectsJson()) {

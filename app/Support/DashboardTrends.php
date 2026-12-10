@@ -78,6 +78,29 @@ class DashboardTrends
                 'label' => $kind === 'confirmed' ? 'Currently confirmed bookings created daily · month to date' : ($kind === 'payments' ? 'Daily net payments after refunds and stock purchases · month to date' : 'Bookings created daily · month to date')];
         }
         $result[] = ['values' => null, 'comparison' => 'Live availability · historical snapshots unavailable', 'label' => 'Current availability'];
+        $weekStart = $now->copy()->startOfDay()->subDays(6);
+        foreach ([0, 1] as $index) {
+            $monthly = collect($result[$index]['values'])->map(fn ($value, $offset) => [
+                'label' => $start->copy()->addDays($offset)->format('M j'),
+                'value' => $value,
+            ])->values()->all();
+            $beforeMonth = [];
+            for ($day = $weekStart->copy(); $day->lt($start); $day->addDay()) {
+                $end = $day->copy()->addDay();
+                $beforeMonth[] = [
+                    'label' => $day->format('M j'),
+                    'value' => $index === 0 ? $net($day, $end) : $count($day, $end, false),
+                ];
+            }
+            $result['overviewChart']['month'][$index] = $monthly;
+            $result['overviewChart']['week'][$index] = array_slice(array_merge($beforeMonth, $monthly), -7);
+        }
+        $yesterday = $now->copy()->subDay()->startOfDay();
+        $yesterdayNet = $result['overviewChart']['week'][0][5]['value'];
+        if ($yesterdayNet != 0 || self::paymentEntries($yesterday, $yesterday->copy()->addDay())->exists()) {
+            $result['yesterdayNet'] = $yesterdayNet;
+        }
+
         return $result;
     }
 }

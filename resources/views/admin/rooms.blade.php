@@ -57,7 +57,7 @@ Room operations · Carolina
                             $boardLabel = ucfirst($room->display_status);
                         }
                     @endphp
-                    <button class="room-slot {{ $boardStatus }}" data-room-state="{{ $room?->display_status ?? 'empty' }}" type="button" @if($room)data-room-target="{{ $slot }}" aria-controls="room-detail-{{ $slot }}" aria-pressed="false"@else disabled aria-label="Room {{ $slot }} is not assigned"@endif>
+                    <button class="room-slot {{ $boardStatus }}" data-room-id="{{ $room?->getKey() }}" data-room-state="{{ $room?->display_status ?? 'empty' }}" type="button" @if($room)data-room-target="{{ $slot }}" aria-controls="room-detail-{{ $slot }}" aria-pressed="false"@else disabled aria-label="Room {{ $slot }} is not assigned"@endif>
                         <span class="room-slot-number">{{ $slot }}</span>
                         <span class="room-slot-state">{{ $boardLabel }}</span>
                         <span class="room-slot-name">{{ $room ? $room->name : 'No room assigned' }}</span>
@@ -133,12 +133,26 @@ Room operations · Carolina
             slots.forEach(slot => {
                 const state = slot.dataset.roomState;
                 slot.hidden = !(filter === 'all' || state === filter || (filter === 'available' && state === 'reserved')
+                    || (filter === 'unavailable' && ['cleaning','maintenance'].includes(state))
                     || (filter === 'blocked' && ['occupied','cleaning','maintenance'].includes(state)));
             });
             document.querySelector('[data-room-filter-empty]').hidden = slots.some(slot => !slot.hidden);
             if (roomButtons.some(slot => slot.hidden && slot.getAttribute('aria-pressed') === 'true')) closeDetails();
         }));
 
+        const selection = new URLSearchParams(location.search);
+        const status = selection.get('room_status');
+        if (status === 'occupied' || status === 'unavailable') {
+            filterButtons.forEach((button) => button.setAttribute('aria-pressed', 'false'));
+            slots.forEach((slot) => {
+                slot.hidden = status === 'occupied' ? slot.dataset.roomState !== 'occupied'
+                    : !['cleaning', 'maintenance'].includes(slot.dataset.roomState);
+            });
+            document.querySelector('[data-room-filter-empty]').hidden = slots.some(slot => !slot.hidden);
+        } else {
+            filterButtons.find((button) => button.dataset.roomFilter === status)?.click();
+        }
+        roomButtons.find((button) => button.dataset.roomId === selection.get('room'))?.click();
     })();
 </script>
 @endpush

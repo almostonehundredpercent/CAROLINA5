@@ -192,11 +192,18 @@ class CarolMaintenanceRecommendationController extends Controller
 
     public function discard(Request $request, CarolMaintenanceRecommendation $recommendation)
     {
-        $data = $request->validate(['signature' => ['required', 'regex:/^[a-f0-9]{64}$/']]);
+        $data = $request->validate(['signature' => ['required', 'regex:/^[a-f0-9]{64}$/'], 'reason' => ['nullable', 'string', 'max:500']]);
         DB::transaction(function () use ($request, $recommendation, $data) {
             $draft = CarolMaintenanceRecommendation::whereKey($recommendation->id)->lockForUpdate()->firstOrFail();
             abort_unless($draft->status === 'pending' && hash_equals($draft->signature, $data['signature']), 409, 'This CAROL draft is no longer available.');
             $draft->update(['status' => 'dismissed', 'active_key' => null, 'dismissed_at' => now(), 'reviewed_by' => $request->user()->id]);
+            if (!empty($data['reason'])) {
+                \App\Models\ActivityLog::create([
+                    'user_id' => $request->user()->id,
+                    'event' => 'carol_recommendation_dismissed',
+                    'description' => 'CAROL recommendation dismissed · '.trim($data['reason']),
+                ]);
+            }
         });
 
         $payload = ['message' => 'CAROL discarded this recommendation.', 'rows' => [], 'completed' => true];

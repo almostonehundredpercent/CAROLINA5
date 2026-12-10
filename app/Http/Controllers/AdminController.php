@@ -108,7 +108,7 @@ class AdminController extends Controller
                 request()->attributes->set('room_block_refresh_ms', (hrtime(true) - $roomBlockRefreshStarted) / 1e6);
             }
             [$revenue, $paymentPending, $paymentSourceLabel] = $this->paymentDashboardMetrics();
-            $recentBookings = Booking::with(['user', 'room'])->latest()->take(8)->get();
+            $recentBookings = Booking::with(['user', 'room'])->latest()->orderByDesc('id')->take(5)->get();
             $rooms = $this->roomsWithDisplayStatus();
             $operationalMetrics = $this->dashboardOperationalMetrics($rooms);
             $availableRoomDetails = $rooms->whereIn('display_status', ['available', 'reserved'])->values();
@@ -160,6 +160,12 @@ class AdminController extends Controller
                 'roomsByStatus' => $operationalMetrics['roomsByStatus'],
                 'alerts' => $operationalMetrics['alerts'],
                 'bookings' => $recentBookings,
+                'bookingGuestUrls' => $recentBookings->mapWithKeys(fn (Booking $booking) => [
+                    $booking->id => route('admin.guests.show', $this->guestToken($this->guestKey($booking))),
+                ]),
+                'overviewChart' => $metricTrends['overviewChart'] ?? [],
+                'paymentDelta' => isset($metricTrends['yesterdayNet'], $paymentModalTotals)
+                    ? $paymentModalTotals['net_collected'] - $metricTrends['yesterdayNet'] : null,
                 'recentActivity' => ActivityLog::with(['booking.room', 'user'])->latest()->take(6)->get(),
                 'leastBookedRooms' => Room::query()->where('is_active', true)
                     ->withCount(['bookings as bookings_count' => fn ($query) => $query->where('status', 'confirmed')])
@@ -186,6 +192,7 @@ class AdminController extends Controller
             $confirmedCount = Booking::where('status', 'confirmed')->count();
             $cancelledCount = Booking::where('status', 'cancelled')->count();
             $fallbackRevenue = (float) Booking::where('payment_status', 'paid')->sum('total_amount');
+            $recentBookings ??= Booking::with(['user', 'room'])->latest()->orderByDesc('id')->take(5)->get();
 
             return view('admin.admin_dashboard', [
                 'viewer' => AdminPermissions::role(request()->user()) === 'viewer',
@@ -204,7 +211,11 @@ class AdminController extends Controller
                 'cancelledCount' => $cancelledCount,
                 'roomsByStatus' => $operationalMetrics['roomsByStatus'],
                 'alerts' => $operationalMetrics['alerts'],
-                'bookings' => Booking::with(['user', 'room'])->latest()->take(8)->get(),
+                'bookings' => $recentBookings,
+                'bookingGuestUrls' => $recentBookings->mapWithKeys(fn (Booking $booking) => [
+                    $booking->id => route('admin.guests.show', $this->guestToken($this->guestKey($booking))),
+                ]),
+                'overviewChart' => $metricTrends['overviewChart'] ?? [],
                 'recentActivity' => collect(),
                 'leastBookedRooms' => collect(),
                 'turnovers' => collect(),
@@ -373,6 +384,10 @@ class AdminController extends Controller
         }
         $this->log($booking->fresh(), $request->user()->id, 'booking_'.$status, 'Booking status changed to '.$status.($note ? '. Note: '.$note : '.'), $before, $booking->fresh()->only(['status', 'staff_notes', 'cancelled_at', 'cancelled_by', 'cancellation_reason', 'cancellation_request_status', 'cancellation_reviewed_at', 'cancellation_reviewed_by']));
         $this->email($booking->fresh('room'), 'Your Carolina booking was updated', 'Your booking status is now '.$status.'.');
+
+        if ($request->expectsJson()) {
+            return response()->json(['message' => 'Booking status updated.', 'status' => $booking->status]);
+        }
 
         return back()->with('success', 'Booking status updated.');
     }
@@ -1471,6 +1486,12 @@ class AdminController extends Controller
         $bookingQuery = Booking::with(['user', 'room', 'payments', 'timeAdjustments'])->latest();
         if ($request->filled('status')) {
             $bookingQuery->where('status', $request->string('status')->value());
+        }
+        if ($request->boolean('payment_pending')) {
+            $bookingQuery->where('status', '!=', 'cancelled')->where('payment_status', '!=', 'paid');
+        }
+        if ($request->boolean('checked_out_today')) {
+            $bookingQuery->whereDate('checked_out_at', PropertyTime::now()->toDateString());
         }
         if ($request->filled('arrival')) {
             $arrival = $request->string('arrival')->value();

@@ -393,3 +393,68 @@ html:not(.dark-mode) .cs-shell .cs-sidebar .admin-logout .logout-button {
     background: #fffaf4 !important;
     color: #4a3b31 !important;
 }
+
+/* Reusable admin dialogs and anchored popovers. */
+.admin-popup, .admin-popover {
+    font: 14px/1.5 Inter, system-ui, sans-serif;
+    color-scheme: light;
+}
+html.dark-mode :is(.admin-popup, .admin-popover) { color-scheme: dark; }
+.admin-popup .popup-heading :is(h2, p) { margin: 0; }
+.admin-popup .popup-heading h2 { font-family: Poppins, Inter, system-ui, sans-serif; font-weight: 600; }
+.admin-popup .popup-heading .ov-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background: var(--staff-tint);
+    color: var(--staff-text);
+    font-weight: 700;
+}
+.admin-popup .popup-close { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--staff-line); border-radius: 10px; background: transparent; color: inherit; cursor: pointer; }
+:is(.admin-popup, .admin-popover) :is(a, button, input, select, textarea):focus-visible { outline: 2px solid var(--staff-focus); outline-offset: 2px; }
+body:has(.admin-popup[open]) { overflow: hidden; }
+body:has(.admin-shell) dialog.admin-popup {
+    width: min(480px, 92vw);
+    max-height: min(88dvh, 740px);
+    margin: auto;
+    padding: 24px;
+    border: 1px solid var(--staff-line);
+    border-radius: 16px;
+    background: var(--staff-surface);
+    color: var(--staff-text);
+    box-shadow: var(--staff-shadow);
+    overflow: auto;
+}
+body:has(.admin-shell) dialog.admin-popup[open], .admin-popover { animation: ov-popup-in 150ms ease-out; }
+.admin-popup::backdrop { background: rgb(50 32 22 / 40%) !important; }
+@keyframes ov-popup-in { from { opacity: 0; transform: translateY(6px); } }
+.popup-heading { display: grid; grid-template-columns: 36px minmax(0,1fr) 40px; gap: 12px; align-items: start; margin-bottom: 16px; }
+.admin-popup .popup-heading h2 { font-size: 18px; }
+.popup-heading p { color: var(--ov-muted, var(--staff-muted)); font-size: 13px; }
+.admin-popup form, .admin-popover form { display: grid; gap: 8px; }
+.admin-popup form :is(input:not([type="hidden"]), select, textarea), .admin-popover textarea {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid var(--ov-line, var(--staff-line));
+    border-radius: 10px;
+    color: var(--ov-text, var(--staff-text));
+    background: var(--ov-surface, var(--staff-surface));
+    font: inherit;
+}
+.admin-popup footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.admin-popup .popup-warning { padding: 8px; border: 1px solid var(--ov-red, #a4382e); border-radius: 10px; background: var(--ov-red-bg, var(--staff-tint)); color: var(--ov-red, #a4382e); }
+[data-field-error], [data-form-error] { color: var(--ov-red, #a4382e) !important; font-size: 13px; }
+[data-field-error]:empty, [data-form-error]:empty { display: none; }
+.admin-popover { position: fixed; z-index: 60; width: max-content; max-width: min(320px, calc(100vw - 16px)); padding: 8px; border: 1px solid var(--ov-line, var(--staff-line)); border-radius: 12px; box-shadow: var(--ov-shadow, var(--staff-shadow)); background: var(--ov-surface, var(--staff-surface)); color: var(--ov-text, var(--staff-text)); font-size: 13px; }
+.admin-popover [role="menuitem"] { display: flex; min-height: 40px; width: 100%; align-items: center; border: 0; padding: 4px 12px; background: transparent; border-radius: 8px; cursor: pointer; color: inherit; text-decoration: none; font: inherit; }
+.admin-popover [role="menuitem"]:hover, .admin-popover [role="menuitem"]:focus-visible { background: var(--ov-tint, var(--staff-tint)); }
+
+@media (max-width: 639px) {
+    body:has(.admin-shell) dialog.admin-popup { inset: auto 0 0; width: 100%; max-width: 100%; margin: 0; border-radius: 16px 16px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    body:has(.admin-shell) dialog.admin-popup[open], .admin-popover { animation: none; }
+}

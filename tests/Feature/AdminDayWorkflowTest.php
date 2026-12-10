@@ -1224,3 +1224,22 @@ test('review moderation publishes every review and rejects hide actions', functi
 
     expect($review->fresh()->status)->toBe('approved');
 });
+
+test('dashboard status popup saves through the booking workflow and returns validation errors', function () {
+    Mail::fake();
+    $room = adminDayRoom('overview-status-popup');
+    $booking = adminDayBooking($room, User::factory()->create(), [
+        'status' => 'pending',
+        'deposit_amount' => 150,
+        'deposit_status' => 'awaiting_payment',
+    ]);
+    $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
+    $url = route('admin.bookings.update', $booking);
+
+    $this->patchJson($url, ['status' => 'confirmed'])
+        ->assertUnprocessable()->assertJsonValidationErrors('status');
+    $this->patchJson($url, ['status' => 'cancelled', 'staff_note' => 'Guest requested cancellation'])
+        ->assertOk()->assertJsonPath('status', 'cancelled');
+    $this->assertDatabaseHas('bookings', ['id' => $booking->id, 'status' => 'cancelled']);
+    expect($booking->fresh()->staff_notes)->toContain('Guest requested cancellation');
+});

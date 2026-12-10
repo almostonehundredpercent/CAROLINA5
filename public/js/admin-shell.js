@@ -177,3 +177,124 @@
   }catch{caption.textContent='Refresh failed. Retry.';}finally{refresh.disabled=false;}
  };
 })();
+(() => {
+    let state;
+    const items = (popup) => [...popup.querySelectorAll('[role="menuitem"]')];
+    const snapshot = (form) => JSON.stringify([...new FormData(form)]);
+    function close(force = false) {
+        if (!state || state.pending) return;
+        const { popup, trigger, form, initial } = state;
+        if (!force && form && snapshot(form) !== initial) {
+            const prompt = popup.querySelector('[data-popup-discard]');
+            if (prompt) {
+                prompt.hidden = false;
+                prompt.querySelector('button').focus();
+                return;
+            }
+        }
+        state = null;
+        if (popup instanceof HTMLDialogElement) popup.close();
+        else {
+            popup.hidden = true;
+            trigger.setAttribute('aria-expanded', 'false');
+        }
+        trigger.focus();
+    }
+    function place(popup, trigger) {
+        const anchor = trigger.getBoundingClientRect();
+        const left = Math.max(8, Math.min(anchor.right - popup.offsetWidth, innerWidth - popup.offsetWidth - 8));
+        const below = anchor.bottom + 4;
+        popup.style.left = left + 'px';
+        popup.style.top = Math.max(8, below + popup.offsetHeight <= innerHeight - 8 ? below : anchor.top - popup.offsetHeight - 4) + 'px';
+    }
+    document.addEventListener('click', (event) => {
+        const trigger = event.target.closest('[data-popup]');
+        if (trigger) {
+            const popup = document.getElementById(trigger.dataset.popup);
+            if (!popup || state?.pending) return;
+            const returnTo = state?.popup.contains(trigger) ? state.trigger : trigger;
+            if (state?.trigger === trigger) return close();
+            close();
+            if (state) return;
+            const form = popup.querySelector('[data-popup-form]');
+            popup.dispatchEvent(new CustomEvent('admin:popup-open', { detail: { trigger }, bubbles: true }));
+            state = { popup, trigger: returnTo, form, initial: form && snapshot(form), pending: false };
+            if (popup instanceof HTMLDialogElement) popup.showModal();
+            else {
+                popup.hidden = false;
+                place(popup, trigger);
+                trigger.setAttribute('aria-expanded', 'true');
+            }
+            const first = popup.querySelector('input:not([type="hidden"]), select:not(:disabled), textarea')
+                ?? popup.querySelector('[role="menuitem"], [type="submit"]')
+                ?? popup.querySelector('[data-popup-close]');
+            first?.focus();
+            return;
+        }
+        if (!state) return;
+        if (event.target.closest('[data-popup-keep]')) {
+            event.target.closest('[data-popup-discard]').hidden = true;
+            state.form?.querySelector('input:not([type="hidden"]), select, textarea')?.focus();
+        } else if (event.target.closest('[data-popup-drop], [data-copy]')) close(true);
+        else if (event.target.closest('[data-popup-close]') || event.target === state.popup || !state.popup.contains(event.target)) close();
+    });
+    document.addEventListener('cancel', (event) => {
+        if (event.target !== state?.popup) return;
+        event.preventDefault();
+        close();
+    }, true);
+    document.addEventListener('keydown', (event) => {
+        if (!state || state.popup instanceof HTMLDialogElement) return;
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            close();
+            return;
+        }
+        const menu = items(state.popup);
+        if (!menu.length) return;
+        const index = menu.indexOf(document.activeElement);
+        const next = { ArrowDown: (index + 1) % menu.length, ArrowUp: (index + menu.length - 1) % menu.length, Home: 0, End: menu.length - 1 }[event.key];
+        if (next !== undefined) {
+            event.preventDefault();
+            menu[next].focus();
+        }
+    });
+    document.addEventListener('submit', async (event) => {
+        const form = event.target;
+        if (!form.matches('[data-popup-form]') || state?.form !== form) return;
+        event.preventDefault();
+        if (state.pending) return;
+        const data = new FormData(form);
+        const submit = form.querySelector('[type="submit"]');
+        const label = submit.textContent;
+        const controls = [...state.popup.querySelectorAll('button:not(:disabled)')];
+        const error = form.querySelector('[data-form-error]');
+        const fields = [...form.querySelectorAll('[data-field-error]')];
+        state.pending = true;
+        fields.forEach((field) => { field.textContent = ''; });
+        if (error) error.textContent = '';
+        controls.forEach((control) => { control.disabled = true; });
+        submit.textContent = 'Saving…';
+        try {
+            const response = await fetch(form.action, { method: form.method, body: data, headers: { Accept: 'application/json' } });
+            const result = await response.json();
+            if (!response.ok) throw result;
+            const popup = state.popup;
+            state.pending = false;
+            close(true);
+            form.dispatchEvent(new CustomEvent('admin:popup-saved', { detail: { result, popup }, bubbles: true }));
+        } catch (failure) {
+            fields.forEach((field) => { field.textContent = failure.errors?.[field.dataset.fieldError]?.[0] ?? ''; });
+            const message = failure.message || 'Could not save changes. Try again.';
+            if (error) error.textContent = message;
+            form.dispatchEvent(new CustomEvent('admin:popup-error', { detail: { message }, bubbles: true }));
+        } finally {
+            if (state?.form === form) state.pending = false;
+            controls.forEach((control) => { control.disabled = false; });
+            submit.textContent = label;
+        }
+    });
+    window.addEventListener('resize', () => {
+        if (state && !(state.popup instanceof HTMLDialogElement)) place(state.popup, state.trigger);
+    });
+})();
