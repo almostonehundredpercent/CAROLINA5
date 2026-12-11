@@ -158,6 +158,10 @@ Route::middleware(['auth', 'admin', \App\Http\Middleware\AdminResponseTiming::cl
     Route::get('/today', [AdminController::class, 'frontdesk'])->middleware('admin.permission:frontdesk')->name('frontdesk');
     Route::get('/today/room-readiness', [AdminController::class, 'frontdeskRoomReadiness'])
         ->middleware('admin.permission:frontdesk')->name('frontdesk.room-readiness');
+    Route::post('/today/carol-actions/{actionKey}/{decision}', [\App\Http\Controllers\CarolActionReviewController::class, 'store'])
+        ->where('actionKey', '[a-f0-9]{64}')
+        ->whereIn('decision', ['handled', 'dismissed'])
+        ->middleware('admin.permission:frontdesk')->name('frontdesk.carol-actions.store');
     Route::prefix('today/guest-issues')->name('today.guest-issues.')->middleware('admin.permission:frontdesk')->controller(GuestIssueController::class)->group(function () {
         Route::get('/summary', 'adminSummary')->name('summary');
         Route::get('/', 'adminIndex')->name('index');

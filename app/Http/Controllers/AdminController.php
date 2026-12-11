@@ -928,6 +928,9 @@ class AdminController extends Controller
         $cleaningRoomIds = $roomOperationBlocks->where('status', 'cleaning')->pluck('room_id')->unique();
         $canSeeCleaningInventory = AdminPermissions::allows(request()->user(), 'inventory') && $cleaningRoomIds->isNotEmpty();
 
+        $roomReadinessAlerts = $readiness->forToday($rooms);
+        $carolActionQueue = app(\App\Services\CarolActionQueueService::class)->build($roomReadinessAlerts);
+
         return view('admin.frontdesk', [
             'arrivals' => $arrivals,
             'arrivalConflicts' => $arrivals->mapWithKeys(fn (Booking $booking) => [$booking->id => match (true) {
@@ -961,7 +964,8 @@ class AdminController extends Controller
             'roomStatusCounts' => $roomStatusCounts,
             'roomDetails' => $rooms,
             'readyRooms' => $readyRooms,
-            'roomReadinessAlerts' => $readiness->forToday($rooms),
+            'roomReadinessAlerts' => $roomReadinessAlerts,
+            'carolActionQueue' => $carolActionQueue,
             'pendingRequests' => $pendingBookingRequests->count(),
             'pendingBookingRequests' => $pendingBookingRequests,
             'pastPendingBookings' => $pastPendingBookings,

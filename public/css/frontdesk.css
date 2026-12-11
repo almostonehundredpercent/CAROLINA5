@@ -866,3 +866,37 @@ html.dark-mode .frontdesk-page {
     .frontdesk-upcoming-trigger .frontdesk-upcoming-chevron { grid-area: 1 / 3 / 3; }
     .carol-readiness-checkup { margin-bottom: 6px; }
 }
+
+
+/* CAROL action loop: compact priority rows inside the existing Today card. */
+.frontdesk-carol .carol-action-queue{display:grid;gap:10px;min-width:0}
+.frontdesk-carol .carol-action-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.frontdesk-carol .carol-action-item{display:grid;gap:9px;padding:11px;border:1px solid var(--frontdesk-border);border-radius:10px;background:var(--frontdesk-surface)}
+.frontdesk-carol .carol-action-main{display:flex;align-items:flex-start;gap:9px;min-width:0}
+.frontdesk-carol .carol-action-priority{flex:none;padding:4px 7px;border-radius:6px;background:var(--frontdesk-soft);color:var(--frontdesk-muted);font-size:.7rem;font-weight:750;line-height:1.3}
+.frontdesk-carol .carol-action-priority[data-priority="Act now"],.frontdesk-carol .carol-action-priority[data-priority="Urgent"],.frontdesk-carol .carol-action-priority[data-priority="Overdue"]{background:var(--frontdesk-risk-bg);color:var(--frontdesk-risk-ink)}
+.frontdesk-carol .carol-action-priority[data-priority="Soon"],.frontdesk-carol .carol-action-priority[data-priority="Waiting"]{background:var(--frontdesk-soft);color:var(--frontdesk-checkup)}
+.frontdesk-carol .carol-action-copy{min-width:0}
+.frontdesk-carol .carol-action-copy h3{margin:0;color:var(--frontdesk-ink);font-size:.9rem;line-height:1.35}
+.frontdesk-carol .carol-action-copy p{margin:4px 0 0;color:var(--frontdesk-muted);font-size:.77rem;line-height:1.45;overflow-wrap:anywhere}
+.frontdesk-carol .carol-action-copy .carol-action-next{color:var(--frontdesk-ink)}
+.frontdesk-carol .carol-action-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.frontdesk-carol .carol-action-controls form{margin:0}
+.frontdesk-carol .carol-action-controls :is(.carol-action-open,.carol-action-outcome,.carol-action-dismiss){display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:6px 9px;border:1px solid var(--frontdesk-border);border-radius:7px;background:var(--frontdesk-surface);color:var(--frontdesk-ink);font:inherit;font-size:.73rem;font-weight:700;text-decoration:none;cursor:pointer}
+.frontdesk-carol .carol-action-controls .carol-action-open{border-color:var(--frontdesk-checkup);background:var(--frontdesk-checkup);color:var(--frontdesk-checkup-ink)}
+.frontdesk-carol .carol-action-controls :is(.carol-action-open,.carol-action-outcome,.carol-action-dismiss):hover{text-decoration:underline}
+.frontdesk-carol .carol-action-history{padding-top:8px;border-top:1px solid var(--frontdesk-border)}
+.frontdesk-carol .carol-action-history summary{color:var(--frontdesk-checkup);font-size:.77rem;font-weight:700;cursor:pointer}
+.frontdesk-carol .carol-action-history ul{display:grid;gap:7px;margin:8px 0 0;padding:0;list-style:none}
+.frontdesk-carol .carol-action-history li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 7px;color:var(--frontdesk-ink);font-size:.73rem}
+.frontdesk-carol .carol-action-history li small{grid-column:2;color:var(--frontdesk-muted);font-size:.68rem}
+.frontdesk-carol .carol-action-outcome-label{font-weight:750;color:var(--frontdesk-ready-ink)}
+.frontdesk-carol .carol-action-outcome-label[data-decision="dismissed"]{color:var(--frontdesk-muted)}
+.frontdesk-carol .carol-action-empty{margin:0;padding:10px 0;color:var(--frontdesk-muted);font-size:.82rem;line-height:1.5}
+.frontdesk-carol-more{margin-top:8px;border-top:1px solid var(--frontdesk-border);padding-top:7px}
+.frontdesk-carol-more>summary{color:var(--frontdesk-checkup);font-size:.78rem;font-weight:700;cursor:pointer}
+.frontdesk-carol-more .carol-recommendation-deck{margin-top:8px}
+@media(max-width:460px){.frontdesk-carol .carol-action-controls{gap:5px}.frontdesk-carol .carol-action-controls :is(.carol-action-open,.carol-action-outcome,.carol-action-dismiss){min-height:36px;padding-inline:8px}}
+
+.frontdesk-carol .carol-action-hint{margin:0;color:var(--frontdesk-muted);font-size:.72rem;line-height:1.4}
+.frontdesk-carol .carol-action-rank{display:grid;flex:none;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--frontdesk-soft);color:var(--frontdesk-ink);font-size:.72rem;font-weight:800}

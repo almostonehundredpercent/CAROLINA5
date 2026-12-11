@@ -418,8 +418,14 @@ Today · Carolina
             <section class="frontdesk-summary today-layout frontdesk-secondary-summary" aria-label="Recommendations and recent activity">
             <div class="today-layout-column today-layout-secondary">
                 <section class="frontdesk-feature frontdesk-carol">
-                    <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">✦</span><div><p class="admin-kicker">CAROL · DECISION SUPPORT</p><h2>Recommendation</h2></div></div>
-                    @include('admin.partials.carol-recommendation-deck', ['signals' => $carolSignals ?? collect(), 'todayLayout' => true])
+                    <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">✦</span><div><p class="admin-kicker">CAROL · ACTION LOOP</p><h2>Next actions</h2></div></div>
+                    @include('admin.partials.carol-action-queue')
+                    @if(($carolSignals ?? collect())->isNotEmpty())
+                        <details class="frontdesk-carol-more">
+                            <summary>Other CAROL recommendations · {{ $carolSignals->count() }}</summary>
+                            @include('admin.partials.carol-recommendation-deck', ['signals' => $carolSignals, 'todayLayout' => true])
+                        </details>
+                    @endif
                 </section>
                 @if($canSeeDecisionSupport)
                     <section class="frontdesk-feature today-attention-activity" aria-label="Recent activity" data-frontdesk-recent-activity>
