@@ -76,6 +76,9 @@ class CarolActionQueueService
                 'recommendation' => 'Confirm who is preparing the room, update its ready time, or check backup rooms.',
                 'link_label' => 'Review arrival',
                 'url' => route('admin.arrivals'),
+                'booking_id' => (int) $alert['booking_id'],
+                'booking_reference' => $alert['reference'] ?? 'Arrival',
+                'booking_url' => route('admin.bookings.show', ['booking' => $alert['booking_id'], 'from' => 'today']),
                 'sort_at' => $arrivalAt->getTimestamp(),
                 'when' => $arrivalAt->setTimezone('Asia/Manila')->format('M j · g:i A'),
             ];
@@ -175,6 +178,8 @@ class CarolActionQueueService
                 $key = hash('sha256', implode('|', ['room-work', $row->id, $row->status, $row->priority, $updatedAt]));
                 $time = $row->ends_at ?: $row->starts_at;
                 $sortAt = $time ? Carbon::parse($time, 'UTC')->getTimestamp() : $now->getTimestamp();
+                $startsAt = $row->starts_at ? Carbon::parse($row->starts_at, 'UTC') : null;
+                $endsAt = $row->ends_at ? Carbon::parse($row->ends_at, 'UTC') : null;
 
                 return [
                     'key' => $key,
@@ -186,6 +191,21 @@ class CarolActionQueueService
                     'recommendation' => 'Review the work order and update its schedule, status, or completion.',
                     'link_label' => 'Open work orders',
                     'url' => route('admin.room-operations').'#work-table-all',
+                    'work_order_id' => (int) $row->id,
+                    'room_name' => $room,
+                    'kind' => (string) $row->kind,
+                    'status' => (string) $row->status,
+                    'priority' => (string) $row->priority,
+                    'problem' => $problem !== '' ? $problem : $kind.' work',
+                    'starts_at' => $startsAt?->format('Y-m-d\\TH:i') ?? '',
+                    'ends_at' => $endsAt?->format('Y-m-d\\TH:i') ?? '',
+                    'update_url' => route('admin.room-operations.update', $row->id),
+                    'reschedule_url' => route('admin.room-operations.reschedule', $row->id),
+                    'closeout_url' => route('admin.room-operations.closeout', $row->id),
+                    'schedule_label' => $startsAt && $endsAt
+                        ? $startsAt->format('M j, Y · g:i A')
+                            .' – '.$endsAt->format('g:i A')
+                        : 'No work time scheduled',
                     'sort_at' => $sortAt,
                     'when' => $time ? Carbon::parse($time, 'UTC')->setTimezone('Asia/Manila')->format('M j · g:i A') : 'No time set',
                 ];

@@ -898,5 +898,34 @@ html.dark-mode .frontdesk-page {
 .frontdesk-carol-more .carol-recommendation-deck{margin-top:8px}
 @media(max-width:460px){.frontdesk-carol .carol-action-controls{gap:5px}.frontdesk-carol .carol-action-controls :is(.carol-action-open,.carol-action-outcome,.carol-action-dismiss){min-height:36px;padding-inline:8px}}
 
+/* Keep CAROL's urgent work-order review on the Today page. */
+.carol-work-order-dialog{width:min(720px,calc(100% - 28px));max-height:min(88vh,780px)}
+.carol-work-order-body{gap:14px}
+.carol-work-order-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+.carol-work-order-issue{padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--paper) 78%,var(--white))}
+.carol-work-order-issue p{margin:0;color:var(--muted);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.carol-work-order-guidance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.carol-work-order-guidance>div{padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:color-mix(in srgb,var(--paper) 78%,var(--white))}
+.carol-work-order-guidance strong{color:var(--ink);font-size:12px}
+.carol-work-order-guidance p{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.carol-work-order-form{display:grid;gap:12px;margin:0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.carol-work-order-form[hidden]{display:none!important}
+.carol-work-order-actions{display:grid;gap:12px;order:-1}
+.carol-work-order-form h3{margin:0;color:var(--ink);font-size:15px}
+.carol-work-order-form>p{margin:0;color:var(--muted);font-size:13px;line-height:1.45}
+.carol-work-order-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.carol-work-order-fields label{display:grid;gap:5px;color:var(--ink);font-size:12px;font-weight:700}
+.carol-work-order-fields :is(input,select){width:100%;min-width:0;min-height:42px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--ink);font:inherit;font-size:13px}
+.carol-work-order-primary{justify-self:start;min-height:40px;padding:9px 14px;border:1px solid var(--orange-dark);border-radius:8px;background:var(--orange-dark);color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.carol-work-order-primary:hover{filter:brightness(.94)}
+.carol-work-order-primary:disabled{opacity:.65;cursor:wait}
+.carol-work-order-note{color:var(--muted);font-size:12px;line-height:1.45}
+.carol-work-order-error,.carol-work-order-success{margin:0;padding:11px 13px;border-radius:9px;font-size:13px;line-height:1.45}
+.carol-work-order-error{background:color-mix(in srgb,#b3261e 9%,var(--paper));color:#a52a21}
+.carol-work-order-success{background:color-mix(in srgb,#24834b 10%,var(--paper));color:#23683b}
+html.dark-mode .carol-work-order-error{color:#ff9c8e}
+html.dark-mode .carol-work-order-success{color:#a6e0b8}
+@media(max-width:560px){.carol-work-order-metrics,.carol-work-order-fields,.carol-work-order-guidance{grid-template-columns:1fr}.carol-work-order-primary{width:100%}.carol-work-order-dialog .dashboard-detail-header{padding:18px 18px 14px}.carol-work-order-body{padding:16px}}
+
 .frontdesk-carol .carol-action-hint{margin:0;color:var(--frontdesk-muted);font-size:.72rem;line-height:1.4}
 .frontdesk-carol .carol-action-rank{display:grid;flex:none;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--frontdesk-soft);color:var(--frontdesk-ink);font-size:.72rem;font-weight:800}

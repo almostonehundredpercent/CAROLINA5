@@ -204,6 +204,7 @@ Route::middleware(['auth', 'admin', \App\Http\Middleware\AdminResponseTiming::cl
             Route::post('/room-operations/repair-buying-options', 'repairBuyingOptions')->middleware('throttle:12,1')->name('room-operations.repair-buying-options');
             Route::post('/room-operations', 'createJob')->name('room-operations.store');
             Route::patch('/room-operations/{job}', 'updateJob')->whereNumber('job')->name('room-operations.update');
+            Route::patch('/room-operations/{job}/schedule', 'rescheduleJob')->whereNumber('job')->name('room-operations.reschedule');
             Route::post('/room-operations/{job}/closeout', 'closeoutJob')->whereNumber('job')->name('room-operations.closeout');
             Route::patch('/room-operations/{job}/archive', 'archiveJob')->whereNumber('job')->name('room-operations.archive');
         });

@@ -18,6 +18,26 @@
                     <div class="carol-action-controls">
                         @if($action['source'] === 'guest_issue')
                             <button class="carol-action-open" type="button" data-guest-issues-open aria-haspopup="dialog" aria-controls="frontdesk-guest-issues-dialog">{{ $action['link_label'] }}</button>
+                        @elseif($action['source'] === 'arrival_risk')
+                            <button class="carol-action-open" type="button" data-frontdesk-booking-details="{{ $action['booking_url'] }}" data-booking-reference="{{ $action['booking_reference'] }}" aria-haspopup="dialog" aria-controls="frontdesk-booking-dialog">{{ $action['link_label'] }}</button>
+                        @elseif($action['source'] === 'room_work')
+                            <button class="carol-action-open" type="button" data-carol-work-order-open
+                                data-work-order-id="{{ $action['work_order_id'] }}"
+                                data-work-order-title="{{ $action['title'] }}"
+                                data-work-order-room="{{ $action['room_name'] }}"
+                                data-work-order-kind="{{ $action['kind'] }}"
+                                data-work-order-status="{{ $action['status'] }}"
+                                data-work-order-priority="{{ $action['priority'] }}"
+                                data-work-order-problem="{{ $action['problem'] }}"
+                                data-work-order-evidence="{{ $action['evidence'] }}"
+                                data-work-order-recommendation="{{ $action['recommendation'] }}"
+                                data-work-order-schedule="{{ $action['schedule_label'] }}"
+                                data-work-order-start="{{ $action['starts_at'] }}"
+                                data-work-order-end="{{ $action['ends_at'] }}"
+                                data-work-order-update-url="{{ $action['update_url'] }}"
+                                data-work-order-reschedule-url="{{ $action['reschedule_url'] }}"
+                                data-work-order-closeout-url="{{ $action['closeout_url'] }}"
+                                aria-haspopup="dialog" aria-controls="carol-work-order-dialog">Review work order</button>
                         @else
                             <a class="carol-action-open" href="{{ $action['url'] }}">{{ $action['link_label'] }}</a>
                         @endif

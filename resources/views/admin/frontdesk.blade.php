@@ -420,6 +420,7 @@ Today · Carolina
                 <section class="frontdesk-feature frontdesk-carol">
                     <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">✦</span><div><p class="admin-kicker">CAROL · ACTION LOOP</p><h2>Next actions</h2></div></div>
                     @include('admin.partials.carol-action-queue')
+                    @include('admin.partials.carol-work-order-dialog')
                     @if(($carolSignals ?? collect())->isNotEmpty())
                         <details class="frontdesk-carol-more">
                             <summary>Other CAROL recommendations · {{ $carolSignals->count() }}</summary>
@@ -552,5 +553,6 @@ Today · Carolina
 <script src="{{ asset('js/frontdesk-booking-dialog.js') }}?v={{ filemtime(public_path('js/frontdesk-booking-dialog.js')) }}" defer></script>
 <script src="{{ asset('js/frontdesk-rooms-dialog.js') }}?v={{ filemtime(public_path('js/frontdesk-rooms-dialog.js')) }}" defer></script>
 <script src="{{ asset('js/frontdesk-guest-issues.js') }}?v={{ filemtime(public_path('js/frontdesk-guest-issues.js')) }}" defer></script>
+<script src="{{ asset('js/carol-action-queue.js') }}?v={{ filemtime(public_path('js/carol-action-queue.js')) }}" defer></script>
 <script src="{{ asset('js/frontdesk-today.js') }}?v={{ filemtime(public_path('js/frontdesk-today.js')) }}" defer></script>
 @endpush

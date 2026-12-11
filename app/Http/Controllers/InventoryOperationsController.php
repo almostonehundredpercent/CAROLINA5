@@ -1057,9 +1057,98 @@ class InventoryOperationsController extends Controller
         $statusSection = $data['status'] === 'in_progress' ? 'in_progress' : 'complete';
         $message = 'Work #'.$job.' marked as '.$data['status'].'.';
 
-        return $request->expectsJson()
-            ? response()->json(['message' => $message, 'work_order_id' => $job, 'status' => $data['status']])
-            : redirect(route('admin.room-operations').'#work-table-'.$statusSection)->with('success', 'Work order updated.');
+        if ($request->expectsJson()) {
+            session()->flash('success', $message);
+
+            return response()->json(['message' => $message, 'work_order_id' => $job, 'status' => $data['status']]);
+        }
+
+        return redirect(route('admin.room-operations').'#work-table-'.$statusSection)->with('success', 'Work order updated.');
+    }
+
+    public function rescheduleJob(Request $request, int $job)
+    {
+        $data = $request->validate([
+            'starts_at' => 'required|date_format:Y-m-d\\TH:i',
+            'ends_at' => 'required|date_format:Y-m-d\\TH:i',
+        ]);
+        $start = Carbon::createFromFormat('!Y-m-d\\TH:i', $data['starts_at'], 'UTC');
+        $end = Carbon::createFromFormat('!Y-m-d\\TH:i', $data['ends_at'], 'UTC');
+
+        if (!$end->gt($start)) {
+            throw ValidationException::withMessages(['ends_at' => 'Choose an end time after the start time.']);
+        }
+        if ($start->lt(PropertyTime::now()->startOfMinute())) {
+            throw ValidationException::withMessages(['starts_at' => 'Choose a start time of now or later (Manila time).']);
+        }
+
+        DB::transaction(function () use ($job, $request, $start, $end) {
+            $order = DB::table('room_work_orders')->where('id', $job)->lockForUpdate()->first();
+            abort_unless($order, 404);
+            abort_unless($order->status === 'pending', 409, 'Only a pending work order can be rescheduled.');
+            abort_unless(in_array($order->kind, ['cleaning', 'maintenance', 'repair'], true), 422, 'This follow-up does not use a room work window.');
+
+            if ($order->kind === 'cleaning' && $start->toDateString() !== PropertyTime::today()) {
+                throw ValidationException::withMessages(['starts_at' => 'Cleaning can only be scheduled for today.']);
+            }
+            $maxDurationSeconds = $order->kind === 'cleaning' ? 12 * 60 * 60 : 30 * 24 * 60 * 60;
+            if ($end->getTimestamp() - $start->getTimestamp() > $maxDurationSeconds) {
+                throw ValidationException::withMessages(['ends_at' => 'Choose a work window within the allowed duration.']);
+            }
+
+            $room = Room::whereKey($order->room_id)->lockForUpdate()->firstOrFail();
+            if ($room->bookings()->blocking()->overlapping($start, $end, includeCleaning: false)->exists()) {
+                throw ValidationException::withMessages(['starts_at' => 'This work window overlaps a booking. Choose another free time.']);
+            }
+
+            $blockStatus = $order->kind === 'cleaning' ? 'cleaning' : 'maintenance';
+            $blockQuery = $room->blocks()->where('status', $blockStatus)->whereNull('completed_at');
+            $block = $order->room_block_id
+                ? (clone $blockQuery)->whereKey($order->room_block_id)->lockForUpdate()->first()
+                : null;
+            if (!$block && $order->starts_at && $order->ends_at) {
+                $block = (clone $blockQuery)->where('starts_at', $order->starts_at)
+                    ->where('ends_at', $order->ends_at)->lockForUpdate()->first();
+            }
+
+            $conflict = $room->blocks()->overlapping($start, $end)
+                ->when($block, fn ($query) => $query->where('id', '!=', $block->id))
+                ->exists();
+            if ($conflict) {
+                throw ValidationException::withMessages(['starts_at' => 'This work window overlaps another room block. Choose a different time.']);
+            }
+
+            if ($block) {
+                $block->update(['starts_at' => $start, 'ends_at' => $end]);
+            } else {
+                $block = $room->blocks()->create([
+                    'status' => $blockStatus,
+                    'starts_at' => $start,
+                    'ends_at' => $end,
+                    'created_by' => $request->user()->id,
+                    'notes' => \Illuminate\Support\Str::limit($order->notes ?? '', 255, ''),
+                ]);
+            }
+
+            DB::table('room_work_orders')->where('id', $job)->update([
+                'starts_at' => $start,
+                'ends_at' => $end,
+                'room_block_id' => $block->id,
+                'updated_by' => $request->user()->id,
+                'updated_at' => now(),
+            ]);
+            $this->audit($request, 'work_order_rescheduled', 'Work #'.$job.' rescheduled · '.$start->format('M j, Y g:i A').' to '.$end->format('M j, Y g:i A'), $job);
+        });
+
+        $message = 'Work order rescheduled. The room calendar was updated.';
+
+        if ($request->expectsJson()) {
+            session()->flash('success', $message);
+
+            return response()->json(['message' => $message, 'work_order_id' => $job]);
+        }
+
+        return redirect(route('admin.frontdesk'))->with('success', $message);
     }
 
     public function closeoutJob(Request $request, int $job)
@@ -1148,9 +1237,13 @@ class InventoryOperationsController extends Controller
 
         $message = 'Repair result recorded and the selected fund was charged once.';
 
-        return $request->expectsJson()
-            ? response()->json(['message' => $message, 'work_order_id' => $job, 'completed' => true])
-            : redirect(route('admin.room-operations').'#work-table-complete')->with('success', $message);
+        if ($request->expectsJson()) {
+            session()->flash('success', $message);
+
+            return response()->json(['message' => $message, 'work_order_id' => $job, 'completed' => true]);
+        }
+
+        return redirect(route('admin.room-operations').'#work-table-complete')->with('success', $message);
     }
 
     public function equipment(Request $request)
