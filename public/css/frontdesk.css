@@ -916,6 +916,13 @@ html.dark-mode .frontdesk-page {
 .carol-work-order-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 .carol-work-order-fields label{display:grid;gap:5px;color:var(--ink);font-size:12px;font-weight:700}
 .carol-work-order-fields :is(input,select){width:100%;min-width:0;min-height:42px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--ink);font:inherit;font-size:13px}
+.carol-work-order-window-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.carol-work-order-window-fields fieldset{min-width:0;margin:0;padding:10px 11px 11px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--white) 72%,var(--paper))}
+.carol-work-order-window-fields legend{padding:0 5px;color:var(--ink);font-size:12px;font-weight:800}
+.carol-work-order-date-time{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(100px,.8fr);gap:8px}
+.carol-work-order-date-time label{display:grid;gap:5px;min-width:0;color:var(--muted);font-size:11px;font-weight:700}
+.carol-work-order-date-time input{width:100%;min-width:0;min-height:42px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--ink);font:inherit;font-size:13px}
+.carol-work-order-date-time input:focus-visible{outline:2px solid var(--orange-dark);outline-offset:2px}
 .carol-work-order-primary{justify-self:start;min-height:40px;padding:9px 14px;border:1px solid var(--orange-dark);border-radius:8px;background:var(--orange-dark);color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .carol-work-order-primary:hover{filter:brightness(.94)}
 .carol-work-order-primary:disabled{opacity:.65;cursor:wait}
@@ -925,7 +932,7 @@ html.dark-mode .frontdesk-page {
 .carol-work-order-success{background:color-mix(in srgb,#24834b 10%,var(--paper));color:#23683b}
 html.dark-mode .carol-work-order-error{color:#ff9c8e}
 html.dark-mode .carol-work-order-success{color:#a6e0b8}
-@media(max-width:560px){.carol-work-order-metrics,.carol-work-order-fields,.carol-work-order-guidance{grid-template-columns:1fr}.carol-work-order-primary{width:100%}.carol-work-order-dialog .dashboard-detail-header{padding:18px 18px 14px}.carol-work-order-body{padding:16px}}
+@media(max-width:560px){.carol-work-order-metrics,.carol-work-order-fields,.carol-work-order-window-fields,.carol-work-order-guidance{grid-template-columns:1fr}.carol-work-order-primary{width:100%}.carol-work-order-dialog .dashboard-detail-header{padding:18px 18px 14px}.carol-work-order-body{padding:16px}}
 
 .frontdesk-carol .carol-action-hint{margin:0;color:var(--frontdesk-muted);font-size:.72rem;line-height:1.4}
 .frontdesk-carol .carol-action-rank{display:grid;flex:none;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--frontdesk-soft);color:var(--frontdesk-ink);font-size:.72rem;font-weight:800}

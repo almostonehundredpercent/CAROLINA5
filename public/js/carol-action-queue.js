@@ -64,10 +64,15 @@
 
         if (scheduleForm) {
             scheduleForm.action = data.workOrderRescheduleUrl || updateUrl;
-            const start = scheduleForm.querySelector('[data-carol-work-order-start]');
-            const end = scheduleForm.querySelector('[data-carol-work-order-end]');
-            if (start) start.value = data.workOrderStart || '';
-            if (end) end.value = data.workOrderEnd || '';
+            const setDateTime = (value, dateSelector, timeSelector) => {
+                const dateTime = value || '';
+                const date = scheduleForm.querySelector(dateSelector);
+                const time = scheduleForm.querySelector(timeSelector);
+                if (date) date.value = dateTime.slice(0, 10);
+                if (time) time.value = dateTime.slice(11, 16);
+            };
+            setDateTime(data.workOrderStart, '[data-carol-work-order-start-date]', '[data-carol-work-order-start-time]');
+            setDateTime(data.workOrderEnd, '[data-carol-work-order-end-date]', '[data-carol-work-order-end-time]');
         }
         if (repairCloseoutForm) repairCloseoutForm.action = data.workOrderCloseoutUrl || updateUrl;
 
@@ -84,6 +89,17 @@
         event.preventDefault();
         const submit = form.querySelector('button[type="submit"]');
         if (!submit || submit.disabled) return;
+
+        if (form === scheduleForm) {
+            const dateTimeValue = (dateSelector, timeSelector) => {
+                const date = form.querySelector(dateSelector)?.value || '';
+                const time = form.querySelector(timeSelector)?.value || '';
+                return date && time ? `${date}T${time}` : '';
+            };
+            form.querySelector('[data-carol-work-order-start]').value = dateTimeValue('[data-carol-work-order-start-date]', '[data-carol-work-order-start-time]');
+            form.querySelector('[data-carol-work-order-end]').value = dateTimeValue('[data-carol-work-order-end-date]', '[data-carol-work-order-end-time]');
+        }
+
         submit.disabled = true;
         if (error) { error.hidden = true; error.textContent = ''; }
         if (success) { success.hidden = true; success.textContent = ''; }

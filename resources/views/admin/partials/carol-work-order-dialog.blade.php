@@ -28,9 +28,23 @@
                     @csrf
                     @method('PATCH')
                     <h3>Change the work window</h3>
-                    <div class="carol-work-order-fields">
-                        <label>New start time (Manila)<input type="datetime-local" name="starts_at" data-carol-work-order-start required></label>
-                        <label>New end time (Manila)<input type="datetime-local" name="ends_at" data-carol-work-order-end required></label>
+                    <div class="carol-work-order-window-fields">
+                        <fieldset>
+                            <legend>Start (Manila)</legend>
+                            <div class="carol-work-order-date-time">
+                                <label>Date<input type="date" data-carol-work-order-start-date required></label>
+                                <label>Time<input type="time" step="60" data-carol-work-order-start-time required></label>
+                            </div>
+                            <input type="hidden" name="starts_at" data-carol-work-order-start>
+                        </fieldset>
+                        <fieldset>
+                            <legend>End (Manila)</legend>
+                            <div class="carol-work-order-date-time">
+                                <label>Date<input type="date" data-carol-work-order-end-date required></label>
+                                <label>Time<input type="time" step="60" data-carol-work-order-end-time required></label>
+                            </div>
+                            <input type="hidden" name="ends_at" data-carol-work-order-end>
+                        </fieldset>
                     </div>
                     <p class="carol-work-order-note">The new time is checked against room bookings and other work before it is saved.</p>
                     <button class="carol-work-order-primary" type="submit">Save new schedule</button>
