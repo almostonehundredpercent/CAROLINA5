@@ -80,7 +80,9 @@ html.dark-mode .overview-workspace {
 .ov-primary:hover { filter: brightness(.94); }
 .ov-nav {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
     gap: 4px;
     position: sticky;
     top: 56px;
@@ -88,7 +90,7 @@ html.dark-mode .overview-workspace {
     padding: 8px 0;
     background: var(--bg);
 }
-.ov-nav a { display: inline-flex; min-height: 40px; align-items: center; padding: 4px 12px; border-radius: 10px; color: var(--ov-text); text-decoration: none; font-size: 13px; }
+.ov-nav a { flex: 0 0 auto; white-space: nowrap; display: inline-flex; min-height: 40px; align-items: center; padding: 4px 12px; border-radius: 10px; color: var(--ov-text); text-decoration: none; font-size: 13px; }
 .ov-nav a[aria-current] { background: #d48400; color: #241605; font-weight: 700; }
 .ov-section, #reports { scroll-margin-top: 132px; }
 .ov-section { margin-top: 32px; min-width: 0; }

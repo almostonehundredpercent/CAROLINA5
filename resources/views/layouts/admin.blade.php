@@ -8,10 +8,13 @@
         (() => {
             const root = document.documentElement;
             let theme;
+            let sidebarPreference;
             try {
                 theme = localStorage.getItem('carolina-theme');
-                root.dataset.csCollapsed = localStorage.getItem('carolina-sidebar-collapsed') ?? 'false';
+                sidebarPreference = localStorage.getItem('carolina-sidebar-collapsed');
             } catch {}
+            root.classList.toggle('cs-rail-collapsed', matchMedia('(min-width: 1024px)').matches &&
+                (sidebarPreference === 'true' || (sidebarPreference !== 'false' && matchMedia('(max-width: 1279px)').matches)));
             root.classList.toggle('dark-mode', theme === 'dark' || (!theme && matchMedia('(prefers-color-scheme: dark)').matches));
         })();
     </script>

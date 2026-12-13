@@ -12,15 +12,15 @@
     $unreadNotifications ??= \App\Http\Controllers\AdminNotificationsController::unreadCount(auth()->user());
 @endphp
 <aside class="admin-sidebar cs-sidebar" id="cs-sidebar">
-    <a class="admin-brand" href="{{ route('home') }}"><img src="{{ asset('images/carolina-logo.jpg') }}" alt="Carolina logo"><b>Carolina</b><small>TRANSIENT HOUSE</small></a>
+    <a class="admin-brand" href="{{ route('home') }}" aria-label="Carolina home" data-tooltip="Carolina home"><img src="{{ asset('images/carolina-logo.jpg') }}" alt="Carolina logo"><b>Carolina</b><small>TRANSIENT HOUSE</small></a>
     <nav class="admin-nav cs-navigation" aria-label="Staff navigation">
         @foreach($navigationSections as $sectionName => $sectionItems)
-            <span class="admin-nav-section-label">{{ $sectionName }}</span>
+            <span class="admin-nav-section-label"><span>{{ $sectionName }}</span></span>
             @foreach($sectionItems as $item)
             @if($item['route'] === 'admin.room-operations')
                 <details class="admin-ops-menu" @if(request()->routeIs('admin.room-operations', 'admin.room-operations.*', 'admin.rooms.checklist')) open @endif>
-                    <summary title="Room operations" aria-label="Room operations">@include('admin.partials.sidebar-icon', ['route' => $item['route']])<span class="cs-label">Room operations</span></summary>
-                    <div class="admin-ops-submenu">
+                    <summary data-tooltip="Room operations" aria-label="Room operations" aria-controls="cs-ops-submenu">@include('admin.partials.sidebar-icon', ['route' => $item['route']])<span class="cs-label">Room operations</span></summary>
+                    <div class="admin-ops-submenu" id="cs-ops-submenu" aria-label="Room operations">
                     @foreach(['queue' => 'Work queue', 'checklists' => 'Room checkup', 'missing-items' => 'Missing items log'] as $view => $label)
                         @php
                             $active = (request()->routeIs('admin.room-operations') && request()->query('view', 'queue') === $view)
@@ -42,25 +42,28 @@
                 }
                 $label = $item['route'] === 'admin.decision-support' ? 'CAROL' : $item['label'];
             @endphp
-            <a @if($active) class="active" aria-current="page" @endif href="{{ route($item['route']) }}" title="{{ $item['label'] }}" aria-label="{{ $item['label'] }}">@include('admin.partials.sidebar-icon', ['route' => $item['route']])<span class="cs-label">{{ $label }}</span></a>
+            <a @if($active) class="active" aria-current="page" @endif href="{{ route($item['route']) }}" data-tooltip="{{ $item['label'] }}" aria-label="{{ $item['label'] }}">@include('admin.partials.sidebar-icon', ['route' => $item['route']])<span class="cs-label">{{ $label }}</span></a>
             @endforeach
         @endforeach
     </nav>
     <div class="cs-footer">
     <nav class="admin-nav" aria-label="Staff notifications">
-        <a href="{{ route('admin.notifications') }}" title="Notifications" aria-label="Notifications" @if(request()->routeIs('admin.notifications')) class="active" aria-current="page" @endif>
+        <a href="{{ route('admin.notifications') }}" data-tooltip="Notifications" aria-label="Notifications" @if(request()->routeIs('admin.notifications')) class="active" aria-current="page" @endif>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg>
             <span class="cs-label">Notifications</span>
             <span class="admin-notification-badge" data-admin-notification-count @if(!$unreadNotifications) hidden @endif aria-label="{{ $unreadNotifications === 100 ? '100 or more' : $unreadNotifications }} unread">{{ $unreadNotifications === 100 ? '99+' : $unreadNotifications }}</span>
         </a>
     </nav>
-    <button class="admin-theme-toggle" type="button" data-admin-theme-toggle title="Dark mode" role="switch" aria-label="Dark mode" aria-checked="false">
+    <button class="admin-theme-toggle" type="button" data-admin-theme-toggle data-tooltip="Dark mode" role="switch" aria-label="Dark mode" aria-checked="false">
         <span class="cs-label" data-admin-theme-label>Dark mode</span>
+        <svg class="cs-theme-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        <svg class="cs-theme-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 15A9 9 0 0 1 9 3.2 9 9 0 1 0 20.8 15Z"/></svg>
         <span class="theme-switch-track" aria-hidden="true"><span class="theme-switch-thumb"><svg viewBox="0 0 24 24"></svg></span></span>
     </button>
-    <form method="POST" action="{{ route('logout') }}" class="admin-logout">@csrf<button class="logout-button" type="submit" title="Log out" aria-label="Log out"><i aria-hidden="true">⎋</i><span class="cs-label">Log out</span></button></form>
+    <form method="POST" action="{{ route('logout') }}" class="admin-logout">@csrf<button class="logout-button" type="submit" data-tooltip="Log out" aria-label="Log out"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h6m3-13 5 5-5 5m-5-5h10"/></svg><span class="cs-label">Log out</span></button></form>
     </div>
 </aside>
+<span class="cs-rail-tooltip" data-cs-tooltip hidden aria-hidden="true"></span>
 @if(\App\Support\AdminPermissions::allows(auth()->user(), 'bookings') || \App\Support\AdminPermissions::allows(auth()->user(), 'room_operations'))
     <div class="admin-live-notice" data-admin-notice data-recent-url="{{ route('admin.notifications.recent') }}" data-after="{{ \App\Http\Controllers\AdminNotificationsController::latestId(auth()->user()) }}" hidden>
         <div role="status" aria-atomic="true">

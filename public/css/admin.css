@@ -32,7 +32,6 @@ body {
 }
 .admin-sidebar {
     background: var(--orange);
-    width: 235px;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -381,7 +380,6 @@ td small {
         grid-template-columns: repeat(2, 1fr);
     }
     .admin-sidebar {
-        width: 190px;
     }
     .dashboard-grid {
         grid-template-columns: 1fr;
@@ -392,7 +390,6 @@ td small {
         display: block;
     }
     .admin-sidebar {
-        width: 100%;
         height: auto;
         min-height: 0;
         position: static;
@@ -1473,7 +1470,6 @@ button {
     font-family: var(--admin-font) !important;
 }
 .admin-sidebar {
-    width: 220px;
     padding: 20px 12px;
 }
 .admin-brand {
@@ -1590,7 +1586,6 @@ button {
 }
 @media (max-width: 1000px) {
     .admin-sidebar {
-        width: 190px;
     }
     .admin-main {
         padding: 20px 22px 30px;
@@ -2490,7 +2485,6 @@ html.dark-mode .bookings-page .booking-time-change option { background: #211915;
         display: flex !important;
         flex-direction: column !important;
         gap: 12px;
-        width: 100% !important;
         min-height: 0 !important;
         height: auto !important;
         padding: 14px 16px 16px !important;
@@ -4402,7 +4396,6 @@ body {
     background: var(--paper);
 }
 .admin-sidebar {
-    width: 248px !important;
     padding: 24px 14px 16px !important;
     background: rgba(255, 255, 255, 0.92) !important;
     color: var(--ink) !important;
@@ -5001,7 +4994,6 @@ button.status-select,
 }
 @media (max-width: 700px) {
     .admin-sidebar {
-        width: 100% !important;
         padding: 14px 16px 16px !important;
         border-right: 0;
         border-bottom: 1px solid var(--line);
