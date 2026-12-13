@@ -14,7 +14,7 @@ Guests · Carolina
 @section('content')
         <x-admin.page-header class="admin-topbar">
             <div>
-                <p class="admin-kicker">GUEST MANAGEMENT</p>
+
                 <h1>Guests</h1>
                 <p class="admin-subtitle">Search real booking records by guest name, email, or phone.</p>
             </div>

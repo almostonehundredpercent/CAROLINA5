@@ -21,7 +21,7 @@ Account settings · Carolina Admin
 @section('content')
         <x-admin.page-header class="admin-topbar">
             <div>
-                <p class="admin-kicker">SECURITY &amp; PROFILE</p>
+
                 <h1>Account settings</h1>
                 <p class="admin-subtitle">Change the sign-in email and password for your own staff account.</p>
             </div>

@@ -37,7 +37,7 @@ Funds · Carolina Admin
     </section>
 
     <section class="panel funds-history-panel">
-        <div class="panel-heading"><div><p class="admin-kicker">AUDIT TRAIL</p><h2>Fund activity</h2></div></div>
+        <div class="panel-heading"><div><h2>Fund activity</h2></div></div>
         <p class="funds-history-note">Repair costs are recorded once when a work order is completed. Stock purchases use their recorded purchase source and cost.</p>
         <div class="funds-history-scroll" role="region" aria-label="Fund transaction history" tabindex="0">
             <table class="funds-history-table">

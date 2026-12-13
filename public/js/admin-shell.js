@@ -367,3 +367,34 @@
         if (state && !(state.popup instanceof HTMLDialogElement)) place(state.popup, state.trigger);
     });
 })();
+
+(() => {
+    const header = document.querySelector('.admin-page .staff-page-header');
+    const subtitle = header?.querySelector('[data-page-subtitle], .admin-subtitle, .ov-header > div > p');
+    const title = header?.querySelector('h1');
+    if (!subtitle || !title || header.querySelector('[data-popup]')) return;
+    const text = subtitle.textContent.trim();
+    if (text.length <= 100) return;
+    const wrap = title.closest('.staff-page-title') ?? document.createElement('div');
+    if (!wrap.contains(title)) {
+        wrap.className = 'staff-page-title';
+        title.before(wrap);
+        wrap.append(title);
+    }
+    const info = document.createElement('button');
+    info.type = 'button';
+    info.className = 'staff-title-info';
+    info.dataset.popup = 'staff-page-description';
+    info.setAttribute('aria-expanded', 'false');
+    info.setAttribute('aria-controls', 'staff-page-description');
+    info.setAttribute('aria-label', 'About this page');
+    info.textContent = 'ⓘ';
+    const popup = document.createElement('p');
+    popup.id = 'staff-page-description';
+    popup.className = 'admin-popover';
+    popup.hidden = true;
+    popup.textContent = text;
+    subtitle.textContent = text.slice(0, 96).replace(/\s+\S*$/, '') + '…';
+    wrap.append(info);
+    header.append(popup);
+})();

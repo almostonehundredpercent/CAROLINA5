@@ -12,7 +12,7 @@
 @endpush
 
 @section('content')
-        <x-admin.page-header class="admin-topbar"><div><p class="admin-kicker">ROOM CATALOG</p><h1>{{ $room->exists ? 'Edit room' : 'Add room' }}</h1><p class="admin-subtitle">Room details are editable here. Existing room rates use owner approval.</p></div></x-admin.page-header>
+        <x-admin.page-header class="admin-topbar"><div><h1>{{ $room->exists ? 'Edit room' : 'Add room' }}</h1><p class="admin-subtitle">Room details are editable here. Existing room rates use owner approval.</p></div></x-admin.page-header>
         @if(session('success'))<div class="admin-flash" role="status">{{ session('success') }}</div>@endif
         @if($errors->any())<div class="admin-error" role="alert">{{ $errors->first() }}</div>@endif
 

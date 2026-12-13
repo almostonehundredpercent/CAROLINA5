@@ -1,33 +1,41 @@
 /* The shared shell owns gutters, content width and typography.
    Page CSS must not add outer padding, margin, max-width or font-family to page roots. */
 :root {
-    --sidebar-w: 260px;
+    --sidebar-w: 240px;
     --sidebar-w-collapsed: 72px;
-    --shell-gutter: 24px;
-    --shell-gutter-lg: 32px;
-    --topbar-h: 56px;
-    --topbar-gap: 16px;
-    --section-gap: 24px;
-    --section-gap-lg: 32px;
-    --card-pad: 24px;
-    --card-radius: 16px;
+    --shell-gutter: 16px;
+    --shell-gutter-lg: 20px;
+    --topbar-h: 52px;
+    --topbar-gap: 12px;
+    --section-gap: 16px;
+    --section-gap-lg: 24px;
+    --card-pad: 16px;
+    --card-radius: 14px;
     --space-1: 4px;
     --space-2: 8px;
     --space-3: 12px;
     --space-4: 16px;
     --space-5: 24px;
-    --space-6: 32px;
+    --control-h: 36px;
+    --control-h-compact: 32px;
+    --row-h: 40px;
+    --table-row-h: 56px;
+    --hero-pad: 20px;
+    --header-inline-pad: 20px;
+    --modal-pad: 20px;
+    --drawer-w: 260px;
     --font-body: 'Inter', system-ui, sans-serif;
     --font-heading: 'Poppins', 'Inter', system-ui, sans-serif;
     --admin-font: var(--font-body);
     --admin-content-max: 1600px;
 }
 @media (min-width: 1440px) { :root { --shell-gutter: var(--shell-gutter-lg); } }
-@media (max-width: 1023px) { :root { --shell-gutter: var(--space-4); } }
-@media (max-width: 639px) { :root { --shell-gutter: var(--space-3); } }
+@media (max-width: 1023px) { :root { --shell-gutter: var(--space-3); --card-pad: 14px; } }
+@media (max-width: 639px) { :root { --card-pad: var(--space-3); --section-gap: var(--space-3); } }
+@media (pointer: coarse) { :root { --control-h: 44px; --control-h-compact: 44px; --row-h: 48px; } }
 
 html:has(.cs-shell) { margin: 0; scrollbar-gutter: stable; }
-body:has(.cs-shell) { margin: 0; font: 14px/1.5 var(--font-body) !important; }
+body:has(.cs-shell) { margin: 0; font: 14px/1.4 var(--font-body) !important; }
 body:has(.cs-shell) *, body:has(.cs-shell) *::before, body:has(.cs-shell) *::after { box-sizing: border-box; }
 
 .admin-shell.cs-shell {
@@ -116,8 +124,8 @@ html.dark-mode .cs-shell {
     outline-offset: 2px;
 }
 .staff-icon-button, .staff-profile {
-    height: 40px;
-    min-width: 40px;
+    height: var(--control-h);
+    min-width: var(--control-h);
     display: inline-grid;
     place-items: center;
     padding: 4px;
@@ -133,7 +141,7 @@ html.dark-mode .cs-shell {
 .staff-drawer-button, .staff-search-toggle, .staff-search-close { display: none; }
 .staff-search, .staff-menu { position: relative; }
 .staff-search-field {
-    height: 40px;
+    height: var(--control-h);
     border: 1px solid var(--staff-line);
     border-radius: 24px;
     background: var(--staff-surface);
@@ -216,7 +224,7 @@ html.dark-mode .cs-shell {
     justify-content: space-between;
     gap: 8px;
     width: 100%;
-    min-height: 40px;
+    min-height: var(--control-h);
     text-align: start;
     padding: 8px;
     border-radius: 10px;
@@ -243,7 +251,7 @@ html.dark-mode .cs-shell {
     background: var(--staff-surface);
     box-shadow: var(--staff-shadow);
 }
-.staff-page-header h1 { margin: 0; font: 600 clamp(28px, 2vw, 32px)/1.2 Poppins, Inter, system-ui, sans-serif; }
+.staff-page-header h1 { margin: 0; font: 600 26px/1.2 Poppins, Inter, system-ui, sans-serif; }
 .staff-page-header p { margin: 4px 0 0; color: var(--staff-muted); }
 .staff-page-header .staff-header-status { font-weight: 600; }
 .staff-page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -251,7 +259,7 @@ html.dark-mode .cs-shell {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 40px;
+    min-height: var(--control-h);
     gap: 8px;
     padding: 4px 12px;
     text-decoration: none;
@@ -267,7 +275,7 @@ html.dark-mode .cs-shell {
     margin: 0;
     max-height: 100dvh;
     height: 100dvh;
-    width: min(var(--sidebar-w), 100vw);
+    width: min(var(--drawer-w), 100vw);
     border: 1px solid var(--staff-line);
     border-radius: 0 12px 12px 0;
     padding: 8px;
@@ -343,7 +351,7 @@ html.dark-mode .cs-shell {
 .cs-sidebar .cs-footer form { margin: 0; }
 .cs-shell .cs-sidebar .admin-nav-section-label { color: var(--staff-muted); font-size: 12px; }
 .cs-shell .cs-sidebar .admin-nav :is(a, summary) {
-    min-height: 40px;
+    min-height: var(--control-h);
     padding-block: 4px;
     border-radius: 10px;
     font-size: 14px;
@@ -404,7 +412,7 @@ html.dark-mode .cs-shell {
     html.cs-rail-collapsed .cs-sidebar .cs-navigation { padding-inline: 0; scrollbar-width: none; }
     html.cs-rail-collapsed .cs-sidebar :is(.cs-navigation > a, summary, .cs-footer nav a, .logout-button, .admin-theme-toggle) {
         position: relative; display: flex; justify-content: center; align-items: center;
-        width: min(48px, 100%); height: 44px; min-height: 44px; max-height: 44px;
+        width: min(48px, 100%); height: var(--control-h); min-height: var(--control-h); max-height: var(--control-h);
         padding: 0 !important; margin: 0 auto !important; border-radius: 10px !important;
     }
     html.cs-rail-collapsed .cs-sidebar :is(.logout-button, .admin-theme-toggle) { width: 44px; }
@@ -496,14 +504,14 @@ html.dark-mode :is(.admin-popup, .admin-popover) { color-scheme: dark; }
     color: var(--staff-text);
     font-weight: 700;
 }
-.admin-popup .popup-close { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--staff-line); border-radius: 10px; background: transparent; color: inherit; cursor: pointer; }
+.admin-popup .popup-close { display: grid; place-items: center; width: var(--control-h); height: var(--control-h); padding: 0; border: 1px solid var(--staff-line); border-radius: 10px; background: transparent; color: inherit; cursor: pointer; }
 :is(.admin-popup, .admin-popover) :is(a, button, input, select, textarea):focus-visible { outline: 2px solid var(--staff-focus); outline-offset: 2px; }
 body:has(.admin-popup[open]) { overflow: hidden; }
 body:has(.admin-shell) dialog.admin-popup {
     width: min(480px, 92vw);
     max-height: min(88dvh, 740px);
     margin: auto;
-    padding: 24px;
+    padding: var(--modal-pad);
     border: 1px solid var(--staff-line);
     border-radius: 16px;
     background: var(--staff-surface);
@@ -514,13 +522,13 @@ body:has(.admin-shell) dialog.admin-popup {
 body:has(.admin-shell) dialog.admin-popup[open], .admin-popover { animation: ov-popup-in 150ms ease-out; }
 .admin-popup::backdrop { background: rgb(50 32 22 / 40%) !important; }
 @keyframes ov-popup-in { from { opacity: 0; transform: translateY(6px); } }
-.popup-heading { display: grid; grid-template-columns: 36px minmax(0,1fr) 40px; gap: 12px; align-items: start; margin-bottom: 16px; }
+.popup-heading { display: grid; grid-template-columns: 36px minmax(0,1fr) var(--control-h); gap: 12px; align-items: start; margin-bottom: 16px; }
 .admin-popup .popup-heading h2 { font-size: 18px; }
 .popup-heading p { color: var(--ov-muted, var(--staff-muted)); font-size: 13px; }
 .admin-popup form, .admin-popover form { display: grid; gap: 8px; }
 .admin-popup form :is(input:not([type="hidden"]), select, textarea), .admin-popover textarea {
     width: 100%;
-    min-height: 40px;
+    min-height: var(--control-h);
     padding: 8px 12px;
     border: 1px solid var(--ov-line, var(--staff-line));
     border-radius: 10px;
@@ -533,7 +541,7 @@ body:has(.admin-shell) dialog.admin-popup[open], .admin-popover { animation: ov-
 [data-field-error], [data-form-error] { color: var(--ov-red, #a4382e) !important; font-size: 13px; }
 [data-field-error]:empty, [data-form-error]:empty { display: none; }
 .admin-popover { position: fixed; z-index: 60; width: max-content; max-width: min(320px, calc(100vw - 16px)); padding: 8px; border: 1px solid var(--ov-line, var(--staff-line)); border-radius: 12px; box-shadow: var(--ov-shadow, var(--staff-shadow)); background: var(--ov-surface, var(--staff-surface)); color: var(--ov-text, var(--staff-text)); font-size: 13px; }
-.admin-popover [role="menuitem"] { display: flex; min-height: 40px; width: 100%; align-items: center; border: 0; padding: 4px 12px; background: transparent; border-radius: 8px; cursor: pointer; color: inherit; text-decoration: none; font: inherit; }
+.admin-popover [role="menuitem"] { display: flex; min-height: var(--row-h); width: 100%; align-items: center; border: 0; padding: 4px 12px; background: transparent; border-radius: 8px; cursor: pointer; color: inherit; text-decoration: none; font: inherit; }
 .admin-popover [role="menuitem"]:hover, .admin-popover [role="menuitem"]:focus-visible { background: var(--ov-tint, var(--staff-tint)); }
 
 @media (max-width: 639px) {
@@ -570,7 +578,7 @@ body:has(.staff-sidebar-drawer[open]) { overflow: hidden; }
     min-width: 0;
     max-width: var(--admin-content-max);
     margin-inline: auto;
-    padding: var(--topbar-gap) var(--shell-gutter) var(--space-6);
+    padding: var(--topbar-gap) var(--shell-gutter) var(--space-5);
 }
 .admin-page, .admin-page > :is([data-overview], [data-bookings]) {
     display: flex;
@@ -582,14 +590,14 @@ body:has(.staff-sidebar-drawer[open]) { overflow: hidden; }
 .admin-page > :last-child { margin-bottom: 0; }
 .cs-shell .staff-page-header {
     margin: 0 !important;
-    padding: var(--card-pad) !important;
+    padding: var(--card-pad) var(--header-inline-pad) !important;
     border-radius: var(--card-radius);
     width: 100%;
     min-width: 0;
     max-width: none;
 }
 .cs-shell .staff-page-header h1 {
-    font: 600 clamp(28px, 2vw, 32px)/1.2 var(--font-heading) !important;
+    font: 600 26px/1.2 var(--font-heading) !important;
     letter-spacing: normal !important;
 }
 .cs-shell :is(.admin-main, .admin-sidebar, .staff-topbar),
@@ -601,8 +609,8 @@ body:has(.staff-sidebar-drawer[open]) { overflow: hidden; }
     font-family: var(--font-heading) !important;
 }
 .cs-shell .admin-section-title {
-    margin: var(--section-gap-lg) 0 var(--space-4);
-    font: 600 20px/1.3 var(--font-heading);
+    margin: var(--section-gap-lg) 0 var(--space-3);
+    font: 600 18px/1.2 var(--font-heading);
 }
 .cs-shell .admin-page > :first-child > .admin-section-title,
 .cs-shell .admin-page > :first-child:is(.admin-section-title) { margin-top: 0; }
@@ -626,5 +634,65 @@ body:has(.staff-sidebar-drawer[open]) { overflow: hidden; }
     padding: 0;
 }
 .cs-shell .admin-page > :is(.panel, .card, .admin-card) :is(th, td) {
-    padding: var(--space-3) var(--space-4);
+    padding: var(--space-2) var(--space-3);
 }
+
+/* Shared compact controls and content rhythm. */
+.cs-shell .staff-topbar { gap: var(--space-2); }
+.cs-shell .staff-breadcrumb { font-size: 13px; }
+.cs-shell .staff-avatar { width: 28px; height: 28px; flex-basis: 28px; }
+.cs-shell .staff-page-header :is(.admin-subtitle, .staff-header-status, p:not(.admin-kicker)) { font-size: 13px; }
+.cs-shell .staff-page-actions :is(a, button), .cs-shell .staff-page-header :is(a, button):not([data-popup]) {
+    min-height: var(--control-h);
+    gap: 6px;
+}
+.cs-shell .staff-page-header .rooms-breadcrumb { display: none; }
+.cs-shell .staff-page-header :is(h1, .admin-subtitle, [data-page-subtitle]) { overflow-wrap: anywhere; }
+.cs-shell .cs-sidebar { padding: 0 var(--space-2) !important; }
+.cs-shell .cs-sidebar .admin-brand { margin: 0 !important; padding: var(--space-3) var(--space-4); }
+.cs-shell .cs-sidebar .admin-nav { gap: 2px; }
+.cs-shell .cs-sidebar .admin-nav-section-label { margin: var(--space-4) 0 var(--space-1); font-size: 12px; }
+.cs-shell .cs-sidebar .admin-nav-section-label:first-child { margin-top: 0; }
+.cs-shell .cs-sidebar .admin-nav :is(a, summary) { min-height: var(--control-h); padding: 0 10px; gap: 10px; }
+.cs-shell .cs-sidebar .cs-footer { padding: var(--space-3); gap: var(--space-2); }
+.cs-shell .cs-sidebar .cs-footer :is(.admin-theme-toggle, .logout-button) {
+    min-height: var(--control-h);
+    padding-block: 0 !important;
+}
+.cs-shell .cs-sidebar .cs-navigation { scrollbar-width: thin; scrollbar-color: transparent transparent; scrollbar-gutter: auto; }
+.cs-shell .cs-sidebar .cs-navigation:hover { scrollbar-color: var(--staff-line) transparent; }
+.cs-navigation::-webkit-scrollbar { width: 6px; }
+.cs-navigation::-webkit-scrollbar-track { background: transparent; }
+.cs-navigation::-webkit-scrollbar-thumb { background: transparent; }
+.cs-navigation:hover::-webkit-scrollbar-thumb { background: var(--staff-line); border-radius: 6px; }
+@media (min-width: 1024px) {
+    html.cs-rail-collapsed .cs-shell .cs-sidebar .admin-brand { padding: var(--space-3) 0; }
+    html.cs-rail-collapsed .cs-shell .cs-footer { padding-inline: 0; }
+}
+.cs-shell .admin-page :is(.panel-heading, .ov-card-title) { margin-bottom: var(--space-3); }
+.cs-shell .admin-page :is(.status-row, .ov-list-row, .ov-demand) { min-height: var(--row-h); }
+.cs-shell .admin-page :is(.ov-badge, .mini-status, .bk-badge) { min-height: 22px; padding-inline: var(--space-2); }
+.cs-shell .admin-page :is(.bk-toolbar, .report-toolbar, .booking-calendar-toolbar) { gap: var(--space-2); padding: var(--space-3); }
+.cs-shell .admin-page :is(.ov-nav, .bk-tabs, .shift-jump) { gap: var(--space-2); }
+.cs-shell .admin-page :is(.ov-nav a, .bk-tabs a, .shift-tab) { min-height: var(--control-h-compact); }
+.cs-shell .admin-page .ov-revenue { padding: var(--hero-pad); }
+.cs-shell .admin-popup form { gap: var(--space-4); }
+.cs-shell .admin-popup .popup-heading { min-height: 48px; }
+.cs-shell .admin-popup footer { min-height: 56px; align-items: center; }
+
+.staff-page-title { display: flex; align-items: center; gap: var(--space-2); }
+.cs-shell .staff-page-title :is(.bk-info, .staff-title-info) {
+    display: inline-grid;
+    place-items: center;
+    min-height: var(--control-h-compact);
+    width: var(--control-h-compact);
+    padding: 0;
+}
+.cs-shell .staff-page-header p:not(.admin-kicker) { margin-block: var(--space-1) 0; }
+.cs-shell .staff-page-header :is(.admin-subtitle, [data-page-subtitle]) {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.staff-title-info { border: 1px solid var(--staff-line); border-radius: 10px; background: var(--staff-surface); color: var(--staff-text); cursor: pointer; }

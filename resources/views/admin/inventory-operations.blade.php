@@ -37,14 +37,14 @@
 
 @section('content')
     @if($section === 'equipment')
-    <x-admin.page-header class="admin-topbar"><div><p class="admin-kicker">ANALYTICS</p><h1>Equipment &amp; Operations Report</h1><p class="admin-subtitle">Track stock levels, room operations, cleaning, and repair work.</p></div><div class="admin-user"><span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span><div><b>{{ auth()->user()->name }}</b><small>Organization Admin</small></div></div></x-admin.page-header>
+    <x-admin.page-header class="admin-topbar"><div><h1>Equipment &amp; Operations Report</h1><p class="admin-subtitle">Track stock levels, room operations, cleaning, and repair work.</p></div><div class="admin-user"><span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span><div><b>{{ auth()->user()->name }}</b><small>Organization Admin</small></div></div></x-admin.page-header>
     @elseif($section === 'inventory')
     <x-admin.page-header class="admin-topbar inventory-page-header">
-        <div><p class="admin-kicker">CAROLINA / OPERATIONS</p><h1>Inventory</h1><p class="admin-subtitle">Track stock levels, room assignments, and recent movements.</p></div>
+        <div><h1>Inventory</h1><p class="admin-subtitle">Track stock levels, room assignments, and recent movements.</p></div>
         <div class="inventory-header-actions"><a class="ops-link inventory-secondary-link" href="{{ route('admin.inventory.funds') }}">Fund balances</a><a class="ops-link" href="#add-stock-item">+ Add stock item</a></div>
     </x-admin.page-header>
     @else
-    <x-admin.page-header class="admin-topbar"><div><p class="admin-kicker">PROPERTY OPERATIONS</p><h1>{{ $title }}</h1></div></x-admin.page-header>
+    <x-admin.page-header class="admin-topbar"><div><h1>{{ $title }}</h1></div></x-admin.page-header>
     @endif
     @if(session('success'))<div class="admin-flash" role="status">{{ session('success') }}</div>@endif
     @if($errors->any())<section class="ops-validation-alert" role="alert"><strong>{{ $section === 'inventory' ? 'Inventory change could not be saved' : 'Checkup could not be completed' }}</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></section>@endif

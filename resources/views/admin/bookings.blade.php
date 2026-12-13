@@ -22,7 +22,7 @@ class="admin-main bk-workspace"
 @endphp
 <div class="bk" data-bookings data-export="{{ $export }}" data-today="{{ $propertyNow->toDateString() }}">
     <x-admin.page-header title="Bookings" subtitle="Confirm requests, manage arrivals and keep room inventory accurate.">
-        <x-slot:status><button class="bk-button bk-info" type="button" data-popup="bk-info" aria-expanded="false" aria-label="About payment confirmation">ⓘ</button></x-slot:status>
+        <x-slot:titleAction><button class="bk-button bk-info" type="button" data-popup="bk-info" aria-expanded="false" aria-label="About payment confirmation">ⓘ</button></x-slot:titleAction>
         <x-slot:actions>
             @if(\App\Support\AdminPermissions::allows(auth()->user(), 'frontdesk'))
                 <a class="bk-button bk-primary" href="{{ route('admin.walk-ins.create') }}" data-staff-walk-in><x-admin.header-icon name="plus" /> New walk-in <kbd>N</kbd></a>

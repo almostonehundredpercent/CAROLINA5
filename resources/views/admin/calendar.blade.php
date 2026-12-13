@@ -21,7 +21,6 @@ Booking Calendar - Carolina Admin
 @section('content')
         <x-admin.page-header class="admin-topbar booking-calendar-topbar">
             <div>
-                <p class="admin-kicker">BOOKINGS</p>
                 <h1>Booking Calendar</h1>
                 <p class="admin-subtitle">Overview of room bookings and availability.</p>
             </div>

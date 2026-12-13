@@ -14,7 +14,7 @@ Staff access · Carolina
 
 @section('content')
         <x-admin.page-header class="admin-topbar"><div>
-            <p class="admin-kicker">ACCESS CONTROL</p><h1>Staff roles</h1>
+            <h1>Staff roles</h1>
             <p class="admin-subtitle">Give each team member only the tools they need.</p>
         </div></x-admin.page-header>
         @include('admin.partials.flash')

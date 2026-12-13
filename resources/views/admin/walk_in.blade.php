@@ -17,7 +17,6 @@ Walk-in booking · Carolina
 @section('content')
         <x-admin.page-header class="admin-topbar walkin-header">
             <div>
-                <p class="admin-kicker">FRONT DESK</p>
                 <h1>New walk-in</h1>
                 <p class="admin-subtitle">Choose room, rate, guests, and arrival. We’ll calculate checkout and total.</p>
             </div>

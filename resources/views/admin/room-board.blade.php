@@ -10,7 +10,6 @@ Housekeeping · Carolina
 @section('content')
         <x-admin.page-header class="admin-topbar housekeeping-header">
             <div>
-                <p class="admin-kicker">HOUSEKEEPING</p>
                 <h1>Room readiness</h1>
                 <p class="admin-subtitle">Choose a room, start a task, and mark it ready when finished.</p>
             </div>

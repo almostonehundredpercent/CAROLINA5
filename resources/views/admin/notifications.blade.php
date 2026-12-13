@@ -13,7 +13,7 @@ Notifications · Carolina
 @section('content')
         <x-admin.page-header class="admin-topbar">
             <div>
-                <p class="admin-kicker">STAFF INBOX</p>
+
                 <h1>Notifications</h1>
                 <p class="admin-subtitle">Booking and room operations updates you have access to.</p>
             </div>

@@ -27,9 +27,8 @@
         @if($item['email'])<small>{{ $item['email'] }}</small>@endif
         <button class="bk-chip bk-reference bk-reference-mobile" type="button" data-bk-copy="{{ $booking->reference }}" aria-label="Copy {{ $booking->reference }}">{{ $booking->reference }}</button></div>
     </div></td>
-    <td class="bk-col-stay"><span>{{ $formatDate($start) }} – {{ $formatDate($end) }}</span> @if($relative)<small class="bk-relative">{{ $relative }}</small>@endif
+    <td class="bk-col-stay"><span>{{ $formatDate($start) }} – {{ $formatDate($end) }}</span> <span class="bk-chip">{{ $booking->room?->name ?? 'Room removed' }}</span> @if($relative)<small class="bk-relative">{{ $relative }}</small>@endif
         <small>@if($booking->check_in_at && $booking->check_out_at){{ $start->format('g:i A') }} – {{ $end->format('g:i A') }} · @endif{{ $duration }} · {{ $booking->guests }} {{ Str::plural('guest', $booking->guests) }}</small>
-        <span class="bk-chip">{{ $booking->room?->name ?? 'Room removed' }}</span>
     </td>
     <td class="bk-col-reference"><button class="bk-chip bk-reference" type="button" data-bk-copy="{{ $booking->reference }}" aria-label="Copy {{ $booking->reference }}">{{ $booking->reference }}</button></td>
     <td class="bk-col-total"><strong>₱{{ number_format((float) $booking->total_amount, 2) }}</strong> @if($item['verified'])<span class="bk-verified" title="Verified" aria-label="Verified">✓</span>@endif

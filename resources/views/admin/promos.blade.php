@@ -12,7 +12,7 @@ Promos · Carolina Admin
 @endpush
 
 @section('content')
-    <x-admin.page-header class="admin-topbar"><div><p class="admin-kicker">PRICING</p><h1>Promo codes</h1><p class="admin-subtitle">Create discounts and restrict them to selected rooms, stay lengths, dates, or redemption counts.</p></div></x-admin.page-header>
+    <x-admin.page-header class="admin-topbar"><div><h1>Promo codes</h1><p class="admin-subtitle">Create discounts and restrict them to selected rooms, stay lengths, dates, or redemption counts.</p></div></x-admin.page-header>
     @include('admin.partials.flash')
     <section class="panel promo-offers-panel"><div class="panel-heading"><div><p class="admin-kicker">CAROL · NEEDS REVIEW</p><h2>Suggested promo drafts</h2><p class="promo-panel-note">CAROL prepares inactive offers from quiet dates. Review the rule and discount before activating any code.</p></div><span class="booking-count">{{ $promoDrafts->count() }} pending</span></div>
         <div class="promo-draft-scroll" role="region" aria-label="Suggested promo drafts" tabindex="0"><div class="promo-list promo-draft-grid">@forelse($promoDrafts as $promo)

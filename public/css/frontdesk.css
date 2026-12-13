@@ -460,7 +460,7 @@ html.dark-mode .frontdesk-page #shift-operations .status-select:is([href$="#room
 .frontdesk-page .frontdesk-summary .frontdesk-status .frontdesk-status-list>div{padding:var(--space-3) 0;font-size:14px}
 .frontdesk-page .frontdesk-summary .frontdesk-status .frontdesk-status-list strong{font-size:16px}
 .frontdesk-page .frontdesk-summary .frontdesk-status>.today-panel-note{margin-bottom:var(--space-4)}
-.frontdesk-page .frontdesk-summary .frontdesk-payments .today-payment-sparkline{width:100%;max-height:85px;height:85px;min-height:0;flex:0 0 85px;margin:20px 0}
+.frontdesk-page .frontdesk-summary .frontdesk-payments .today-payment-sparkline{width:100%;max-height:85px;height:85px;min-height:0;flex:0 0 85px;margin:var(--space-4) 0}
 .frontdesk-page .frontdesk-summary .frontdesk-payments .frontdesk-feature-title h2{font-size:17px}
 .frontdesk-page .frontdesk-summary .frontdesk-payments .frontdesk-payment-total{font-size:42px}
 .frontdesk-page .frontdesk-summary .frontdesk-payments .today-payment-comparison{font-size:13px;line-height:1.5}
@@ -926,7 +926,7 @@ html.dark-mode .frontdesk-page {
 .carol-work-order-success{background:color-mix(in srgb,#24834b 10%,var(--paper));color:#23683b}
 html.dark-mode .carol-work-order-error{color:#ff9c8e}
 html.dark-mode .carol-work-order-success{color:#a6e0b8}
-@media(max-width:560px){.carol-work-order-metrics,.carol-work-order-fields,.carol-work-order-window-fields,.carol-work-order-guidance{grid-template-columns:1fr}.carol-work-order-primary{width:100%}.carol-work-order-dialog .dashboard-detail-header{padding:18px 18px 14px}.carol-work-order-body{padding:16px}}
+@media(max-width:560px){.carol-work-order-metrics,.carol-work-order-fields,.carol-work-order-window-fields,.carol-work-order-guidance{grid-template-columns:1fr}.carol-work-order-primary{width:100%}.carol-work-order-dialog .dashboard-detail-header{padding:var(--space-4) var(--space-4) 14px}.carol-work-order-body{padding:16px}}
 
 .frontdesk-carol .carol-action-hint{margin:0;color:var(--frontdesk-muted);font-size:.72rem;line-height:1.4}
 .frontdesk-carol .carol-action-rank{display:grid;flex:none;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--frontdesk-soft);color:var(--frontdesk-ink);font-size:.72rem;font-weight:800}
