@@ -252,6 +252,28 @@ html.dark-mode .cs-shell {
     color: var(--staff-text);
     text-decoration: none;
 }
+#staff-profile-menu:not([hidden]) {
+    display: grid;
+    gap: var(--space-1);
+}
+#staff-profile-menu form { margin: 0; padding: 0; }
+#staff-profile-menu :is(a, button)[role^="menuitem"] {
+    min-height: 36px;
+    justify-content: flex-start;
+    padding: 0 var(--space-3);
+    margin: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    box-shadow: none;
+    text-align: start;
+}
+#staff-profile-menu :is(a, button)[role^="menuitem"]:hover { background: var(--staff-tint); }
+#staff-profile-menu [data-theme-state] { margin-inline-start: auto; color: var(--staff-muted); }
+#staff-profile-menu .staff-logout:hover {
+    background: var(--side-logout-bg);
+    color: var(--side-logout-text);
+}
 .staff-popover [aria-selected="true"] { background: var(--staff-tint); }
 .staff-popover :is(p, [role=group] > strong) { margin: 0; padding: 4px 8px; color: var(--staff-muted); }
 .staff-popover p:empty { display: none; }
