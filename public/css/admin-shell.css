@@ -937,6 +937,10 @@ html.dark-mode .cs-shell .cs-sidebar .cs-footer .logout-button:hover { backgroun
     --booking-slate-bg: #e1eaf0;
     --booking-gray: #48484f;
     --booking-gray-bg: #ebebed;
+    --booking-card-radius: 14px;
+    --booking-tile: 56px;
+    --booking-line: 72px;
+    --booking-lift: 0 4px 12px color-mix(in srgb, var(--text) 12%, transparent);
     --booking-row: 56px;
     --booking-group: 28px;
     --booking-filter: 36px;

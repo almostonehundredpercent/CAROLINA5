@@ -5,6 +5,63 @@
     const rows = () => [...root.querySelectorAll('[data-bk-row]')];
     const key = 'carolina-bookings-page-size';
     let listRequest, drawerRequest, timer, searchTimer, activeRow, drawerOpener, actionOpener;
+    const phone = matchMedia('(max-width: 767px)');
+    const densityKey = 'carolina-bookings-density';
+    let density = 'cards';
+    try { if (localStorage.getItem(densityKey) === 'table') density = 'table'; } catch {}
+
+    function displayBookings() {
+        const cards = phone.matches || density === 'cards';
+        root.classList.toggle('is-cards', cards);
+        root.querySelectorAll('[data-density]').forEach(button => {
+            button.setAttribute('aria-pressed', String(button.dataset.density === density));
+        });
+        const table = $('.bk-table');
+        if (!table || cards === table.hasAttribute('role')) return;
+        if (!cards) {
+            table.removeAttribute('role');
+            table.querySelectorAll('tbody[data-list]').forEach(section => {
+                section.querySelectorAll('[data-bk-row]').forEach(row => {
+                    row.removeAttribute('role');
+                    for (const cell of row.cells) cell.removeAttribute('role');
+                    row.originalSlot.replaceWith(row);
+                });
+                section.remove();
+            });
+            return;
+        }
+        table.setAttribute('role', 'presentation');
+        const groups = new Map();
+        for (const row of rows()) {
+            const name = $('th.bk-col-stay[aria-sort]', table) ? row.dataset.group : 'Bookings';
+            if (!groups.has(name)) groups.set(name, []);
+            groups.get(name).push(row);
+        }
+        const icons = {'Arriving soon':'↘', 'Staying now':'⌂', 'Needs your attention':'⚠', 'Past stays':'◷'};
+        for (const [name, members] of groups) {
+            const section = table.createTBody();
+            section.dataset.list = name;
+            section.setAttribute('role', 'list');
+            section.setAttribute('aria-label', name);
+            if (icons[name]) section.dataset.heading = icons[name] + '  ' + name + ' · ' + members.length;
+            for (const row of members) {
+                // Keep the original sorted position and all controls when switching views.
+                row.originalSlot = document.createComment('booking');
+                row.before(row.originalSlot);
+                row.setAttribute('role', 'listitem');
+                for (const cell of row.cells) cell.setAttribute('role', 'presentation');
+                section.append(row);
+            }
+        }
+    }
+    displayBookings();
+    phone.addEventListener('change', displayBookings);
+    root.addEventListener('keydown', event => {
+        if (event.key === ' ' && event.target.matches('.is-cards .bk-guest-link')) {
+            event.preventDefault();
+            if (!event.repeat) $('[data-bk-select]', event.target.closest('[data-bk-row]')).click();
+        }
+    });
     function toast(message) {
         const banner = $('dialog[open] .bk-toast') ?? $('.bk-toast');
         banner.textContent = message;
@@ -27,6 +84,7 @@
             const focusSearch = search && document.activeElement?.name === 'search';
             const caret = focusSearch ? document.activeElement.selectionStart : null;
             root.replaceChildren(...next.childNodes);
+            displayBookings();
             root.dataset.export = next.dataset.export;
             root.dataset.today = next.dataset.today;
             if (push && url.href !== location.href) history.pushState(null, '', url);
@@ -177,7 +235,11 @@
         const el = event.target.closest('a,button');
         if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
         const row = event.target.closest('[data-bk-row]');
-        if (el?.matches('[data-bk-nav]')) { event.preventDefault(); clearTimeout(searchTimer); load(new URL(el.href)); }
+        if (el?.matches('[data-density]')) {
+            density = el.dataset.density;
+            try { localStorage.setItem(densityKey, density); } catch {}
+            displayBookings();
+        } else if (el?.matches('[data-bk-nav]')) { event.preventDefault(); clearTimeout(searchTimer); load(new URL(el.href)); }
         else if (el?.matches('[data-bk-refresh]')) load(new URL(location.href), { push: false, message: 'Bookings refreshed.' });
         else if (el?.matches('[data-bk-open]') && row) {
             event.preventDefault();

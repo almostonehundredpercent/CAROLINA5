@@ -55,11 +55,28 @@ class="admin-main bk-workspace"
             @endforeach
         </nav>
         @include('admin.partials.bookings-toolbar')
+        <div class="bk-display">
+            <nav class="bk-order" aria-label="Sort bookings">
+                Sort:
+                @foreach(['stay'=>'Stay', 'guest'=>'Guest', 'total'=>'Total'] as $column => $label)
+                    @php($active = request('sort', 'stay') === $column)
+                    @php($asc = request('direction') === 'asc')
+                    <a data-bk-nav href="{{ route('admin.bookings', array_replace($query, ['sort'=>$column, 'direction'=>$active && $asc ? 'desc' : 'asc'])) }}"
+                        @if($active) aria-current="true" aria-label="{{ $label }}, {{ $asc ? 'ascending' : 'descending' }}" @endif>
+                        {{ $label }} {{ $active ? ($asc ? '↑' : '↓') : '' }}
+                    </a>
+                @endforeach
+            </nav>
+            <div class="bk-density" role="group" aria-label="Display bookings">
+                <button type="button" data-density="cards">Cards</button>
+                <button type="button" data-density="table">Compact table</button>
+            </div>
+        </div>
         <div class="bk-skeleton" data-bk-skeleton hidden aria-hidden="true">@for($i=0;$i<5;$i++)<span></span>@endfor</div>
         <div data-bk-records>
             @if($individualBookings->perPage() > 50) @include('admin.partials.bookings-pager', ['position'=>'top']) @endif
             @if($individualBookings->isEmpty())
-                <div class="bk-empty"><span class="bk-icon" aria-hidden="true">▤</span><h2>No bookings match these filters</h2><a class="bk-button" href="{{ route('admin.bookings') }}" data-bk-nav>Clear filters</a></div>
+                <div class="bk-empty"><span class="bk-icon" aria-hidden="true">▤</span><h2>No bookings match. Try clearing a filter.</h2><a class="bk-button" href="{{ route('admin.bookings') }}" data-bk-nav>Clear filters</a></div>
             @else
                 <table class="bk-table" aria-label="Reservations">
                     <thead><tr>

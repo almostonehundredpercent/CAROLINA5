@@ -133,12 +133,12 @@ body:has(.admin-shell) dialog.bk-drawer[open] { position: fixed; inset: 0 0 0 au
 .cs-shell .bk .staff-page-header h1 { font-size: 28px !important; font-weight: 700 !important; }
 .bk-card { background: var(--surface); border-color: var(--border); }
 .bk-kpi { --tone: var(--muted); --fill: var(--surface); background: var(--fill); color: var(--tone); }
-.bk-kpi[data-tone=pending], .bk-avatar[data-hue="0"] { --tone: var(--booking-amber); --fill: var(--booking-amber-bg); }
-.bk-kpi[data-tone=arriving], .bk-avatar[data-hue="1"] { --tone: var(--booking-blue); --fill: var(--booking-blue-bg); }
-.bk-kpi[data-tone=in_house], .bk-avatar[data-hue="2"] { --tone: var(--booking-green); --fill: var(--booking-green-bg); }
-.bk-kpi[data-tone=departing], .bk-avatar[data-hue="3"] { --tone: var(--booking-purple); --fill: var(--booking-purple-bg); }
-.bk-avatar[data-hue="4"] { --tone: var(--booking-red); --fill: var(--booking-red-bg); }
-.bk-avatar[data-hue="5"] { --tone: var(--booking-slate); --fill: var(--booking-slate-bg); }
+.bk-kpi[data-tone=pending], :is(.bk-avatar,.bk-tile)[data-hue="0"] { --tone: var(--booking-amber); --fill: var(--booking-amber-bg); }
+.bk-kpi[data-tone=arriving], :is(.bk-avatar,.bk-tile)[data-hue="1"] { --tone: var(--booking-blue); --fill: var(--booking-blue-bg); }
+.bk-kpi[data-tone=in_house], :is(.bk-avatar,.bk-tile)[data-hue="2"] { --tone: var(--booking-green); --fill: var(--booking-green-bg); }
+.bk-kpi[data-tone=departing], :is(.bk-avatar,.bk-tile)[data-hue="3"] { --tone: var(--booking-purple); --fill: var(--booking-purple-bg); }
+:is(.bk-avatar,.bk-tile)[data-hue="4"] { --tone: var(--booking-red); --fill: var(--booking-red-bg); }
+:is(.bk-avatar,.bk-tile)[data-hue="5"] { --tone: var(--booking-slate); --fill: var(--booking-slate-bg); }
 .bk-avatar { color: var(--tone); background: var(--fill); }
 [data-state=cancelled] .bk-avatar { background: var(--booking-gray-bg); color: var(--booking-gray); }
 .bk-kpi .bk-icon {
@@ -236,3 +236,196 @@ body:has(.admin-shell) dialog.bk-drawer[open] { position: fixed; inset: 0 0 0 au
 }
 
 .bk .bk-table button.bk-reference { min-height: 20px !important; padding-block: 0 !important; }
+
+/* Both densities use the same reservation controls. */
+.bk:not(.is-cards) :is(.bk-card-only,.bk-order), .bk.is-cards :is(.bk-table-only,.bk-room,.bk-relative,.bk-col-reference) { display: none !important; }
+.bk-display, .bk-density, .bk-order { display: flex; align-items: center; gap: var(--space-1); }
+.bk-display { justify-content: space-between; margin-block: var(--space-1); font-size: 13px; color: var(--muted); }
+.bk-density { margin-left: auto; }
+.bk-display :is(button,a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-h-compact);
+    padding-inline: var(--space-2);
+    border: 0;
+    border-radius: var(--radius-control);
+    color: inherit;
+    background: transparent;
+    text-decoration: none;
+    cursor: pointer;
+}
+.bk-display :is([aria-current],[aria-pressed=true],a:hover,button:hover) { background: var(--warm-accent); color: var(--text); }
+.bk.is-cards .bk-results { background: transparent; border: 0; box-shadow: none; padding: 0; }
+.bk.is-cards .bk-toolbar { border-radius: var(--card-radius); padding-block: 0; }
+.bk.is-cards .bk-tabs { margin: 0; padding-block: 0; }
+.bk.is-cards .bk-table { display: block; background: transparent; }
+.bk.is-cards .bk-table :is(thead,tbody:not([data-list])) { display: none; }
+.bk.is-cards .bk-table tbody[data-list] { display: grid; gap: var(--space-2); }
+.bk.is-cards tbody[data-heading]::before {
+    content: attr(data-heading);
+    background: var(--page-bg);
+    position: sticky;
+    top: calc(var(--topbar-h) + var(--topbar-gap));
+    z-index: 2;
+    line-height: var(--booking-group);
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--muted);
+}
+.bk.is-cards .bk-table [data-bk-row] {
+    display: grid;
+    position: relative;
+    grid-template-columns: var(--booking-tile) minmax(0,1.4fr) minmax(0,1.6fr) auto;
+    grid-template-rows: auto auto;
+    column-gap: var(--space-3);
+    align-items: center;
+    padding: var(--space-1) var(--space-3);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--booking-card-radius);
+    cursor: pointer;
+    transition: transform 150ms;
+}
+.bk.is-cards .bk-table tr[data-arriving="1"] { background: color-mix(in srgb,var(--booking-amber-bg) 42%,var(--surface)); }
+.bk.is-cards .bk-table tr[data-state=in-house] { background: color-mix(in srgb,var(--booking-blue-bg) 44%,var(--surface)); }
+.bk.is-cards .bk-table tr:has(:checked) { background: var(--booking-amber-bg); }
+.bk.is-cards .bk-table tr:is(:hover,:focus-within) { box-shadow: var(--booking-lift); }
+.bk.is-cards .bk-table tr:hover:not(:has([aria-expanded=true])) { transform: translateY(-1px); }
+.bk.is-cards .bk-table tr:has([aria-expanded=true]) { z-index: 4; }
+.bk.is-cards .bk-table tr[data-bk-row] td {
+    display: block;
+    padding: 0 !important;
+    background: transparent;
+    border: 0;
+    height: auto;
+    min-width: 0;
+    line-height: 1.2;
+}
+.bk.is-cards .bk-table .bk-col-select { position: absolute; top: var(--space-1); left: var(--space-1); }
+.bk.is-cards [data-bk-select] {
+    appearance: none;
+    margin: 0;
+    width: var(--space-4);
+    height: var(--space-4);
+    border-radius: 50%;
+    border: 1px solid var(--muted);
+    background: var(--surface);
+    cursor: pointer;
+}
+.bk.is-cards [data-bk-select]:checked { background: radial-gradient(circle,var(--amber) 48%,var(--surface) 50%); }
+@media (hover:hover) and (pointer:fine) {
+    .bk.is-cards:not(:has([data-bk-select]:checked)) tr:not(:hover):not(:focus-within) [data-bk-select] { opacity: 0; }
+}
+.bk.is-cards .bk-table tr[data-bk-row] .bk-tile {
+    display: grid;
+    place-content: center;
+    text-align: center;
+    background: linear-gradient(90deg,var(--fill),color-mix(in srgb,var(--fill) 55%,var(--surface)));
+    color: var(--tone);
+    height: var(--booking-tile);
+    border-radius: var(--card-radius);
+    font-size: 12.5px;
+}
+.bk-tile span { display: flex; align-items: center; gap: var(--space-1); }
+.bk-tile strong { font-size: 22px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bk.is-cards :is(.bk-tile,.bk-col-guest,.bk-col-stay) { grid-row: 1/3; }
+.bk.is-cards .bk-col-guest { grid-column: 2; }
+.bk.is-cards .bk-col-stay { grid-column: 3; }
+.bk.is-cards .bk-guest > div { display: block; min-width: 0; }
+.bk.is-cards .bk-guest :is(a,small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bk.is-cards .bk-guest-link { font-size: 15px; }
+.bk.is-cards .bk-reference-mobile { display: inline-flex; }
+.bk.is-cards .bk-progress { display: flex; align-items: center; gap: var(--space-2); }
+.bk-progress i {
+    width: var(--booking-line);
+    height: var(--space-1);
+    border-radius: var(--space-1);
+    background: linear-gradient(to right,var(--amber-deep) var(--space-1),var(--warm-accent) var(--space-1) calc(100% - var(--space-1)),var(--amber-deep) 0);
+}
+.bk-progress i.hourly { width: var(--booking-icon); }
+.bk-tag { font-size: 12.5px; color: var(--booking-amber); margin-left: var(--space-1); }
+[data-state=in-house] .bk-tag { color: var(--booking-blue); }
+.bk.is-cards .bk-col-total { grid-column: 4; grid-row: 1; }
+.bk.is-cards .bk-col-total strong { font-size: 16px; }
+.bk.is-cards .bk-col-total small { display: inline; }
+.bk.is-cards .bk-col-status { grid-column: 4; grid-row: 2; padding-right: 0; }
+.bk.is-cards .bk-badges { margin-right: calc(var(--booking-line) + var(--booking-tile) + var(--space-4)); }
+.bk.is-cards .bk-col-actions { grid-area: 2 / 4; justify-self: end; }
+.bk.is-cards .bk-no-show { border: none; }
+.bk.is-cards .bk-skeleton span {
+    height: calc(var(--booking-tile) + var(--space-2));
+    background: linear-gradient(100deg,var(--surface),var(--surface-2),var(--surface));
+    background-size: 200% 100%;
+    animation: booking-load 1.2s linear infinite;
+}
+@keyframes booking-load { to { background-position: -200% 0; } }
+@media (max-width:1099px) {
+    .bk.is-cards .bk-table [data-bk-row] { grid-template-columns: var(--booking-tile) minmax(0,1fr) auto; row-gap: var(--space-2); }
+    .bk.is-cards .bk-table .bk-tile { grid-area: 1 / 1; }
+    .bk.is-cards .bk-table .bk-col-guest { grid-area: 1 / 2; }
+    .bk.is-cards .bk-table .bk-col-total { grid-area: 1 / 3; }
+    .bk.is-cards .bk-table .bk-col-stay { grid-area: 2 / 1 / 3 / 3; }
+    .bk.is-cards .bk-table .bk-col-status { grid-area: 2 / 3; }
+    .bk.is-cards .bk-table .bk-col-actions { grid-area: 2 / 3; }
+}
+@media (max-width:767px) {
+    .bk-density { display: none; }
+    .bk.is-cards .bk-badges { margin: 0; }
+    .bk.is-cards .bk-table .bk-col-actions { grid-area: 3 / 1 / 4 / -1; }
+}
+@media (max-width:639px) {
+    .bk.is-cards .bk-table [data-bk-row] { grid-template-columns: var(--booking-tile) minmax(0,1fr); padding: var(--space-3); }
+    .bk.is-cards .bk-table .bk-col-total { grid-area: 3 / 1 / 4 / -1; text-align: left; }
+    .bk.is-cards .bk-table .bk-col-status { grid-area: 4 / 1 / 5 / -1; }
+    .bk.is-cards .bk-table .bk-col-actions { grid-area: 5 / 1 / 6 / -1; justify-self: stretch; }
+    .bk.is-cards .bk-actions > :first-child { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .bk.is-cards .bk-table tr:hover:not(:has([aria-expanded=true])) { transform: none; }
+    .bk.is-cards .bk-skeleton span { animation: none; }
+}
+
+/* Short desktop screens keep the filters and seven reservations in view. */
+@media (min-width: 1280px) and (max-height: 820px) {
+    .cs-shell .admin-page .bk.is-cards {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: var(--space-2);
+    }
+    .bk.is-cards > * { grid-column: 1/-1; }
+    .bk.is-cards > .staff-page-header { grid-area: 1 / 1; flex-wrap: wrap; gap: var(--space-1); }
+    .bk.is-cards > .bk-kpis { grid-area: 1 / 2; }
+    .bk.is-cards .bk-kpi { grid-template-columns: auto; justify-items: center; padding: var(--space-1); }
+    .bk.is-cards .bk-kpi .bk-icon { grid-row: auto; width: var(--control-h-compact); height: var(--control-h-compact); }
+    .bk.is-cards .bk-kpi strong { grid-column: auto; font-size: 22px; }
+    .bk.is-cards .bk-results { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+    .bk.is-cards .bk-results > * { grid-column: 1/-1; }
+    .bk.is-cards .bk-results .bk-tabs { grid-area: 1 / 1; min-width: 0; gap: var(--space-1); }
+    .bk.is-cards .bk-results .bk-display { grid-area: 1 / 2; margin: 0; }
+    .bk.is-cards .bk-display button { padding: 0 var(--space-2); min-height: var(--control-h-compact); height: var(--control-h-compact); }
+    .cs-shell .admin-page .bk.is-cards .bk-toolbar { padding-block: 0; }
+    .bk.is-cards .bk-table [data-bk-row] { padding-block: 0; }
+}
+.cs-shell .bk .bk-order a[data-bk-nav] {
+    background: transparent;
+    color: var(--text);
+    border: 0;
+    padding: 0 var(--space-2);
+    min-height: var(--control-h);
+    box-shadow: none;
+}
+.cs-shell .bk .bk-order a[data-bk-nav]:is([aria-current],:hover) { background: var(--warm-accent); }
+.bk.is-cards .bk-table .bk-tile strong { max-width: var(--booking-tile); }
+.bk.is-cards .bk-table tr[data-bk-row] .bk-tile { align-content: center; justify-items: center; }
+.bk.is-cards .bk-table tr[data-bk-row] .bk-col-guest { min-width: 0; }
+.bk.is-cards .bk-table tr[data-bk-row] .bk-guest > div { min-width: 0; }
+.bk.is-cards .bk-table tr[data-bk-row] .bk-col-stay .bk-progress { font-size: 12.5px; }
+@media (min-width: 768px) and (max-width: 1099px) {
+    .bk:not(.is-cards) [data-bk-records] { overflow-x: auto; }
+    .bk:not(.is-cards) .bk-table { display: table; }
+    .bk:not(.is-cards) .bk-table thead { position: static; clip-path: none; width: auto; height: auto; }
+    .bk:not(.is-cards) .bk-table tbody { display: table-row-group; }
+    .bk:not(.is-cards) .bk-table tr { display: table-row; }
+    .bk:not(.is-cards) .bk-table td { display: table-cell; padding: var(--space-2) !important; }
+    .bk:not(.is-cards) .bk-table .bk-col-reference { display: none; }
+}
