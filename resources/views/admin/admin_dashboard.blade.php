@@ -26,12 +26,12 @@ class="admin-main overview-workspace"
     </x-admin.page-header>
     @if(session('success'))<p class="admin-flash" role="status">{{ session('success') }}</p>@endif
     @if($errors->any())<p class="admin-flash" role="alert">{{ $errors->first() }}</p>@endif
-    <nav class="ov-nav" aria-label="Overview sections">
+    <x-admin.tabs class="ov-nav" aria-label="Overview sections">
         <a class="ov-nav-link" href="#overview-performance" aria-current="location">Performance</a>
         <a class="ov-nav-link" href="#overview-operations">Shift priorities</a>
         <a class="ov-nav-link" href="#bookings">Recent bookings</a>
         <a class="ov-nav-link" href="#overview-planning">Room planning</a>
-    </nav>
+    </x-admin.tabs>
     <section class="ov-section" id="overview-performance">
         <h2 class="admin-section-title">Performance</h2>
         <div class="ov-performance">

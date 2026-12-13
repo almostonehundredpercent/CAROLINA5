@@ -27,6 +27,10 @@
             tab.tabIndex = i === index ? 0 : -1;
             panels[i].hidden = i !== index;
         });
+        const bounds = nav.getBoundingClientRect();
+        const selected = tabs[index].getBoundingClientRect();
+        if (selected.left < bounds.left) nav.scrollLeft += selected.left - bounds.left;
+        else if (selected.right > bounds.right) nav.scrollLeft += selected.right - bounds.right;
     };
     const sync = () => {
         const index = tabs.findIndex(tab => tab.hash === location.hash);

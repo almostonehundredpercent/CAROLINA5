@@ -254,12 +254,12 @@
         </form>
         <fieldset class="ops-room-picker" id="work-status-picker" hidden>
             <legend>Status</legend>
-            <div class="ops-work-types ops-job-type-tabs">
+            <x-admin.tabs tag="div" class="ops-work-types ops-job-type-tabs">
                 <label class="ops-work-type"><input type="radio" name="work_queue_status" value="board" aria-controls="ops-queue-board"> <span>Board</span></label>
                 @foreach($jobsByStatus as $status => $group)
                     <label class="ops-work-type"><input type="radio" name="work_queue_status" value="{{ $status }}" aria-controls="work-table-{{ $status }}"> <span>{{ $group['label'] }} ({{ $group['jobs']->total() }})</span></label>
                 @endforeach
-            </div>
+            </x-admin.tabs>
         </fieldset>
         <div id="ops-queue-board" class="ops-queue-board">
         @foreach($jobsByStatus->sortBy(fn ($group, $status) => array_search($status, ['in_progress', 'pending', 'complete', 'archived', 'all'], true)) as $status => $group)
@@ -546,12 +546,12 @@
                 </header>
                 <p class="ops-carol-review-status" data-carol-load-status role="status"></p>
                 <p class="ops-carol-review-evidence" data-carol-evidence hidden></p>
-                <nav class="ops-carol-review-tabs" aria-label="Repair review sections">
+                <x-admin.tabs class="ops-carol-review-tabs" aria-label="Repair review sections">
                     <button type="button" aria-pressed="true" aria-controls="carol-repair-compare" data-carol-tab="compare">Compare fixes</button>
                     <button type="button" aria-pressed="false" aria-controls="carol-repair-suppliers" data-carol-tab="suppliers">Where to buy</button>
                     <button type="button" aria-pressed="false" aria-controls="carol-repair-history" data-carol-tab="history">History</button>
-                </nav>
-                <section class="ops-carol-review-panel" id="carol-repair-compare" data-carol-panel="compare" aria-label="Compare fixes">
+                </x-admin.tabs>
+                <section class="ops-carol-review-panel admin-folder-panel" id="carol-repair-compare" data-carol-panel="compare" aria-label="Compare fixes">
                     <div class="ops-carol-review-reason"><strong>Why CAROL suggests this</strong><p data-carol-review-message></p><p data-carol-review-reason hidden></p></div>
                     <div class="ops-carol-review-options">
                         <article><h3>Another repair</h3><strong data-carol-repeat-cost>Quote needed</strong><small data-carol-repeat-basis></small><small data-carol-repeat-downtime></small></article>
@@ -578,7 +578,7 @@
                         </div>
                     </details>
                 </section>
-                <section class="ops-carol-review-panel" id="carol-repair-suppliers" data-carol-panel="suppliers" aria-label="Where to buy" hidden>
+                <section class="ops-carol-review-panel admin-folder-panel" id="carol-repair-suppliers" data-carol-panel="suppliers" aria-label="Where to buy" hidden>
                     <form class="ops-carol-buying-form" data-carol-buying-form>
                         <label for="carol-buying-query">Model or size and part</label>
                         <div>
@@ -605,7 +605,7 @@
                         <ul class="ops-carol-review-list" data-carol-suppliers></ul>
                     </details>
                 </section>
-                <section class="ops-carol-review-panel" id="carol-repair-history" data-carol-panel="history" aria-label="Repair history" hidden>
+                <section class="ops-carol-review-panel admin-folder-panel" id="carol-repair-history" data-carol-panel="history" aria-label="Repair history" hidden>
                     <p data-carol-history-basis></p>
                     <ul class="ops-carol-review-list" data-carol-history></ul>
                 </section>
@@ -634,8 +634,8 @@
             @include('admin.partials.inventory-pagination', ['pages' => $returnableSupplies])
         </section>
     @else
-        <nav class="report-tabs report-type-tabs" aria-label="Report sections"><a href="{{ route('admin.reports') }}">Payments, bookings &amp; guests</a><a class="active" aria-current="page" href="{{ route('admin.reports.equipment') }}">Equipment &amp; operations</a></nav>
-        <section class="equipment-report-toolbar" aria-label="Equipment report filters">
+        <x-admin.tabs class="report-tabs report-type-tabs" aria-label="Report sections"><a href="{{ route('admin.reports') }}">Payments, bookings &amp; guests</a><a class="active" aria-current="page" href="{{ route('admin.reports.equipment') }}">Equipment &amp; operations</a></x-admin.tabs>
+        <section class="equipment-report-toolbar admin-folder-panel" aria-label="Equipment report filters">
             <form method="GET" action="{{ route('admin.reports.equipment') }}" class="equipment-report-period">
                 <fieldset class="equipment-period-options">
                     <legend>Report period</legend>

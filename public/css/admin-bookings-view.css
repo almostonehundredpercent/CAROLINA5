@@ -53,7 +53,7 @@ html.dark-mode .bk-workspace {
     background: var(--bk-surface); color: var(--bk-text); font: inherit; font-weight: 600;
     text-decoration: none; cursor: pointer; transition: background-color 140ms;
 }
-.bk .bk-button:hover, .bk-tabs a:hover, .bk-chip:hover { background: var(--bk-tint); }
+.bk .bk-button:hover, .bk-chip:hover { background: var(--bk-tint); }
 .bk .bk-primary, .bk .bk-primary:hover, .bk a[aria-current="page"].bk-button { background: #d48400; border-color: #d48400; color: #241605; }
 .bk .bk-primary:hover { filter: brightness(.94); }
 .bk .bk-quiet { background: transparent; }
@@ -66,9 +66,6 @@ html.dark-mode .bk-workspace {
 .bk-icon, .bk-avatar { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--bk-tint); color: var(--bk-text); font-weight: 700; }
 .bk-icon { grid-row: span 2; }
 .bk-muted, .bk small, .bk-pager, .bk-record dt { color: var(--bk-muted); font-size: 13px; }
-.bk-tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin-bottom: var(--space-2); padding: var(--space-1); background: transparent; }
-.bk-tabs a { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; min-height: var(--control-h); padding: 4px 12px; border-radius: var(--radius-pill); color: var(--bk-muted); text-decoration: none; }
-.bk-tabs a[aria-current] { background: #d48400; color: #241605; font-weight: 700; }
 .bk-count { font-size: 12.5px; color: inherit; }
 .bk-toolbar { margin-bottom: var(--space-2); }
 .bk-search { flex: 1 1 230px; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0 8px; border: 1px solid var(--bk-line); border-radius: 10px; min-height: var(--control-h); }
@@ -330,9 +327,7 @@ body:has(.admin-shell) dialog.bk-drawer[open] {
     cursor: pointer;
 }
 .bk-display :is([aria-current],[aria-pressed=true],a:hover,button:hover) { background: var(--warm-accent); color: var(--text); }
-.bk.is-cards .bk-results { background: transparent; border: 0; box-shadow: none; padding: 0; }
 .bk.is-cards .bk-toolbar { border-radius: var(--card-radius); padding-block: 0; }
-.bk.is-cards .bk-tabs { margin: 0; padding-block: 0; }
 .bk.is-cards .bk-table { display: block; background: transparent; }
 .bk.is-cards .bk-table :is(thead,tbody:not([data-list])) { display: none; }
 .bk.is-cards .bk-table tbody[data-list] { display: grid; grid-template-columns: minmax(0,1fr); }
@@ -504,10 +499,6 @@ body:has(.admin-shell) dialog.bk-drawer[open] {
 
 /* Keep sort and density controls beside the tabs on short screens. */
 @media (min-width: 1280px) and (max-height: 820px) {
-    .bk.is-cards .bk-results { display: grid; grid-template-columns: 1fr auto; align-items: center; }
-    .bk.is-cards .bk-results > * { grid-column: 1/-1; }
-    .bk.is-cards .bk-results .bk-tabs { grid-area: 1 / 1; min-width: 0; gap: var(--space-1); }
-    .bk.is-cards .bk-results .bk-display { grid-area: 1 / 2; margin: 0; }
     .bk.is-cards .bk-display button { padding: 0 var(--space-2); min-height: var(--control-h-compact); height: var(--control-h-compact); }
     .cs-shell .admin-page .bk.is-cards .bk-toolbar { padding-block: 0; }
 
@@ -539,3 +530,6 @@ body:has(.admin-shell) dialog.bk-drawer[open] {
     .bk:not(.is-cards) .bk-table td { display: table-cell; padding: var(--space-2) !important; }
     .bk:not(.is-cards) .bk-table .bk-col-reference { display: none; }
 }
+
+.bk-status-panel { min-width: 0; padding: var(--space-4); }
+.bk .bk-status-panel .bk-toolbar { background: transparent; padding: 0; }

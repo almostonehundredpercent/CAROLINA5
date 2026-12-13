@@ -54,6 +54,38 @@
             }
         }
     }
+    function syncStatusTabs(focus = false) {
+        const active = $('.bk-tabs [aria-selected="true"]');
+        if (!active) return;
+        const strip = active.parentElement;
+        const bounds = strip.getBoundingClientRect();
+        const tab = active.getBoundingClientRect();
+        if (tab.left < bounds.left) strip.scrollLeft += tab.left - bounds.left;
+        else if (tab.right > bounds.right) strip.scrollLeft += tab.right - bounds.right;
+        if (focus) active.focus({ preventScroll: true });
+    }
+    syncStatusTabs();
+    root.addEventListener('keydown', event => {
+        const tab = event.target.closest('.bk-tabs [role="tab"]');
+        if (!tab) return;
+        const tabs = [...tab.parentElement.querySelectorAll('[role="tab"]')];
+        const index = tabs.indexOf(tab);
+        const next = {
+            ArrowLeft: (index + tabs.length - 1) % tabs.length,
+            ArrowRight: (index + 1) % tabs.length,
+            Home: 0,
+            End: tabs.length - 1,
+        }[event.key];
+        if (event.key === ' ') {
+            event.preventDefault();
+            tab.click();
+        } else if (next !== undefined) {
+            event.preventDefault();
+            tab.tabIndex = -1;
+            tabs[next].tabIndex = 0;
+            tabs[next].focus();
+        }
+    });
     displayBookings();
     phone.addEventListener('change', displayBookings);
     root.addEventListener('keydown', event => {
@@ -82,9 +114,11 @@
             const next = $('[data-bookings]', page);
             if (!next) throw new Error();
             const focusSearch = search && document.activeElement?.name === 'search';
+            const focusStatus = document.activeElement?.matches('.bk-tabs [role=tab]');
             const caret = focusSearch ? document.activeElement.selectionStart : null;
             root.replaceChildren(...next.childNodes);
             displayBookings();
+            syncStatusTabs(focusStatus);
             root.dataset.export = next.dataset.export;
             root.dataset.today = next.dataset.today;
             if (push && url.href !== location.href) history.pushState(null, '', url);

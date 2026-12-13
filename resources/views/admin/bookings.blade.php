@@ -48,12 +48,14 @@ class="admin-main bk-workspace"
         @endforeach
     </div>
 
-    <section class="bk-card bk-results" aria-label="Bookings results">
-        <nav class="bk-tabs" aria-label="Booking status">
+    <section class="bk-results" aria-label="Bookings results">
+        <x-admin.tabs class="bk-tabs" aria-label="Booking status" role="tablist">
             @foreach($statuses as $value => [$label, $key])
-                <a class="bk-tab" href="{{ route('admin.bookings', array_replace(\Illuminate\Support\Arr::except($query, ['status','shift']), $value ? ['status'=>$value] : [])) }}" data-bk-nav @if($selectedStatus === $value && !request()->filled('shift')) aria-current="page" @endif>{{ $label }} <span @class(['bk-count','bk-muted'=>!$counts->$key])>{{ (int) $counts->$key }}</span></a>
+                @php($active = $selectedStatus === $value && !request()->filled('shift'))
+                <a class="bk-tab" id="bk-status-{{ $loop->index }}" role="tab" aria-controls="bk-status-panel" aria-selected="{{ $active ? 'true' : 'false' }}" tabindex="{{ $active || ($loop->first && request()->filled('shift')) ? 0 : -1 }}" href="{{ route('admin.bookings', array_replace(\Illuminate\Support\Arr::except($query, ['status','shift']), $value ? ['status'=>$value] : [])) }}" data-bk-nav @if($active) aria-current="page" @endif>{{ $label }} <span @class(['bk-count','bk-muted'=>!$counts->$key,'admin-folder-alert'=>$value === 'pending' && $counts->$key])>{{ (int) $counts->$key }}</span></a>
             @endforeach
-        </nav>
+        </x-admin.tabs>
+        <div class="admin-folder-panel bk-status-panel" id="bk-status-panel" role="tabpanel" aria-label="Bookings results">
         @include('admin.partials.bookings-toolbar')
         <div class="bk-display">
             <nav class="bk-order" aria-label="Sort bookings">
@@ -114,6 +116,7 @@ class="admin-main bk-workspace"
                 </table>
             @endif
             @include('admin.partials.bookings-pager', ['position'=>'bottom'])
+        </div>
         </div>
     </section>
     <div class="bk-bulk bk-card" data-bk-bulk hidden><strong data-bk-selected></strong>@if($canExport)<a class="bk-button bk-primary" data-bk-export href="{{ $export }}">Export selected</a>@endif<button class="bk-button" type="button" data-bk-clear>Clear</button></div>

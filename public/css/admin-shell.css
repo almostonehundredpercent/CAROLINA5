@@ -1314,3 +1314,86 @@ html :is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-footer .logout-button:
         color: var(--side-text);
     }
 }
+
+/* Folder tabs share their active surface and hairline with the panel below. */
+.admin-folder-tabs {
+    --folder-line: var(--hairline, var(--border));
+    --folder-hover: color-mix(in srgb, var(--hdr-primary-bg, var(--staff-focus)) 6%, transparent);
+    --folder-accent: var(--accent-deep, var(--side-eyebrow));
+    --folder-tab-h: 40px;
+}
+.cs-shell .admin-folder-tabs {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: nowrap;
+    gap: 0 !important;
+    min-width: 0;
+    width: 100%;
+    margin: 0 !important;
+    padding: var(--space-1) 0 0 !important;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    border: 0;
+    border-radius: 0;
+    background: transparent !important;
+    box-shadow: inset 0 -1px var(--folder-line);
+}
+.cs-shell .admin-folder-tabs.ov-nav { position: sticky; }
+.cs-shell .admin-folder-tabs > :is(a,button,label) {
+    box-sizing: border-box;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: var(--folder-tab-h);
+    min-height: var(--folder-tab-h);
+    padding: 0 var(--space-4) !important;
+    margin: 0;
+    scroll-snap-align: start;
+    white-space: nowrap;
+    font: 500 14px/1.2 var(--font-body) !important;
+    color: var(--muted) !important;
+    border: 1px solid transparent !important;
+    border-radius: var(--radius-control) var(--radius-control) 0 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+.cs-shell .admin-folder-tabs > :is(a,button,label):hover {
+    color: var(--text) !important;
+    background: var(--folder-hover) !important;
+}
+.cs-shell .admin-folder-tabs > :is([aria-selected=true],[aria-current],[aria-pressed=true],.active,label:has(input:checked)) {
+    background: var(--surface) !important;
+    border-color: var(--folder-line) !important;
+    border-bottom-color: var(--surface) !important;
+    color: var(--text) !important;
+    font-weight: 600 !important;
+}
+.cs-shell .admin-folder-tabs > :is(a,button):focus-visible { outline-offset: -3px; }
+.cs-shell .admin-folder-tabs :is(.bk-count,.shift-tab b) {
+    color: var(--muted);
+    font: 500 12.5px/1 var(--font-body);
+    font-variant-numeric: tabular-nums;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+.cs-shell .admin-folder-tabs :is([aria-selected=true] > :is(.bk-count,b),.admin-folder-alert) { color: var(--folder-accent); }
+.cs-shell .admin-folder-tabs :is(.bk-count.bk-muted,b.is-empty) { color: var(--muted); }
+.cs-shell .admin-folder-panel {
+    margin-block-start: -1px !important;
+    border: 1px solid var(--hairline, var(--border)) !important;
+    border-radius: var(--card-radius);
+    background: var(--surface) !important;
+}
+.cs-shell .admin-folder-tabs:has(> :first-child[aria-selected=true]) ~ .admin-folder-panel { border-start-start-radius: 0; }
+.admin-folder-unit { min-width: 0; }
+@media (max-width: 639px) {
+    .admin-folder-tabs { --folder-tab-h: 38px; }
+    .cs-shell .admin-folder-tabs > :is(a,button,label) { padding-inline: var(--space-3) !important; }
+}

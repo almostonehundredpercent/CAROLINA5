@@ -193,12 +193,7 @@ Today · Carolina
 
         <section class="today-workspace-main" aria-labelledby="today-shift-heading">
         <div class="frontdesk-details-heading"><h2 id="today-shift-heading">Shift board</h2>
-            <nav class="shift-jump" aria-labelledby="today-shift-heading" data-shift-tabs>
-                <a class="shift-tab" href="#shift-arrivals">Arrivals <b @class(['is-empty' => $arrivals->isEmpty()])>{{ $arrivals->count() }}</b></a>
-                <a class="shift-tab" href="#shift-in-house">In house <b @class(['is-empty' => $activeStays->isEmpty()])>{{ $activeStays->count() }}</b></a>
-                <a class="shift-tab" href="#shift-departures">Departures <b @class(['is-empty' => $departures->isEmpty()])>{{ $departures->count() }}</b></a>
-                <a class="shift-tab" href="#shift-operations">Room operations <b @class(['is-empty' => $roomOperationBlocks->isEmpty()])>{{ $roomOperationBlocks->count() }}</b></a>
-            </nav>
+
         </div>
 
         <section class="today-grid">
@@ -254,7 +249,14 @@ Today · Carolina
                 </section>
             @endif
 
-            <section class="panel" id="shift-arrivals" tabindex="-1">
+        <div class="admin-folder-unit">
+            <x-admin.tabs class="shift-jump" aria-labelledby="today-shift-heading" data-shift-tabs>
+                <a class="shift-tab" href="#shift-arrivals">Arrivals <b @class(['is-empty' => $arrivals->isEmpty()])>{{ $arrivals->count() }}</b></a>
+                <a class="shift-tab" href="#shift-in-house">In house <b @class(['is-empty' => $activeStays->isEmpty()])>{{ $activeStays->count() }}</b></a>
+                <a class="shift-tab" href="#shift-departures">Departures <b @class(['is-empty' => $departures->isEmpty()])>{{ $departures->count() }}</b></a>
+                <a class="shift-tab" href="#shift-operations">Room operations <b @class(['is-empty' => $roomOperationBlocks->isEmpty()])>{{ $roomOperationBlocks->count() }}</b></a>
+            </x-admin.tabs>
+            <section class="panel admin-folder-panel" id="shift-arrivals" tabindex="-1">
                 <div class="panel-heading"><h2>Arrivals awaiting check-in · {{ $arrivals->count() }}</h2></div>
                 @if($arrivals->isEmpty())
                     <div class="today-arrivals-empty">
@@ -299,7 +301,7 @@ Today · Carolina
                 @endif
             </section>
 
-<section class="panel" id="shift-in-house" tabindex="-1">
+<section class="panel admin-folder-panel" id="shift-in-house" tabindex="-1">
                 <div class="panel-heading"><div><p class="admin-kicker">IN HOUSE</p><h2>{{ $activeStays->count() }} active stay{{ $activeStays->count() === 1 ? '' : 's' }}</h2></div></div>
                 <div class="today-list">
                     <table class="shift-details-table"><thead><tr><th scope="col">Guest &amp; status</th><th scope="col">Room &amp; payment</th><th scope="col">Stay schedule</th><th scope="col">Actions</th></tr></thead><tbody>
@@ -330,7 +332,7 @@ Today · Carolina
                 </div>
             </section>
 
-            <section class="panel" id="shift-departures" tabindex="-1">
+            <section class="panel admin-folder-panel" id="shift-departures" tabindex="-1">
                 <div class="panel-heading"><div><p class="admin-kicker">DEPARTURES</p><h2>{{ $departures->count() }} due today</h2></div></div>
                 <div class="today-list">
                     <table class="shift-details-table"><thead><tr><th scope="col">Guest &amp; status</th><th scope="col">Room &amp; payment</th><th scope="col">Stay schedule</th><th scope="col">Actions</th></tr></thead><tbody>
@@ -360,7 +362,7 @@ Today · Carolina
                 </div>
             </section>
 
-            <section class="panel" id="shift-operations" tabindex="-1">
+            <section class="panel admin-folder-panel" id="shift-operations" tabindex="-1">
                 <div class="panel-heading"><div><p class="admin-kicker">ROOM OPERATIONS</p><h2>{{ $roomOperationBlocks->count() }} item{{ $roomOperationBlocks->count() === 1 ? '' : 's' }} today</h2></div></div>
                 <a class="frontdesk-text-link shift-operations-link" href="{{ route('admin.room-operations') }}">Open work queue <span aria-hidden="true">→</span></a>
                 <div class="today-list">
@@ -385,6 +387,7 @@ Today · Carolina
                     </tbody></table>
                 </div>
             </section>
+        </div>
         </section>
         </section>
         <section class="frontdesk-summary today-layout today-operations" aria-labelledby="today-operations-heading">
