@@ -18,19 +18,28 @@
             <span class="admin-nav-section-label"><span>{{ $sectionName }}</span></span>
             @foreach($sectionItems as $item)
             @if($item['route'] === 'admin.room-operations')
-                <details class="admin-ops-menu" @if(request()->routeIs('admin.room-operations', 'admin.room-operations.*', 'admin.rooms.checklist')) open @endif>
-                    <summary data-tooltip="Room operations" aria-label="Room operations" aria-controls="cs-ops-submenu">@include('admin.partials.sidebar-icon', ['route' => $item['route']])<span class="cs-label">Room operations</span></summary>
-                    <div class="admin-ops-submenu" id="cs-ops-submenu" aria-label="Room operations">
-                    @foreach(['queue' => 'Work queue', 'checklists' => 'Room checkup', 'missing-items' => 'Missing items log'] as $view => $label)
-                        @php
-                            $active = (request()->routeIs('admin.room-operations') && request()->query('view', 'queue') === $view)
-                                || ($view === 'checklists' && request()->routeIs('admin.rooms.checklist', 'admin.room-operations.checkups.show'));
-                        @endphp
-                        <a @if($active) class="active" aria-current="page" @endif href="{{ route('admin.room-operations', $view === 'queue' ? [] : ['view' => $view]) }}">{{ $label }}</a>
-                    @endforeach
-                    <a @if(request()->routeIs('admin.room-operations.damage*')) class="active" aria-current="page" @endif href="{{ route('admin.room-operations.damage') }}">Property Damage Report</a>
+                <?php $operationsActive = request()->routeIs('admin.room-operations', 'admin.room-operations.*', 'admin.rooms.checklist'); ?>
+                <div class="nav-branch" @if($operationsActive) data-active @endif>
+                    <button class="nav-item" type="button" data-tooltip="Room operations" aria-label="Room operations" aria-controls="cs-ops-submenu" aria-expanded="{{ $operationsActive ? 'true' : 'false' }}">
+                        @include('admin.partials.sidebar-icon', ['route' => $item['route']])
+                        <span class="cs-label">Room operations</span>
+                        <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                    <div class="nav-submenu" id="cs-ops-submenu" @unless($operationsActive) inert @endunless>
+                        <div class="nav-submenu-clip">
+                            <ul class="nav-sub-list" aria-label="Room operations">
+                                @foreach(['queue' => 'Work queue', 'checklists' => 'Room checkup', 'missing-items' => 'Missing items log'] as $view => $label)
+                                    @php
+                                        $active = (request()->routeIs('admin.room-operations') && request()->query('view', 'queue') === $view)
+                                            || ($view === 'checklists' && request()->routeIs('admin.rooms.checklist', 'admin.room-operations.checkups.show'));
+                                    @endphp
+                                    <li><a @class(['nav-sub-item', 'active' => $active]) @if($active) aria-current="page" @endif title="{{ $label }}" href="{{ route('admin.room-operations', $view === 'queue' ? [] : ['view' => $view]) }}">{{ $label }}</a></li>
+                                @endforeach
+                                <li><a @class(['nav-sub-item', 'active' => request()->routeIs('admin.room-operations.damage*')]) @if(request()->routeIs('admin.room-operations.damage*')) aria-current="page" @endif title="Property Damage Report" href="{{ route('admin.room-operations.damage') }}">Property Damage Report</a></li>
+                            </ul>
+                        </div>
                     </div>
-                </details>
+                </div>
                 @continue
             @endif
             @php
@@ -76,3 +85,70 @@
     </div>
     <script defer src="{{ asset('js/admin-notification-toast.js') }}?v={{ filemtime(public_path('js/admin-notification-toast.js')) }}"></script>
 @endif
+
+
+<script>
+    (() => {
+        const branch = document.querySelector('.nav-branch');
+        if (!branch) return;
+        const trigger = branch.querySelector('.nav-item');
+        const submenu = branch.querySelector('.nav-submenu');
+        const root = document.documentElement;
+        const desktop = matchMedia('(min-width: 1024px)');
+        const key = 'carolina-room-operations-open';
+        const collapsed = () => desktop.matches && root.classList.contains('cs-rail-collapsed');
+        let inlineOpen = branch.hasAttribute('data-active');
+        try { inlineOpen ||= localStorage.getItem(key) === 'true'; } catch {}
+
+        const update = (open) => {
+            trigger.setAttribute('aria-expanded', String(open));
+            submenu.inert = !open;
+        };
+        const sync = () => {
+            if (collapsed()) {
+                if (!submenu.hasAttribute('popover')) submenu.setAttribute('popover', 'auto');
+                update(submenu.matches(':popover-open'));
+            } else {
+                if (submenu.matches(':popover-open')) submenu.hidePopover();
+                submenu.removeAttribute('popover');
+                update(inlineOpen);
+            }
+        };
+        trigger.addEventListener('click', () => {
+            if (!collapsed()) {
+                inlineOpen = !inlineOpen;
+                try { localStorage.setItem(key, String(inlineOpen)); } catch {}
+                update(inlineOpen);
+                return;
+            }
+            if (submenu.matches(':popover-open')) {
+                submenu.hidePopover();
+                trigger.focus();
+                return;
+            }
+            const tip = document.querySelector('[data-cs-tooltip]');
+            if (tip) tip.hidden = true;
+            submenu.inert = false;
+            submenu.showPopover({ source: trigger });
+            const rect = trigger.getBoundingClientRect();
+            const rail = trigger.closest('.cs-sidebar').getBoundingClientRect();
+            const offset = parseFloat(getComputedStyle(root).getPropertyValue('--space-2'));
+            submenu.style.left = rail.right + offset + 'px';
+            submenu.style.top = Math.max(offset, Math.min(rect.top, innerHeight - submenu.offsetHeight - offset)) + 'px';
+            update(true);
+            (submenu.querySelector('[aria-current="page"]') ?? submenu.querySelector('a'))?.focus();
+        });
+        submenu.addEventListener('toggle', () => {
+            if (collapsed()) update(submenu.matches(':popover-open'));
+        });
+        submenu.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape' || !submenu.matches(':popover-open')) return;
+            event.preventDefault();
+            submenu.hidePopover();
+            trigger.focus();
+        });
+        new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['class'] });
+        desktop.addEventListener('change', sync);
+        sync();
+    })();
+</script>
