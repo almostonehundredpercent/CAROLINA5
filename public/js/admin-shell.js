@@ -345,7 +345,7 @@
         controls.forEach((control) => { control.disabled = true; });
         submit.textContent = 'Saving…';
         try {
-            const response = await fetch(form.action, { method: form.method, body: data, headers: { Accept: 'application/json' } });
+            const response = await fetch(form.getAttribute('action') || location.href, { method: form.method, body: data, headers: { Accept: 'application/json' } });
             const result = await response.json();
             if (!response.ok) throw result;
             const popup = state.popup;

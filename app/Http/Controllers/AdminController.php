@@ -269,6 +269,10 @@ class AdminController extends Controller
             $this->log($checkedIn, $request->user()->id, 'checked_in', 'Guest checked in by staff.');
             $this->email($checkedIn->fresh('room'), 'Welcome to Carolina', 'You have been checked in. We hope you enjoy your stay.');
 
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Guest checked in and notified.']);
+            }
+
             return back()->with('success', 'Guest checked in and notified.');
         }
         if ($action === 'check_out') {
@@ -319,6 +323,10 @@ class AdminController extends Controller
                 $this->email($checkedOutBooking->fresh(['room', 'user']), 'Early check-out confirmed', 'Reception confirmed your early check-out and recorded your departure at '.$checkout['checked_out_at']->format('M j, Y g:i A').'. Your booking total is unchanged. Refunds are handled separately and are not issued automatically.');
             }
             $reviewInvitations->send($checkedOutBooking->fresh(['room', 'user']));
+
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Guest checked out.']);
+            }
 
             return back()->with('success', $checkout['early_request']
                 ? 'Early check-out confirmed. The departure was recorded and a 2-hour cleaning timer is now active.'
@@ -1481,50 +1489,93 @@ class AdminController extends Controller
         $period = $request->string('period', 'daily')->value();
         abort_unless(in_array($period, ['daily', 'weekly', 'monthly', 'yearly'], true), 404);
 
-        $rooms = $this->roomsWithDisplayStatus();
-        $occupiedRoomDetails = $rooms->where('display_status', 'occupied')->values();
-        $reservedRoomDetails = $rooms->where('display_status', 'reserved')->values();
-        $availableRoomDetails = $rooms->where('display_status', 'available')->values();
-        $unavailableRoomDetails = $rooms->whereIn('display_status', ['cleaning', 'maintenance'])->values();
+        $propertyNow = PropertyTime::now();
+        $bookingQuery = $this->bookingListQuery($request)->with(['user', 'room', 'payments']);
+        $direction = $request->query('direction') === 'asc' ? 'asc' : 'desc';
+        $sort = $request->query('sort');
+        if ($sort === 'guest') {
+            $bookingQuery->orderByRaw("LOWER(COALESCE(bookings.guest_name, (SELECT users.name FROM users WHERE users.id = bookings.user_id), '')) ".$direction);
+        } else {
+            $bookingQuery->orderBy($sort === 'total' ? 'total_amount' : 'check_in', $direction);
+            if ($sort !== 'total') {
+                $bookingQuery->orderByRaw('CASE WHEN check_in_at IS NULL THEN 1 ELSE 0 END')->orderBy('check_in_at', $direction);
+            }
+        }
+        $perPage = $request->integer('per_page', 25);
+        $individualBookings = $bookingQuery->orderByDesc('id')
+            ->paginate(in_array($perPage, [5, 10, 15, 25, 50, 100], true) ? $perPage : 25, ['*'], 'booking_page')
+            ->withQueryString();
+        $counts = Booking::query()->selectRaw(
+            "COUNT(*) AS all_count,
+            SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending,
+            SUM(CASE WHEN status = 'confirmed' AND checked_in_at IS NULL AND checked_out_at IS NULL THEN 1 ELSE 0 END) AS confirmed,
+            SUM(CASE WHEN status != 'cancelled' AND checked_in_at IS NOT NULL AND checked_out_at IS NULL THEN 1 ELSE 0 END) AS in_house,
+            SUM(CASE WHEN status != 'cancelled' AND checked_out_at IS NOT NULL THEN 1 ELSE 0 END) AS completed,
+            SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled,
+            SUM(CASE WHEN status = 'confirmed' AND checked_in_at IS NULL AND check_in = ? THEN 1 ELSE 0 END) AS arriving,
+            SUM(CASE WHEN status = 'confirmed' AND checked_in_at IS NOT NULL AND checked_out_at IS NULL AND check_out = ? THEN 1 ELSE 0 END) AS departing",
+            [$propertyNow->toDateString(), $propertyNow->toDateString()]
+        )->first();
+        $roomOptions = Room::orderBy('name')->pluck('name', 'id');
+        $guestUrls = $individualBookings->getCollection()->mapWithKeys(fn (Booking $booking) => [
+            $booking->id => route('admin.guests.show', $this->guestToken($this->guestKey($booking))),
+        ]);
 
-        $bookingQuery = Booking::with(['user', 'room', 'payments', 'timeAdjustments'])->latest();
-        if ($request->filled('status')) {
-            $bookingQuery->where('status', $request->string('status')->value());
+        return view('admin.bookings', compact('individualBookings', 'counts', 'roomOptions', 'propertyNow', 'guestUrls'));
+    }
+
+    private function bookingListQuery(Request $request)
+    {
+        $query = Booking::query();
+        $today = PropertyTime::now()->toDateString();
+        $status = $request->string('status')->value();
+        match ($status) {
+            'in_house' => $query->where('status', '!=', 'cancelled')->whereNotNull('checked_in_at')->whereNull('checked_out_at'),
+            'completed' => $query->where('status', '!=', 'cancelled')->whereNotNull('checked_out_at'),
+            'confirmed' => $query->where('status', 'confirmed')->whereNull('checked_in_at')->whereNull('checked_out_at'),
+            'pending', 'cancelled' => $query->where('status', $status),
+            default => null,
+        };
+        if ($request->query('shift') === 'arriving') {
+            $query->where('status', 'confirmed')->whereNull('checked_in_at')->whereDate('check_in', $today);
+        }
+        if ($request->query('shift') === 'departing') {
+            $query->where('status', 'confirmed')->whereNotNull('checked_in_at')->whereNull('checked_out_at')->whereDate('check_out', $today);
         }
         if ($request->boolean('payment_pending')) {
-            $bookingQuery->where('status', '!=', 'cancelled')->where('payment_status', '!=', 'paid');
+            $query->where('status', '!=', 'cancelled')->where('payment_status', '!=', 'paid');
         }
         if ($request->boolean('checked_out_today')) {
-            $bookingQuery->whereDate('checked_out_at', PropertyTime::now()->toDateString());
+            $query->whereDate('checked_out_at', $today);
         }
         if ($request->filled('arrival')) {
             $arrival = $request->string('arrival')->value();
-            $bookingQuery->where(function ($query) use ($arrival) {
-                $query->whereDate('check_in', $arrival)->orWhereDate('check_out', $arrival);
-            });
+            $query->where(fn ($dates) => $dates->whereDate('check_in', $arrival)->orWhereDate('check_out', $arrival));
+        }
+        foreach (['start' => '>=', 'end' => '<='] as $key => $operator) {
+            $date = $request->string($key)->value();
+            if (preg_match('/^\d{4}-\d{2}-\d{2}$/D', $date) && checkdate((int) substr($date, 5, 2), (int) substr($date, 8, 2), (int) substr($date, 0, 4))) {
+                $query->whereDate('check_in', $operator, $date);
+            }
+        }
+        $payment = $request->string('payment')->value();
+        if (in_array($payment, ['paid', 'partial', 'refunded'], true)) {
+            $query->where('payment_status', $payment);
+        } elseif ($payment === 'unpaid') {
+            $query->where(fn ($status) => $status->whereNull('payment_status')->orWhereNotIn('payment_status', ['paid', 'partial', 'refunded']));
+        }
+        if ($request->integer('room') > 0) {
+            $query->where('room_id', $request->integer('room'));
         }
         if ($request->filled('search')) {
-            $search = '%'.$request->string('search')->value().'%';
-            $bookingQuery->where(fn ($query) => $query->where('reference', 'like', $search)->orWhere('guest_name', 'like', $search)->orWhere('guest_email', 'like', $search));
+            $search = '%'.mb_strtolower(mb_substr($request->string('search')->trim()->value(), 0, 100)).'%';
+            $query->where(fn ($match) => $match->whereRaw('LOWER(reference) LIKE ?', [$search])
+                ->orWhereRaw('LOWER(guest_name) LIKE ?', [$search])
+                ->orWhereRaw('LOWER(guest_email) LIKE ?', [$search])
+                ->orWhere('guest_phone', 'like', $search)
+                ->orWhereHas('user', fn ($user) => $user->whereRaw('LOWER(name) LIKE ?', [$search])->orWhereRaw('LOWER(email) LIKE ?', [$search])));
         }
-
-        $perPage = $request->integer('per_page', 5);
-        if (! in_array($perPage, [5, 15, 25, 50, 100], true)) {
-            $perPage = 5;
-        }
-
-        return view('admin.bookings', [
-            'occupiedRooms' => $occupiedRoomDetails->count(),
-            'reservedRooms' => $reservedRoomDetails->count(),
-            'availableRooms' => $availableRoomDetails->count(),
-            'unavailableRooms' => $unavailableRoomDetails->count(),
-            'occupiedRoomDetails' => $occupiedRoomDetails,
-            'reservedRoomDetails' => $reservedRoomDetails,
-            'availableRoomDetails' => $availableRoomDetails,
-            'unavailableRoomDetails' => $unavailableRoomDetails,
-            'individualBookings' => $bookingQuery->paginate($perPage, ['*'], 'booking_page')->withQueryString(),
-            'propertyNow' => PropertyTime::now(),
-        ]);
+        return $query;
     }
 
     public function reviews()
@@ -1548,24 +1599,24 @@ class AdminController extends Controller
             ? route('admin.frontdesk')
             : route('admin.bookings');
 
+        if ($request->boolean('drawer')) {
+            return response()->view('admin.partials.bookings-drawer-content', [
+                'booking' => $booking, 'financial' => $financial, 'propertyNow' => PropertyTime::now(),
+            ])->header('Cache-Control', 'private, no-store');
+        }
+
         return view('admin.booking-show', compact('booking', 'financial', 'backUrl'));
     }
 
     public function exportBookings(Request $request)
     {
-        $query = Booking::with(['user', 'room'])->latest();
-        if ($request->filled('status')) {
-            $query->where('status', $request->string('status')->value());
-        }
-        if ($request->filled('arrival')) {
-            $query->whereDate('check_in', $request->string('arrival')->value());
-        }
-        if ($request->filled('search')) {
-            $search = '%'.$request->string('search')->value().'%';
-            $query->where(fn ($builder) => $builder->where('reference', 'like', $search)->orWhere('guest_name', 'like', $search)->orWhere('guest_email', 'like', $search));
+        $query = $this->bookingListQuery($request)->with(['user', 'room']);
+        if ($request->filled('selected')) {
+            $ids = array_slice(explode(',', $request->string('selected')->value()), 0, 100);
+            $query->whereKey(array_values(array_filter($ids, 'ctype_digit')));
         }
         $filename = 'carolina-bookings-'.now()->format('Y-m-d').'.csv';
-        $this->audit($request->user()->id, 'booking_exported', 'Booking CSV exported.', $request->user(), [], ['filters' => $request->only(['status', 'arrival', 'search'])]);
+        $this->audit($request->user()->id, 'booking_exported', 'Booking CSV exported.', $request->user(), [], ['filters' => $request->only(['status', 'shift', 'arrival', 'start', 'end', 'payment', 'room', 'search', 'selected'])]);
 
         return response()->streamDownload(function () use ($query) {
             $out = fopen('php://output', 'w');

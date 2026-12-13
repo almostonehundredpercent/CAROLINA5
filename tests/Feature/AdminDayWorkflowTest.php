@@ -351,14 +351,15 @@ test('check-in confirmation is rendered in the admin interface on front desk and
 
         $this->actingAsStaff($admin);
 
-        foreach ([route('admin.frontdesk'), route('admin.bookings')] as $url) {
-            $this->get($url)
-                ->assertOk()
-                ->assertSee('id="admin-confirm-dialog"', false)
-                ->assertSee('data-admin-confirm', false)
-                ->assertSee('Check in Jordan Lee now?', false)
-                ->assertDontSee("onsubmit=\"return confirm('Check this guest in now?')\"", false);
-        }
+        $this->get(route('admin.bookings'))
+            ->assertOk()
+            ->assertSee('id="bk-action-dialog"', false)
+            ->assertSee('data-bk-action="check_in"', false);
+
+        $this->get(route('admin.frontdesk'))
+            ->assertOk()
+            ->assertSee('id="admin-confirm-dialog"', false)
+            ->assertSee('Check in Jordan Lee now?', false);
 
         $this->get(route('admin.frontdesk'))
             ->assertOk()
@@ -887,12 +888,9 @@ test('booking cancellation uses the in-page confirmation and explains refunds ar
     $this->actingAsStaff($admin)
         ->get(route('admin.bookings'))
         ->assertOk()
-        ->assertSee('data-confirm-kicker="BOOKING CANCELLATION"', false)
-        ->assertSee('data-confirm-icon="!"', false)
-        ->assertSee('data-confirm-title="Cancel this booking?"', false)
-        ->assertSee('data-confirm-action="Cancel booking"', false)
-        ->assertSee('data-confirm-dismiss="Keep booking"', false)
-        ->assertSee('Refunds must be handled separately.', false)
+        ->assertSee('id="bk-action-dialog"', false)
+        ->assertSee('data-bk-action="cancelled"', false)
+        ->assertSee('data-bk-warning', false)
         ->assertSee($booking->reference)
         ->assertDontSee('onsubmit="return confirm(\'Cancel this booking?\')"', false);
 });
@@ -904,7 +902,7 @@ test('bookings page navigation reaches every record with the default page size',
         $admin = User::factory()->create(['is_admin' => true]);
         $guest = User::factory()->create(['name' => 'Reservation guest']);
 
-        for ($index = 1; $index <= 9; $index++) {
+        for ($index = 1; $index <= 29; $index++) {
             $room = adminDayRoom('booking-list-room-'.$index);
             $timestamp = now()->addSeconds($index);
             adminDayBooking($room, $guest, [
@@ -918,28 +916,21 @@ test('bookings page navigation reaches every record with the default page size',
         $firstPage = $this->actingAsStaff($admin)
             ->get(route('admin.bookings'))
             ->assertOk()
-            ->assertSee('Showing 1-5 of 9 bookings')
-            ->assertSee('Page 1 of 2')
+            ->assertSee('Showing 1–25 of 29')
             ->assertSee('booking_page=2', false)
             ->assertSee('Next')
-            ->assertSee('class="booking-heading-actions"', false)
-            ->assertSee('class="booking-page-previous is-disabled"', false)
-            ->assertSee('class="booking-page-next"', false)
-            ->assertSee('data-label="Guest"', false)
-            ->assertSee('data-label="Actions"', false)
-            ->assertSee('name="per_page"', false);
+            ->assertSee('Rows per page');
         preg_match_all('/reservation\d+@example\.test/', $firstPage->getContent(), $firstPageEmails);
-        expect($firstPageEmails[0])->toHaveCount(5);
+        expect($firstPageEmails[0])->toHaveCount(25);
 
         $secondPage = $this->actingAsStaff($admin)
             ->get(route('admin.bookings', ['booking_page' => 2]))
             ->assertOk()
-            ->assertSee('Showing 6-9 of 9 bookings')
-            ->assertSee('Page 2 of 2')
+            ->assertSee('Showing 26–29 of 29')
             ->assertSee('Previous');
         preg_match_all('/reservation\d+@example\.test/', $secondPage->getContent(), $secondPageEmails);
         expect($secondPageEmails[0])->toHaveCount(4);
-        expect(array_unique(array_merge($firstPageEmails[0], $secondPageEmails[0])))->toHaveCount(9);
+        expect(array_unique(array_merge($firstPageEmails[0], $secondPageEmails[0])))->toHaveCount(29);
     } finally {
         Carbon::setTestNow();
     }
@@ -966,8 +957,7 @@ test('bookings page keeps a chosen page size while navigating and can show all r
         $firstPage = $this->actingAsStaff($admin)
             ->get(route('admin.bookings', ['per_page' => 15]))
             ->assertOk()
-            ->assertSee('Showing 1-15 of 16 bookings')
-            ->assertSee('Page 1 of 2')
+            ->assertSee('Showing 1–15 of 16')
             ->assertSee('booking_page=2', false);
         preg_match('/href="([^"]*booking_page=2[^"]*)"/', $firstPage->getContent(), $nextPageLink);
         parse_str(parse_url(html_entity_decode($nextPageLink[1]), PHP_URL_QUERY), $nextPageQuery);
@@ -978,8 +968,7 @@ test('bookings page keeps a chosen page size while navigating and can show all r
         $secondPage = $this->actingAsStaff($admin)
             ->get(route('admin.bookings', ['per_page' => 15, 'booking_page' => 2]))
             ->assertOk()
-            ->assertSee('Showing 16-16 of 16 bookings')
-            ->assertSee('Page 2 of 2');
+            ->assertSee('Showing 16–16 of 16');
         preg_match_all('/reservation\d+@example\.test/', $secondPage->getContent(), $secondPageEmails);
         expect($secondPageEmails[0])->toHaveCount(1);
         expect(array_diff($secondPageEmails[0], $firstPageEmails[0]))->toBe($secondPageEmails[0]);
@@ -987,8 +976,7 @@ test('bookings page keeps a chosen page size while navigating and can show all r
         $allOnOnePage = $this->actingAsStaff($admin)
             ->get(route('admin.bookings', ['per_page' => 50]))
             ->assertOk()
-            ->assertSee('Showing 1-16 of 16 bookings')
-            ->assertSee('Page 1 of 1');
+            ->assertSee('Showing 1–16 of 16');
         preg_match_all('/reservation\d+@example\.test/', $allOnOnePage->getContent(), $allPageEmails);
         expect($allPageEmails[0])->toHaveCount(16);
     } finally {
@@ -1242,4 +1230,22 @@ test('dashboard status popup saves through the booking workflow and returns vali
         ->assertOk()->assertJsonPath('status', 'cancelled');
     $this->assertDatabaseHas('bookings', ['id' => $booking->id, 'status' => 'cancelled']);
     expect($booking->fresh()->staff_notes)->toContain('Guest requested cancellation');
+});
+
+test('bookings filters by phone and payment and serves the drawer through the details route', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+    $guest = User::factory()->create();
+    $room = adminDayRoom('bookings-filter-drawer');
+    $match = adminDayBooking($room, $guest, [
+        'status' => 'cancelled', 'guest_phone' => '09170001234', 'payment_status' => 'partial',
+    ]);
+    adminDayBooking($room, $guest, [
+        'status' => 'cancelled', 'guest_phone' => '09170001234', 'payment_status' => 'refunded',
+    ]);
+
+    $this->actingAsStaff($admin)->get(route('admin.bookings', ['search' => '0001234', 'payment' => 'partial']))
+        ->assertOk()->assertSee('Showing 1–1 of 1')->assertSee($match->reference);
+    $this->get(route('admin.bookings.show', [$match, 'drawer' => 1]))
+        ->assertOk()->assertSee('class="bk-record"', false)->assertSee('09170001234')
+        ->assertDontSee('class="cs-shell', false);
 });

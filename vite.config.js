@@ -9,7 +9,7 @@ export default defineConfig({
     plugins: [
         react(),
         laravel({
-            input: ['resources/css/app.css', 'resources/css/status-badge.css', 'resources/css/home.css', 'resources/js/components/ui/demo.tsx', 'resources/js/theme-transition.js', 'resources/js/admin/carolina-area-chart.js'],
+            input: ['resources/css/app.css', 'resources/css/status-badge.css', 'resources/css/home.css', 'resources/js/components/ui/demo.tsx', 'resources/js/theme-transition.js', 'resources/js/admin/carolina-area-chart.js', 'resources/js/admin/bookings.js'],
             refresh: true,
         }),
         tailwindcss(),
