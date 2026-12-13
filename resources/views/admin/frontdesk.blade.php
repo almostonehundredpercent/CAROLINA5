@@ -250,10 +250,10 @@ Today · Carolina
             @endif
 
             <section class="panel" id="shift-arrivals" tabindex="-1">
-                <div class="panel-heading"><div><p class="admin-kicker">ARRIVALS</p><h2>Arrivals awaiting check-in</h2></div></div>
+                <div class="panel-heading"><h2>Arrivals awaiting check-in · {{ $arrivals->count() }}</h2></div>
                 @if($arrivals->isEmpty())
                     <div class="today-arrivals-empty">
-                        <span aria-hidden="true">▣</span>
+                        <span aria-hidden="true"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 2 2 5-5"/></svg></span>
                         <p>No arrivals need check-in today.</p>
                         <a class="dashboard-shift-link" href="{{ route('admin.walk-ins.create') }}">Create walk-in</a>
                     </div>
@@ -388,11 +388,13 @@ Today · Carolina
                 <section class="frontdesk-feature frontdesk-attention">
                     <div class="frontdesk-feature-title"><h3>Requests and guest issues</h3></div>
                     <div class="frontdesk-priority-list">
-                        <button class="frontdesk-priority-row" type="button" @disabled(!$pendingRequests && $pastPendingBookings->isEmpty() && $cancellationRequests->isEmpty() && $earlyCheckoutRequests->isEmpty()) data-frontdesk-request-dialog-open aria-haspopup="dialog" aria-controls="frontdesk-request-dialog"><span>Bookings waiting for confirmation</span><strong @if(!$pendingRequests) data-empty @endif>{{ $pendingRequests }}</strong><span aria-hidden="true">›</span></button>
-                        <button class="frontdesk-priority-row frontdesk-guest-issue-row" type="button" data-guest-issues-open aria-haspopup="dialog" aria-controls="frontdesk-guest-issues-dialog"><span>Guest issues waiting</span><strong data-guest-issue-open-count>{{ $guestIssueUnreadCount }}</strong><span aria-hidden="true">›</span></button>
+                        <button class="frontdesk-priority-row" type="button" @disabled(!$pendingRequests && $pastPendingBookings->isEmpty() && $cancellationRequests->isEmpty() && $earlyCheckoutRequests->isEmpty()) data-frontdesk-request-dialog-open aria-haspopup="dialog" aria-controls="frontdesk-request-dialog"><span>Bookings waiting for confirmation</span><strong @if(!$pendingRequests) data-empty @endif>{{ $pendingRequests }}</strong><svg class="today-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+                        <button class="frontdesk-priority-row frontdesk-guest-issue-row" type="button" data-guest-issues-open aria-haspopup="dialog" aria-controls="frontdesk-guest-issues-dialog"><span>Guest issues waiting</span><strong data-guest-issue-open-count @if(!$guestIssueUnreadCount) data-empty @endif>{{ $guestIssueUnreadCount }}</strong><svg class="today-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
                     </div>
                     @if($pastPendingBookings->isNotEmpty())
-                        <div class="today-attention-row"><span aria-hidden="true">⚠</span><span>{{ $pastPendingBookings->count() }} past {{ Str::plural('booking', $pastPendingBookings->count()) }} still pending</span><button type="button" data-frontdesk-request-dialog-open aria-haspopup="dialog" aria-controls="frontdesk-request-dialog">Review</button></div>
+                        <div class="today-attention-row"><span>{{ $pastPendingBookings->count() }} past {{ Str::plural('booking', $pastPendingBookings->count()) }} still pending</span><button type="button" data-frontdesk-request-dialog-open aria-haspopup="dialog" aria-controls="frontdesk-request-dialog">Review <svg class="today-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
+                    @elseif(!$pendingRequests && $cancellationRequests->isEmpty() && $earlyCheckoutRequests->isEmpty())
+                        <p class="today-all-clear" data-today-all-clear @if($guestIssueUnreadCount) hidden @endif><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg> All clear</p>
                     @endif
                 </section>
                 <section class="frontdesk-feature frontdesk-status">
@@ -405,7 +407,7 @@ Today · Carolina
                             ['Cleaning / maintenance', 'cleaning maintenance', $roomStatusCounts['cleaning'] + $roomStatusCounts['maintenance']],
                         ] as [$label, $statuses, $count])
                             <button type="button" class="frontdesk-room-status-tile" data-tone="{{ $count === 0 ? 'neutral' : explode(' ', $statuses)[0] }}" data-frontdesk-rooms-open data-room-statuses="{{ $statuses }}" aria-haspopup="dialog" aria-controls="frontdesk-rooms-dialog">
-                                <strong>{{ $count }}</strong><span data-room-filter-label>{{ $label }}</span><span aria-hidden="true">↗</span>
+                                <strong>{{ $count }}</strong><span data-room-filter-label>{{ $label }}</span><svg class="today-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
                             </button>
                         @endforeach
                     </div>
@@ -423,7 +425,7 @@ Today · Carolina
                     @include('admin.partials.carol-work-order-dialog')
                     @if(($carolSignals ?? collect())->isNotEmpty())
                         <details class="frontdesk-carol-more">
-                            <summary>Other CAROL recommendations · {{ $carolSignals->count() }}</summary>
+                            <summary>Other CAROL recommendations · {{ $carolSignals->count() }} <x-admin.header-icon name="chevron" /></summary>
                             @include('admin.partials.carol-recommendation-deck', ['signals' => $carolSignals, 'todayLayout' => true])
                         </details>
                     @endif
@@ -451,19 +453,19 @@ Today · Carolina
                         @forelse(array_slice($activityGroups, 0, 3) as ['activity' => $activity, 'count' => $count])
                             <?php
                                 $icon = match (true) {
-                                    $activity->event === 'staff_login' => '↪',
-                                    str_contains($activity->event, 'payment') => '₱',
-                                    $activity->booking_id !== null => '▣',
-                                    default => '◷',
+                                    $activity->event === 'staff_login' => 'M3 12h12m-4-4 4 4-4 4m4-12h5v16h-5',
+                                    str_contains($activity->event, 'payment') => 'M3 5h18v14H3zM3 10h18M7 15h4',
+                                    $activity->booking_id !== null => 'M5 5h14v15H5zM8 3v4m8-4v4M8 13l2 2 5-5',
+                                    default => 'M12 7v5l3 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z',
                                 };
                                 $time = $activity->created_at?->copy()->timezone('Asia/Manila');
                             ?>
                             <div class="frontdesk-activity-row">
-                                <span class="today-event-icon" aria-hidden="true">{{ $icon }}</span>
+                                <span class="today-event-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icon }}"/></svg></span>
                                 <div>
                                     <strong>{{ $activity->event === 'staff_login' ? 'Staff signed in' : ($activity->description ?: Str::headline($activity->event)) }}@if($count > 1) · {{ $count }} times
                                     @endif</strong>
-                                    <small>{{ $activity->user?->name ?? 'System or unknown user' }}@if($activity->user) · {{ Str::headline(\App\Support\AdminPermissions::role($activity->user)) }}@endif</small>
+                                    <small>{{ $activity->user?->name ?? ($activity->user_id === null && (str_contains($activity->event, 'payment') || str_contains($activity->event, '_auto_')) ? 'System' : 'Unknown') }}@if($activity->user) · {{ Str::headline(\App\Support\AdminPermissions::role($activity->user)) }}@endif</small>
                                     @if($time)<time datetime="{{ $time->toIso8601String() }}" title="{{ $time->format('M j, Y · g:i A') }} Manila">{{ $time->diffForHumans() }}</time>@endif
                                 </div>
                             </div>

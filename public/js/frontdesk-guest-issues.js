@@ -22,7 +22,12 @@
     let lastTrigger = null;
 
     const updateOpenCount = (value) => {
-        if (count && Number.isFinite(Number(value))) count.textContent = String(value);
+        if (count && Number.isFinite(Number(value))) {
+            count.textContent = String(value);
+            count.toggleAttribute('data-empty', Number(value) === 0);
+            const clear = document.querySelector('[data-today-all-clear]');
+            if (clear) clear.hidden = Number(value) !== 0;
+        }
     };
 
     const request = async (url, options = {}) => {

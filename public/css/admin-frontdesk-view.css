@@ -503,3 +503,66 @@ html.dark-mode .frontdesk-page {
 .frontdesk-page .frontdesk-carol .today-evidence-row::before {
     content: none;
 }
+
+.frontdesk-page #staff-main :is(button, a, summary, [role="tab"]):focus-visible {
+    outline: 2px solid #d48400;
+    outline-offset: 2px;
+}
+.frontdesk-page #shift-arrivals:has(.today-arrivals-empty) { min-height: 0; }
+.frontdesk-page .today-arrivals-empty { padding-block: 16px; }
+.frontdesk-page .today-arrivals-empty > span {
+    display: grid; place-items: center; width: 56px; height: 56px;
+    border-radius: 50%; background: color-mix(in srgb, #d48400 16%, transparent);
+}
+.frontdesk-page .today-event-icon {
+    display: grid; place-items: center; width: 32px; height: 32px;
+    border-radius: 10px; background: color-mix(in srgb, #d48400 16%, transparent);
+}
+.frontdesk-page .today-arrivals-empty .dashboard-shift-link,
+.frontdesk-page .today-attention-row button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 40px; padding: 6px 12px; border: 1px solid var(--frontdesk-border);
+    border-radius: 10px; color: var(--today-focus); background: transparent;
+    font-size: 13px; font-weight: 650; text-decoration: none;
+}
+.frontdesk-page :is(.frontdesk-priority-row, .frontdesk-room-status-tile):not(:disabled):is(:hover,:focus-visible) {
+    background: color-mix(in srgb, #d48400 9%, var(--frontdesk-surface));
+}
+.frontdesk-page .today-row-chevron { opacity: .65; }
+.frontdesk-page :is(button,a):is(:hover,:focus-visible) > .today-row-chevron { opacity: 1; }
+.frontdesk-page :is(.shift-tab b.is-empty, .frontdesk-priority-row strong[data-empty]) {
+    background: #eae5de; color: #514943;
+}
+html.dark-mode .frontdesk-page :is(.shift-tab b.is-empty, .frontdesk-priority-row strong[data-empty]) {
+    background: #37302b; color: #e0d8cf;
+}
+.frontdesk-page .today-all-clear { display: flex; align-items: center; gap: 8px; color: #256241; font-size: 13px; }
+html.dark-mode .frontdesk-page .today-all-clear { color: #9bddb5; }
+.frontdesk-page .today-all-clear[hidden] { display: none; }
+.frontdesk-page .frontdesk-room-status-tile[data-tone="occupied"] strong { color: #265488; }
+.frontdesk-page .frontdesk-room-status-tile[data-tone="reserved"] strong { color: #634285; }
+.frontdesk-page .frontdesk-room-status-tile[data-tone="cleaning"] strong { color: #8a5100; }
+html.dark-mode .frontdesk-page .frontdesk-room-status-tile[data-tone="occupied"] strong { color: #a5cdfa; }
+html.dark-mode .frontdesk-page .frontdesk-room-status-tile[data-tone="reserved"] strong { color: #ddbbfa; }
+html.dark-mode .frontdesk-page .frontdesk-room-status-tile[data-tone="cleaning"] strong { color: #ffc475; }
+.frontdesk-page .today-layout .today-layout-secondary { gap: 24px; align-items: stretch; }
+.frontdesk-page .today-layout .frontdesk-attention { align-self: start; }
+.frontdesk-page .frontdesk-carol .carol-action-item {
+    padding: 12px 0; border: 0; border-top: 1px solid var(--frontdesk-border);
+    border-radius: 0; background: transparent;
+}
+.frontdesk-page .frontdesk-carol .carol-action-controls :is(button,a) { min-height: 40px; font-size: 13px; }
+.frontdesk-page .frontdesk-carol .carol-action-controls :is(button,a):not([data-carol-work-order-open]) {
+    background: transparent; color: var(--frontdesk-ink); border: 1px solid var(--frontdesk-border);
+}
+.frontdesk-page .frontdesk-carol .carol-action-controls [data-carol-work-order-open] { background: #d48400; color: #20130a; }
+.frontdesk-page :is(.today-panel-note, .carol-action-hint, .frontdesk-activity-row small, .frontdesk-activity-row time) { font-size: 12.5px; }
+.frontdesk-page .frontdesk-carol .carol-action-copy p { color: var(--frontdesk-ink); font-size: 13px; font-weight: 400; }
+.frontdesk-page .frontdesk-carol .carol-action-copy p strong { color: inherit; font-weight: 650; }
+.frontdesk-page .frontdesk-carol-more summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; list-style: none;
+}
+.frontdesk-page .frontdesk-carol-more summary::-webkit-details-marker { display: none; }
+.frontdesk-page .frontdesk-carol-more[open] summary svg { transform: rotate(180deg); }
+.frontdesk-page .staff-refresh { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; background: transparent; }
+.frontdesk-page .staff-refresh span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; text-align: start; }
