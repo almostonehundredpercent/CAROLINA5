@@ -119,15 +119,27 @@ class="admin-main bk-workspace"
     <div class="bk-bulk bk-card" data-bk-bulk hidden><strong data-bk-selected></strong>@if($canExport)<a class="bk-button bk-primary" data-bk-export href="{{ $export }}">Export selected</a>@endif<button class="bk-button" type="button" data-bk-clear>Clear</button></div>
     <div class="bk-toast" role="status" aria-live="polite" hidden></div>
 
-    <dialog class="bk-drawer" aria-label="Booking details" data-bk-drawer>
-        <header class="bk-drawer-top"><strong>Booking details</strong><div>
+    <x-admin.modal id="bk-details" :custom="true" class="bk-drawer" data-bk-drawer>
+        <header class="bk-drawer-top">
+            <div data-bk-detail-heading><h2 id="bk-details-title">Booking details</h2></div>
+            <div class="bk-detail-nav">
             <button class="bk-button" type="button" data-bk-prev aria-label="Previous booking" title="Previous booking (K)">←</button>
+            <span data-bk-position></span>
             <button class="bk-button" type="button" data-bk-next aria-label="Next booking" title="Next booking (J)">→</button>
             <button class="bk-button" type="button" data-bk-close aria-label="Close booking details" autofocus><x-admin.header-icon name="close" /></button>
         </div></header>
+        <p id="bk-details-description" class="visually-hidden" data-bk-detail-summary>Reservation details</p>
         <div data-bk-drawer-body aria-live="polite"></div>
+        <footer class="bk-detail-footer" data-bk-detail-footer></footer>
+        <template data-bk-detail-loading>
+            <div class="bk-detail-columns" role="status" aria-label="Loading booking details">
+                @foreach([1, 2] as $column)
+                    <div><section class="bk-detail-placeholder"></section><section class="bk-detail-placeholder"></section></div>
+                @endforeach
+            </div>
+        </template>
         <div class="bk-toast" role="status" aria-live="polite" hidden></div>
-    </dialog>
+    </x-admin.modal>
     @include('admin.partials.bookings-action-dialog')
 </div>
 @endsection

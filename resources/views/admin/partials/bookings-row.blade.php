@@ -30,7 +30,7 @@
             'time'=>$propertyNow->format('M j, g:i A'), 'outstanding'=>$item['financial']['outstanding'],
         ];
 @endphp
-<tr data-group="{{ $group }}" data-arriving="{{ !$finished && !$staying && $delta === 0 ? 1 : 0 }}" data-state="{{ $item['status'] }}" data-bk-row="{{ $booking->id }}" data-bk-url="{{ $detail }}" data-bk-drawer-url="{{ route('admin.bookings.show', [$booking, 'drawer'=>1]) }}">
+<tr data-group="{{ $group }}" data-arriving="{{ !$finished && !$staying && $delta === 0 ? 1 : 0 }}" data-state="{{ $item['status'] }}" data-bk-reference="{{ $booking->reference }}" data-bk-row="{{ $booking->id }}" data-bk-url="{{ $detail }}" data-bk-drawer-url="{{ route('admin.bookings.show', [$booking, 'drawer'=>1]) }}">
     <td class="bk-col-select"><input type="checkbox" value="{{ $booking->id }}" data-bk-select aria-label="Select {{ $booking->reference }}"></td>
     <td class="bk-tile bk-card-only" data-hue="{{ crc32($roomName) % 6 }}" title="{{ $roomName }}">
         <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 20V5m0 12h18v3M3 10h6v7m1-7h8q3 0 3 3v4"/></svg>Room</span>

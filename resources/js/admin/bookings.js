@@ -151,8 +151,20 @@
         const index = rows().indexOf(row);
         $('[data-bk-prev]').disabled = index <= 0;
         $('[data-bk-next]').disabled = index + 1 >= rows().length;
-        body.textContent = 'Loading booking details…';
-        body.classList.add('bk-drawer-loading');
+        const heading = $('[data-bk-detail-heading]');
+        const footer = $('[data-bk-detail-footer]');
+        $('[data-bk-position]').textContent = (index + 1) + ' of ' + rows().length;
+        // Keep the heading and actions in separate, non-scrolling regions.
+        const pendingTitle = document.createElement('h2');
+        pendingTitle.id = 'bk-details-title';
+        pendingTitle.textContent = 'Loading booking details…';
+        heading.replaceChildren(pendingTitle);
+        footer.replaceChildren();
+        $('[data-bk-detail-summary]').textContent = 'Reservation details';
+        body.replaceChildren($('[data-bk-detail-loading]').content.cloneNode(true));
+        const url = new URL(location.href);
+        url.searchParams.set('booking', row.dataset.bkReference);
+        history.replaceState(null, '', url);
         if (!dialog.open) {
             drawerOpener = opener ?? $('[data-bk-open]', row);
             dialog.showModal();
@@ -164,12 +176,15 @@
             const record = $('.bk-record', page);
             if (!record) throw new Error();
             if (request.signal.aborted || !dialog.open) return;
+            heading.replaceChildren(record.querySelector('header'));
+            footer.replaceChildren(...record.querySelector('footer').childNodes);
+            record.querySelector('footer').remove();
+            $('[data-bk-detail-summary]').textContent = footer.querySelector('.bk-detail-status').textContent;
             body.replaceChildren(record);
+            body.scrollTop = 0;
             if (payment) $('#bk-drawer-payment').focus();
         } catch (error) {
-            if (error.name !== 'AbortError') body.textContent = 'Could not load these details. Close the drawer and try again.';
-        } finally {
-            if (drawerRequest === request) body.classList.remove('bk-drawer-loading');
+            if (error.name !== 'AbortError') body.textContent = 'Could not load these details. Close the dialog and try again.';
         }
     }
     const step = (direction) => drawer(rows()[rows().indexOf(activeRow) + direction]);
@@ -179,8 +194,7 @@
         const form = $('[data-bk-action-form]');
         const check = kind === 'check_in' || kind === 'check_out';
         const changing = kind === 'status';
-        actionOpener = opener?.closest('[role=menu], .bk-drawer') ? $('[data-bk-open]', row) : opener;
-        if ($('[data-bk-drawer]').open) $('[data-bk-drawer]').close();
+        actionOpener = opener?.closest('[role=menu]') ? $('[data-bk-open]', row) : opener;
         form.reset();
         form.dataset.original = data.status;
         form.elements._method.disabled = check;
@@ -227,6 +241,9 @@
     root.addEventListener('close', event => {
         if (event.target.matches('[data-bk-drawer]')) {
             drawerRequest?.abort();
+            const url = new URL(location.href);
+            url.searchParams.delete('booking');
+            history.replaceState(null, '', url);
             drawerOpener?.focus({ preventScroll: true });
         }
         if (event.target.id === 'bk-action-dialog') actionOpener?.focus({ preventScroll: true });
@@ -285,17 +302,49 @@
         } else if (target.form?.matches('[data-bk-filters]') && target.name !== 'search') filters(target.form);
         else if (target.matches('[data-bk-action-form] [name=status]')) cancellation(target.form);
     });
-    root.addEventListener('admin:popup-saved', ({ detail }) => load(new URL(location.href), { push: false, message: detail.result.message ?? 'Booking updated.' }));
+    const findBooking = reference => rows().find(row => row.dataset.bkReference === reference);
+    root.addEventListener('admin:popup-saved', async ({ detail }) => {
+        const reference = $('[data-bk-drawer]').open ? activeRow?.dataset.bkReference : null;
+        const url = new URL(location.href);
+        await load(url, { push: false, message: detail.result.message ?? 'Booking updated.' });
+        if (reference) {
+            const row = findBooking(reference);
+            if (row) await drawer(row);
+            else {
+                url.searchParams.delete('booking');
+                history.replaceState(null, '', url);
+            }
+        }
+    });
     window.addEventListener('popstate', () => load(new URL(location.href), { push: false }));
     document.addEventListener('keydown', event => {
         if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.target.closest('input,select,textarea,[contenteditable]')) return;
-        if ($('[data-bk-drawer]').open) {
-            if (['j', 'k'].includes(event.key.toLowerCase())) step(event.key.toLowerCase() === 'j' ? 1 : -1);
+        if ($('[data-bk-drawer]').open && !$('#bk-action-dialog').open) {
+            const direction = { j: 1, k: -1, arrowright: 1, arrowleft: -1 }[event.key.toLowerCase()];
+            if (direction) {
+                event.preventDefault();
+                step(direction);
+            }
         } else if (!document.querySelector('dialog[open]')) {
             if (event.key === '/') { event.preventDefault(); event.stopImmediatePropagation(); $('[name=search]').focus(); }
             if (event.key.toLowerCase() === 'n') $('[data-staff-walk-in]')?.click();
         }
     }, true);
+    const initialReference = new URL(location.href).searchParams.get('booking');
+    if (initialReference) {
+        const row = findBooking(initialReference);
+        if (row) drawer(row);
+        else {
+            const lookup = new URL($('[data-bk-filters]').action);
+            lookup.searchParams.set('search', initialReference);
+            lookup.searchParams.set('booking', initialReference);
+            load(lookup, { push: true }).then(() => {
+                const match = findBooking(initialReference);
+                if (match) drawer(match);
+            });
+        }
+        return;
+    }
     try {
         const url = new URL(location.href);
         const size = localStorage.getItem(key);
