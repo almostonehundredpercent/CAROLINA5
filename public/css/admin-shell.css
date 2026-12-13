@@ -1361,6 +1361,7 @@ html :is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-footer .logout-button:
     background: transparent !important;
     box-shadow: none !important;
 }
+.cs-shell .admin-folder-tabs > a:any-link { text-decoration: none !important; }
 .cs-shell .admin-folder-tabs > :is(a,button,label):hover {
     color: var(--text) !important;
     background: var(--folder-hover) !important;
