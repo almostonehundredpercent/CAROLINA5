@@ -765,6 +765,7 @@ body:has(.staff-sidebar-drawer[open]) { overflow: hidden; }
 :is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-footer :is(a, .admin-theme-toggle, .logout-button) {
     display: grid !important;
     place-items: center;
+    place-content: center;
     position: relative;
     width: var(--sidebar-footer-h);
     height: var(--sidebar-footer-h);
