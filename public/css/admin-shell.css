@@ -1,6 +1,36 @@
-.admin-shell.cs-shell {
+/* The shared shell owns gutters, content width and typography.
+   Page CSS must not add outer padding, margin, max-width or font-family to page roots. */
+:root {
     --sidebar-w: 260px;
     --sidebar-w-collapsed: 72px;
+    --shell-gutter: 24px;
+    --shell-gutter-lg: 32px;
+    --topbar-h: 56px;
+    --topbar-gap: 16px;
+    --section-gap: 24px;
+    --section-gap-lg: 32px;
+    --card-pad: 24px;
+    --card-radius: 16px;
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+    --font-body: 'Inter', system-ui, sans-serif;
+    --font-heading: 'Poppins', 'Inter', system-ui, sans-serif;
+    --admin-font: var(--font-body);
+    --admin-content-max: 1600px;
+}
+@media (min-width: 1440px) { :root { --shell-gutter: var(--shell-gutter-lg); } }
+@media (max-width: 1023px) { :root { --shell-gutter: var(--space-4); } }
+@media (max-width: 639px) { :root { --shell-gutter: var(--space-3); } }
+
+html:has(.cs-shell) { margin: 0; scrollbar-gutter: stable; }
+body:has(.cs-shell) { margin: 0; font: 14px/1.5 var(--font-body) !important; }
+body:has(.cs-shell) *, body:has(.cs-shell) *::before, body:has(.cs-shell) *::after { box-sizing: border-box; }
+
+.admin-shell.cs-shell {
     display: grid;
     grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
     --staff-surface: #fffbf6;
@@ -46,12 +76,12 @@ html.dark-mode .cs-shell {
     position: sticky;
     top: 0;
     z-index: 30;
-    min-height: 56px;
+    min-height: var(--topbar-h);
     display: grid;
     grid-template-columns: max-content minmax(0, 480px) minmax(max-content, 1fr);
     align-items: center;
     gap: 12px;
-    margin: 0 0 16px;
+    margin: 0 auto;
     padding: 0 12px;
     border-bottom: 1px solid var(--staff-line);
     background: var(--staff-layer);
@@ -206,10 +236,10 @@ html.dark-mode .cs-shell {
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    margin-bottom: 16px;
-    padding: 16px 24px;
+    margin: 0;
+    padding: var(--card-pad);
     border: 1px solid var(--staff-line);
-    border-radius: 16px;
+    border-radius: var(--card-radius);
     background: var(--staff-surface);
     box-shadow: var(--staff-shadow);
 }
@@ -272,7 +302,7 @@ html.dark-mode .cs-shell {
     .staff-topbar { gap: 4px; padding-inline: 4px; }
     .staff-topbar :is(.staff-quick-add, .staff-breadcrumb span, .staff-profile > svg) { display: none; }
     .staff-notification-menu { right: -44px; }
-    .staff-page-header { align-items: stretch; flex-direction: column; padding: 16px; }
+    .staff-page-header { align-items: stretch; flex-direction: column; }
     .staff-page-actions { flex-direction: column; }
     .staff-page-actions > * { width: 100%; }
 }
@@ -517,4 +547,84 @@ body:has(.staff-sidebar-drawer[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) {
     .cs-shell .staff-sidebar-drawer[open] { animation: cs-drawer-in 150ms ease-out; }
     @keyframes cs-drawer-in { from { transform: translateX(-100%); } }
+}
+
+.cs-shell > .admin-main {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 0;
+    min-width: 0;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+}
+.cs-shell .staff-topbar {
+    width: min(calc(100% - 2 * var(--shell-gutter)), calc(var(--admin-content-max) - 2 * var(--shell-gutter)));
+    height: var(--topbar-h);
+    min-width: 0;
+}
+.admin-content {
+    width: 100%;
+    min-width: 0;
+    max-width: var(--admin-content-max);
+    margin-inline: auto;
+    padding: var(--topbar-gap) var(--shell-gutter) var(--space-6);
+}
+.admin-page, .admin-page > :is([data-overview], [data-bookings]) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--section-gap);
+    min-width: 0;
+}
+.admin-page > :first-child { margin-top: 0; }
+.admin-page > :last-child { margin-bottom: 0; }
+.cs-shell .staff-page-header {
+    margin: 0 !important;
+    padding: var(--card-pad) !important;
+    border-radius: var(--card-radius);
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+}
+.cs-shell .staff-page-header h1 {
+    font: 600 clamp(28px, 2vw, 32px)/1.2 var(--font-heading) !important;
+    letter-spacing: normal !important;
+}
+.cs-shell :is(.admin-main, .admin-sidebar, .staff-topbar),
+.cs-shell :is(.admin-sidebar, .staff-topbar, .admin-content) :is(button, input, select, textarea, th, td),
+.cs-shell .admin-sidebar :is(a, summary, button, b, small) {
+    font-family: var(--font-body) !important;
+}
+.cs-shell :is(h1, h2, h3, .admin-section-title, .card-title) {
+    font-family: var(--font-heading) !important;
+}
+.cs-shell .admin-section-title {
+    margin: var(--section-gap-lg) 0 var(--space-4);
+    font: 600 20px/1.3 var(--font-heading);
+}
+.cs-shell .admin-page > :first-child > .admin-section-title,
+.cs-shell .admin-page > :first-child:is(.admin-section-title) { margin-top: 0; }
+.cs-shell .admin-page :is(.panel, .card, .admin-card, .ov-card, .bk-card, .frontdesk-feature) {
+    border-radius: var(--card-radius);
+}
+
+.cs-shell .staff-page-header {
+    background: var(--staff-surface);
+    border: 1px solid var(--staff-line);
+    box-shadow: var(--staff-shadow);
+    gap: var(--space-4);
+}
+.cs-shell .staff-page-header :is(.admin-subtitle, .staff-header-status) {
+    font-size: 14px;
+}
+.cs-shell .admin-page > :is(.panel, .card, .admin-card):not(:has(> table, > .admin-table-wrap)) {
+    padding: var(--card-pad);
+}
+.cs-shell .admin-page > :is(.panel, .card, .admin-card):has(> table, > .admin-table-wrap) {
+    padding: 0;
+}
+.cs-shell .admin-page > :is(.panel, .card, .admin-card) :is(th, td) {
+    padding: var(--space-3) var(--space-4);
 }

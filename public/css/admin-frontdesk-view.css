@@ -1,4 +1,4 @@
-.today-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
+.today-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-3);align-items:start}
         .today-grid>.panel{height:max-content}
         .today-list{display:grid;gap:9px}
         .today-item{border:1px solid var(--line);border-radius:8px;padding:12px;display:grid;gap:8px}
@@ -35,30 +35,30 @@
         html.dark-mode .frontdesk-carol-recommendation summary span{color:#ffc17d}
         html.dark-mode .frontdesk-carol-button.is-primary{border-color:#a1500a;background:#a1500a}
         @media(max-width:1250px){.today-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-        @media(max-width:700px){.today-grid{grid-template-columns:1fr;gap:12px}.today-schedule{gap:6px}.today-schedule>div{padding:8px}}
-        .frontdesk-page .frontdesk-summary.today-layout{grid-template-columns:minmax(0,1fr);gap:16px}
-        .today-layout-column{display:grid;gap:12px;min-width:0;align-items:start}
+        @media(max-width:700px){.today-grid{grid-template-columns:1fr;gap:var(--space-3)}.today-schedule{gap:6px}.today-schedule>div{padding:8px}}
+        .frontdesk-page .frontdesk-summary.today-layout{grid-template-columns:minmax(0,1fr);gap:var(--space-4)}
+        .today-layout-column{display:grid;gap:var(--space-3);min-width:0;align-items:start}
         .frontdesk-page .today-layout .today-layout-priorities{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
         .frontdesk-page .today-layout .today-layout-secondary{grid-template-columns:minmax(0,1fr)}
         .frontdesk-page .today-layout .today-layout-column > *{grid-area:auto;order:0;min-width:0}
-        .frontdesk-page .today-layout .frontdesk-metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0}
-        .frontdesk-page .today-layout .frontdesk-metric{min-height:100px;padding:14px 12px 14px 54px!important;box-shadow:inset 0 0 0 1px var(--frontdesk-border)!important}
+        .frontdesk-page .today-layout .frontdesk-metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-3);margin:0}
+        .frontdesk-page .today-layout .frontdesk-metric{min-height:100px;padding:var(--space-3) var(--space-3) var(--space-3) 54px!important;box-shadow:inset 0 0 0 1px var(--frontdesk-border)!important}
         .frontdesk-page .today-layout .frontdesk-metric-icon{top:14px;left:14px;width:30px;height:30px}
         .frontdesk-page .today-layout .frontdesk-metric small{font-size:12px}
         .frontdesk-page .today-layout .frontdesk-attention{box-shadow:inset 0 0 0 1px var(--frontdesk-border)!important}
         .frontdesk-page .today-layout :is(.frontdesk-priority-row,.frontdesk-rooms-open,.frontdesk-primary-link){min-height:44px}
         .frontdesk-page .today-layout .frontdesk-metric strong{margin:4px 0}
         .frontdesk-page .today-layout .frontdesk-recent-grid{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch}
-        .frontdesk-page .today-layout .frontdesk-recent-grid .frontdesk-payments{grid-area:1 / 1;aspect-ratio:auto;justify-self:stretch;align-self:stretch;max-width:none;min-width:0;min-height:0;padding:16px!important;grid-template-columns:minmax(max-content,1.1fr) minmax(0,1fr) 52px;grid-template-rows:auto auto auto minmax(100px,1fr) auto}
+        .frontdesk-page .today-layout .frontdesk-recent-grid .frontdesk-payments{grid-area:1 / 1;aspect-ratio:auto;justify-self:stretch;align-self:stretch;max-width:none;min-width:0;min-height:0;padding:var(--space-4)!important;grid-template-columns:minmax(max-content,1.1fr) minmax(0,1fr) 52px;grid-template-rows:auto auto auto minmax(100px,1fr) auto}
         .frontdesk-page .today-layout .frontdesk-payments .frontdesk-payment-total{white-space:nowrap;font-size:clamp(1.25rem,2.25vw,2rem)}
-        .frontdesk-page .today-layout .frontdesk-payments .frontdesk-feature-title{margin-bottom:2px}
+        .frontdesk-page .today-layout .frontdesk-payments .frontdesk-feature-title{margin-bottom:var(--space-1)}
         .frontdesk-page .today-layout .frontdesk-payments .today-payment-sparkline{height:104px;margin-top:0}
-        .frontdesk-page .today-layout-column > :is(.frontdesk-attention,.frontdesk-status,.today-attention-activity,.frontdesk-carol){padding:14px 16px!important}
+        .frontdesk-page .today-layout-column > :is(.frontdesk-attention,.frontdesk-status,.today-attention-activity,.frontdesk-carol){padding:var(--space-3) var(--space-4)!important}
         .frontdesk-page .today-attention-activity .frontdesk-activity-row strong{font-size:14px;line-height:18px}
         .frontdesk-page .today-attention-activity .frontdesk-activity-row small{font-size:12px;line-height:16px}
-        .frontdesk-page .today-layout-column > :is(.frontdesk-attention,.frontdesk-status) .frontdesk-feature-title{margin-bottom:8px}
-        .frontdesk-page .today-layout .frontdesk-priority-row,.frontdesk-page .today-layout .frontdesk-status .frontdesk-status-list>div{min-height:44px;padding-block:6px}
-        .frontdesk-page .today-layout .frontdesk-status>.today-panel-note{margin-bottom:8px}
+        .frontdesk-page .today-layout-column > :is(.frontdesk-attention,.frontdesk-status) .frontdesk-feature-title{margin-bottom:var(--space-2)}
+        .frontdesk-page .today-layout .frontdesk-priority-row,.frontdesk-page .today-layout .frontdesk-status .frontdesk-status-list>div{min-height:44px;padding-block:var(--space-1)}
+        .frontdesk-page .today-layout .frontdesk-status>.today-panel-note{margin-bottom:var(--space-2)}
         .frontdesk-page .today-layout .frontdesk-attention>p{margin:7px 0}
         .frontdesk-page .today-layout .frontdesk-attention>.frontdesk-primary-link{align-self:flex-start;min-height:40px}
         @container (min-width:760px){
@@ -73,7 +73,7 @@
         }
 
 .frontdesk-page .frontdesk-secondary-summary {
-    margin-block-start: 12px;
+    margin-block-start: var(--space-3);
 }
 .frontdesk-page .frontdesk-priority-list .frontdesk-priority-row {
     min-height: 44px;
@@ -89,15 +89,15 @@
 
 .frontdesk-page .today-workspace-main {
     min-width: 0;
-    margin-block-start: 16px;
+    margin-block-start: var(--space-4);
     border: 1px solid var(--frontdesk-border);
     border-radius: 16px;
     background: var(--frontdesk-soft);
-    padding: 12px;
+    padding: var(--space-3);
 }
 .frontdesk-page .today-workspace-main .frontdesk-details-heading {
     display: grid;
-    gap: 12px;
+    gap: var(--space-3);
     margin: 0 0 12px;
 }
 .frontdesk-page .today-workspace-main .frontdesk-details-heading h2,
@@ -109,30 +109,30 @@
     width: 100%;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 4px;
+    gap: var(--space-1);
     border-radius: 12px;
 }
 .frontdesk-page .today-workspace-main .shift-tab {
     display: flex;
     justify-content: space-between;
     border-radius: 8px;
-    padding-inline: 12px;
+    padding-inline: var(--space-3);
 }
 .frontdesk-page .today-workspace-main .today-grid {
     grid-template-columns: minmax(0, 1fr);
 }
 .frontdesk-page :is(.today-operations, .today-shift-summary) {
-    margin-block-start: 24px;
+    margin-block-start: var(--space-5);
 }
 .frontdesk-page .today-layout .frontdesk-priority-row {
-    padding-block: 6px;
+    padding-block: var(--space-1);
 }
 .frontdesk-page .today-layout .frontdesk-attention > p {
     margin-block: 8px;
 }
 @media (min-width: 701px) {
     .frontdesk-page .today-workspace-main {
-        padding: 20px;
+        padding: var(--space-4);
     }
     .frontdesk-page .today-workspace-main .shift-jump {
         grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -179,12 +179,12 @@
     display: flex;
     width: fit-content;
     margin: 0;
-    padding: 4px;
+    padding: var(--space-1);
 }
 .frontdesk-page .today-workspace-main .shift-tab {
     justify-content: flex-start;
-    gap: 6px;
-    padding: 6px 10px;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-2);
 }
 .frontdesk-page .today-operations .frontdesk-status .frontdesk-status-list {
     margin-block: 8px 12px;
@@ -545,7 +545,7 @@ html.dark-mode .frontdesk-page .today-all-clear { color: #9bddb5; }
 html.dark-mode .frontdesk-page .frontdesk-room-status-tile[data-tone="occupied"] strong { color: #a5cdfa; }
 html.dark-mode .frontdesk-page .frontdesk-room-status-tile[data-tone="reserved"] strong { color: #ddbbfa; }
 html.dark-mode .frontdesk-page .frontdesk-room-status-tile[data-tone="cleaning"] strong { color: #ffc475; }
-.frontdesk-page .today-layout .today-layout-secondary { gap: 24px; align-items: stretch; }
+.frontdesk-page .today-layout .today-layout-secondary { gap: var(--space-5); align-items: stretch; }
 .frontdesk-page .today-layout .frontdesk-attention { align-self: start; }
 .frontdesk-page .frontdesk-carol .carol-action-item {
     padding: 12px 0; border: 0; border-top: 1px solid var(--frontdesk-border);

@@ -15,7 +15,7 @@ Funds · Carolina Admin
 @endpush
 
 @section('content')
-    <header class="admin-topbar"><div><p class="admin-kicker">INVENTORY &amp; OPERATIONS</p><h1>Business funds</h1><p class="admin-subtitle">Set opening balances and track repair costs and recorded inventory purchases by source.</p></div></header>
+    <x-admin.page-header class="admin-topbar"><div><p class="admin-kicker">INVENTORY &amp; OPERATIONS</p><h1>Business funds</h1><p class="admin-subtitle">Set opening balances and track repair costs and recorded inventory purchases by source.</p></div></x-admin.page-header>
     @if(session('success'))<div class="admin-flash" role="status">{{ session('success') }}</div>@endif
     @if($errors->any())<section class="ops-validation-alert" role="alert"><strong>Check the fund details</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></section>@endif
     <nav class="funds-page-nav"><a class="ops-link" href="{{ route('admin.inventory') }}">← Back to Inventory</a></nav>

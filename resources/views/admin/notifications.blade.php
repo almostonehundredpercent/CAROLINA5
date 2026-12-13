@@ -11,13 +11,13 @@ Notifications · Carolina
 @endsection
 
 @section('content')
-        <header class="admin-topbar">
+        <x-admin.page-header class="admin-topbar">
             <div>
                 <p class="admin-kicker">STAFF INBOX</p>
                 <h1>Notifications</h1>
                 <p class="admin-subtitle">Booking and room operations updates you have access to.</p>
             </div>
-        </header>
+        </x-admin.page-header>
         <section class="panel admin-notifications" aria-label="Notification inbox">
             <div class="admin-inbox-toolbar">
                 <h2>Inbox</h2>

@@ -8,6 +8,7 @@ Guest reviews · Carolina Admin
 @endsection
 
 @section('content')
+        <x-admin.page-header title="Guest reviews" />
         @if(session('success'))<div class="admin-flash">{{ session('success') }}</div>@endif
         @if($errors->any())<div class="admin-flash" style="background:#fbe3e0;color:#a84336">{{ $errors->first() }}</div>@endif
 

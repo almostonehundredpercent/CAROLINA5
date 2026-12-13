@@ -25,9 +25,9 @@
         <script src="{{ asset('js/missing-log-filters.js') }}?v={{ filemtime(public_path('js/missing-log-filters.js')) }}" defer></script>
     @endif
     @if($section === 'equipment')
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+
+
     <link rel="stylesheet" href="{{ asset('css/admin-reports-toolbar.css') }}?v={{ filemtime(public_path('css/admin-reports-toolbar.css')) }}">
     @endif
     @if($section === 'operations')
@@ -37,14 +37,14 @@
 
 @section('content')
     @if($section === 'equipment')
-    <header class="admin-topbar"><div><p class="admin-kicker">ANALYTICS</p><h1>Equipment &amp; Operations Report</h1><p class="admin-subtitle">Track stock levels, room operations, cleaning, and repair work.</p></div><div class="admin-user"><span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span><div><b>{{ auth()->user()->name }}</b><small>Organization Admin</small></div></div></header>
+    <x-admin.page-header class="admin-topbar"><div><p class="admin-kicker">ANALYTICS</p><h1>Equipment &amp; Operations Report</h1><p class="admin-subtitle">Track stock levels, room operations, cleaning, and repair work.</p></div><div class="admin-user"><span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span><div><b>{{ auth()->user()->name }}</b><small>Organization Admin</small></div></div></x-admin.page-header>
     @elseif($section === 'inventory')
-    <header class="admin-topbar inventory-page-header">
+    <x-admin.page-header class="admin-topbar inventory-page-header">
         <div><p class="admin-kicker">CAROLINA / OPERATIONS</p><h1>Inventory</h1><p class="admin-subtitle">Track stock levels, room assignments, and recent movements.</p></div>
         <div class="inventory-header-actions"><a class="ops-link inventory-secondary-link" href="{{ route('admin.inventory.funds') }}">Fund balances</a><a class="ops-link" href="#add-stock-item">+ Add stock item</a></div>
-    </header>
+    </x-admin.page-header>
     @else
-    <header class="admin-topbar"><div><p class="admin-kicker">PROPERTY OPERATIONS</p><h1>{{ $title }}</h1></div></header>
+    <x-admin.page-header class="admin-topbar"><div><p class="admin-kicker">PROPERTY OPERATIONS</p><h1>{{ $title }}</h1></div></x-admin.page-header>
     @endif
     @if(session('success'))<div class="admin-flash" role="status">{{ session('success') }}</div>@endif
     @if($errors->any())<section class="ops-validation-alert" role="alert"><strong>{{ $section === 'inventory' ? 'Inventory change could not be saved' : 'Checkup could not be completed' }}</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></section>@endif

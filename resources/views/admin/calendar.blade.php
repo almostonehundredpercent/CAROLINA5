@@ -11,21 +11,21 @@ Booking Calendar - Carolina Admin
 @endsection
 
 @push('styles')
-<link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+
+
 
     <link rel="stylesheet" href="{{ asset('css/admin-booking-calendar.css') }}?v={{ filemtime(public_path('css/admin-booking-calendar.css')) }}">
 @endpush
 
 @section('content')
-        <header class="admin-topbar booking-calendar-topbar">
+        <x-admin.page-header class="admin-topbar booking-calendar-topbar">
             <div>
                 <p class="admin-kicker">BOOKINGS</p>
                 <h1>Booking Calendar</h1>
                 <p class="admin-subtitle">Overview of room bookings and availability.</p>
             </div>
-        </header>
+        </x-admin.page-header>
 
         <section class="booking-calendar-toolbar panel" aria-label="Calendar controls">
             <div class="booking-calendar-period-nav" aria-label="Calendar date navigation">

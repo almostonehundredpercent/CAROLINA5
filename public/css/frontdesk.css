@@ -7,10 +7,6 @@
     --frontdesk-accent: #b85e00;
 }
 
-.frontdesk-page .admin-main {
-    padding: 38px clamp(24px, 3vw, 52px) 72px;
-}
-
 .frontdesk-page .admin-topbar {
     margin-bottom: 28px;
     gap: 18px;
@@ -81,7 +77,7 @@
 .frontdesk-request-actions form { display: flex; margin: 0; }
 .frontdesk-request-actions .status-select { min-height: 34px !important; padding: 6px 9px !important; font-size: 11px !important; white-space: nowrap; }
 
-.frontdesk-summary { display: grid; gap: 16px; }
+.frontdesk-summary { display: grid; gap: var(--space-4); }
 .frontdesk-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 
 .frontdesk-metric,
@@ -119,12 +115,12 @@ html.dark-mode .frontdesk-payment-cue { color: #ffc17d; }
 .frontdesk-page .frontdesk-booking-dialog { width: min(1100px, calc(100vw - 32px)); max-height: min(88dvh, 900px); }
 .frontdesk-page .frontdesk-booking-dialog-body { min-width: 0; }
 .frontdesk-page .frontdesk-booking-dialog-body[aria-busy="true"] { min-height: 100px; place-items: center; color: var(--muted); }
-.frontdesk-page .frontdesk-booking-dialog .detail-grid { display: block; columns: 2; column-gap: 16px; }
+.frontdesk-page .frontdesk-booking-dialog .detail-grid { display: block; columns: 2; column-gap: var(--space-4); }
 .frontdesk-page .frontdesk-booking-dialog .detail-grid > .detail-card { break-inside: avoid; page-break-inside: avoid; margin: 0 0 16px; display: inline-grid; width: 100%; box-sizing: border-box; vertical-align: top; }
-.frontdesk-page .frontdesk-booking-dialog .detail-card dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 18px; margin:0; }
+.frontdesk-page .frontdesk-booking-dialog .detail-card dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-3) var(--space-4); margin:0; }
 .frontdesk-page .frontdesk-booking-dialog .detail-card dt { color:var(--muted); font-size:12px; font-weight:600; }
 .frontdesk-page .frontdesk-booking-dialog .detail-card dd { margin:4px 0 0; font-weight:600; overflow-wrap:anywhere; }
-.frontdesk-page .frontdesk-booking-dialog .detail-card .detail-payment-form { display:grid; gap:12px; margin:0; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; }
+.frontdesk-page .frontdesk-booking-dialog .detail-card .detail-payment-form { display:grid; gap:var(--space-3); margin:0; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; }
 .frontdesk-page .frontdesk-booking-dialog .detail-payment-form label { display:grid; gap:5px; min-width:0; font-size:12px; font-weight:700; }
 .frontdesk-page .frontdesk-booking-dialog .detail-payment-form :is(input,select,textarea) { width:100%; min-width:0; box-sizing:border-box; }
 .frontdesk-page .frontdesk-booking-dialog .detail-payment-form label:has(textarea) { grid-column:1 / -1; }
@@ -149,7 +145,7 @@ html.dark-mode .frontdesk-page .frontdesk-rooms-dialog .dashboard-detail-status.
 html.dark-mode .frontdesk-page .frontdesk-rooms-dialog .dashboard-detail-status.is-reserved { background: #283c52; color: #c6ddfa; }
 
 .frontdesk-summary { container-type: inline-size; }
-.frontdesk-feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; }
+.frontdesk-feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--space-3); }
 .frontdesk-feature-grid.has-recommendation > .frontdesk-carol { grid-column: 1 / -1; }
 @container (min-width: 940px) {
     .frontdesk-feature-grid.has-recommendation { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
@@ -188,7 +184,7 @@ html.dark-mode .frontdesk-priority-row strong { color: #ffc16b; }
 .frontdesk-guest-issues-dialog{width:min(920px,calc(100vw - 32px));max-width:920px;max-height:min(760px,calc(100vh - 32px));padding:0;border:1px solid var(--frontdesk-border);border-radius:16px;background:var(--frontdesk-surface);color:var(--frontdesk-ink);box-shadow:0 24px 70px rgba(31,20,13,.32)}
 .frontdesk-guest-issues-dialog::backdrop{background:rgb(20 10 8 / 55%);}
 .frontdesk-guest-issues-dialog .dashboard-detail-shell{padding:22px}
-.frontdesk-guest-issues-layout{display:grid;grid-template-columns:minmax(210px,.72fr) minmax(0,1.5fr);gap:16px;min-height:390px}
+.frontdesk-guest-issues-layout{display:grid;grid-template-columns:minmax(210px,.72fr) minmax(0,1.5fr);gap:var(--space-4);min-height:390px}
 .frontdesk-guest-issue-list{display:flex;flex-direction:column;gap:8px;max-height:56vh;overflow:auto;padding-right:3px}
 .frontdesk-guest-issue-thread-choice{display:grid;gap:5px;width:100%;padding:11px 12px;border:1px solid var(--frontdesk-border);border-radius:10px;background:var(--frontdesk-surface);color:var(--frontdesk-ink);text-align:left;cursor:pointer}
 .frontdesk-guest-issue-thread-choice.is-selected{border-color:#ce8b4d;background:var(--frontdesk-soft)}
@@ -223,7 +219,7 @@ html.dark-mode .frontdesk-guest-issue-toast{border-color:#79512e;background:#332
 .frontdesk-guest-issue-reply[hidden]{display:none}
 .frontdesk-guest-issues-dialog .dashboard-detail-shell{padding:16px}
 .frontdesk-guest-issues-dialog .dashboard-detail-header{padding:8px 8px 14px;margin-bottom:12px}
-.frontdesk-guest-issues-dialog .frontdesk-guest-issues-layout{min-height:0;grid-template-columns:minmax(150px,.65fr) minmax(0,1.65fr);gap:12px}
+.frontdesk-guest-issues-dialog .frontdesk-guest-issues-layout{min-height:0;grid-template-columns:minmax(150px,.65fr) minmax(0,1.65fr);gap:var(--space-3)}
 .frontdesk-guest-issues-dialog[data-chat-layout="compact"]{width:min(460px,calc(100vw - 32px))}
 .frontdesk-guest-issues-dialog[data-chat-layout="compact"] .frontdesk-guest-issues-layout{grid-template-columns:1fr}
 .frontdesk-guest-issues-dialog[data-chat-layout="compact"] .frontdesk-guest-issue-conversation{display:none}
@@ -270,17 +266,17 @@ html.dark-mode .shift-jump [aria-selected="true"] b { color: inherit; }
 .frontdesk-activity-row strong { display: block; color: var(--frontdesk-ink); font-size: .88rem; line-height: 1.35; }
 .frontdesk-activity-row small { display: block; margin-top: 4px; color: var(--frontdesk-muted); font-size: .74rem; }
 .frontdesk-activity-dot { flex: 0 0 9px; width: 9px; height: 9px; margin-top: 5px; border-radius: 50%; background: #c0741b; }
-.frontdesk-recent-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); align-items: start; gap: 12px; }
+.frontdesk-recent-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); align-items: start; gap: var(--space-3); }
 .frontdesk-payment-total { display: block; margin: 6px 0; font-size: clamp(1.6rem, 3vw, 2.3rem); font-variant-numeric: tabular-nums; color: var(--frontdesk-ink); }
 .frontdesk-carol { background: #f6eee4; }
-.frontdesk-carol :is(.carol-recommendation-card, .carol-reminder-status) { gap: 6px; padding: 10px 11px; }
+.frontdesk-carol :is(.carol-recommendation-card, .carol-reminder-status) { gap: var(--space-1); padding: var(--space-2) var(--space-3); }
 .frontdesk-carol h3 { margin: 0 0 8px; color: var(--frontdesk-ink); font-size: 1.02rem; }
 .frontdesk-carol > p, .frontdesk-empty { margin: 0; color: var(--frontdesk-muted); font-size: .89rem; line-height: 1.5; }
 .frontdesk-details-heading { margin: 38px 0 18px; }
 .frontdesk-details-heading h2 { margin: 0; color: var(--frontdesk-ink); font-size: 1.4rem; letter-spacing: -.02em; }
 .frontdesk-details-heading p:last-child { margin: 5px 0 0; color: var(--frontdesk-muted); }
 .frontdesk-page .today-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.frontdesk-page .today-grid > .panel { height: auto; padding: 19px; background: var(--frontdesk-surface); border: 1px solid var(--frontdesk-border); border-radius: 14px; }
+.frontdesk-page .today-grid > .panel { height: auto; padding: var(--space-4); background: var(--frontdesk-surface); border: 1px solid var(--frontdesk-border); border-radius: 14px; }
 .frontdesk-page .today-grid .panel h2 { font-family: "DM Sans", sans-serif; font-size: 1.1rem; }
 .frontdesk-page .today-item { background: var(--frontdesk-soft); border-color: var(--frontdesk-border); }
 .frontdesk-mobile-header, .frontdesk-mobile-tabs { display: none; }
@@ -305,7 +301,6 @@ html.dark-mode .frontdesk-page .frontdesk-feature-title .admin-kicker { color: #
 }
 
 @media (max-width: 700px) {
-    .frontdesk-page .admin-main { padding: 24px 16px 100px; }
     .frontdesk-mobile-header { position: relative; z-index: 30; display: flex; align-items: center; justify-content: space-between; min-height: 62px; padding: 8px 16px; background: #281c16; border-bottom: 1px solid #66442c; }
     .frontdesk-mobile-brand { display: flex; align-items: center; gap: 9px; color: #fff7eb; text-decoration: none; }
     .frontdesk-mobile-brand img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; }
@@ -331,7 +326,7 @@ html.dark-mode .frontdesk-page .frontdesk-feature-title .admin-kicker { color: #
     .frontdesk-metric strong { font-size: 1.9rem; }
     .frontdesk-metric small { font-size: .7rem; }
     .frontdesk-metric-icon { top: 12px; right: 11px; width: 25px; height: 25px; font-size: .9rem; }
-    .frontdesk-feature-grid, .frontdesk-page .today-grid { grid-template-columns: 1fr; gap: 11px; }
+    .frontdesk-feature-grid, .frontdesk-page .today-grid { grid-template-columns: 1fr; gap: var(--space-3); }
     .frontdesk-feature { padding: 14px; border-radius: 11px; }
     .frontdesk-feature-title { margin-bottom: 10px; }
     .frontdesk-feature-title h2 { font-size: 1.08rem; }
@@ -452,26 +447,26 @@ html.dark-mode .frontdesk-page #shift-operations .status-select:is([href$="#room
     background:#57322a;
 }
 .frontdesk-page .frontdesk-feature-grid{align-items:start}
-.frontdesk-page .frontdesk-feature-grid > :is(.frontdesk-attention,.frontdesk-status){height:auto;min-height:0;align-self:start;padding:16px 18px}
+.frontdesk-page .frontdesk-feature-grid > :is(.frontdesk-attention,.frontdesk-status){height:auto;min-height:0;align-self:start;padding:var(--space-4) var(--space-4)}
 .frontdesk-page .frontdesk-priority-row{min-height:40px;box-sizing:border-box}
 .frontdesk-page a.frontdesk-priority-row{text-decoration:none;border-radius:5px;padding-inline:0}
 .frontdesk-page a.frontdesk-priority-row:hover{background:color-mix(in srgb,var(--frontdesk-ink) 7%,transparent)}
-.frontdesk-page .frontdesk-feature-grid .frontdesk-status-list{margin-bottom:10px}
+.frontdesk-page .frontdesk-feature-grid .frontdesk-status-list{margin-bottom:var(--space-2)}
 .frontdesk-page .frontdesk-status > .frontdesk-text-link{display:inline-flex;align-items:center;min-height:38px;padding:6px 10px;border:1px solid var(--frontdesk-border);border-radius:8px;box-sizing:border-box}
 .frontdesk-page .today-work-countdown{display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;line-height:1.4;background:var(--frontdesk-surface)}
 
 /* Shared dashboard visual language; all Today actions and states stay intact. */
-.frontdesk-page .frontdesk-summary .frontdesk-status .frontdesk-status-list{display:flex;flex-direction:column;flex:1;justify-content:space-evenly;margin-bottom:12px}
-.frontdesk-page .frontdesk-summary .frontdesk-status .frontdesk-status-list>div{padding:14px 0;font-size:14px}
+.frontdesk-page .frontdesk-summary .frontdesk-status .frontdesk-status-list{display:flex;flex-direction:column;flex:1;justify-content:space-evenly;margin-bottom:var(--space-3)}
+.frontdesk-page .frontdesk-summary .frontdesk-status .frontdesk-status-list>div{padding:var(--space-3) 0;font-size:14px}
 .frontdesk-page .frontdesk-summary .frontdesk-status .frontdesk-status-list strong{font-size:16px}
-.frontdesk-page .frontdesk-summary .frontdesk-status>.today-panel-note{margin-bottom:16px}
+.frontdesk-page .frontdesk-summary .frontdesk-status>.today-panel-note{margin-bottom:var(--space-4)}
 .frontdesk-page .frontdesk-summary .frontdesk-payments .today-payment-sparkline{width:100%;max-height:85px;height:85px;min-height:0;flex:0 0 85px;margin:20px 0}
 .frontdesk-page .frontdesk-summary .frontdesk-payments .frontdesk-feature-title h2{font-size:17px}
 .frontdesk-page .frontdesk-summary .frontdesk-payments .frontdesk-payment-total{font-size:42px}
 .frontdesk-page .frontdesk-summary .frontdesk-payments .today-payment-comparison{font-size:13px;line-height:1.5}
 .frontdesk-page .frontdesk-summary .frontdesk-payments .frontdesk-empty{font-size:13px;line-height:1.5}
 .frontdesk-page .frontdesk-summary .frontdesk-payments .frontdesk-payment-cue{font-size:13px}
-.frontdesk-page .frontdesk-summary .frontdesk-payments .frontdesk-empty{margin-bottom:14px}
+.frontdesk-page .frontdesk-summary .frontdesk-payments .frontdesk-empty{margin-bottom:var(--space-3)}
 @media(min-width:1001px){.frontdesk-page .today-left-stack>.today-attention-activity,.frontdesk-page .frontdesk-summary>.frontdesk-feature-grid>.frontdesk-carol{align-self:stretch!important}}
 @media(min-width:701px) and (max-width:1000px){.frontdesk-page .today-left-stack>.today-attention-activity{grid-row:4;grid-column:1 / -1}}
 @media(max-width:700px){.frontdesk-page .today-left-stack>.frontdesk-attention,.frontdesk-page .today-left-stack>.today-attention-activity{grid-column:1!important;grid-row:auto!important}.frontdesk-page .today-left-stack>.today-attention-activity{order:5!important}}
@@ -482,12 +477,12 @@ html.dark-mode .frontdesk-page #shift-operations .status-select:is([href$="#room
 .frontdesk-page .today-left-stack>.frontdesk-attention{grid-column:1!important;grid-row:2!important;align-self:stretch!important;order:1!important}
 .frontdesk-page .today-left-stack>.today-attention-activity{grid-column:3;grid-row:2;order:3!important}
 @media(min-width:701px) and (max-width:1000px){.frontdesk-page .frontdesk-summary .today-left-stack>.today-attention-activity{grid-column:1 / -1;grid-row:4}}
-.frontdesk-page .today-left-stack>.frontdesk-feature{padding:20px!important;width:100%;max-width:none;box-sizing:border-box;align-self:stretch!important}
+.frontdesk-page .today-left-stack>.frontdesk-feature{padding:var(--space-4)!important;width:100%;max-width:none;box-sizing:border-box;align-self:stretch!important}
 @media(max-width:1000px){.today-left-stack{grid-row:2;grid-column:1}}
-@media(max-width:700px){.today-left-stack{grid-row:auto;gap:16px}.frontdesk-page .today-left-stack>.frontdesk-feature{padding:18px!important}}
+@media(max-width:700px){.today-left-stack{grid-row:auto;gap:var(--space-4)}.frontdesk-page .today-left-stack>.frontdesk-feature{padding:var(--space-4)!important}}
 .today-attention-activity .frontdesk-activity-row strong{font-size:12px;line-height:1.5;overflow-wrap:anywhere}
 .today-attention-activity .frontdesk-activity-row:last-child{border-bottom:0}
-.frontdesk-page .frontdesk-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch}
+.frontdesk-page .frontdesk-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4);align-items:stretch}
 .frontdesk-page .frontdesk-summary>.frontdesk-metrics{grid-column:1 / -1;order:0;margin-bottom:0}
 .frontdesk-page .frontdesk-summary>.frontdesk-feature-grid,.frontdesk-page .frontdesk-summary>.frontdesk-recent-grid{display:contents}
 .frontdesk-page .frontdesk-summary .frontdesk-attention{order:1;grid-column:1;grid-row:2 / 4;align-self:stretch;height:auto}
@@ -498,9 +493,9 @@ html.dark-mode .frontdesk-page #shift-operations .status-select:is([href$="#room
 .frontdesk-page .frontdesk-summary .frontdesk-activity{order:5;grid-column:1 / -1}
 @media(max-width:1000px){.frontdesk-page .frontdesk-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.frontdesk-page .frontdesk-summary .frontdesk-attention{grid-column:1;grid-row:2}.frontdesk-page .frontdesk-summary .frontdesk-status{grid-column:2;grid-row:2}.frontdesk-page .frontdesk-summary .frontdesk-carol{grid-column:2;grid-row:3}.frontdesk-page .frontdesk-summary .frontdesk-recent-grid .frontdesk-payments{grid-column:1;grid-row:3}}
 @media(max-width:700px){.frontdesk-page .frontdesk-summary{grid-template-columns:minmax(0,1fr)}.frontdesk-page .frontdesk-summary :is(.frontdesk-attention,.frontdesk-status,.frontdesk-carol),.frontdesk-page .frontdesk-summary .frontdesk-recent-grid .frontdesk-payments{grid-column:1;grid-row:auto}.frontdesk-page .frontdesk-summary .frontdesk-recent-grid .frontdesk-payments{min-height:250px}}
-.frontdesk-page .frontdesk-recent-grid{grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:20px}
+.frontdesk-page .frontdesk-recent-grid{grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:var(--space-4)}
 .frontdesk-page .frontdesk-recent-grid .frontdesk-payments{order:-1}
-.frontdesk-page .frontdesk-recent-grid .frontdesk-payments{aspect-ratio:1 / 1;width:100%;box-sizing:border-box;display:flex;flex-direction:column;padding:22px!important;overflow:hidden;text-decoration:none}
+.frontdesk-page .frontdesk-recent-grid .frontdesk-payments{aspect-ratio:1 / 1;width:100%;box-sizing:border-box;display:flex;flex-direction:column;padding:var(--space-5)!important;overflow:hidden;text-decoration:none}
 .frontdesk-page .frontdesk-payments .frontdesk-feature-title{margin-bottom:12px}
 .frontdesk-page .frontdesk-payments .frontdesk-feature-title h2{font-size:15px}
 .frontdesk-page .frontdesk-payments .frontdesk-payment-total{font-size:36px;letter-spacing:-.025em;margin:0 0 4px;line-height:1.2}
@@ -515,7 +510,6 @@ html.dark-mode .frontdesk-page #shift-operations .status-select:is([href$="#room
 .today-payment-comparison[data-direction=up]{color:#28804a}.today-payment-comparison[data-direction=down]{color:#bc3e32}
 html.dark-mode .today-payment-comparison[data-direction=up]{color:#8bd3a4}html.dark-mode .today-payment-comparison[data-direction=down]{color:#ffaaa1}
 @media(max-width:500px){.frontdesk-page .frontdesk-payments{padding-right:120px!important}.today-payment-sparkline{width:90px;right:15px}}
-.frontdesk-page .admin-main{font-family:var(--admin-font)}
 .frontdesk-page .admin-topbar h1{font-size:36px;letter-spacing:-.025em}
 .frontdesk-page .admin-main>.admin-topbar .admin-kicker,.frontdesk-page .frontdesk-feature-title .admin-kicker,.frontdesk-page .frontdesk-details-heading .admin-kicker{display:none}
 .frontdesk-page .frontdesk-metrics{gap:20px}
@@ -524,7 +518,7 @@ html.dark-mode .today-payment-comparison[data-direction=up]{color:#8bd3a4}html.d
 .frontdesk-page .frontdesk-metric-label{font-size:12px;color:var(--frontdesk-muted)}
 .frontdesk-page .frontdesk-metric strong{font-size:29px;line-height:1.2;color:var(--frontdesk-ink);margin:7px 0}
 .frontdesk-page .frontdesk-metric small{font-size:11px;color:var(--frontdesk-muted)}
-.frontdesk-page .frontdesk-feature,.frontdesk-page .today-grid>.panel{border:0!important;border-radius:16px!important;box-shadow:none!important;background:var(--frontdesk-surface)!important;padding:20px!important;min-height:0;align-self:start}
+.frontdesk-page .frontdesk-feature,.frontdesk-page .today-grid>.panel{border:0!important;border-radius:16px!important;box-shadow:none!important;background:var(--frontdesk-surface)!important;padding:var(--space-4)!important;min-height:0;align-self:start}
 .frontdesk-page .frontdesk-feature-title{gap:10px;align-items:center;margin-bottom:16px}
 .frontdesk-page .frontdesk-feature-title h2,.frontdesk-page .today-grid>.panel h2,.frontdesk-page .frontdesk-details-heading h2{font:700 16px 'DM Sans',sans-serif;margin:0}
 .frontdesk-page .frontdesk-feature-icon{width:34px;height:34px;border-radius:10px;background:#ffead5!important;color:#9a611b!important}
@@ -544,13 +538,13 @@ html.dark-mode .today-payment-comparison[data-direction=up]{color:#8bd3a4}html.d
 .frontdesk-page .today-actions :is(button,.button,a){border-radius:7px}.frontdesk-page .today-panel-note{font-size:12px}
 .frontdesk-page :is(button,a,summary):focus-visible{outline:2px solid #e9a03c;outline-offset:3px}
 html.dark-mode .frontdesk-page .frontdesk-metric-icon,html.dark-mode .frontdesk-page .frontdesk-feature-icon{background:#49351f!important;color:#ffd18d!important}
-@media(max-width:700px){.frontdesk-page .frontdesk-metrics{gap:12px}.frontdesk-page .frontdesk-feature,.frontdesk-page .today-grid>.panel{padding:16px!important}.frontdesk-page .shift-jump{border-radius:12px}.frontdesk-page .shift-jump .shift-tab{padding:9px 11px}.frontdesk-page .admin-topbar h1{font-size:30px}}
+@media(max-width:700px){.frontdesk-page .frontdesk-metrics{gap:12px}.frontdesk-page .frontdesk-feature,.frontdesk-page .today-grid>.panel{padding:var(--space-4)!important}.frontdesk-page .shift-jump{border-radius:12px}.frontdesk-page .shift-jump .shift-tab{padding:9px 11px}.frontdesk-page .admin-topbar h1{font-size:30px}}
 
 /* CAROL maintenance draft stays inside its existing Today recommendation card. */
 .frontdesk-page .frontdesk-carol .carol-recommendation-card.carol-maintenance-draft,
-.frontdesk-page .frontdesk-carol .carol-recommendation-card.carol-maintenance-active{padding:12px!important;border:1px solid #efc79a!important;border-radius:11px!important;background:#fffaf4!important;box-shadow:0 3px 10px rgba(92,54,15,.06)!important}
-.frontdesk-page .frontdesk-carol .carol-maintenance-summary{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:14px;margin:3px 0 9px;padding-bottom:9px;border-bottom:1px solid #ecd7c1}
-.frontdesk-page .frontdesk-carol .carol-maintenance-summary>div+div{padding-left:14px;border-left:1px solid #ecd7c1}
+.frontdesk-page .frontdesk-carol .carol-recommendation-card.carol-maintenance-active{padding:var(--space-3)!important;border:1px solid #efc79a!important;border-radius:11px!important;background:#fffaf4!important;box-shadow:0 3px 10px rgba(92,54,15,.06)!important}
+.frontdesk-page .frontdesk-carol .carol-maintenance-summary{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:var(--space-3);margin:3px 0 9px;padding-bottom:var(--space-2);border-bottom:1px solid #ecd7c1}
+.frontdesk-page .frontdesk-carol .carol-maintenance-summary>div+div{padding-left:var(--space-3);border-left:1px solid #ecd7c1}
 .frontdesk-page .frontdesk-carol .carol-maintenance-summary strong{display:block;color:var(--frontdesk-ink);font-size:.76rem}
 .frontdesk-page .frontdesk-carol .carol-maintenance-cause p{margin:4px 0 6px;color:var(--frontdesk-ink);font-size:.82rem;line-height:1.4}
 .frontdesk-page .frontdesk-carol .carol-maintenance-cause span{display:inline-flex;padding:3px 7px;border-radius:99px;background:#ffead5;color:#8b4b05;font-size:.68rem;font-weight:800}
@@ -590,7 +584,7 @@ html.dark-mode .frontdesk-page .frontdesk-metric-icon,html.dark-mode .frontdesk-
 .frontdesk-page .frontdesk-carol .carol-maintenance-active-orders form{margin:0}
 .frontdesk-page .frontdesk-carol .carol-maintenance-active-orders .carol-action-button{min-height:32px;padding:6px 9px;border-radius:7px;font-size:.69rem;white-space:nowrap}
 .frontdesk-page .frontdesk-carol .carol-maintenance-draft .carol-action-button{min-height:36px;padding:7px 11px;border-radius:8px;font-size:.75rem}
-@media(max-width:700px){.frontdesk-page .frontdesk-carol .carol-maintenance-summary{grid-template-columns:1fr;gap:9px}.frontdesk-page .frontdesk-carol .carol-maintenance-summary>div+div{padding:9px 0 0;border-left:0;border-top:1px solid #ecd7c1}.frontdesk-page .frontdesk-carol .carol-inspection-room-schedules,.frontdesk-page .frontdesk-carol .carol-maintenance-cost-row{grid-template-columns:1fr}.frontdesk-page .frontdesk-carol .carol-maintenance-active-orders li{grid-template-columns:1fr;align-items:start}.frontdesk-page .frontdesk-carol .carol-maintenance-active-orders .carol-action-button{justify-self:start}}
+@media(max-width:700px){.frontdesk-page .frontdesk-carol .carol-maintenance-summary{grid-template-columns:1fr;gap:var(--space-2)}.frontdesk-page .frontdesk-carol .carol-maintenance-summary>div+div{padding:var(--space-2) 0 0;border-left:0;border-top:1px solid #ecd7c1}.frontdesk-page .frontdesk-carol .carol-inspection-room-schedules,.frontdesk-page .frontdesk-carol .carol-maintenance-cost-row{grid-template-columns:1fr}.frontdesk-page .frontdesk-carol .carol-maintenance-active-orders li{grid-template-columns:1fr;align-items:start}.frontdesk-page .frontdesk-carol .carol-maintenance-active-orders .carol-action-button{justify-self:start}}
 html.dark-mode .frontdesk-page .frontdesk-carol .carol-recommendation-card.carol-maintenance-draft,html.dark-mode .frontdesk-page .frontdesk-carol .carol-recommendation-card.carol-maintenance-active{background:#28241f!important;border-color:#715133!important}
 html.dark-mode .frontdesk-page .frontdesk-carol .carol-maintenance-summary,html.dark-mode .frontdesk-page .frontdesk-carol .carol-maintenance-summary>div+div{border-color:#715133}
 html.dark-mode .frontdesk-page .frontdesk-carol .carol-maintenance-cause p,html.dark-mode .frontdesk-page .frontdesk-carol .carol-maintenance-summary strong,html.dark-mode .frontdesk-page .frontdesk-carol .carol-maintenance-active-orders li b{color:var(--frontdesk-ink)}

@@ -15,7 +15,7 @@
     --ov-amber-bg: #faead2;
     --ov-amber: #754500;
     color: var(--ov-text);
-    font: 14px/1.5 Inter, system-ui, sans-serif;
+
 }
 html.dark-mode .overview-workspace {
     --ov-surface: #281e18;
@@ -48,14 +48,14 @@ html.dark-mode .overview-workspace {
 [data-overview] :is(a, button) { transition: background-color 140ms, color 140ms; }
 .ov-header, .ov-card {
     min-width: 0;
-    padding: 24px;
+    padding: var(--card-pad);
     background: var(--ov-surface);
     border: 1px solid var(--ov-line);
-    border-radius: 16px;
+    border-radius: var(--card-radius);
     box-shadow: var(--ov-shadow);
 }
-.ov-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 12px; }
-.ov-header-actions, .ov-actions, .ov-card-title, .ov-chart-controls { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ov-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: var(--card-pad); }
+.ov-header-actions, .ov-actions, .ov-card-title, .ov-chart-controls { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .ov-header-actions { gap: 16px; }
 .ov-header-actions small { display: block; }
 .ov-control {
@@ -93,9 +93,9 @@ html.dark-mode .overview-workspace {
 .ov-nav a { flex: 0 0 auto; white-space: nowrap; display: inline-flex; min-height: 40px; align-items: center; padding: 4px 12px; border-radius: 10px; color: var(--ov-text); text-decoration: none; font-size: 13px; }
 .ov-nav a[aria-current] { background: #d48400; color: #241605; font-weight: 700; }
 .ov-section, #reports { scroll-margin-top: 132px; }
-.ov-section { margin-top: 32px; min-width: 0; }
-.ov-section > h2, .ov-section-heading { margin-bottom: 16px; }
-.ov-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 40px; }
+.ov-section { min-width: 0; }
+.ov-section-heading { margin-bottom: var(--space-4); }
+.ov-section-heading { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); min-height: 40px; }
 .ov-performance { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1.12fr); gap: 12px; }
 .ov-performance #reports > article { height: 100%; }
 .ov-revenue {
@@ -104,10 +104,10 @@ html.dark-mode .overview-workspace {
     min-width: 0;
     gap: 12px;
     border: 1px solid #715747;
-    border-radius: 16px;
+    border-radius: var(--card-radius);
     background: #362820;
     color: #fff6eb;
-    padding: 24px;
+    padding: var(--card-pad);
     box-shadow: var(--ov-shadow);
 }
 .ov-revenue header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -127,7 +127,7 @@ html.dark-mode .overview-workspace {
 .ov-icon, .ov-avatar { display: inline-grid; place-items: center; width: 36px; height: 36px; flex: 0 0 36px; border-radius: 10px; background: var(--ov-amber-bg); color: var(--ov-amber); font-weight: 700; }
 .ov-kpi[data-tone="positive"], .ov-positive { background: var(--ov-green-bg); color: var(--ov-green); }
 .ov-kpi[data-tone="warning"] { background: var(--ov-amber-bg); }
-.ov-card-title { gap: 12px; margin-bottom: 12px; }
+.ov-card-title { gap: var(--space-3); margin-bottom: var(--space-3); }
 .ov-card-title > div:first-of-type { flex: 1; min-width: 0; }
 .ov-chart-controls { flex-wrap: wrap; margin-bottom: 8px; }
 [data-chart-total] { font-weight: 600; }
@@ -196,7 +196,7 @@ html.dark-mode .overview-workspace {
 @media (max-width: 639px) {
     .ov-header { align-items: flex-start; flex-direction: column; }
     .ov-header-actions { justify-content: space-between; width: 100%; }
-    .ov-header, .ov-card, .ov-revenue { padding: 12px; }
+
     .ov-nav { gap: 4px; }
     .ov-nav a { padding-inline: 8px; }
     .ov-section, #reports { scroll-margin-top: 172px; }
@@ -208,7 +208,7 @@ html.dark-mode .overview-workspace {
 /* Override the legacy admin table minimum and cell padding for these two tables. */
 .overview-workspace [data-chart-plot] .cac-sr { min-width: 0; width: 1px; }
 .overview-workspace #bookings .ov-table { min-width: 0; }
-.overview-workspace #bookings .ov-table :is(th, td) { padding: 4px 8px; }
+.overview-workspace #bookings .ov-table :is(th, td) { padding: var(--space-1) var(--space-2); }
 .overview-workspace #bookings .ov-table td small { margin: 0; }
 .ov-guest-content { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .ov-guest-content > div { min-width: 0; }
@@ -217,16 +217,16 @@ html.dark-mode .overview-workspace {
     .overview-workspace #bookings .ov-table td { padding: 0; }
 }
 
-.overview-workspace #bookings .ov-table :is(th, td) { padding: 4px 8px !important; white-space: normal; }
+.overview-workspace #bookings .ov-table :is(th, td) { padding: var(--space-1) var(--space-2) !important; white-space: normal; }
 .overview-workspace #bookings .ov-reference {
     min-height: 0 !important;
     height: auto;
     margin: 0;
     line-height: 17px;
-    padding: 0 4px !important;
+    padding: 0 var(--space-1) !important;
     font-size: 12.5px;
 }
-.overview-workspace #bookings .ov-guest-content > div { display: grid; justify-items: start; gap: 2px; }
+.overview-workspace #bookings .ov-guest-content > div { display: grid; justify-items: start; gap: var(--space-1); }
 .overview-workspace #bookings .ov-table th { font-size: 12.5px; color: var(--ov-muted); letter-spacing: 0; text-transform: none; }
 @media (max-width: 1099px) {
     .overview-workspace #bookings .ov-table td { padding: 0 !important; }
@@ -244,7 +244,7 @@ body:has(.admin-shell) .overview-workspace dialog.admin-popup:has(> .dashboard-d
 .overview-workspace .admin-popup .dashboard-detail-body {
     min-width: 0;
     overflow: visible;
-    gap: 16px;
+    gap: var(--space-4);
 }
 .overview-workspace .admin-popup .dashboard-detail-section { min-width: 0; }
 .overview-workspace .admin-popup .dashboard-detail-table-wrap { max-height: none; overflow: visible; }
@@ -253,13 +253,13 @@ body:has(.admin-shell) .overview-workspace dialog.admin-popup:has(> .dashboard-d
     white-space: normal;
     overflow-wrap: anywhere;
     font-size: 13px;
-    padding: 8px;
+    padding: var(--space-2);
 }
 .overview-workspace .admin-popup .dashboard-detail-table th { position: static; }
 @media (max-width: 639px) {
     body:has(.admin-shell) .overview-workspace dialog.admin-popup:has(> .dashboard-detail-body) {
         width: 100%;
-        padding: 16px;
+        padding: var(--space-4);
     }
     .overview-workspace .admin-popup .dashboard-detail-metrics,
     .overview-workspace #dashboard-payments-dialog .dashboard-detail-metrics {
@@ -277,8 +277,8 @@ body:has(.admin-shell) .overview-workspace dialog.admin-popup:has(> .dashboard-d
     .overview-workspace .admin-popup .dashboard-detail-table tr {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-        padding: 12px;
+        gap: var(--space-2);
+        padding: var(--space-3);
         border-bottom: 1px solid var(--ov-line);
     }
     .overview-workspace .admin-popup .dashboard-detail-table tr:last-child { border-bottom: 0; }

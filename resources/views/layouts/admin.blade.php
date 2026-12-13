@@ -3,6 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Poppins:wght@600;700&amp;display=swap">
     <title>@yield('documentTitle', 'Carolina Admin')</title>
     <script>
         (() => {
@@ -35,7 +38,11 @@
         @include('admin.partials.sidebar')
         <main id="staff-main" tabindex="-1" @hasSection('mainAttributes') @yield('mainAttributes') @else class="admin-main" @endif>
             @include('admin.partials.header')
-            @yield('content')
+            <div class="admin-content">
+                <div class="admin-page">
+                    @yield('content')
+                </div>
+            </div>
         </main>
     </div>
     @stack('scripts')

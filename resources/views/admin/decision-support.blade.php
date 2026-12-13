@@ -12,18 +12,18 @@ CAROL · Decision Support · Carolina Admin
 
 @push('styles')
 <link rel="icon" type="image/png" href="{{ asset('images/carolina-favicon.png') }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+
+
 
 <link rel="stylesheet" href="{{ asset('css/admin-decision-support-view.css') }}?v={{ filemtime(public_path('css/admin-decision-support-view.css')) }}">
 @endpush
 
 @section('content')
-        <header class="admin-topbar">
+        <x-admin.page-header class="admin-topbar">
             <div><p class="admin-kicker">CAROL · DECISION SUPPORT</p><h1>Operations</h1><p class="admin-subtitle">Review recurring issues, inspections, repairs, room availability, and turnover risks.</p></div>
             <div class="admin-user"><span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span><div><b>{{ auth()->user()->name }}</b><small>Organization Admin</small></div></div>
-        </header>
+        </x-admin.page-header>
         @include('admin.partials.flash')
 
         <section class="panel dss-operations-panel" aria-labelledby="dss-operations-title" data-carol-operations>

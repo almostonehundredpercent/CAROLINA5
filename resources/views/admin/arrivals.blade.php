@@ -12,7 +12,7 @@ Arrivals · Carolina
 @endpush
 
 @section('content')
-<header class="admin-topbar"><div><p class="admin-kicker">THE NEXT SEVEN DAYS</p><h1>Arrival confidence</h1><p>Keep room preparation and guest arrival details current.</p></div></header>
+<x-admin.page-header class="admin-topbar"><div><p class="admin-kicker">THE NEXT SEVEN DAYS</p><h1>Arrival confidence</h1><p>Keep room preparation and guest arrival details current.</p></div></x-admin.page-header>
 @include('admin.partials.flash')
 <section class="stay-grid">
 @forelse($bookings as $booking)

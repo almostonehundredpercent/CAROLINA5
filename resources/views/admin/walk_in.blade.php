@@ -15,13 +15,13 @@ Walk-in booking · Carolina
 @endpush
 
 @section('content')
-        <header class="admin-topbar walkin-header">
+        <x-admin.page-header class="admin-topbar walkin-header">
             <div>
                 <p class="admin-kicker">FRONT DESK</p>
                 <h1>New walk-in</h1>
                 <p class="admin-subtitle">Choose room, rate, guests, and arrival. We’ll calculate checkout and total.</p>
             </div>
-        </header>
+        </x-admin.page-header>
 
         @if($errors->any())
             <div class="walkin-errors" role="alert">{{ $errors->first() }}</div>

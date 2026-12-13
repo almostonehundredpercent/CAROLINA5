@@ -13,10 +13,10 @@ Staff access · Carolina
 @endpush
 
 @section('content')
-        <header class="admin-topbar"><div>
+        <x-admin.page-header class="admin-topbar"><div>
             <p class="admin-kicker">ACCESS CONTROL</p><h1>Staff roles</h1>
             <p class="admin-subtitle">Give each team member only the tools they need.</p>
-        </div></header>
+        </div></x-admin.page-header>
         @include('admin.partials.flash')
         <section class="panel">
             <p class="role-help"><b>Organization Admin</b> manages the organization, including operations and staff access. <b>Front desk</b> handles bookings and guest service. <b>Housekeeping</b> manages room tasks. <b>Viewer</b> has read-only access. Staff sign in with a password.</p>

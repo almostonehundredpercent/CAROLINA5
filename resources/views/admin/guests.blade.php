@@ -12,13 +12,13 @@ Guests · Carolina
 @endpush
 
 @section('content')
-        <header class="admin-topbar">
+        <x-admin.page-header class="admin-topbar">
             <div>
                 <p class="admin-kicker">GUEST MANAGEMENT</p>
                 <h1>Guests</h1>
                 <p class="admin-subtitle">Search real booking records by guest name, email, or phone.</p>
             </div>
-        </header>
+        </x-admin.page-header>
         @include('admin.partials.flash')
         <section class="panel">
             <form class="guest-filter" method="GET" role="search">

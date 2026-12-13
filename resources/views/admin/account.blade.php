@@ -11,22 +11,22 @@ Account settings · Carolina Admin
 @endsection
 
 @push('styles')
-<link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+
+
 
     <link rel="stylesheet" href="{{ asset('css/admin-account.css') }}?v={{ filemtime(public_path('css/admin-account.css')) }}">
 @endpush
 
 @section('content')
-        <header class="admin-topbar">
+        <x-admin.page-header class="admin-topbar">
             <div>
                 <p class="admin-kicker">SECURITY &amp; PROFILE</p>
                 <h1>Account settings</h1>
                 <p class="admin-subtitle">Change the sign-in email and password for your own staff account.</p>
             </div>
             <div class="admin-user"><span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span><div><b>{{ auth()->user()->name }}</b><small>{{ \App\Support\AdminPermissions::role(auth()->user()) === 'organization_admin' ? 'Organization Admin' : 'Staff account' }}</small></div></div>
-        </header>
+        </x-admin.page-header>
 
         @include('admin.partials.flash')
 

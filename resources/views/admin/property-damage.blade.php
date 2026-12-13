@@ -16,11 +16,11 @@ Property Damage Report · Carolina Admin
 @endpush
 
 @section('content')
-    <header class="damage-header">
+    <x-admin.page-header class="damage-header">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="M8 5H5v16h14V5h-3M8 3h8v4H8zM8 11h8m-8 4h6"/></svg>
         <div><h1>Property Damage Report</h1><p>Record and manage damaged or destroyed property in the rooms.</p></div>
         <a class="damage-primary" href="#damage-room">＋ Report Damage</a>
-    </header>
+    </x-admin.page-header>
     @include('admin.partials.flash')
     @if($errors->any())
         <ul class="damage-errors" role="alert">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>

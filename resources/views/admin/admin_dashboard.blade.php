@@ -6,21 +6,21 @@ class="admin-main overview-workspace"
 @endsection
 
 @push('styles')
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600&display=swap">
+
+
+
 <link rel="stylesheet" href="{{ asset('css/admin-admin-dashboard-view.css') }}?v={{ filemtime(public_path('css/admin-admin-dashboard-view.css')) }}">
 @endpush
 
 @section('content')
 <div data-overview>
-    <header class="ov-header" data-ov-header>
+    <x-admin.page-header class="ov-header" data-ov-header>
         <div><h1>Overview</h1><p>Carolina Transient House</p></div>
         <div class="ov-header-actions">
             <p>{{ $checkedInCount }} in house · {{ $alerts['departures'] }} departing · {{ $roomsByStatus['available'] }} available</p>
             <button class="ov-control" type="button" data-ov-refresh><x-admin.header-icon name="refresh" /><span>Refresh<small>Updated {{ \App\Support\PropertyTime::now()->format('g:i A') }}</small></span></button>
         </div>
-    </header>
+    </x-admin.page-header>
     @if(session('success'))<p class="admin-flash" role="status">{{ session('success') }}</p>@endif
     @if($errors->any())<p class="admin-flash" role="alert">{{ $errors->first() }}</p>@endif
     <nav class="ov-nav" aria-label="Overview sections">
@@ -30,7 +30,7 @@ class="admin-main overview-workspace"
         <a class="ov-nav-link" href="#overview-planning">Room planning</a>
     </nav>
     <section class="ov-section" id="overview-performance">
-        <h2>Performance</h2>
+        <h2 class="admin-section-title">Performance</h2>
         <div class="ov-performance">
             <article class="ov-revenue">
                 <header><h3>Net payments today</h3><span>PHP</span></header>
@@ -67,13 +67,13 @@ class="admin-main overview-workspace"
     </section>
     <div class="ov-lower">
         <section class="ov-section" id="overview-operations">
-            <h2>Shift priorities</h2>
+            <h2 class="admin-section-title">Shift priorities</h2>
             @include('admin.partials.overview-priorities')
         </section>
         @include('admin.partials.overview-recent-bookings')
     </div>
     <section class="ov-section" id="overview-planning">
-        <h2>Room planning</h2>
+        <h2 class="admin-section-title">Room planning</h2>
         <div class="ov-planning">
             <article class="ov-card">
                 <header class="ov-card-title"><span class="ov-icon" aria-hidden="true">✦</span><div><h3>Recommendations</h3><p>Carolina Assistant for Reservations, Operations &amp; Lodging</p></div></header>

@@ -12,13 +12,13 @@
 @endpush
 
 @section('content')
-        <header class="admin-topbar">
+        <x-admin.page-header class="admin-topbar">
             <div>
                 <p class="admin-kicker">GUEST PROFILE</p>
                 <h1>{{ $guest->guest_name ?? $guest->user?->name ?? 'Guest' }}</h1>
                 <p class="admin-subtitle">{{ $guest->guest_email ?? $guest->user?->email ?? 'No email' }} · @if($guest->guest_phone)<a class="admin-phone-link" href="tel:{{ preg_replace('/[^0-9+]/', '', (string) $guest->guest_phone) }}">{{ $guest->guest_phone }}</a>@else No phone @endif</p>
             </div>
-        </header>
+        </x-admin.page-header>
         @include('admin.partials.flash')
         <p><a href="{{ route('admin.guests') }}">← Back to guests</a></p>
         <section class="guest-grid">

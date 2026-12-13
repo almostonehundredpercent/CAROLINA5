@@ -8,7 +8,7 @@ Housekeeping · Carolina
 @endsection
 
 @section('content')
-        <header class="admin-topbar housekeeping-header">
+        <x-admin.page-header class="admin-topbar housekeeping-header">
             <div>
                 <p class="admin-kicker">HOUSEKEEPING</p>
                 <h1>Room readiness</h1>
@@ -18,7 +18,7 @@ Housekeeping · Carolina
                 <span><b>{{ $rooms->where('display_status', 'available')->count() }}</b> ready</span>
                 <span><b>{{ $rooms->whereIn('display_status', ['cleaning', 'maintenance'])->count() }}</b> in progress</span>
             </div>
-        </header>
+        </x-admin.page-header>
 
         @include('admin.partials.flash')
 

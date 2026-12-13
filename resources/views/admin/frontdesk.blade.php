@@ -11,9 +11,9 @@ Today · Carolina
 @endsection
 
 @push('styles')
-<link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;600;700&family=Poppins:wght@600&display=swap" rel="stylesheet">
+
+
+
 
     <link rel="stylesheet" href="{{ asset('css/frontdesk.css') }}?v={{ filemtime(public_path('css/frontdesk.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/cleaning-stepper.css') }}?v={{ filemtime(public_path('css/cleaning-stepper.css')) }}">
@@ -383,7 +383,7 @@ Today · Carolina
         </section>
         </section>
         <section class="frontdesk-summary today-layout today-operations" aria-labelledby="today-operations-heading">
-            <h2 id="today-operations-heading">Operations overview</h2>
+            <h2 id="today-operations-heading" class="admin-section-title">Operations overview</h2>
             <div class="today-layout-column today-layout-priorities">
                 <section class="frontdesk-feature frontdesk-attention">
                     <div class="frontdesk-feature-title"><h3>Requests and guest issues</h3></div>
