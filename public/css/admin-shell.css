@@ -593,8 +593,8 @@ body:has(.staff-sidebar-drawer[open]) { overflow: hidden; }
     gap: var(--section-gap);
     min-width: 0;
 }
-.admin-page > :first-child { margin-top: 0; }
-.admin-page > :last-child { margin-bottom: 0; }
+.admin-page > :first-child:not(dialog) { margin-top: 0; }
+.admin-page > :last-child:not(dialog) { margin-bottom: 0; }
 .cs-shell .staff-page-header {
     margin: 0 !important;
     padding: 10px var(--header-inline-pad) !important;
