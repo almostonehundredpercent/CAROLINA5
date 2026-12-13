@@ -14,12 +14,15 @@ class="admin-main overview-workspace"
 
 @section('content')
 <div data-overview>
-    <x-admin.page-header class="ov-header" data-ov-header>
-        <div><h1>Overview</h1><p>Carolina Transient House</p></div>
-        <div class="ov-header-actions">
-            <p>{{ $checkedInCount }} in house · {{ $alerts['departures'] }} departing · {{ $roomsByStatus['available'] }} available</p>
-            <button class="ov-control" type="button" data-ov-refresh><x-admin.header-icon name="refresh" /><span>Refresh<small>Updated {{ \App\Support\PropertyTime::now()->format('g:i A') }}</small></span></button>
-        </div>
+    <x-admin.page-header class="ov-header" data-ov-header title="Property" accent="overview" subtitle="Carolina Transient House">
+        <x-slot:stats>
+            <div><dt>In house</dt><dd>{{ $checkedInCount }}</dd></div>
+            <div><dt>Departing</dt><dd>{{ $alerts['departures'] }}</dd></div>
+            <div><dt>Available</dt><dd>{{ $roomsByStatus['available'] }}</dd></div>
+        </x-slot:stats>
+        <x-slot:actions><div class="ov-header-actions">
+            <button class="ov-control" type="button" data-ov-refresh title="Refresh" aria-label="Refresh"><x-admin.header-icon name="refresh" /><span><small>Updated {{ \App\Support\PropertyTime::now()->format('g:i A') }}</small></span></button>
+        </div></x-slot:actions>
     </x-admin.page-header>
     @if(session('success'))<p class="admin-flash" role="status">{{ session('success') }}</p>@endif
     @if($errors->any())<p class="admin-flash" role="alert">{{ $errors->first() }}</p>@endif

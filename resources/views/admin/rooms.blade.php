@@ -19,7 +19,7 @@ Room operations · Carolina
 @endpush
 
 @section('content')
-        <x-admin.page-header class="admin-topbar room-operations-header"><div><h1>Rooms</h1><p class="admin-subtitle">A live view of every room, stay, and task.</p></div>@if(auth()->user()->isAdmin())<div class="room-operations-actions"><a class="room-create-button" href="{{ route('admin.rooms.create') }}">Add room</a></div>@endif</x-admin.page-header>
+        <x-admin.page-header class="admin-topbar room-operations-header" title="Manage" accent="rooms" subtitle="A live view of every room, stay, and task."><x-slot:actions>@if(auth()->user()->isAdmin())<div class="room-operations-actions"><a class="room-create-button" href="{{ route('admin.rooms.create') }}">Add room</a></div>@endif</x-slot:actions></x-admin.page-header>
         @if(session('success'))<div class="admin-flash">{{ session('success') }}</div>@endif
         @if($errors->any())<div class="admin-flash" style="background:#fbe3e0;color:#a84336">{{ $errors->first() }}</div>@endif
         @php

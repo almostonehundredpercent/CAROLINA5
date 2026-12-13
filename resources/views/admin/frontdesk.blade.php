@@ -24,11 +24,16 @@ Today · Carolina
 @endpush
 
 @section('content')
-        <x-admin.page-header title="Today" subtitle="Front desk overview" :date="$propertyNow->format('l, F j, Y')">
+        <x-admin.page-header title="Today’s" accent="front desk" subtitle="Front desk overview" :date="$propertyNow->format('l, F j, Y')">
             <x-slot:status><span data-staff-live-status>{{ $activeStays->count() }} in house · {{ $departures->count() }} departing · {{ $arrivals->count() }} arrivals</span></x-slot:status>
+            <x-slot:stats>
+                <div><dt>In house</dt><dd>{{ $activeStays->count() }}</dd></div>
+                <div><dt>Departing</dt><dd>{{ $departures->count() }}</dd></div>
+                <div><dt>Available</dt><dd>{{ $roomStatusCounts['available'] }}</dd></div>
+            </x-slot:stats>
             <x-slot:actions>
                 <a class="staff-primary" href="{{ route('admin.walk-ins.create') }}" data-staff-walk-in><x-admin.header-icon name="plus" /> New walk-in <kbd>N</kbd></a>
-                <button class="staff-refresh" type="button" data-staff-refresh><x-admin.header-icon name="refresh" /><span>Refresh <small aria-live="polite" data-staff-updated>Updated {{ $propertyNow->format('g:i A') }}</small></span></button>
+                <button class="staff-refresh" type="button" data-staff-refresh title="Refresh" aria-label="Refresh"><x-admin.header-icon name="refresh" /><span><small aria-live="polite" data-staff-updated>Updated {{ $propertyNow->format('g:i A') }}</small></span></button>
             </x-slot:actions>
         </x-admin.page-header>
         @include('admin.partials.flash')

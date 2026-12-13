@@ -21,7 +21,7 @@ class="admin-main bk-workspace"
     $export = route('admin.bookings.export', $filters);
 @endphp
 <div class="bk" data-bookings data-export="{{ $export }}" data-today="{{ $propertyNow->toDateString() }}">
-    <x-admin.page-header title="Bookings" subtitle="Confirm requests, manage arrivals and keep room inventory accurate.">
+    <x-admin.page-header title="Manage" accent="bookings" subtitle="Confirm requests, manage arrivals and keep room inventory accurate.">
         <x-slot:titleAction><button class="bk-button bk-info" type="button" data-popup="bk-info" aria-expanded="false" aria-label="About payment confirmation">ⓘ</button></x-slot:titleAction>
         <x-slot:actions>
             @if(\App\Support\AdminPermissions::allows(auth()->user(), 'frontdesk'))
