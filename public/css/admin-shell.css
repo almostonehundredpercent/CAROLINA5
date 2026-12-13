@@ -1116,8 +1116,11 @@ html.dark-mode .staff-header-card {
     text-transform: uppercase;
     letter-spacing: .12em;
 }
-.staff-hero-legacy-eyebrow { position: absolute; inset: 10px auto auto 16px; }
-.cs-shell .staff-header-card .staff-page-header:has(.staff-hero-legacy-eyebrow) { padding-top: 28px; }
+.staff-hero-legacy-eyebrow { width: 100%; }
+.cs-shell .staff-header-card .staff-page-header:has(> .staff-hero-legacy-eyebrow) {
+    flex-wrap: wrap;
+    row-gap: var(--space-1);
+}
 .cs-shell .staff-header-card .staff-page-header h1 {
     font: 700 clamp(28px, 2.1vw, 32px)/1.15 var(--font-display) !important;
     color: var(--hdr-text);
