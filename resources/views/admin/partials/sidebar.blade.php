@@ -51,7 +51,7 @@
                 }
                 $label = $item['route'] === 'admin.decision-support' ? 'CAROL' : $item['label'];
             @endphp
-            <a @if($active) class="active" aria-current="page" @endif href="{{ route($item['route']) }}" data-tooltip="{{ $item['label'] }}" aria-label="{{ $item['label'] }}">@include('admin.partials.sidebar-icon', ['route' => $item['route']])<span class="cs-label">{{ $label }}</span></a>
+            <a @class(['nav-item', 'active' => $active]) @if($active) aria-current="page" @endif href="{{ route($item['route']) }}" data-tooltip="{{ $item['label'] }}" aria-label="{{ $item['label'] }}">@include('admin.partials.sidebar-icon', ['route' => $item['route']])<span class="cs-label">{{ $label }}</span></a>
             @endforeach
         @endforeach
     </nav>

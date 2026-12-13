@@ -3,8 +3,8 @@
 /* The shared shell owns gutters, content width and typography.
    Page CSS must not add outer padding, margin, max-width or font-family to page roots. */
 :root {
-    --sidebar-w: 200px;
-    --sidebar-w-collapsed: 60px;
+    --sidebar-w: 224px;
+    --sidebar-w-collapsed: 64px;
     --shell-gutter: 12px;
     --shell-gutter-lg: 16px;
     --topbar-h: 46px;
@@ -17,7 +17,7 @@
     --space-2: 8px;
     --space-3: 12px;
     --space-4: 16px;
-    --sidebar-item-h: 32px;
+    --sidebar-item-h: 38px;
     --sidebar-footer-h: 30px;
     --control-h: 32px;
     --control-h-compact: 28px;
@@ -26,7 +26,7 @@
     --hero-pad: 16px;
     --header-inline-pad: 14px;
     --modal-pad: 16px;
-    --drawer-w: 240px;
+    --drawer-w: 260px;
     --font-body: 'Inter', system-ui, sans-serif;
     --font-heading: 'Poppins', 'Inter', system-ui, sans-serif;
     --admin-font: var(--font-body);
@@ -282,7 +282,7 @@ html.dark-mode .cs-shell {
     text-decoration: none;
 }
 .staff-refresh small { display: block; color: var(--staff-muted); font-size: 13px; }
-.cs-shell .staff-sidebar-drawer[open] {
+.staff-sidebar-drawer[open] {
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -300,7 +300,7 @@ html.dark-mode .cs-shell {
     box-shadow: var(--staff-shadow);
 }
 .staff-sidebar-drawer::backdrop { background: rgb(33 23 17 / 45%); }
-.cs-shell .staff-sidebar-drawer .admin-sidebar {
+.staff-sidebar-drawer .admin-sidebar {
     position: static;
     display: flex !important;
     width: 100%;
@@ -372,8 +372,8 @@ html.dark-mode .cs-shell {
 .cs-sidebar .cs-navigation:is(:hover, :focus-within) { scrollbar-color: var(--staff-line) transparent; }
 .cs-sidebar .cs-footer { display: grid; gap: 8px; padding: 8px 4px 0; }
 .cs-sidebar .cs-footer form { margin: 0; }
-.cs-shell .cs-sidebar .admin-nav-section-label { color: var(--staff-muted); font-size: 12px; }
-.cs-shell .cs-sidebar .admin-nav :is(a, summary) {
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .admin-nav-section-label { color: var(--staff-muted); font-size: 12px; }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .admin-nav :is(a, summary) {
     min-height: var(--control-h);
     padding-block: 4px;
     border-radius: 10px;
@@ -381,27 +381,27 @@ html.dark-mode .cs-shell {
     font-weight: 600;
     transition: background-color 150ms, color 150ms;
 }
-.cs-shell .cs-sidebar .admin-nav :is(a, summary):not(.active) { color: var(--staff-muted); }
-.cs-shell .cs-sidebar .admin-nav summary::after {
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .admin-nav :is(a, summary):not(.active) { color: var(--staff-muted); }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .admin-nav summary::after {
     flex-shrink: 0;
     transition: transform 150ms;
 }
-.cs-shell .cs-sidebar .admin-nav :is(a, summary):hover { background-color: var(--staff-tint); }
-.cs-shell .cs-sidebar .admin-nav .admin-nav-icon,
-.cs-shell .cs-sidebar .cs-footer a > svg {
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .admin-nav :is(a, summary):hover { background-color: var(--staff-tint); }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .admin-nav .admin-nav-icon,
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-footer a > svg {
     width: 18px;
     height: 18px;
     flex: 0 0 18px;
     stroke-width: 1.75;
 }
-.cs-shell .cs-sidebar :is(a, summary, button):focus-visible {
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar :is(a, summary, button):focus-visible {
     outline: 2px solid var(--staff-focus);
     outline-offset: -2px;
 }
 .cs-sidebar .cs-label { white-space: nowrap; }
 .cs-shell > .admin-main { min-width: 0; }
-.cs-shell .staff-sidebar-drawer .cs-sidebar { padding: 8px; }
-.cs-shell .cs-sidebar .admin-brand { margin-bottom: 12px !important; }
+.staff-sidebar-drawer .cs-sidebar { padding: 8px; }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .admin-brand { margin-bottom: 12px !important; }
 .cs-sidebar :is(.cs-theme-sun, .cs-theme-moon) { display: none; }
 .cs-rail-tooltip {
     position: fixed;
@@ -454,24 +454,22 @@ html.dark-mode .cs-shell {
         background: var(--staff-surface); color: var(--staff-text); box-shadow: var(--staff-shadow);
     }
 }
-.cs-shell .cs-sidebar .logout-button:hover { background: #ffebe6 !important; color: #8f2925 !important; }
-html.dark-mode .cs-shell .cs-sidebar .logout-button:hover { background: #522c28 !important; color: #ffbeb4 !important; }
 @media (prefers-reduced-motion: reduce) {
     .cs-shell.is-ready, .cs-shell.is-ready > .cs-sidebar { transition: none; }
 }
 @media (max-width: 1023px) {
-    .cs-shell .staff-sidebar-drawer .cs-sidebar {
+    .staff-sidebar-drawer .cs-sidebar {
         gap: 0;
         padding: 8px !important;
     }
-    .cs-shell .staff-sidebar-drawer .admin-nav {
+    .staff-sidebar-drawer .admin-nav {
         order: 0;
         grid-template-columns: minmax(0, 1fr);
     }
-    .cs-shell .staff-sidebar-drawer .cs-navigation { overflow: hidden auto !important; }
-    .cs-shell .staff-sidebar-drawer .admin-nav > a { padding: 4px 12px !important; }
-    .cs-shell .staff-sidebar-drawer .cs-footer .admin-logout { position: static !important; }
-    .cs-shell .staff-sidebar-drawer .cs-footer .logout-button {
+    .staff-sidebar-drawer .cs-navigation { overflow: hidden auto !important; }
+    .staff-sidebar-drawer .admin-nav > a { padding: 4px 12px !important; }
+    .staff-sidebar-drawer .cs-footer .admin-logout { position: static !important; }
+    .staff-sidebar-drawer .cs-footer .logout-button {
         display: flex !important;
         width: 100%;
         padding: 4px 12px !important;
@@ -480,33 +478,7 @@ html.dark-mode .cs-shell .cs-sidebar .logout-button:hover { background: #522c28 
     .staff-topbar .cs-collapse { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .cs-shell .cs-sidebar .admin-nav :is(a, summary), .cs-shell .cs-sidebar summary::after { transition: none; }
-}
-
-html:not(.dark-mode) .cs-shell .cs-sidebar {
-    background: linear-gradient(180deg, #fffdf9, #f4eee7) !important;
-    border-right-color: #e5ddd4 !important;
-    box-shadow: 4px 0 14px rgba(63, 38, 20, .06) !important;
-    color: #2b211b !important;
-    backdrop-filter: none;
-}
-html:not(.dark-mode) .cs-shell .cs-sidebar .admin-brand { color: #2b211b !important; }
-html:not(.dark-mode) .cs-shell .cs-sidebar .admin-brand small,
-html:not(.dark-mode) .cs-shell .cs-sidebar .admin-nav::before { color: #a85b08 !important; }
-html:not(.dark-mode) .cs-shell .cs-sidebar .admin-nav :is(a, summary) { color: #4a3b31 !important; background: transparent !important; }
-html:not(.dark-mode) .cs-shell .cs-sidebar .admin-nav a i { color: #a85b08 !important; }
-html:not(.dark-mode) .cs-shell .cs-sidebar .admin-nav :is(a, summary):hover { background: #f1e7dc !important; color: #2b211b !important; }
-html:not(.dark-mode) .cs-shell .cs-sidebar .admin-nav a.active,
-html:not(.dark-mode) .cs-shell .cs-sidebar .admin-nav a.active:hover {
-    border-color: #efd2ad !important;
-    background: linear-gradient(135deg, #fff0dd, #f8dfbf) !important;
-    color: #8d4b0b !important;
-}
-html:not(.dark-mode) .cs-shell .cs-sidebar .admin-theme-toggle,
-html:not(.dark-mode) .cs-shell .cs-sidebar .admin-logout .logout-button {
-    border-color: #e0d3c5 !important;
-    background: #fffaf4 !important;
-    color: #4a3b31 !important;
+    :is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .admin-nav :is(a, summary), :is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar summary::after { transition: none; }
 }
 
 /* Reusable admin dialogs and anchored popovers. */
@@ -576,7 +548,7 @@ body:has(.admin-shell) dialog.admin-popup[open], .admin-popover { animation: ov-
 
 body:has(.staff-sidebar-drawer[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) {
-    .cs-shell .staff-sidebar-drawer[open] { animation: cs-drawer-in 150ms ease-out; }
+    .staff-sidebar-drawer[open] { animation: cs-drawer-in 150ms ease-out; }
     @keyframes cs-drawer-in { from { transform: translateX(-100%); } }
 }
 
@@ -674,25 +646,25 @@ body:has(.staff-sidebar-drawer[open]) { overflow: hidden; }
 }
 .cs-shell .staff-page-header .rooms-breadcrumb { display: none; }
 .cs-shell .staff-page-header :is(h1, .admin-subtitle, [data-page-subtitle]) { overflow-wrap: anywhere; }
-.cs-shell .cs-sidebar { padding: 0 var(--space-2) !important; }
-.cs-shell .cs-sidebar .admin-brand { margin: 0 !important; padding: var(--space-3) var(--space-4); }
-.cs-shell .cs-sidebar .admin-nav { gap: 2px; }
-.cs-shell .cs-sidebar .admin-nav-section-label { margin: var(--space-4) 0 var(--space-1); font-size: 12px; }
-.cs-shell .cs-sidebar .admin-nav-section-label:first-child { margin-top: 0; }
-.cs-shell .cs-sidebar .admin-nav :is(a, summary) { min-height: var(--control-h); padding: 0 10px; gap: 10px; }
-.cs-shell .cs-sidebar .cs-footer { padding: var(--space-3); gap: var(--space-2); }
-.cs-shell .cs-sidebar .cs-footer :is(.admin-theme-toggle, .logout-button) {
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar { padding: 0 var(--space-2) !important; }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .admin-brand { margin: 0 !important; padding: var(--space-3) var(--space-4); }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .admin-nav { gap: 2px; }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .admin-nav-section-label { margin: var(--space-4) 0 var(--space-1); font-size: 12px; }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .admin-nav-section-label:first-child { margin-top: 0; }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .admin-nav :is(a, summary) { min-height: var(--control-h); padding: 0 10px; gap: 10px; }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-footer { padding: var(--space-3); gap: var(--space-2); }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-footer :is(.admin-theme-toggle, .logout-button) {
     min-height: var(--control-h);
     padding-block: 0 !important;
 }
-.cs-shell .cs-sidebar .cs-navigation { scrollbar-width: thin; scrollbar-color: transparent transparent; scrollbar-gutter: auto; }
-.cs-shell .cs-sidebar .cs-navigation:hover { scrollbar-color: var(--staff-line) transparent; }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-navigation { scrollbar-width: thin; scrollbar-color: transparent transparent; scrollbar-gutter: auto; }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-navigation:hover { scrollbar-color: var(--staff-line) transparent; }
 .cs-navigation::-webkit-scrollbar { width: 6px; }
 .cs-navigation::-webkit-scrollbar-track { background: transparent; }
 .cs-navigation::-webkit-scrollbar-thumb { background: transparent; }
 .cs-navigation:hover::-webkit-scrollbar-thumb { background: var(--staff-line); border-radius: 6px; }
 @media (min-width: 1024px) {
-    html.cs-rail-collapsed .cs-shell .cs-sidebar .admin-brand { padding: var(--space-3) 0; }
+    html.cs-rail-collapsed :is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .admin-brand { padding: var(--space-3) 0; }
     html.cs-rail-collapsed .cs-shell .cs-footer { padding-inline: 0; }
 }
 .cs-shell .admin-page :is(.panel-heading, .ov-card-title) { margin-bottom: var(--space-3); }
@@ -724,18 +696,18 @@ body:has(.staff-sidebar-drawer[open]) { overflow: hidden; }
 .staff-title-info { border: 1px solid var(--staff-line); border-radius: 10px; background: var(--staff-surface); color: var(--staff-text); cursor: pointer; }
 
 .cs-sidebar .cs-label { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cs-shell .cs-sidebar { padding-inline: var(--space-2) !important; margin: 0; border-inline-end-width: 1px; }
-.cs-shell .cs-sidebar .admin-brand {
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar { padding-inline: var(--space-2) !important; margin: 0; border-inline-end-width: 1px; }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .admin-brand {
     flex: none;
     grid-template-columns: 30px minmax(0, 1fr);
     column-gap: var(--space-2);
     padding: var(--space-2) 10px;
     margin: 0 0 var(--space-1) !important;
 }
-.cs-shell .cs-sidebar .admin-brand img { width: 30px !important; height: 30px !important; }
-.cs-shell .cs-sidebar .admin-brand b { font-size: 16px; white-space: nowrap; }
-.cs-shell .cs-sidebar .admin-brand small { font-size: 9.5px !important; white-space: nowrap; }
-.cs-shell .cs-sidebar .cs-navigation {
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .admin-brand img { width: 30px !important; height: 30px !important; }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .admin-brand b { font-size: 16px; white-space: nowrap; }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .admin-brand small { font-size: 9.5px !important; white-space: nowrap; }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-navigation {
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
@@ -743,10 +715,10 @@ body:has(.staff-sidebar-drawer[open]) { overflow: hidden; }
     gap: 1px;
     padding: var(--space-1) 0;
 }
-.cs-shell .cs-sidebar .admin-nav-section-label { font-size: 11.5px; margin: 10px 0 2px; padding-inline: var(--space-2); }
-.cs-shell .cs-sidebar .admin-nav-section-label:first-child { margin-top: 0; }
-.cs-shell .cs-sidebar .cs-navigation > a,
-.cs-shell .cs-sidebar .cs-navigation summary {
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .admin-nav-section-label { font-size: 11.5px; margin: 10px 0 2px; padding-inline: var(--space-2); }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .admin-nav-section-label:first-child { margin-top: 0; }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-navigation > a,
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-navigation summary {
     min-height: var(--sidebar-item-h) !important;
     height: var(--sidebar-item-h);
     padding: 0 var(--space-2) !important;
@@ -755,10 +727,10 @@ body:has(.staff-sidebar-drawer[open]) { overflow: hidden; }
     font-size: 13.5px !important;
     font-weight: 500 !important;
 }
-.cs-shell .cs-sidebar .cs-navigation .admin-nav-icon { width: 17px; height: 17px; flex-basis: 17px; }
-.cs-shell .cs-sidebar .admin-ops-submenu:not(:popover-open) { padding-inline-start: var(--space-4); }
-.cs-shell .cs-sidebar .admin-ops-submenu a { min-height: max(30px, calc(var(--sidebar-item-h) - 2px)); padding-block: 0; }
-.cs-shell .cs-sidebar .cs-footer {
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-navigation .admin-nav-icon { width: 17px; height: 17px; flex-basis: 17px; }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .admin-ops-submenu:not(:popover-open) { padding-inline-start: var(--space-4); }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .admin-ops-submenu a { min-height: max(30px, calc(var(--sidebar-item-h) - 2px)); padding-block: 0; }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-footer {
     display: flex;
     flex: none;
     justify-content: space-evenly;
@@ -767,8 +739,8 @@ body:has(.staff-sidebar-drawer[open]) { overflow: hidden; }
     padding: 6px 0;
     border-top: 1px solid var(--staff-line);
 }
-.cs-shell .cs-sidebar .cs-footer :is(nav, form) { width: auto; padding: 0; min-width: 0; margin: 0 !important; }
-.cs-shell .cs-sidebar .cs-footer :is(a, .admin-theme-toggle, .logout-button) {
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-footer :is(nav, form) { width: auto; padding: 0; min-width: 0; margin: 0 !important; }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-footer :is(a, .admin-theme-toggle, .logout-button) {
     display: grid !important;
     place-items: center;
     position: relative;
@@ -780,18 +752,18 @@ body:has(.staff-sidebar-drawer[open]) { overflow: hidden; }
     margin: 0 auto !important;
     border-radius: 8px !important;
 }
-.cs-shell .cs-sidebar .cs-footer :is(.cs-label, .theme-switch-track) { display: none !important; }
-.cs-shell .cs-sidebar .cs-footer [aria-checked="false"] .cs-theme-moon,
-.cs-shell .cs-sidebar .cs-footer [aria-checked="true"] .cs-theme-sun { display: block; }
-.cs-shell .cs-sidebar .cs-footer [data-admin-notification-count]:not([hidden]) {
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-footer :is(.cs-label, .theme-switch-track) { display: none !important; }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-footer [aria-checked="false"] .cs-theme-moon,
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-footer [aria-checked="true"] .cs-theme-sun { display: block; }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-footer [data-admin-notification-count]:not([hidden]) {
     position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; min-width: 0;
     padding: 0; margin: 0; background: var(--staff-focus); color: transparent; overflow: hidden;
 }
 .cs-navigation::-webkit-scrollbar-button { width: 0; height: 0; display: none; }
 @media (min-width: 1024px) {
     html.cs-rail-collapsed .cs-shell .cs-footer { flex-direction: column; }
-    html.cs-rail-collapsed .cs-shell .cs-sidebar .cs-navigation :is(a, summary) { height: var(--sidebar-item-h); min-height: var(--sidebar-item-h); }
-    html.cs-rail-collapsed .cs-shell .cs-sidebar .admin-nav-section-label { margin: var(--space-2) auto; padding: 0; }
+    html.cs-rail-collapsed :is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-navigation :is(a, summary) { height: var(--sidebar-item-h); min-height: var(--sidebar-item-h); }
+    html.cs-rail-collapsed :is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .admin-nav-section-label { margin: var(--space-2) auto; padding: 0; }
 }
 .staff-header-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; }
 .cs-shell .staff-header-meta .staff-header-status::before { content: '·'; margin-inline-end: 6px; }
@@ -805,8 +777,8 @@ body:has(.staff-sidebar-drawer[open]) { overflow: hidden; }
     --nav-sub-h: 30px;
     --nav-footer-control: 32px;
 }
-.cs-shell .cs-sidebar .nav-branch { min-width: 0; }
-.cs-shell .cs-sidebar .nav-item {
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .nav-branch { min-width: 0; }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .nav-item {
     display: flex;
     align-items: center;
     gap: var(--space-2);
@@ -821,13 +793,13 @@ body:has(.staff-sidebar-drawer[open]) { overflow: hidden; }
     text-align: start;
     cursor: pointer;
 }
-html:not(.dark-mode) .cs-shell .cs-sidebar .nav-item,
-html:not(.dark-mode) .cs-shell .cs-sidebar .nav-sub-item { color: #4a3b31; }
+html:not(.dark-mode) :is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .nav-item,
+html:not(.dark-mode) :is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .nav-sub-item { color: #4a3b31; }
 .cs-sidebar .nav-item .admin-nav-icon { color: var(--orange); }
-.cs-shell .cs-sidebar .nav-branch[data-active] > .nav-item,
-.cs-shell .cs-sidebar .nav-item:hover { background: var(--staff-tint); }
-.cs-shell .cs-sidebar .nav-item:focus:not(:focus-visible) { outline: none; box-shadow: none; }
-.cs-shell .cs-sidebar .nav-item:focus-visible { outline: 2px solid var(--staff-focus); outline-offset: 2px; }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .nav-branch[data-active] > .nav-item,
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .nav-item:hover { background: var(--staff-tint); }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .nav-item:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .nav-item:focus-visible { outline: 2px solid var(--staff-focus); outline-offset: 2px; }
 .cs-sidebar .nav-chevron {
     width: 14px;
     height: 14px;
@@ -861,7 +833,7 @@ html:not(.dark-mode) .cs-shell .cs-sidebar .nav-sub-item { color: #4a3b31; }
     inset-inline-start: calc(var(--space-2) + var(--nav-icon-w) / 2);
     border-inline-start: 1px solid var(--staff-line);
 }
-.cs-shell .cs-sidebar .admin-nav .nav-sub-item {
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .admin-nav .nav-sub-item {
     display: block !important;
     overflow: hidden;
     width: 100%;
@@ -875,8 +847,8 @@ html:not(.dark-mode) .cs-shell .cs-sidebar .nav-sub-item { color: #4a3b31; }
     white-space: nowrap;
     text-overflow: ellipsis;
 }
-.cs-shell .cs-sidebar .cs-footer { justify-content: flex-start; }
-.cs-shell .cs-sidebar .cs-footer :is(a, .admin-theme-toggle, .logout-button) {
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-footer { justify-content: flex-start; }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-footer :is(a, .admin-theme-toggle, .logout-button) {
     width: var(--nav-footer-control);
     height: var(--nav-footer-control);
     min-height: var(--nav-footer-control) !important;
@@ -885,11 +857,9 @@ html:not(.dark-mode) .cs-shell .cs-sidebar .nav-sub-item { color: #4a3b31; }
     color: var(--staff-muted) !important;
     box-shadow: none !important;
 }
-.cs-shell .cs-sidebar .cs-footer :is(a, .admin-theme-toggle, .logout-button):hover { background: var(--staff-tint) !important; }
-.cs-shell .cs-sidebar .cs-footer .logout-button:hover { background: #ffebe6 !important; color: #8f2925 !important; }
-html.dark-mode .cs-shell .cs-sidebar .cs-footer .logout-button:hover { background: #522c28 !important; color: #ffbeb4 !important; }
-.cs-shell .cs-sidebar .cs-footer svg { width: 18px; height: 18px; }
-.cs-shell .cs-sidebar .cs-footer :is(a, button):focus-visible { outline-offset: 2px; }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-footer :is(a, .admin-theme-toggle, .logout-button):hover { background: var(--staff-tint) !important; }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-footer svg { width: 18px; height: 18px; }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-footer :is(a, button):focus-visible { outline-offset: 2px; }
 @media (min-width: 1024px) {
     html.cs-rail-collapsed .cs-sidebar .nav-item { justify-content: center; padding: 0; }
     html.cs-rail-collapsed .cs-sidebar .nav-chevron { display: none; }
@@ -1077,7 +1047,6 @@ html.dark-mode .cs-shell .cs-sidebar .cs-footer .logout-button:hover { backgroun
     box-shadow: 0 0 0 1px var(--hdr-border), var(--hdr-shadow);
 }
 html.dark-mode .staff-header-card {
-    --hero-bg: #140a08;
     --hdr-bg: var(--hero-bg);
     --hdr-bg-end: var(--hdr-bg);
     --hdr-glow: rgba(222, 132, 17, .17);
@@ -1177,3 +1146,145 @@ html.dark-mode .staff-header-card {
     color: var(--hdr-primary-text);
 }
 .cs-shell .staff-header-card :is(button,a,input):focus-visible { outline-color: var(--hdr-focus); }
+
+/* Shared sidebar colors use the same root theme class as the header. */
+:root {
+    --side-bg: var(--surface, #fffaf2);
+    --side-glow: rgba(212, 132, 0, .06);
+    --side-border: var(--border);
+    --side-text: #30251d;
+    --side-muted: #645349;
+    --side-eyebrow: #964d00;
+    --side-icon: var(--side-eyebrow);
+    --side-hover: rgba(212, 132, 0, .08);
+    --side-active-bg: rgba(212, 132, 0, .16);
+    --side-active-text: #824100;
+    --side-divider: #dbc8b5;
+    --side-highlight: rgba(255, 250, 242, .55);
+    --side-logout-bg: #ffebe6;
+    --side-logout-text: #8f2925;
+}
+html.dark-mode {
+    --hero-bg: #140a08;
+    --side-bg: var(--hero-bg);
+    --side-glow: rgba(222, 132, 17, .12);
+    --side-border: rgba(255, 255, 255, .18);
+    --side-text: #fffaf2;
+    --side-muted: rgba(255, 248, 238, .8);
+    --side-eyebrow: #f0a020;
+    --side-hover: rgba(255, 250, 242, .08);
+    --side-active-bg: rgba(240, 160, 32, .18);
+    --side-active-text: var(--side-eyebrow);
+    --side-divider: var(--side-border);
+    --side-highlight: rgba(255, 250, 242, .12);
+    --side-logout-bg: #522c28;
+    --side-logout-text: #ffbeb4;
+}
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar {
+    --nav-icon-w: 19px;
+    --nav-label-inset: calc(12px + var(--nav-icon-w) + 10px);
+    --nav-sub-h: 32px;
+    --nav-footer-control: 36px;
+    padding-inline: 10px !important;
+    background: radial-gradient(ellipse at bottom left, var(--side-glow), transparent 60%), var(--side-bg) !important;
+    border-inline-end: 1px solid var(--side-border) !important;
+    box-shadow: none !important;
+    color: var(--side-text);
+}
+html body dialog.staff-sidebar-drawer[open] {
+    width: min(var(--drawer-w), 100vw) !important;
+    max-width: min(var(--drawer-w), 100vw) !important;
+    background: var(--side-bg);
+    border-color: var(--side-border);
+}
+.staff-sidebar-drawer .cs-sidebar .cs-navigation .nav-item { padding: 0 12px !important; }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .admin-brand {
+    padding: 12px 14px;
+    grid-template-columns: 34px minmax(0, 1fr);
+    border-bottom: 1px solid var(--side-divider);
+    color: var(--side-text) !important;
+}
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .admin-brand img { width: 34px !important; height: 34px !important; }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .admin-brand b { font-size: 17px; font-weight: 700; }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .admin-brand small {
+    color: var(--side-eyebrow) !important;
+    font-size: 10px !important;
+    font-weight: 600;
+    letter-spacing: .1em;
+}
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .admin-nav-section-label {
+    margin: 18px 0 6px;
+    padding-inline: 12px;
+    color: var(--side-eyebrow);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+}
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .admin-nav-section-label:not(:first-child)::before {
+    content: "";
+    display: block;
+    height: 1px;
+    margin-block-end: 6px;
+    background: var(--side-divider);
+}
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-navigation .nav-item {
+    flex-shrink: 0;
+    height: var(--sidebar-item-h);
+    padding: 0 12px !important;
+    gap: 10px;
+    border-radius: 10px !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+}
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-navigation :is(.nav-item,.nav-sub-item) {
+    background: transparent !important;
+    border-color: transparent !important;
+    color: var(--side-text) !important;
+}
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-navigation :is(.nav-item,.nav-sub-item):hover {
+    background: var(--side-hover) !important;
+}
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-navigation :is(.nav-item,.nav-sub-item).active {
+    background: var(--side-active-bg) !important;
+    color: var(--side-active-text) !important;
+    box-shadow: inset 0 0 0 1px var(--side-highlight);
+}
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .nav-branch[data-active] > .nav-item {
+    background: var(--side-hover) !important;
+    color: var(--side-active-text) !important;
+}
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-navigation .admin-nav-icon {
+    width: var(--nav-icon-w);
+    height: var(--nav-icon-w);
+    flex-basis: var(--nav-icon-w);
+    color: var(--side-icon);
+}
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-navigation .active .admin-nav-icon { color: inherit; }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar svg { stroke-width: 1.75; }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .admin-nav .nav-sub-item { font-size: 13.5px !important; }
+.cs-sidebar .nav-sub-list::before { inset-inline-start: calc(12px + var(--nav-icon-w) / 2); border-color: var(--side-divider); }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-footer { border-color: var(--side-divider); }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-footer :is(a,.admin-theme-toggle,.logout-button) { color: var(--side-muted) !important; }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-footer :is(a,.admin-theme-toggle,.logout-button):hover { background: var(--side-hover) !important; }
+html :is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-footer .logout-button:hover { background: var(--side-logout-bg) !important; color: var(--side-logout-text) !important; }
+.cs-sidebar button:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+:is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-navigation:hover { scrollbar-color: var(--side-divider) transparent; }
+.cs-navigation::-webkit-scrollbar { width: 6px; }
+.cs-navigation::-webkit-scrollbar-thumb { background: transparent; }
+.cs-navigation:hover::-webkit-scrollbar-thumb { background: var(--side-divider); }
+@media (min-width: 1024px) {
+    html.cs-rail-collapsed :is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-navigation .nav-item {
+        width: 40px;
+        margin-inline: auto;
+        padding-inline: 0 !important;
+    }
+    html.cs-rail-collapsed :is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .admin-nav-section-label {
+        background: var(--side-divider);
+    }
+    html.cs-rail-collapsed :is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .admin-nav-section-label::before { display: none; }
+    html.cs-rail-collapsed .cs-sidebar .nav-submenu:popover-open {
+        background: var(--side-bg);
+        border-color: var(--side-border);
+        color: var(--side-text);
+    }
+}
