@@ -1,5 +1,5 @@
-.promo-layout { display: grid; grid-template-columns: minmax(360px, .9fr) minmax(0, 1.45fr); align-items: start; gap: var(--space-5); }
-        .promo-layout > .panel { min-width: 0; padding: var(--space-5); }
+.promo-layout { display: grid; grid-template-columns: minmax(360px, .9fr) minmax(0, 1.45fr); align-items: start; gap: var(--space-4); }
+        .promo-layout > .panel { min-width: 0; padding: var(--space-4); }
         .promo-panel-note { margin: 7px 0 0; color: #d0bead; font-size: 13px; line-height: 1.5; }
         .promo-form { display: grid; gap: 14px; }
         .promo-form label { display: grid; align-content: start; gap: 7px; color: #f1e3d5; font-size: 13px; font-weight: 650; line-height: 1.4; }

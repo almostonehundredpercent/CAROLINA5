@@ -495,7 +495,7 @@ html.dark-mode .frontdesk-page #shift-operations .status-select:is([href$="#room
 @media(max-width:700px){.frontdesk-page .frontdesk-summary{grid-template-columns:minmax(0,1fr)}.frontdesk-page .frontdesk-summary :is(.frontdesk-attention,.frontdesk-status,.frontdesk-carol),.frontdesk-page .frontdesk-summary .frontdesk-recent-grid .frontdesk-payments{grid-column:1;grid-row:auto}.frontdesk-page .frontdesk-summary .frontdesk-recent-grid .frontdesk-payments{min-height:250px}}
 .frontdesk-page .frontdesk-recent-grid{grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:var(--space-4)}
 .frontdesk-page .frontdesk-recent-grid .frontdesk-payments{order:-1}
-.frontdesk-page .frontdesk-recent-grid .frontdesk-payments{aspect-ratio:1 / 1;width:100%;box-sizing:border-box;display:flex;flex-direction:column;padding:var(--space-5)!important;overflow:hidden;text-decoration:none}
+.frontdesk-page .frontdesk-recent-grid .frontdesk-payments{aspect-ratio:1 / 1;width:100%;box-sizing:border-box;display:flex;flex-direction:column;padding:var(--space-4)!important;overflow:hidden;text-decoration:none}
 .frontdesk-page .frontdesk-payments .frontdesk-feature-title{margin-bottom:12px}
 .frontdesk-page .frontdesk-payments .frontdesk-feature-title h2{font-size:15px}
 .frontdesk-page .frontdesk-payments .frontdesk-payment-total{font-size:36px;letter-spacing:-.025em;margin:0 0 4px;line-height:1.2}
@@ -533,8 +533,8 @@ html.dark-mode .today-payment-comparison[data-direction=up]{color:#8bd3a4}html.d
 .frontdesk-page .shift-jump .shift-tab{border:0!important;border-radius:20px!important;background:transparent!important;color:var(--frontdesk-muted)!important;padding:10px 14px;font-size:12px;box-shadow:none!important;text-decoration:none}
 .frontdesk-page .shift-jump .shift-tab:is(.active,[aria-selected=true],[aria-current=true]){background:#252824!important;color:#fff!important}
 .frontdesk-page .shift-table-scroll{border-radius:10px;border:1px solid var(--frontdesk-border)}
-.frontdesk-page .shift-details-table th{background:var(--frontdesk-soft);font-size:10px;letter-spacing:.05em;padding:13px 14px}
-.frontdesk-page .shift-details-table td{padding:16px 14px;font-size:13px}.frontdesk-page .today-actions{gap:8px}
+.frontdesk-page .shift-details-table th{background:var(--frontdesk-soft);font-size:12.5px;letter-spacing:.05em;padding:6px 10px}
+.frontdesk-page .shift-details-table td{padding:6px 10px;font-size:13px}.frontdesk-page .today-actions{gap:8px}
 .frontdesk-page .today-actions :is(button,.button,a){border-radius:7px}.frontdesk-page .today-panel-note{font-size:12px}
 .frontdesk-page :is(button,a,summary):focus-visible{outline:2px solid #e9a03c;outline-offset:3px}
 html.dark-mode .frontdesk-page .frontdesk-metric-icon,html.dark-mode .frontdesk-page .frontdesk-feature-icon{background:#49351f!important;color:#ffd18d!important}

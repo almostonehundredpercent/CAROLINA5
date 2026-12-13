@@ -168,7 +168,7 @@
  });
  function showTooltip(event) {
   const anchor = event.target.closest('[data-tooltip]');
-  if (!collapsed() || !anchor || submenu?.matches(':popover-open') || anchor === tooltipAnchor) return;
+  if (!anchor || (!collapsed() && !anchor.closest('.cs-footer')) || drawer.open || submenu?.matches(':popover-open') || anchor === tooltipAnchor) return;
   const rect = anchor.getBoundingClientRect();
   tooltip.textContent = anchor.dataset.tooltip;
   tooltip.style.left = shell.getBoundingClientRect().left + sidebar.offsetWidth + 8 + 'px';

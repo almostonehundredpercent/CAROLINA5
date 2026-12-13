@@ -42,11 +42,11 @@
         .frontdesk-page .today-layout .today-layout-secondary{grid-template-columns:minmax(0,1fr)}
         .frontdesk-page .today-layout .today-layout-column > *{grid-area:auto;order:0;min-width:0}
         .frontdesk-page .today-layout .frontdesk-metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-3);margin:0}
-        .frontdesk-page .today-layout .frontdesk-metric{min-height:100px;padding:var(--space-3) var(--space-3) var(--space-3) 54px!important;box-shadow:inset 0 0 0 1px var(--frontdesk-border)!important}
+        .frontdesk-page .today-layout .frontdesk-metric{padding:var(--space-3) var(--space-3) var(--space-3) 54px!important;box-shadow:inset 0 0 0 1px var(--frontdesk-border)!important}
         .frontdesk-page .today-layout .frontdesk-metric-icon{top:14px;left:14px;width:30px;height:30px}
         .frontdesk-page .today-layout .frontdesk-metric small{font-size:12px}
         .frontdesk-page .today-layout .frontdesk-attention{box-shadow:inset 0 0 0 1px var(--frontdesk-border)!important}
-        .frontdesk-page .today-layout :is(.frontdesk-priority-row,.frontdesk-rooms-open,.frontdesk-primary-link){min-height:44px}
+        .frontdesk-page .today-layout :is(.frontdesk-priority-row,.frontdesk-rooms-open,.frontdesk-primary-link){min-height:var(--row-h)}
         .frontdesk-page .today-layout .frontdesk-metric strong{margin:4px 0}
         .frontdesk-page .today-layout .frontdesk-recent-grid{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch}
         .frontdesk-page .today-layout .frontdesk-recent-grid .frontdesk-payments{grid-area:1 / 1;aspect-ratio:auto;justify-self:stretch;align-self:stretch;max-width:none;min-width:0;min-height:0;padding:var(--space-4)!important;grid-template-columns:minmax(max-content,1.1fr) minmax(0,1fr) 52px;grid-template-rows:auto auto auto minmax(100px,1fr) auto}
@@ -57,7 +57,7 @@
         .frontdesk-page .today-attention-activity .frontdesk-activity-row strong{font-size:14px;line-height:18px}
         .frontdesk-page .today-attention-activity .frontdesk-activity-row small{font-size:12px;line-height:16px}
         .frontdesk-page .today-layout-column > :is(.frontdesk-attention,.frontdesk-status) .frontdesk-feature-title{margin-bottom:var(--space-2)}
-        .frontdesk-page .today-layout .frontdesk-priority-row,.frontdesk-page .today-layout .frontdesk-status .frontdesk-status-list>div{min-height:44px;padding-block:var(--space-1)}
+        .frontdesk-page .today-layout .frontdesk-priority-row,.frontdesk-page .today-layout .frontdesk-status .frontdesk-status-list>div{min-height:var(--row-h);padding-block:var(--space-1)}
         .frontdesk-page .today-layout .frontdesk-status>.today-panel-note{margin-bottom:var(--space-2)}
         .frontdesk-page .today-layout .frontdesk-attention>p{margin:7px 0}
         .frontdesk-page .today-layout .frontdesk-attention>.frontdesk-primary-link{align-self:flex-start;min-height:40px}
@@ -76,34 +76,34 @@
     margin-block-start: var(--space-3);
 }
 .frontdesk-page .frontdesk-priority-list .frontdesk-priority-row {
-    min-height: 44px;
+    min-height: var(--control-h);
 }
 .frontdesk-page .frontdesk-priority-list .frontdesk-priority-row strong {
     padding-inline: 8px;
 }
 .frontdesk-page .shift-jump .shift-tab {
-    min-height: 44px;
+    min-height: var(--control-h);
 }
 
 
 
 .frontdesk-page .today-workspace-main {
     min-width: 0;
-    margin-block-start: var(--space-4);
+    margin-block-start: 0;
     border: 1px solid var(--frontdesk-border);
     border-radius: 16px;
     background: var(--frontdesk-soft);
-    padding: var(--space-3);
+    padding: var(--card-pad);
 }
 .frontdesk-page .today-workspace-main .frontdesk-details-heading {
     display: grid;
-    gap: var(--space-3);
-    margin: 0 0 12px;
+    gap: 6px;
+    margin: 0 0 6px;
 }
 .frontdesk-page .today-workspace-main .frontdesk-details-heading h2,
 .frontdesk-page .today-operations > h2 {
     margin: 0;
-    font-size: 1.25rem;
+    font-size: 17px;
 }
 .frontdesk-page .today-workspace-main .shift-jump {
     width: 100%;
@@ -121,9 +121,7 @@
 .frontdesk-page .today-workspace-main .today-grid {
     grid-template-columns: minmax(0, 1fr);
 }
-.frontdesk-page :is(.today-operations, .today-shift-summary) {
-    margin-block-start: var(--space-5);
-}
+
 .frontdesk-page .today-layout .frontdesk-priority-row {
     padding-block: var(--space-1);
 }
@@ -354,8 +352,8 @@ html.dark-mode .frontdesk-page {
 .frontdesk-page .today-arrivals-empty {
     display: grid;
     justify-items: center;
-    gap: 12px;
-    padding: 24px 16px;
+    gap: 6px;
+    padding: var(--space-3) var(--space-4);
     text-align: center;
 }
 .today-arrivals-empty p { margin: 0; }
@@ -509,7 +507,7 @@ html.dark-mode .frontdesk-page {
     outline-offset: 2px;
 }
 .frontdesk-page #shift-arrivals:has(.today-arrivals-empty) { min-height: 0; }
-.frontdesk-page .today-arrivals-empty { padding-block: 16px; }
+.frontdesk-page .today-arrivals-empty { padding-block: var(--space-3); }
 .frontdesk-page .today-arrivals-empty > span {
     display: grid; place-items: center; width: 56px; height: 56px;
     border-radius: 50%; background: color-mix(in srgb, #d48400 16%, transparent);
@@ -545,7 +543,7 @@ html.dark-mode .frontdesk-page .today-all-clear { color: #9bddb5; }
 html.dark-mode .frontdesk-page .frontdesk-room-status-tile[data-tone="occupied"] strong { color: #a5cdfa; }
 html.dark-mode .frontdesk-page .frontdesk-room-status-tile[data-tone="reserved"] strong { color: #ddbbfa; }
 html.dark-mode .frontdesk-page .frontdesk-room-status-tile[data-tone="cleaning"] strong { color: #ffc475; }
-.frontdesk-page .today-layout .today-layout-secondary { gap: var(--space-5); align-items: stretch; }
+.frontdesk-page .today-layout .today-layout-secondary { gap: var(--space-4); align-items: stretch; }
 .frontdesk-page .today-layout .frontdesk-attention { align-self: start; }
 .frontdesk-page .frontdesk-carol .carol-action-item {
     padding: 12px 0; border: 0; border-top: 1px solid var(--frontdesk-border);
@@ -564,5 +562,29 @@ html.dark-mode .frontdesk-page .frontdesk-room-status-tile[data-tone="cleaning"]
 }
 .frontdesk-page .frontdesk-carol-more summary::-webkit-details-marker { display: none; }
 .frontdesk-page .frontdesk-carol-more[open] summary svg { transform: rotate(180deg); }
-.frontdesk-page .staff-refresh { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; background: transparent; }
+.frontdesk-page .staff-refresh { display: inline-flex; align-items: center; gap: 6px; min-height: var(--control-h); background: transparent; }
 .frontdesk-page .staff-refresh span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; text-align: start; }
+
+.frontdesk-summary:has(> .carol-room-readiness[hidden]) { display: none; }
+.today-workspace-main .shift-jump { padding: 3px; gap: 6px; }
+.frontdesk-page .today-workspace-main .shift-tab { min-height: max(30px, var(--control-h-compact)); }
+.frontdesk-page .today-grid > .panel { padding: var(--card-pad); margin: 0; }
+.frontdesk-page .today-grid .panel-heading { margin-bottom: 6px; }
+.frontdesk-page .today-grid .panel-heading h2 { font-size: 15px; }
+.frontdesk-page .today-layout-priorities { gap: var(--section-gap); align-items: stretch; }
+.frontdesk-page .today-operations .frontdesk-room-status-tile { padding: var(--space-2) var(--space-3); }
+.frontdesk-page .frontdesk-room-status-tile strong { font-size: 22px; }
+.frontdesk-page .today-attention-row { min-height: 34px; padding: 4px 10px; }
+.frontdesk-page .today-panel-note { font-size: 12.5px; margin-block: 6px; }
+
+/* Long shift lists scroll inside their existing table region. */
+.frontdesk-page .today-workspace-main :is(.today-list, .shift-table-scroll):has(> .shift-details-table) {
+    max-height: min(42dvh, 320px);
+    overflow: auto;
+    scrollbar-width: thin;
+}
+.frontdesk-page .today-workspace-main .shift-details-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
