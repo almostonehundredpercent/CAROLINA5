@@ -95,17 +95,14 @@ html.dark-mode .cs-shell {
     grid-template-columns: minmax(0, 1fr) min(480px, 40vw, calc(100% - 360px)) minmax(0, 1fr);
     align-items: center;
     gap: var(--space-2);
-    margin: var(--topbar-gap) var(--shell-gutter) 0;
     padding: 0 10px;
-    border: 1px solid var(--staff-line);
-    border-radius: var(--card-radius);
-    background: var(--staff-surface);
-    box-shadow: var(--staff-shadow);
+    border-radius: inherit;
+    background: var(--surface);
 }
 .staff-topbar::before {
     content: "";
     position: absolute;
-    inset: calc(-1 * var(--topbar-gap) - 1px) -1px auto;
+    inset: calc(-1 * var(--topbar-gap)) 0 auto;
     height: var(--topbar-gap);
     background: var(--bg, var(--staff-layer));
     pointer-events: none;
@@ -267,11 +264,7 @@ html.dark-mode .cs-shell {
     justify-content: space-between;
     gap: 16px;
     margin: 0;
-    padding: var(--card-pad);
-    border: 1px solid var(--staff-line);
-    border-radius: var(--card-radius);
-    background: var(--staff-surface);
-    box-shadow: var(--staff-shadow);
+
 }
 .staff-page-header h1 { margin: 0; font: 600 24px/1.2 Poppins, Inter, system-ui, sans-serif; }
 .staff-page-header p { margin: 4px 0 0; color: var(--staff-muted); }
@@ -334,7 +327,7 @@ html.dark-mode .cs-shell {
     .staff-search kbd, .staff-page-actions kbd { display: none; }
 }
 @media (max-width: 639px) {
-    .cs-shell .staff-topbar { top: 0; width: 100%; margin: 0; border-width: 0 0 1px; border-radius: var(--card-radius) var(--card-radius) 0 0; }
+    .cs-shell .staff-topbar { top: 0; }
     .staff-topbar::before { display: none; }
     .staff-topbar :is(.staff-quick-add, .staff-breadcrumb span, .staff-profile > svg) { display: none; }
     .staff-notification-menu { right: -44px; }
@@ -587,7 +580,7 @@ body:has(.staff-sidebar-drawer[open]) { overflow: hidden; }
 
 .cs-shell > .admin-main {
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: auto;
     gap: 0;
     min-width: 0;
     width: auto;
@@ -597,7 +590,7 @@ body:has(.staff-sidebar-drawer[open]) { overflow: hidden; }
     overflow: visible;
 }
 .cs-shell .staff-topbar {
-    width: calc(min(100%, var(--admin-content-max)) - 2 * var(--shell-gutter));
+    width: 100%;
     height: var(--topbar-h);
     min-width: 0;
 }
@@ -606,7 +599,7 @@ body:has(.staff-sidebar-drawer[open]) { overflow: hidden; }
     min-width: 0;
     max-width: var(--admin-content-max);
     margin-inline: 0 auto;
-    padding: var(--section-gap) var(--shell-gutter) var(--space-4);
+    padding: var(--topbar-gap) var(--shell-gutter) var(--space-4);
 }
 .admin-page, .admin-page > :is([data-overview], [data-bookings]) {
     display: flex;
@@ -618,14 +611,14 @@ body:has(.staff-sidebar-drawer[open]) { overflow: hidden; }
 .admin-page > :last-child:not(dialog) { margin-bottom: 0; }
 .cs-shell .staff-page-header {
     margin: 0 !important;
-    padding: 10px var(--header-inline-pad) !important;
+    padding: 10px var(--space-4) var(--space-3) !important;
     border-radius: var(--card-radius);
     width: 100%;
     min-width: 0;
     max-width: none;
 }
 .cs-shell .staff-page-header h1 {
-    font: 600 24px/1.2 var(--font-heading) !important;
+    font: 700 26px/1 var(--font-heading) !important;
     letter-spacing: normal !important;
 }
 .cs-shell :is(.admin-main, .admin-sidebar, .staff-topbar),
@@ -647,10 +640,10 @@ body:has(.staff-sidebar-drawer[open]) { overflow: hidden; }
 }
 
 .cs-shell .staff-page-header {
-    background: var(--staff-surface);
-    border: 1px solid var(--staff-line);
-    box-shadow: var(--staff-shadow);
-    gap: var(--space-4);
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    gap: var(--space-2);
 }
 .cs-shell .staff-page-header :is(.admin-subtitle, .staff-header-status) {
     font-size: 14px;
@@ -719,7 +712,7 @@ body:has(.staff-sidebar-drawer[open]) { overflow: hidden; }
     width: var(--control-h-compact);
     padding: 0;
 }
-.cs-shell .staff-page-header p:not(.admin-kicker) { margin-block: var(--space-1) 0; }
+
 .cs-shell .staff-page-header :is(.admin-subtitle, [data-page-subtitle]) {
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -997,4 +990,53 @@ html.dark-mode .cs-shell .cs-sidebar .cs-footer .logout-button:hover { backgroun
 .cs-shell button.booking-kebab:hover { background: var(--warm-accent); }
 @media (hover: hover) and (pointer: fine) {
     tr:not(:hover):not(:focus-within) .booking-kebab:not([aria-expanded=true]) { opacity: 0; }
+}
+
+.staff-header-card {
+    position: sticky;
+    top: calc(var(--topbar-gap) - var(--row2-h, 0px));
+    z-index: 30;
+    min-width: 0;
+    background: var(--surface);
+    border-radius: var(--card-radius);
+    box-shadow: 0 0 0 1px var(--border), var(--staff-shadow);
+}
+.staff-pin-marker { position: absolute; top: 0; height: 1px; pointer-events: none; }
+.staff-header-card.is-stuck .staff-topbar {
+    border-radius: 0;
+    box-shadow: 0 1px var(--border), var(--staff-shadow);
+}
+.cs-shell .staff-header-card .staff-page-header {
+    position: static;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.cs-shell .staff-header-card .staff-page-header :is(.admin-kicker,.admin-user,.rooms-breadcrumb) { display: none; }
+.cs-shell .staff-header-card .staff-page-header :is(h1,p,.staff-page-title,.staff-header-meta) { margin: 0; }
+.cs-shell .staff-header-card .staff-page-header p { margin: 0 !important; font-size: 13px !important; line-height: 1.2; }
+.staff-header-card .staff-page-actions { flex: none; }
+.staff-header-card .staff-page-title [data-popup] { height: 26px; min-height: 26px; padding-block: 0; }
+.staff-header-card .staff-topbar { border-radius: var(--card-radius) var(--card-radius) 0 0; }
+.staff-header-card .staff-topbar-end .staff-profile-name { max-width: 128px; }
+.staff-header-card :is(.staff-refresh,[data-ov-refresh]) small { display: inline; margin-inline-start: var(--space-1); }
+.cs-shell .staff-header-card .staff-page-actions :is(a,button) { height: 32px; min-height: 32px; padding-block: 0; }
+.cs-shell .staff-header-card .staff-page-actions :is(a,button):not(.bk-primary,.staff-primary) { border-color: transparent; background: transparent; }
+.cs-shell .staff-header-card .staff-page-actions :is(a,button):not(.bk-primary,.staff-primary):hover { background: var(--staff-tint); }
+.staff-header-card .staff-search-field { background: var(--page-bg); }
+.staff-header-card .staff-clock { flex: none; }
+.staff-topbar-end .staff-menu:last-child { min-width: 0; }
+.staff-topbar-end .staff-profile { max-width: 100%; }
+@media (max-width: 767px) {
+    .cs-shell .staff-header-card .staff-page-header { flex-direction: column; align-items: stretch; }
+}
+@media (max-width: 639px) {
+    .cs-shell .admin-content { padding-top: 0; }
+    .staff-header-card .staff-topbar { border-radius: 0; }
+    .cs-shell .admin-page .staff-header-card {
+        top: calc(0px - var(--row2-h, 0px));
+        margin-inline: calc(-1 * var(--shell-gutter));
+        border-radius: 0 0 var(--card-radius) var(--card-radius);
+    }
 }

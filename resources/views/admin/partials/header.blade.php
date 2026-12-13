@@ -71,6 +71,46 @@
         </div>
     </div>
 </header>
+@push('scripts')
 <dialog class="staff-sidebar-drawer" id="staff-sidebar-drawer" aria-label="Staff navigation">
     <button type="button" class="staff-icon-button" data-staff-drawer-close aria-label="Close navigation"><x-admin.header-icon name="close" /></button>
 </dialog>
+@endpush
+<script>
+(() => {
+    const card = document.currentScript.closest('.staff-header-card');
+    const tools = card.querySelector('.staff-topbar');
+    const crumb = tools.querySelector('[aria-current="page"]');
+    const original = crumb.textContent;
+    let markerObserver;
+    const size = new ResizeObserver(([entry]) => {
+        card.style.setProperty('--row2-h', entry.borderBoxSize[0].blockSize + 'px');
+    });
+    function bind() {
+        const row = card.querySelector('.staff-page-header');
+        if (row) size.observe(row);
+        markerObserver?.disconnect();
+        markerObserver = new IntersectionObserver(([entry]) => {
+            const stuck = entry.boundingClientRect.bottom <= entry.rootBounds.top;
+            card.classList.toggle('is-stuck', stuck);
+            crumb.textContent = stuck ? row?.querySelector('h1')?.textContent.trim() || original : original;
+        }, { rootMargin: '-' + getComputedStyle(tools).top + ' 0px 0px' });
+        markerObserver.observe(card.querySelector('.staff-pin-marker'));
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+        bind();
+        matchMedia('(max-width: 639px)').addEventListener('change', bind);
+        const parent = card.parentElement;
+        if (!parent.matches('[data-bookings],[data-overview]')) return;
+        // AJAX replaces the results root. Retain the live tools and their listeners.
+        new MutationObserver(() => {
+            const incoming = parent.querySelector(':scope > .staff-header-card');
+            if (!incoming || incoming === card) return;
+            size.disconnect();
+            card.querySelector('.staff-page-header').replaceWith(incoming.querySelector('.staff-page-header'));
+            incoming.replaceWith(card);
+            bind();
+        }).observe(parent, {childList:true});
+    });
+})();
+</script>

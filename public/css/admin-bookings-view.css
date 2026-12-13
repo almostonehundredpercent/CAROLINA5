@@ -129,8 +129,6 @@ body:has(.admin-shell) dialog.bk-drawer[open] { position: fixed; inset: 0 0 0 au
 
 .bk { font-variant-numeric: tabular-nums; }
 .bk-workspace { background: var(--page-bg); }
-.cs-shell .bk .staff-page-header { background: linear-gradient(110deg, var(--surface), var(--surface-2)) !important; }
-.cs-shell .bk .staff-page-header h1 { font-size: 28px !important; font-weight: 700 !important; }
 .bk-card { background: var(--surface); border-color: var(--border); }
 .bk-kpi { --tone: var(--muted); --fill: var(--surface); background: var(--fill); color: var(--tone); }
 .bk-kpi[data-tone=pending], :is(.bk-avatar,.bk-tile)[data-hue="0"] { --tone: var(--booking-amber); --fill: var(--booking-amber-bg); }
@@ -385,19 +383,8 @@ body:has(.admin-shell) dialog.bk-drawer[open] { position: fixed; inset: 0 0 0 au
     .bk.is-cards .bk-skeleton span { animation: none; }
 }
 
-/* Short desktop screens keep the filters and seven reservations in view. */
+/* Keep sort and density controls beside the tabs on short screens. */
 @media (min-width: 1280px) and (max-height: 820px) {
-    .cs-shell .admin-page .bk.is-cards {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        gap: var(--space-2);
-    }
-    .bk.is-cards > * { grid-column: 1/-1; }
-    .bk.is-cards > .staff-page-header { grid-area: 1 / 1; flex-wrap: wrap; gap: var(--space-1); }
-    .bk.is-cards > .bk-kpis { grid-area: 1 / 2; }
-    .bk.is-cards .bk-kpi { grid-template-columns: auto; justify-items: center; padding: var(--space-1); }
-    .bk.is-cards .bk-kpi .bk-icon { grid-row: auto; width: var(--control-h-compact); height: var(--control-h-compact); }
-    .bk.is-cards .bk-kpi strong { grid-column: auto; font-size: 22px; }
     .bk.is-cards .bk-results { display: grid; grid-template-columns: 1fr auto; align-items: center; }
     .bk.is-cards .bk-results > * { grid-column: 1/-1; }
     .bk.is-cards .bk-results .bk-tabs { grid-area: 1 / 1; min-width: 0; gap: var(--space-1); }

@@ -13,11 +13,11 @@ Housekeeping · Carolina
                 <h1>Room readiness</h1>
                 <p class="admin-subtitle">Choose a room, start a task, and mark it ready when finished.</p>
             </div>
-            <div class="housekeeping-counts" aria-label="Room status summary">
-                <span><b>{{ $rooms->where('display_status', 'available')->count() }}</b> ready</span>
-                <span><b>{{ $rooms->whereIn('display_status', ['cleaning', 'maintenance'])->count() }}</b> in progress</span>
-            </div>
         </x-admin.page-header>
+        <div class="housekeeping-counts" aria-label="Room status summary">
+            <span><b>{{ $rooms->where('display_status', 'available')->count() }}</b> ready</span>
+            <span><b>{{ $rooms->whereIn('display_status', ['cleaning', 'maintenance'])->count() }}</b> in progress</span>
+        </div>
 
         @include('admin.partials.flash')
 

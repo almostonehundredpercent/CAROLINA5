@@ -37,9 +37,11 @@
     <div class="admin-shell cs-shell">
         @include('admin.partials.sidebar')
         <main id="staff-main" tabindex="-1" @hasSection('mainAttributes') @yield('mainAttributes') @else class="admin-main" @endif>
-            @include('admin.partials.header')
             <div class="admin-content">
                 <div class="admin-page">
+                    @unless(View::hasSection('staffHeaderRendered'))
+                        <x-admin.page-header />
+                    @endunless
                     @yield('content')
                 </div>
             </div>
