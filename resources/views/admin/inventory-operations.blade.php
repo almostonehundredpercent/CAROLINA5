@@ -21,6 +21,7 @@
     @endif
     @if($section === 'operations')
         <link rel="stylesheet" href="{{ asset('css/admin-report-calendar.css') }}?v={{ filemtime(public_path('css/admin-report-calendar.css')) }}">
+        <link rel="stylesheet" href="{{ asset('css/admin-maintenance-visit.css') }}?v={{ filemtime(public_path('css/admin-maintenance-visit.css')) }}">
     @endif
 </head>
 <body @if($section === 'equipment') class="reports-page" @endif><div class="admin-shell">@include('admin.partials.sidebar')
@@ -226,7 +227,13 @@
     @elseif($section === 'operations')
         <div>
         <section class="panel ops-panel ops-top-work-queue">
-        <div class="ops-queue-heading"><h2 id="work-queue-title">Work Queue</h2><a class="ops-link" href="#new-work-order">+ New work order</a></div>
+        <div class="ops-queue-heading">
+            <h2 id="work-queue-title">Work Queue</h2>
+            <div class="ops-visit-actions">
+                <a class="ops-link ops-visit-link" href="{{ route('admin.room-operations.maintenance-visit') }}">Plan technician visit</a>
+                <a class="ops-link" href="#new-work-order">+ New work order</a>
+            </div>
+        </div>
         <div class="ops-queue-metrics" aria-label="Work order totals">
             @foreach(['Open' => $jobsByStatus['pending']['jobs']->total() + $jobsByStatus['in_progress']['jobs']->total(), 'In progress' => $jobsByStatus['in_progress']['jobs']->total(), 'Pending' => $jobsByStatus['pending']['jobs']->total(), 'Completed' => $jobsByStatus['complete']['jobs']->total()] as $label => $count)
                 <div><strong>{{ number_format($count) }}</strong> {{ $label }}</div>
@@ -462,9 +469,20 @@
                             @endphp
                             <label class="ops-room-choice" data-status="{{ $status }}">
                                 @php
-                                    $windows = $option->bookings->map(fn ($booking) => [($booking->check_in_at ?? $booking->check_in->copy()->startOfDay())->format('Y-m-d\TH:i:s'), ($booking->check_out_at ?? $booking->check_out->copy()->startOfDay())->format('Y-m-d\TH:i:s')])->concat($option->blocks->map(fn ($block) => [$block->starts_at->format('Y-m-d\TH:i:s'), $block->ends_at->format('Y-m-d\TH:i:s')]));
+                                    $bookingDetails = $option->bookings->map(fn ($booking) => [
+                                        'start' => ($booking->check_in_at ?? $booking->check_in->copy()->startOfDay())->format('Y-m-d\TH:i:s'),
+                                        'end' => ($booking->check_out_at ?? $booking->check_out->copy()->startOfDay())->format('Y-m-d\TH:i:s'),
+                                        'reference' => $booking->reference,
+                                    ]);
+                                    $blockDetails = $option->blocks->map(fn ($block) => [
+                                        'start' => $block->starts_at->format('Y-m-d\TH:i:s'),
+                                        'end' => $block->ends_at->format('Y-m-d\TH:i:s'),
+                                        'label' => ucfirst($block->status).' room block',
+                                    ]);
+                                    $windows = $bookingDetails->map(fn ($booking) => [$booking['start'], $booking['end']])
+                                        ->concat($blockDetails->map(fn ($block) => [$block['start'], $block['end']]));
                                 @endphp
-                                <input type="radio" name="room_id" value="{{ $option->id }}" data-busy-windows="{{ $windows->values()->toJson() }}" @checked((string) old('room_id', request('room_id')) === (string) $option->id) required>
+                                <input type="radio" name="room_id" value="{{ $option->id }}" data-busy-windows="{{ $windows->values()->toJson() }}" data-booking-windows="{{ $bookingDetails->values()->toJson() }}" data-block-windows="{{ $blockDetails->values()->toJson() }}" @checked((string) old('room_id', request('room_id')) === (string) $option->id) required>
                                 <span class="ops-room-tile">
                                     <strong class="ops-room-number" aria-hidden="true">{{ preg_match('/\d+/', $option->name, $number) ? $number[0] : $loop->iteration }}</strong>
                                     <span class="ops-room-bottom"><span>{{ $option->name }}</span></span>
@@ -526,6 +544,12 @@
                         </div>
                     </div>
                     <output data-block-end aria-live="polite"></output>
+                    <section class="ops-carol-schedule-conflict" data-carol-schedule-conflict role="status" aria-live="polite" tabindex="-1" hidden>
+                        <p class="ops-carol-conflict-kicker" data-carol-conflict-title>CAROL · Schedule conflict</p>
+                        <p data-carol-conflict-message></p>
+                        <ul data-carol-conflict-details></ul>
+                        <div class="ops-carol-conflict-alternatives" data-carol-conflict-alternatives></div>
+                    </section>
                 </fieldset>
             </form>
             <dialog class="ops-carol-repair-dialog" data-carol-repair-dialog data-carol-buying-url="{{ route('admin.room-operations.repair-buying-options') }}" aria-labelledby="carol-repair-review-title">
