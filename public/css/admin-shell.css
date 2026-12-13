@@ -919,3 +919,78 @@ html.dark-mode .cs-shell .cs-sidebar .cs-footer .logout-button:hover { backgroun
 @media (prefers-reduced-motion: reduce) {
     .cs-sidebar :is(.nav-chevron, .nav-submenu:not([popover])) { transition: none; }
 }
+
+/* Booking list and recent bookings share status colors and menu triggers. */
+.cs-shell {
+    --page-bg: var(--bg);
+    --booking-amber: #754100;
+    --booking-amber-bg: #ffedca;
+    --booking-green: #175637;
+    --booking-green-bg: #def3e7;
+    --booking-red: #922827;
+    --booking-red-bg: #ffe3df;
+    --booking-blue: #174d78;
+    --booking-blue-bg: #e0efff;
+    --booking-purple: #61378f;
+    --booking-purple-bg: #efe5ff;
+    --booking-slate: #384b59;
+    --booking-slate-bg: #e1eaf0;
+    --booking-gray: #48484f;
+    --booking-gray-bg: #ebebed;
+    --booking-row: 56px;
+    --booking-group: 28px;
+    --booking-filter: 36px;
+    --booking-icon: 40px;
+}
+.dark-mode .cs-shell {
+    --booking-amber: #ffcf83;
+    --booking-amber-bg: #493115;
+    --booking-green: #a4edc3;
+    --booking-green-bg: #17392c;
+    --booking-red: #ffb8b2;
+    --booking-red-bg: #482225;
+    --booking-blue: #b1dcff;
+    --booking-blue-bg: #20374e;
+    --booking-purple: #e2caff;
+    --booking-purple-bg: #39264e;
+    --booking-slate: #c8dfec;
+    --booking-slate-bg: #293842;
+    --booking-gray: #dfdfe3;
+    --booking-gray-bg: #37363a;
+}
+.cs-shell .bk-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    height: 22px;
+    padding: 0 var(--space-2);
+    border: 0;
+    border-radius: var(--radius-pill);
+    font: 600 13px/1 var(--font-body);
+    white-space: nowrap;
+    color: var(--booking-gray);
+    background: var(--booking-gray-bg);
+}
+.cs-shell .bk-badge:is([data-status=confirmed],[data-status=paid]) { color: var(--booking-green); background: var(--booking-green-bg); }
+.cs-shell .bk-badge:is([data-status=pending],[data-status=partial]) { color: var(--booking-amber); background: var(--booking-amber-bg); }
+.cs-shell .bk-badge[data-status=cancelled] { color: var(--booking-red); background: var(--booking-red-bg); }
+.cs-shell .bk-badge[data-status=in-house] { color: var(--booking-blue); background: var(--booking-blue-bg); }
+.cs-shell .bk-badge[data-status=completed] { color: var(--booking-slate); background: var(--booking-slate-bg); }
+.cs-shell .bk-badge[data-status=refunded] { color: var(--booking-purple); background: var(--booking-purple-bg); }
+.cs-shell button.booking-kebab {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: var(--control-h);
+    height: var(--control-h);
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+}
+.cs-shell button.booking-kebab:hover { background: var(--warm-accent); }
+@media (hover: hover) and (pointer: fine) {
+    tr:not(:hover):not(:focus-within) .booking-kebab:not([aria-expanded=true]) { opacity: 0; }
+}

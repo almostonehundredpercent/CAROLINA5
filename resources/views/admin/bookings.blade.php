@@ -34,9 +34,16 @@ class="admin-main bk-workspace"
     <div class="admin-popover bk-popover" id="bk-info" hidden>A verified downpayment or full payment automatically confirms an eligible reservation. Room availability is checked before confirmation.</div>
     @include('admin.partials.flash')
     <div class="bk-kpis">
-        @foreach([['Needs review', 'pending', ['status'=>'pending'], '!'], ['Arriving today', 'arriving', ['shift'=>'arriving'], '↘'], ['In house', 'in_house', ['status'=>'in_house'], '⌂'], ['Departing today', 'departing', ['shift'=>'departing'], '↗']] as [$label, $key, $filter, $icon])
-            <a @class(['bk-card bk-kpi', 'bk-attention' => $key === 'pending' && $counts->$key]) href="{{ route('admin.bookings', array_replace(\Illuminate\Support\Arr::except($query, ['status','shift']), $filter)) }}" data-bk-nav>
-                <span class="bk-icon" aria-hidden="true">{{ $icon }}</span><span>{{ $label }}</span><strong @class(['bk-muted' => !$counts->$key])>{{ (int) $counts->$key }}</strong>
+        @foreach([
+            ['Needs review', 'pending', ['status'=>'pending'], 'M9 5H5v16h14V5h-4 M9 3h6v4H9z M12 11v3m0 3h.01'],
+            ['Arriving today', 'arriving', ['shift'=>'arriving'], 'M14 4h6v16h-6 M3 12h12m-5-5 5 5-5 5'],
+            ['In house', 'in_house', ['status'=>'in_house'], 'M3 20V5m0 12h18v3M3 10h6v7m1-7h8q3 0 3 3v4'],
+            ['Departing today', 'departing', ['shift'=>'departing'], 'M10 4H4v16h6 M9 12h12m-5-5 5 5-5 5'],
+        ] as [$label, $key, $filter, $icon])
+            <a class="bk-card bk-kpi" data-tone="{{ $counts->$key ? $key : 'neutral' }}"
+                @if(request(array_key_first($filter)) === $key) aria-current="true" @endif
+                href="{{ route('admin.bookings', array_replace(\Illuminate\Support\Arr::except($query, ['status','shift']), $filter)) }}" data-bk-nav>
+                <span class="bk-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="{{ $icon }}"/></svg></span><span>{{ $label }}</span><strong @class(['bk-muted' => !$counts->$key])>{{ (int) $counts->$key }}</strong>
             </a>
         @endforeach
     </div>
@@ -66,7 +73,27 @@ class="admin-main bk-workspace"
                             </th>
                         @endforeach
                     </tr></thead>
-                    <tbody>@foreach($individualBookings as $booking) @include('admin.partials.bookings-row') @endforeach</tbody>
+                    <?php
+                        $byStay = request('sort', 'stay') === 'stay';
+                        $today = $propertyNow->copy()->startOfDay();
+                        $weekAgo = $today->copy()->subDays(7);
+                        $groups = $individualBookings->getCollection()->groupBy(function ($booking) use ($byStay, $today, $weekAgo) {
+                            if (!$byStay) return 'All';
+                            $arrival = $booking->check_in_at ?? $booking->check_in;
+                            if ($arrival->gte($today)) return 'Upcoming';
+                            return $arrival->gte($weekAgo) ? 'Past 7 days' : 'Older';
+                        });
+                    ?>
+                    @foreach($groups as $group => $rows)
+                        <tbody>
+                            @if($byStay)
+                                <tr class="bk-group"><th scope="rowgroup" colspan="7">{{ $group }} · {{ $rows->count() }}</th></tr>
+                            @endif
+                            @foreach($rows as $booking)
+                                @include('admin.partials.bookings-row')
+                            @endforeach
+                        </tbody>
+                    @endforeach
                 </table>
             @endif
             @include('admin.partials.bookings-pager', ['position'=>'bottom'])

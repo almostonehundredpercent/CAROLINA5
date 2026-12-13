@@ -19,25 +19,27 @@
             'time'=>$propertyNow->format('M j, g:i A'), 'outstanding'=>$item['financial']['outstanding'],
         ];
 @endphp
-<tr data-bk-row="{{ $booking->id }}" data-bk-url="{{ $detail }}" data-bk-drawer-url="{{ route('admin.bookings.show', [$booking, 'drawer'=>1]) }}">
+<tr data-state="{{ $item['status'] }}" data-bk-row="{{ $booking->id }}" data-bk-url="{{ $detail }}" data-bk-drawer-url="{{ route('admin.bookings.show', [$booking, 'drawer'=>1]) }}">
     <td class="bk-col-select"><input type="checkbox" value="{{ $booking->id }}" data-bk-select aria-label="Select {{ $booking->reference }}"></td>
     <td class="bk-col-guest"><div class="bk-guest">
-        <span class="bk-avatar" aria-hidden="true">{{ $item['initials'] }}</span>
+        <span class="bk-avatar" data-hue="{{ crc32(mb_strtolower(trim($item['guest']))) % 6 }}" aria-hidden="true">{{ $item['initials'] }}</span>
         <div><a class="bk-guest-link" href="{{ $detail }}" data-bk-open @if($booking->guest_phone) title="{{ $booking->guest_phone }}" @endif>{{ $item['guest'] }}</a>
         @if($item['email'])<small>{{ $item['email'] }}</small>@endif
-        <button class="bk-chip bk-reference bk-reference-mobile" type="button" data-bk-copy="{{ $booking->reference }}" aria-label="Copy {{ $booking->reference }}">{{ $booking->reference }}</button></div>
+        <button class="bk-reference bk-reference-mobile" type="button" data-bk-copy="{{ $booking->reference }}" aria-label="Copy {{ $booking->reference }}">{{ $booking->reference }}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></svg></button></div>
     </div></td>
-    <td class="bk-col-stay"><span>{{ $formatDate($start) }} – {{ $formatDate($end) }}</span> <span class="bk-chip">{{ $booking->room?->name ?? 'Room removed' }}</span> @if($relative)<small class="bk-relative">{{ $relative }}</small>@endif
+    <td class="bk-col-stay"><strong>{{ $formatDate($start) }} – {{ $formatDate($end) }}</strong> <span class="bk-room"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 20V5m0 12h18v3M3 10h6v7m1-7h8q3 0 3 3v4"/></svg>{{ $booking->room?->name ?? 'Room removed' }}</span> @if($relative)<small class="bk-relative">{{ $relative }}</small>@endif
         <small>@if($booking->check_in_at && $booking->check_out_at){{ $start->format('g:i A') }} – {{ $end->format('g:i A') }} · @endif{{ $duration }} · {{ $booking->guests }} {{ Str::plural('guest', $booking->guests) }}</small>
     </td>
-    <td class="bk-col-reference"><button class="bk-chip bk-reference" type="button" data-bk-copy="{{ $booking->reference }}" aria-label="Copy {{ $booking->reference }}">{{ $booking->reference }}</button></td>
-    <td class="bk-col-total"><strong>₱{{ number_format((float) $booking->total_amount, 2) }}</strong> @if($item['verified'])<span class="bk-verified" title="Verified" aria-label="Verified">✓</span>@endif
-        <small>{{ $item['payment'] === 'paid' ? 'Fully paid' : 'Paid ₱'.number_format($item['financial']['paid'], 2).' of ₱'.number_format((float) $booking->total_amount, 2) }}</small>
+    <td class="bk-col-reference"><button class="bk-reference" type="button" data-bk-copy="{{ $booking->reference }}" aria-label="Copy {{ $booking->reference }}">{{ $booking->reference }}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></svg></button></td>
+    <td class="bk-col-total"><strong>₱{{ number_format((float) $booking->total_amount, 2) }}</strong>
+        @if(in_array($item['payment'], ['partial', 'unpaid'], true))
+            <small class="bk-{{ $item['payment'] }}">Paid ₱{{ number_format($item['financial']['paid'], 2) }} of ₱{{ number_format((float) $booking->total_amount, 2) }}</small>
+        @endif
     </td>
     <td class="bk-col-status"><div class="bk-badges"><x-admin.booking-badge :status="$item['status']" /><x-admin.booking-badge :status="$item['payment']" /></div></td>
     <td class="bk-col-actions"><div class="bk-actions">
         @include('admin.partials.bookings-primary')
-        <button class="bk-button bk-kebab" type="button" data-popup="{{ $menuId }}" aria-controls="{{ $menuId }}" aria-haspopup="menu" aria-expanded="false" aria-label="Actions for {{ $booking->reference }}">⋯</button>
+        <x-admin.booking-kebab :menu="$menuId" :reference="$booking->reference" />
         <div class="admin-popover bk-popover" id="{{ $menuId }}" role="menu" hidden>
             <a class="bk-menu-item" role="menuitem" data-bk-open href="{{ $detail }}">View details</a>
             <a class="bk-menu-item" role="menuitem" data-bk-open data-bk-payment href="{{ $detail }}#payment-details">Payment details</a>

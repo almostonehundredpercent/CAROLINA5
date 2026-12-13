@@ -32,11 +32,11 @@
                             <td class="ov-room" data-label="Room">{{ $booking->room?->name ?? 'Room removed' }}</td>
                             <td class="ov-stay" data-label="Stay dates">{{ $booking->check_in->format('M j') }}–{{ $booking->check_out->format($booking->check_in->isSameMonth($booking->check_out) ? 'j' : 'M j') }} <small>{{ $nights }} {{ Str::plural('night', $nights) }}</small></td>
                             <td class="ov-total" data-label="Total">₱{{ number_format($booking->total_amount, 2) }}@if((float) $booking->deposit_amount > 0)<small>Deposit ₱{{ number_format($booking->deposit_amount, 2) }} · {{ $verified ? 'verified' : 'awaiting' }}</small>@endif</td>
-                            <td class="ov-booking-status"><span class="ov-badge" data-status="{{ $booking->status }}"><span aria-hidden="true" data-badge-icon>{{ match($booking->status) {'confirmed' => '✓', 'cancelled' => '×', default => '◷'} }}</span><span data-badge-label>{{ ucfirst($booking->status) }}</span></span></td>
-                            <td class="ov-payment"><span class="ov-badge" data-status="{{ $payment }}"><span aria-hidden="true">{{ match($payment) {'paid' => '✓', 'partial' => '◐', default => '◷'} }}</span>{{ ucfirst($payment) }}</span></td>
+                            <td class="ov-booking-status"><x-admin.booking-badge :status="$booking->status" /></td>
+                            <td class="ov-payment"><x-admin.booking-badge :status="$payment" /></td>
                             <td class="ov-row-actions">
                                 @if($canBook)
-                                    <button type="button" class="ov-control ov-kebab" data-popup="{{ $actionId }}-menu" aria-haspopup="menu" aria-expanded="false" aria-label="Actions for {{ $booking->reference }}">⋯</button>
+                                    <x-admin.booking-kebab :menu="$actionId.'-menu'" :reference="$booking->reference" />
                                     <div class="admin-popover" role="menu" id="{{ $actionId }}-menu" hidden>
                                         <a class="popup-menu-link" role="menuitem" href="{{ $detail }}">View details</a>
                                         <button role="menuitem" type="button" data-popup="ov-status-dialog" data-booking-update="{{ route('admin.bookings.update', $booking) }}" data-booking-id="{{ $booking->id }}" data-booking-status="{{ $booking->status }}" data-payment-status="{{ $payment }}" data-payment-url="{{ $detail }}#payment-details" data-payment-verified="{{ $verified ? '1' : '0' }}">Change status</button>
