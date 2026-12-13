@@ -1015,7 +1015,7 @@ html.dark-mode .cs-shell .cs-sidebar .cs-footer .logout-button:hover { backgroun
 .staff-pin-marker { position: absolute; top: 0; height: 1px; pointer-events: none; }
 .staff-header-card.is-stuck .staff-topbar {
     border-radius: 0;
-    box-shadow: 0 1px var(--border), var(--staff-shadow);
+    box-shadow: 0 1px var(--hdr-border), var(--hdr-shadow);
 }
 .cs-shell .staff-header-card .staff-page-header {
     position: static;
@@ -1055,37 +1055,61 @@ html.dark-mode .cs-shell .cs-sidebar .cs-footer .logout-button:hover { backgroun
 /* Guest homepage hero palette and display typography. */
 .staff-header-card {
     --font-display: 'Playfair Display', Georgia, serif;
-    --accent-italic: #f0a020;
-    --hero-bg: #17120f;
-    --hero-glow: rgba(222, 132, 17, .17);
-    --hero-text: #fffaf2;
-    --hero-muted: rgba(255, 248, 238, .8);
-    --hero-line: rgba(255, 255, 255, .27);
-    --hero-hover: rgba(255, 250, 242, .1);
-    background: radial-gradient(ellipse at top right, var(--hero-glow), transparent 58%), var(--hero-bg);
-    box-shadow: 0 0 0 1px var(--hero-line), var(--staff-shadow);
+    --hdr-bg: var(--surface, #fffaf2);
+    --hdr-bg-end: var(--surface-2, #f7efe4);
+    --hdr-glow: rgba(212, 132, 0, .08);
+    --hdr-border: var(--border);
+    --hdr-text: #30251d;
+    --hdr-muted: #645349;
+    --hdr-eyebrow: #964d00;
+    --hdr-accent: var(--hdr-eyebrow);
+    --hdr-divider: #dbc8b5;
+    --hdr-ctrl-hover: rgba(212, 132, 0, .08);
+    --hdr-search-bg: #fffdfa;
+    --hdr-search-border: var(--hdr-border);
+    --hdr-secondary-border: #ad9077;
+    --hdr-shadow: var(--staff-shadow);
+    --hdr-primary-bg: #d48400;
+    --hdr-primary-text: #140a08;
+    --hdr-focus: #d48400;
+    background: radial-gradient(ellipse at top right, var(--hdr-glow), transparent 58%),
+        linear-gradient(110deg, var(--hdr-bg), var(--hdr-bg-end));
+    box-shadow: 0 0 0 1px var(--hdr-border), var(--hdr-shadow);
 }
-.dark-mode .staff-header-card { --hero-bg: #140a08; }
+html.dark-mode .staff-header-card {
+    --hero-bg: #140a08;
+    --hdr-bg: var(--hero-bg);
+    --hdr-bg-end: var(--hdr-bg);
+    --hdr-glow: rgba(222, 132, 17, .17);
+    --hdr-border: rgba(255, 255, 255, .27);
+    --hdr-text: #fffaf2;
+    --hdr-muted: rgba(255, 248, 238, .8);
+    --hdr-eyebrow: #f0a020;
+    --hdr-divider: var(--hdr-border);
+    --hdr-ctrl-hover: rgba(255, 250, 242, .1);
+    --hdr-search-bg: var(--hdr-ctrl-hover);
+    --hdr-secondary-border: var(--hdr-border);
+}
 .cs-shell .staff-header-card .staff-topbar { background: transparent; min-height: 46px; }
-.cs-shell .staff-header-card.is-stuck .staff-topbar { background: var(--hero-bg); }
+.cs-shell .staff-header-card.is-stuck .staff-topbar { background: var(--hdr-bg); }
 .staff-header-card .staff-topbar-start .staff-breadcrumb { display: none; }
 .staff-header-card.is-stuck .staff-topbar-start .staff-breadcrumb { display: flex; }
 .staff-header-card .staff-breadcrumb > span { display: none; }
-.cs-shell .staff-header-card :is(.staff-clock,.staff-breadcrumb strong,.staff-profile small) { color: var(--hero-muted); }
+.cs-shell .staff-header-card :is(.staff-clock,.staff-breadcrumb strong,.staff-profile small) { color: var(--hdr-muted); }
 .cs-shell .staff-header-card .staff-topbar :is(.staff-icon-button,.staff-profile),
-.cs-shell .staff-header-card .staff-search-field :is(input,svg,kbd) { color: var(--hero-text); }
+.cs-shell .staff-header-card .staff-search-field :is(input,svg,kbd) { color: var(--hdr-text); }
 .cs-shell .staff-header-card .staff-search-field {
-    background: var(--hero-hover);
-    border-color: var(--hero-line);
+    background: var(--hdr-search-bg);
+    border-color: var(--hdr-search-border);
 }
-.staff-header-card .staff-search-field input::placeholder { color: var(--hero-muted); }
-.cs-shell .staff-header-card .staff-search-field kbd { background: var(--hero-hover); }
-.cs-shell .staff-header-card .staff-topbar :is(.staff-icon-button,.staff-profile):hover { background: var(--hero-hover); }
+.staff-header-card .staff-search-field input::placeholder { color: var(--hdr-muted); }
+.cs-shell .staff-header-card .staff-search-field kbd { background: var(--hdr-ctrl-hover); }
+.cs-shell .staff-header-card .staff-topbar :is(.staff-icon-button,.staff-profile):hover { background: var(--hdr-ctrl-hover); }
 .staff-header-card button:focus:not(:focus-visible) { outline: none; box-shadow: none; }
 .cs-shell .staff-header-card .staff-page-header {
     position: relative;
     background: transparent;
-    color: var(--hero-text);
+    color: var(--hdr-text);
     gap: var(--space-4);
     padding: 10px 16px 12px;
     box-shadow: none;
@@ -1093,7 +1117,7 @@ html.dark-mode .cs-shell .cs-sidebar .cs-footer .logout-button:hover { backgroun
 }
 .staff-hero-heading { flex: 1; min-width: 0; }
 .staff-hero-eyebrow {
-    color: var(--accent-italic);
+    color: var(--hdr-eyebrow);
     font-size: 11.5px;
     line-height: 1.2;
     font-weight: 700;
@@ -1104,37 +1128,36 @@ html.dark-mode .cs-shell .cs-sidebar .cs-footer .logout-button:hover { backgroun
 .cs-shell .staff-header-card .staff-page-header:has(.staff-hero-legacy-eyebrow) { padding-top: 28px; }
 .cs-shell .staff-header-card .staff-page-header h1 {
     font: 700 clamp(28px, 2.1vw, 32px)/1.15 var(--font-display) !important;
-    color: var(--hero-text);
+    color: var(--hdr-text);
 }
-.staff-header-card h1 em { color: var(--accent-italic); }
-.cs-shell .staff-header-card .staff-page-header p { color: var(--hero-muted); font-size: 13.5px !important; }
+.staff-header-card h1 em { color: var(--hdr-accent); }
+.cs-shell .staff-header-card .staff-page-header p { color: var(--hdr-muted); font-size: 13.5px !important; }
 .staff-hero-heading p { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .staff-hero-stats { display: flex; margin: 0; flex: none; }
 .staff-hero-stats > div { display: flex; flex-direction: column-reverse; padding-inline: var(--space-2); }
-.staff-hero-stats > div + div { border-inline-start: 1px solid var(--hero-line); }
-.staff-hero-stats dt { color: var(--hero-muted); font-size: 12px; }
+.staff-hero-stats > div + div { border-inline-start: 1px solid var(--hdr-divider); }
+.staff-hero-stats dt { color: var(--hdr-muted); font-size: 12px; }
 .staff-hero-stats dd { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .cs-shell .staff-header-card .staff-page-actions :is(a,button):not(.bk-primary,.staff-primary,.room-create-button),
 .cs-shell .staff-header-card .staff-page-title [data-popup] {
-    color: var(--hero-text);
-    border-color: var(--hero-line);
+    color: var(--hdr-text);
+    border-color: var(--hdr-secondary-border);
     background: transparent;
 }
 .cs-shell .staff-header-card .staff-page-actions :is(a,button):not(.bk-primary,.staff-primary,.room-create-button):hover {
-    background: var(--hero-hover);
+    background: var(--hdr-ctrl-hover);
 }
 .staff-header-card .staff-page-actions [data-staff-walk-in] { order: 1; }
-.staff-header-card .staff-page-actions small { color: var(--hero-muted); font-size: 12px; }
+.staff-header-card .staff-page-actions small { color: var(--hdr-muted); font-size: 12px; }
 .staff-header-card :is([data-staff-refresh],[data-ov-refresh],[data-bk-refresh]):disabled svg {
     animation: staff-refresh-spin .8s linear infinite;
 }
 @keyframes staff-refresh-spin { to { transform: rotate(360deg); } }
 @media (max-width: 767px) {
-    .staff-header-card { --hero-glow: rgba(222, 132, 17, .08); }
     .staff-hero-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .staff-header-card .staff-page-actions { flex-wrap: wrap; }
     .staff-header-card .staff-page-actions > :is(a,button,div) { width: 100%; }
-    .cs-shell .staff-header-card .staff-search.is-open .staff-search-field { background: var(--hero-bg); }
+    .cs-shell .staff-header-card .staff-search.is-open .staff-search-field { background: var(--hdr-bg); }
 }
 @media (prefers-reduced-motion: reduce) {
     .staff-header-card *, .staff-header-card *::before, .staff-header-card *::after {
@@ -1144,7 +1167,13 @@ html.dark-mode .cs-shell .cs-sidebar .cs-footer .logout-button:hover { backgroun
 }
 
 .cs-shell .staff-header-card .staff-page-actions :is([data-staff-refresh],[data-ov-refresh]) {
-    border-color: transparent;
+    border-color: var(--hdr-secondary-border);
     padding-inline: var(--space-2);
 }
 .staff-header-card :is([data-staff-refresh],[data-ov-refresh]) svg { flex: none; }
+
+.cs-shell .staff-header-card .staff-page-actions :is(.staff-primary,.bk-primary,.room-create-button) {
+    background: var(--hdr-primary-bg);
+    color: var(--hdr-primary-text);
+}
+.cs-shell .staff-header-card :is(button,a,input):focus-visible { outline-color: var(--hdr-focus); }
