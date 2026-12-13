@@ -932,7 +932,16 @@ html.dark-mode .cs-shell .cs-sidebar .cs-footer .logout-button:hover { backgroun
     --booking-gray-bg: #ebebed;
     --booking-card-radius: 14px;
     --booking-tile: 56px;
-    --booking-line: 72px;
+    --booking-line: 120px;
+    --booking-track: 6px;
+    --booking-inset: 20px;
+    --booking-card-min: 88px;
+    --booking-room-col: 64px;
+    --booking-money-col: 200px;
+    --booking-action-col: 256px;
+    --booking-card-badge: 26px;
+    --booking-card-action: 34px;
+    --booking-card-heading: 36px;
     --booking-lift: 0 4px 12px color-mix(in srgb, var(--text) 12%, transparent);
     --booking-row: 56px;
     --booking-group: 28px;
