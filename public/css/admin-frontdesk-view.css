@@ -600,7 +600,12 @@ html.dark-mode .frontdesk-page .frontdesk-room-status-tile[data-tone="cleaning"]
 .frontdesk-page .today-operations { gap: var(--space-3); }
 .frontdesk-page .today-operations-grid,
 .frontdesk-page .today-operations-side { display: grid; gap: var(--space-3); align-items: start; min-width: 0; }
-.frontdesk-page .today-operations-side > .frontdesk-feature { width: 100%; }
+.frontdesk-page .today-operations .today-operations-side > .frontdesk-feature {
+    grid-area: auto / 1;
+    width: 100%;
+}
+.frontdesk-page .today-operations .today-operations-side > .frontdesk-status { grid-row: 1; }
+.frontdesk-page .today-operations .today-operations-side > .today-attention-activity { grid-row: 2; }
 .frontdesk-page .today-operations .frontdesk-status-list { align-content: start; }
 .frontdesk-page .today-operations .frontdesk-room-status-tile {
     grid-template: auto / max-content minmax(0, 1fr) auto;
