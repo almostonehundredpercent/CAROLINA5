@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Notifications\QueuedResetPassword;
 use App\Notifications\QueuedVerifyEmail;
+use App\Support\AdminPermissions;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -74,7 +75,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function hasStaffAccess(): bool
     {
-        return $this->isAdmin() || in_array($this->staff_role, ['front_desk', 'housekeeping', 'viewer'], true);
+        return AdminPermissions::role($this) !== 'guest';
     }
 
     public function canManageBookings(): bool
@@ -84,7 +85,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function canManageRooms(): bool
     {
-        return $this->isAdmin() || in_array($this->staff_role, ['front_desk', 'housekeeping'], true);
+        return AdminPermissions::allows($this, 'room_operations');
     }
 
     public function bookings()

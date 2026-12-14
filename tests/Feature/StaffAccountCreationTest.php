@@ -58,9 +58,40 @@ test('creating staff is restricted to organization admins and requires a unique 
     $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
     $this->post(route('admin.staff.store'), array_replace($payload, ['email' => strtoupper($existing->email)]))
         ->assertSessionHasErrors('email');
-    $this->post(route('admin.staff.store'), array_replace($payload, ['staff_role' => 'organization_admin']))
-        ->assertSessionHasErrors('staff_role');
+    foreach (['organization_admin', 'guest', 'viewer'] as $role) {
+        $this->post(route('admin.staff.store'), array_replace($payload, ['staff_role' => $role]))
+            ->assertSessionHasErrors('staff_role');
+    }
 
     $this->assertDatabaseMissing('users', ['email' => $payload['email']]);
     expect($existing->fresh()->hasStaffAccess())->toBeFalse();
+});
+
+test('the staff page shows employees and limits role changes to employee roles', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+    $cleaner = User::factory()->create(['staff_role' => 'housekeeping']);
+    $guest = User::factory()->create(['staff_role' => 'guest']);
+    $viewer = User::factory()->create(['staff_role' => 'viewer']);
+
+    $this->actingAsStaff($admin)->get(route('admin.staff'))->assertOk()
+        ->assertSee($cleaner->email)
+        ->assertSee('>Cleaner<', false)
+        ->assertSee('>Repair<', false)
+        ->assertDontSee($guest->email)
+        ->assertDontSee($viewer->email)
+        ->assertDontSee('value="guest"', false)
+        ->assertDontSee('value="viewer"', false);
+
+    foreach (['guest', 'viewer'] as $role) {
+        $this->patch(route('admin.staff.role', $cleaner), ['staff_role' => $role])
+            ->assertSessionHasErrors('staff_role');
+    }
+
+    $this->patch(route('admin.staff.role', $guest), ['staff_role' => 'repair'])->assertForbidden();
+    $this->patch(route('admin.staff.role', $cleaner), ['staff_role' => 'repair'])
+        ->assertRedirect()->assertSessionHasNoErrors();
+
+    $this->actingAsStaff($cleaner->fresh())->get(route('admin.room-operations'))->assertOk();
+    $this->get(route('admin.bookings'))->assertForbidden();
+    $this->get(route('admin.staff'))->assertForbidden();
 });

@@ -48,26 +48,26 @@ Staff accounts · Carolina
             </form>
         </section>
         <section class="panel">
-            <p class="role-help"><b>Organization Admin</b> manages the organization, including operations and staff access. <b>Front desk</b> handles bookings and guest service. <b>Housekeeping</b> manages room tasks. <b>Viewer</b> has read-only access. Staff sign in with a password.</p>
+            <p class="role-help"><b>Organization Admin</b> manages the organization, including operations and staff access. <b>Front desk</b> handles bookings and guest service. <b>Cleaner</b> and <b>Repair</b> use the room operations tools.</p>
             <div class="admin-table-wrap"><table class="staff-access-table">
                 <thead><tr><th>Account</th><th>Email</th><th>Role</th><th>Save</th></tr></thead>
                 <tbody>
                 @forelse ($staff as $member)
                     @php
                         $memberRole = \App\Support\AdminPermissions::role($member);
-                        $roleLabels = ['organization_admin' => 'Organization Admin'] + $staffRoles + ['guest' => 'Guest'];
-                        $memberRoleLabel = $roleLabels[$memberRole] ?? 'Guest';
+                        $roleLabels = ['organization_admin' => 'Organization Admin'] + $staffRoles;
+                        $memberRoleLabel = $roleLabels[$memberRole];
                     @endphp
                     <tr>
                         <td data-label="Staff member"><b>{{ $member->name }}</b></td><td data-label="Email">{{ $member->email }}</td>
-                        @if ($member->id === auth()->id())
+                        @if ($member->isAdmin())
                             <td data-label="Role" class="staff-role-static">{{ $memberRoleLabel }}</td><td data-label="Save">—</td>
                         @else
                             <td data-label="Role"><form id="staff-{{ $member->id }}" class="staff-role-form" method="POST" action="{{ route('admin.staff.role', $member) }}">
                                 @csrf @method('PATCH')
                                 <div class="staff-role-picker" data-staff-role-picker>
                                     <select name="staff_role" aria-label="Role for {{ $member->name }}">
-                                        @foreach ($roleLabels as $value => $label)
+                                        @foreach ($staffRoles as $value => $label)
                                             <option value="{{ $value }}" @selected($memberRole === $value)>{{ $label }}</option>
                                         @endforeach
                                     </select>
@@ -76,7 +76,7 @@ Staff accounts · Carolina
                                         <span aria-hidden="true">⌄</span>
                                     </button>
                                     <div class="staff-role-options" data-staff-role-options role="listbox" aria-label="Choose a staff role" hidden>
-                                        @foreach ($roleLabels as $value => $label)
+                                        @foreach ($staffRoles as $value => $label)
                                             <button type="button" class="staff-role-option" role="option" data-value="{{ $value }}" aria-selected="{{ $memberRole === $value ? 'true' : 'false' }}">{{ $label }}</button>
                                         @endforeach
                                     </div>

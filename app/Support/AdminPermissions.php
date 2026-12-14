@@ -13,8 +13,8 @@ final class AdminPermissions
 {
     public const STAFF_ACCOUNT_ROLES = [
         'front_desk' => 'Front desk',
-        'housekeeping' => 'Housekeeping',
-        'viewer' => 'Viewer',
+        'housekeeping' => 'Cleaner',
+        'repair' => 'Repair',
     ];
 
     private const ABILITIES = [
@@ -24,18 +24,18 @@ final class AdminPermissions
         'guests' => ['organization_admin', 'front_desk'],
         'payments' => ['organization_admin', 'front_desk'],
         'reviews' => ['organization_admin', 'front_desk'],
-        'rooms' => ['organization_admin', 'front_desk', 'housekeeping', 'viewer'],
+        'rooms' => ['organization_admin', 'front_desk', 'housekeeping', 'repair', 'viewer'],
         // Front desk needs to mark a room ready, cleaning, or under
         // maintenance as part of an arrival/departure workflow. They cannot
         // edit the room catalogue or staff accounts.
-        'room_operations' => ['organization_admin', 'front_desk', 'housekeeping'],
+        'room_operations' => ['organization_admin', 'front_desk', 'housekeeping', 'repair'],
         'reports' => ['organization_admin'],
         'inventory' => ['organization_admin'],
         'promos' => ['organization_admin'],
         'decision_support' => ['organization_admin'],
         'activity' => ['organization_admin'],
         'staff' => ['organization_admin'],
-        'account' => ['organization_admin', 'front_desk', 'housekeeping', 'viewer'],
+        'account' => ['organization_admin', 'front_desk', 'housekeeping', 'repair', 'viewer'],
         'rate_approval_settings' => ['organization_admin'],
         'elevate_staff' => ['organization_admin'],
         'exports' => ['organization_admin', 'front_desk'],
@@ -47,7 +47,7 @@ final class AdminPermissions
             return 'organization_admin';
         }
 
-        return isset(self::STAFF_ACCOUNT_ROLES[$user->staff_role])
+        return isset(self::STAFF_ACCOUNT_ROLES[$user->staff_role]) || $user->staff_role === 'viewer'
             ? $user->staff_role
             : 'guest';
     }
@@ -63,7 +63,7 @@ final class AdminPermissions
             'organization_admin' => 'admin.dashboard',
             'front_desk' => 'admin.frontdesk',
             'viewer' => 'admin.dashboard',
-            'housekeeping' => 'admin.rooms',
+            'housekeeping', 'repair' => 'admin.rooms',
             default => 'profile.show',
         };
     }
