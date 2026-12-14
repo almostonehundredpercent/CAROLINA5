@@ -1032,20 +1032,6 @@ html.dark-mode .ops-page .ops-inspection-choice input[data-condition-key] { colo
 @media(max-width:700px) { .ops-checklist-picker { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 
 /* CAROL repair closeout modal: isolated to the existing room-operations page. */
-.ops-page .ops-repair-closeout-dialog{width:min(640px,calc(100% - 28px));max-height:min(88vh,900px);padding:0;border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);box-shadow:0 24px 80px #0005}
-.ops-page .ops-repair-closeout-dialog::backdrop{background:rgb(20 10 8 / 55%);}
-.ops-page .ops-repair-closeout-dialog form{display:grid;gap:13px;max-height:88vh;overflow:auto;padding:24px}
-.ops-page .ops-repair-closeout-dialog h2{margin:0;font-size:21px}
-.ops-page .ops-repair-closeout-dialog p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
-.ops-page .ops-repair-closeout-dialog p.admin-kicker{color:var(--orange-dark);font-size:10px;font-weight:800;letter-spacing:.08em}
-.ops-page .ops-repair-closeout-dialog label{display:grid;gap:6px;color:var(--ink);font-size:12px;font-weight:700}
-.ops-page .ops-repair-closeout-dialog label span{color:var(--muted);font-size:10px;font-weight:500}
-.ops-page .ops-repair-closeout-dialog :is(input,select,textarea){box-sizing:border-box;width:100%;min-height:40px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;font-size:13px}
-.ops-page .ops-repair-closeout-dialog textarea{min-height:82px;resize:vertical}
-.ops-page .ops-closeout-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2)}
-.ops-page .ops-closeout-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding-top:3px}
-html.dark-mode .ops-page .ops-repair-closeout-dialog{background:#24231f;color:#f2eee7;border-color:#514b41}
-html.dark-mode .ops-page .ops-repair-closeout-dialog :is(input,select,textarea){background:#1f201d;color:#f2eee7;border-color:#514b41}
 
 /* Fund balance and expense history screens. */
 .inventory-funds-link{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 14px;padding:15px 18px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
@@ -1067,7 +1053,6 @@ html.dark-mode .ops-page .ops-repair-closeout-dialog :is(input,select,textarea){
 .funds-history-table th{background:var(--soft);color:var(--muted);font-size:10px;letter-spacing:.05em;text-transform:uppercase}
 .funds-history-table tbody tr:last-child td{border-bottom:0}.funds-history-table td small{display:block;margin-top:4px;color:var(--muted);font-size:10px;line-height:1.4}
 .funds-history-table .fund-history-amount{white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums}.funds-history-included{color:#93601e}
-@media(max-width:700px){.funds-overview{grid-template-columns:1fr}.fund-account-heading{align-items:center}.fund-opening-form{grid-template-columns:1fr}.fund-opening-form button{grid-column:auto}.inventory-funds-link{align-items:flex-start;flex-direction:column}.ops-page .ops-closeout-grid{grid-template-columns:1fr}}
 
 /* CAROL's repair review is a non-blocking modal on the work-order form. */
 .ops-page .ops-carol-review-trigger { justify-self:start; min-height:40px; padding:7px 12px; background:var(--admin-card); color:var(--orange-dark); border:1px solid var(--line); }

@@ -424,21 +424,44 @@
         <dialog class="ops-repair-closeout-dialog" data-repair-closeout-dialog aria-labelledby="repair-closeout-title">
             <form method="POST" data-repair-closeout-form>
                 @csrf
-                <p class="admin-kicker">ROOM REPAIR · CLOSEOUT</p>
-                <h2 id="repair-closeout-title">Record repair result</h2>
-                <p data-repair-closeout-room></p>
-                <label>Confirmed cause<textarea name="verified_cause" maxlength="2000" required placeholder="What did the inspection confirm?"></textarea></label>
-                <label>Repair performed<textarea name="repair_performed" maxlength="4000" required placeholder="Describe the work completed."></textarea></label>
+                <header class="ops-closeout-heading">
+                    <p class="admin-kicker">Room repair · Closeout</p>
+                    <h2 id="repair-closeout-title">Record repair result</h2>
+                    <p data-repair-closeout-room></p>
+                </header>
+                <label class="field">Confirmed cause
+                    <textarea class="textarea" name="verified_cause" maxlength="2000" required placeholder="What did the inspection confirm?"></textarea>
+                </label>
+                <label class="field">Repair performed
+                    <textarea class="textarea" name="repair_performed" maxlength="4000" required placeholder="Describe the work completed."></textarea>
+                </label>
                 <div class="ops-closeout-grid">
-                    <label>Actual cost (₱)<input name="actual_cost" type="number" min="0" max="999999999999.99" step="0.01" required></label>
-                    <label>Purchase source<select name="purchase_source" required><option value="" selected disabled>Select a source</option><option value="Business Funds">Business Funds</option><option value="Personal Funds">Personal Funds</option><option value="Donation">Donation</option><option value="Other">Other</option></select></label>
+                    <label class="field">Actual cost (₱)
+                        <input class="input" name="actual_cost" type="number" min="0" max="999999999999.99" step="0.01" required>
+                    </label>
+                    <label class="field">Purchase source
+                        <select class="select" name="purchase_source" required aria-describedby="repair-closeout-cost-note">
+                            <option value="" selected disabled>Select a source</option>
+                            <option value="Business Funds">Business Funds</option>
+                            <option value="Personal Funds">Personal Funds</option>
+                            <option value="Donation">Donation</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </label>
+                    <label class="field">
+                        <span>Supplier <small>(Optional)</small></span>
+                        <input class="input" name="supplier" maxlength="160">
+                    </label>
+                    <label class="field">
+                        <span>Receipt number <small>(Optional)</small></span>
+                        <input class="input" name="receipt_number" maxlength="100">
+                    </label>
                 </div>
-                <div class="ops-closeout-grid">
-                    <label>Supplier <span>Optional</span><input name="supplier" maxlength="160"></label>
-                    <label>Receipt number <span>Optional</span><input name="receipt_number" maxlength="100"></label>
+                <p id="repair-closeout-cost-note">The amount is recorded against the selected source when you complete this work order.</p>
+                <div class="ops-closeout-actions">
+                    <button class="btn btn-secondary" type="button" data-repair-closeout-cancel>Cancel</button>
+                    <button class="btn btn-primary" type="submit">Save repair and complete</button>
                 </div>
-                <p>The amount is recorded against the selected source when you complete this work order.</p>
-                <div class="ops-closeout-actions"><button class="ops-link" type="button" data-repair-closeout-cancel>Cancel</button><button class="btn ops-work-action" type="submit">Save repair and complete</button></div>
             </form>
         </dialog>
         <script>

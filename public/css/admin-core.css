@@ -210,6 +210,38 @@ body:has(.admin-shell) dialog :is([data-confirm-accept],.cleaning-materials-acti
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 25%);
     transition: color 120ms, border-color 120ms;
 }
+.ops-repair-closeout-dialog {
+    box-sizing: border-box;
+    padding: clamp(16px, 4vw, 24px);
+}
+.ops-repair-closeout-dialog form,
+.ops-repair-closeout-dialog .ops-closeout-grid {
+    display: grid;
+    gap: 14px;
+}
+.ops-repair-closeout-dialog .ops-closeout-heading {
+    display: grid;
+    gap: 4px;
+}
+.ops-repair-closeout-dialog :is(h2, p) { margin: 0; }
+.ops-repair-closeout-dialog h2 { font-size: 1.25rem; }
+.ops-repair-closeout-dialog p:not(.admin-kicker) { color: var(--muted); font-size: .85rem; }
+.ops-repair-closeout-dialog .ops-closeout-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ops-repair-closeout-dialog .field { display: grid; gap: 6px; min-width: 0; }
+.ops-repair-closeout-dialog .field small { color: var(--muted); font-weight: 400; }
+.ops-repair-closeout-dialog :is(.input, .select, .textarea) { box-sizing: border-box; width: 100%; }
+.ops-repair-closeout-dialog .textarea { min-height: 84px; resize: vertical; }
+.ops-repair-closeout-dialog .ops-closeout-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    padding-block-end: 0;
+}
+.ops-repair-closeout-dialog .ops-closeout-actions .btn { height: 42px; }
+@media (max-width: 420px) {
+    .ops-repair-closeout-dialog .ops-closeout-grid { grid-template-columns: minmax(0, 1fr); }
+}
 body:has(.admin-shell) dialog.is-cancellation [data-confirm-accept] { background: #a63126; color: #fffaf3; border-color: #a63126; box-shadow: none; }
 body:has(.admin-shell) dialog .admin-confirm-actions button:hover { transform: none; }
 .admin-shell :is([role=menu],[role=listbox],.carol-readiness-backups) {
