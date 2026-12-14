@@ -983,7 +983,7 @@ class AdminController extends Controller
             'carolSignals' => $canSeeDecisionSupport
                 ? $this->todayCarolSignals($decisionSupport, $rooms)
                 : ($canManageMaintenanceRecommendations
-                    ? app(\App\Services\CarolMaintenanceRecommendationService::class)->dashboardCards()
+                    ? $this->todayMaintenanceCards()
                     : collect()),
             'canSeeDecisionSupport' => $canSeeDecisionSupport,
             'canManageMaintenanceRecommendations' => $canManageMaintenanceRecommendations,
@@ -1000,8 +1000,14 @@ class AdminController extends Controller
 
     private function todayCarolSignals(OperationalDecisionSupport $decisionSupport, $rooms)
     {
-        $signals = $decisionSupport->dashboardSignals($rooms, session('carol.dismissed_signatures', []));
-        $maintenanceCards = app(\App\Services\CarolMaintenanceRecommendationService::class)->dashboardCards();
+        try {
+            $signals = $decisionSupport->dashboardSignals($rooms, session('carol.dismissed_signatures', []));
+        } catch (\Throwable $exception) {
+            Log::warning('Today operational recommendations unavailable.', ['exception' => $exception]);
+            $signals = collect();
+        }
+
+        $maintenanceCards = $this->todayMaintenanceCards();
         $coveredRoomIds = $maintenanceCards->flatMap(function (array $card) {
             return collect($card['affected_rooms'] ?? [])->pluck('id')
                 ->merge(collect($card['work_orders'] ?? [])->pluck('room_id'));
@@ -1011,6 +1017,17 @@ class AdminController extends Controller
             && in_array((int) ($signal['room_id'] ?? 0), $coveredRoomIds, true));
 
         return $maintenanceCards->concat($signals)->values();
+    }
+
+    private function todayMaintenanceCards(): \Illuminate\Support\Collection
+    {
+        try {
+            return app(\App\Services\CarolMaintenanceRecommendationService::class)->dashboardCards();
+        } catch (\Throwable $exception) {
+            Log::warning('Today maintenance recommendations unavailable.', ['exception' => $exception]);
+
+            return collect();
+        }
     }
 
     public function storeWalkIn(Request $request)

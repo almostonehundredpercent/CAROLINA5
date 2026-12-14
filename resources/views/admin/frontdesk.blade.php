@@ -406,7 +406,7 @@ Today · Carolina
                     @endif
                 </section>
                 <section class="frontdesk-feature frontdesk-status">
-                    <div class="frontdesk-feature-title"><h3>Room status</h3><span>{{ $roomDetails->count() }} rooms total</span></div>
+                    <div class="frontdesk-feature-title"><h3>Room status</h3><span data-room-total>{{ $roomDetails->count() }} rooms total</span></div>
                     <div class="frontdesk-status-list">
                         @foreach([
                             ['Available', 'available reserved', $roomStatusCounts['available']],

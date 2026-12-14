@@ -113,6 +113,7 @@
             const page = new DOMParser().parseFromString(await response.text(), 'text/html');
             const next = $('[data-bookings]', page);
             if (!next) throw new Error();
+            if (request.signal.aborted) return false;
             const focusSearch = search && document.activeElement?.name === 'search';
             const focusStatus = document.activeElement?.matches('.bk-tabs [role=tab]');
             const caret = focusSearch ? document.activeElement.selectionStart : null;
@@ -128,8 +129,10 @@
                 field.setSelectionRange(caret, caret);
             }
             if (message) toast(message);
+            return true;
         } catch (error) {
             if (error.name !== 'AbortError') toast('Could not load bookings. Try again.');
+            return false;
         } finally {
             if (request === listRequest) {
                 $('[data-bk-skeleton]').hidden = true;
@@ -337,20 +340,47 @@
         else if (target.matches('[data-bk-action-form] [name=status]')) cancellation(target.form);
     });
     const findBooking = reference => rows().find(row => row.dataset.bkReference === reference);
+    async function openLinkedBooking(reference, url) {
+        if (!reference) return;
+        const row = findBooking(reference);
+        if (row) {
+            await drawer(row);
+            return;
+        }
+        const lookup = new URL($('[data-bk-filters]').action);
+        lookup.searchParams.set('search', reference);
+        lookup.searchParams.set('booking', reference);
+        if (!await load(lookup, { push: false })) return;
+        const match = findBooking(reference);
+        if (match) {
+            history.replaceState(history.state, '', lookup);
+            await drawer(match);
+        } else {
+            url.searchParams.delete('booking');
+            if (await load(url, { push: false })) {
+                history.replaceState(history.state, '', url);
+                toast('Booking could not be found.');
+            }
+        }
+    }
     root.addEventListener('admin:popup-saved', async ({ detail }) => {
         const reference = $('[data-bk-drawer]').open ? activeRow?.dataset.bkReference : null;
         const url = new URL(location.href);
-        await load(url, { push: false, message: detail.result.message ?? 'Booking updated.' });
+        if (!await load(url, { push: false, message: detail.result.message ?? 'Booking updated.' })) return;
         if (reference) {
             const row = findBooking(reference);
             if (row) await drawer(row);
             else {
                 url.searchParams.delete('booking');
-                history.replaceState(null, '', url);
+                history.replaceState(history.state, '', url);
+                $('.bk-tabs [aria-selected="true"], .bk-tabs [tabindex="0"]')?.focus({ preventScroll: true });
             }
         }
     });
-    window.addEventListener('popstate', () => load(new URL(location.href), { push: false }));
+    window.addEventListener('popstate', async () => {
+        const url = new URL(location.href);
+        if (await load(url, { push: false })) await openLinkedBooking(url.searchParams.get('booking'), url);
+    });
     document.addEventListener('keydown', event => {
         if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.target.closest('input,select,textarea,[contenteditable]')) return;
         if ($('[data-bk-drawer]').open && !$('#bk-action-dialog').open) {
@@ -364,19 +394,10 @@
             if (event.key.toLowerCase() === 'n') $('[data-staff-walk-in]')?.click();
         }
     }, true);
-    const initialReference = new URL(location.href).searchParams.get('booking');
+    const initialUrl = new URL(location.href);
+    const initialReference = initialUrl.searchParams.get('booking');
     if (initialReference) {
-        const row = findBooking(initialReference);
-        if (row) drawer(row);
-        else {
-            const lookup = new URL($('[data-bk-filters]').action);
-            lookup.searchParams.set('search', initialReference);
-            lookup.searchParams.set('booking', initialReference);
-            load(lookup, { push: true }).then(() => {
-                const match = findBooking(initialReference);
-                if (match) drawer(match);
-            });
-        }
+        openLinkedBooking(initialReference, initialUrl);
         return;
     }
     try {

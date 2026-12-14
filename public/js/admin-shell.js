@@ -224,17 +224,35 @@
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();searchOpener=document.activeElement;openSearch();return;}
   if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,textarea,select,[contenteditable],dialog')||menu)return;
   if(e.key==='/'){e.preventDefault();searchOpener=document.activeElement;openSearch();}
-  if(e.key.toLowerCase()==='n')$('[data-staff-walk-in]')?.click();
+  if(e.key.toLowerCase()==='n')$('[data-staff-walk-in]',document)?.click();
  });
- const refresh=$('[data-staff-refresh]');
+ const refresh=$('[data-staff-refresh]',document);
  if(refresh)refresh.onclick=async()=>{
-  const caption=$('[data-staff-updated]');refresh.disabled=true;caption.textContent='Refreshing…';
+  const caption=$('[data-staff-updated]',document);refresh.disabled=true;caption.textContent='Refreshing…';
   try{
    const response=await fetch(location.href,{cache:'no-store'});
    if(!response.ok)throw new Error();
    const incoming=new DOMParser().parseFromString(await response.text(),'text/html');
    if(!$('[data-staff-live-status]',incoming))throw new Error();
-   $('[data-staff-live-status]').textContent=$('[data-staff-live-status]',incoming).textContent;
+   for (const selector of [
+    '[data-staff-live-status]',
+    '.staff-hero-stats',
+    '#frontdesk-rooms-dialog .dashboard-detail-body',
+    '[data-room-total]',
+   ]) {
+    const current = $(selector, document), updated = $(selector, incoming);
+    if (current && updated) current.replaceChildren(...updated.childNodes);
+   }
+   const roomTiles = [...document.querySelectorAll('[data-room-statuses]')];
+   for (const updated of incoming.querySelectorAll('[data-room-statuses]')) {
+    const current = roomTiles.find(tile => tile.dataset.roomStatuses === updated.dataset.roomStatuses);
+    const count = updated.querySelector('strong');
+    if (current && count) {
+     current.dataset.tone = updated.dataset.tone;
+     const currentCount = current.querySelector('strong');
+     if (currentCount) currentCount.textContent = count.textContent;
+    }
+   }
    for(const id of ['shift-arrivals','shift-in-house','shift-departures','shift-operations']){
     const panel=document.getElementById(id),next=incoming.getElementById(id);
     if(panel&&next)panel.replaceChildren(...next.childNodes);
