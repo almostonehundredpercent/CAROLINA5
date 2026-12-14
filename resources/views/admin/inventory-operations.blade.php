@@ -51,7 +51,6 @@
     @elseif($section === 'inventory')
         <x-admin.page-header class="inventory-page-header" title="Inventory" subtitle="Track stock levels, room assignments, and recent movements.">
             <x-slot:actions>
-                <a class="btn btn-secondary" href="{{ route('admin.inventory.funds') }}">Fund balances</a>
                 <a class="btn btn-primary" href="#add-stock-item" data-stock-add-open aria-haspopup="dialog">＋ Add stock item</a>
             </x-slot:actions>
         </x-admin.page-header>
