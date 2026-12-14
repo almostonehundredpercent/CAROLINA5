@@ -310,8 +310,9 @@ body:has(.admin-shell) dialog.bk-drawer[open] {
 .bk .bk-table button.bk-reference { min-height: 20px !important; padding-block: 0 !important; }
 
 /* Both densities use the same reservation controls. */
-.bk:not(.is-cards) :is(.bk-card-only,.bk-order), .bk.is-cards :is(.bk-table-only,.bk-room,.bk-relative,.bk-col-reference) { display: none !important; }
+.bk:not(.is-cards) .bk-card-only, .bk.is-cards :is(.bk-table-only,.bk-room,.bk-relative,.bk-col-reference) { display: none !important; }
 .bk-display, .bk-density, .bk-order { display: flex; align-items: center; gap: var(--space-1); }
+.bk-display, .bk-order { flex-wrap: wrap; }
 .bk-display { justify-content: space-between; margin-block: var(--space-1); font-size: 13px; color: var(--muted); }
 .bk-density { margin-left: auto; }
 .bk-display :is(button,a) {

@@ -1512,14 +1512,14 @@ class AdminController extends Controller
         $propertyNow = PropertyTime::now();
         $bookingQuery = $this->bookingListQuery($request)->with(['user', 'room', 'payments']);
         $direction = $request->query('direction') === 'asc' ? 'asc' : 'desc';
-        $sort = $request->query('sort');
+        $sort = $request->query('sort', 'booked');
         if ($sort === 'guest') {
             $bookingQuery->orderByRaw("LOWER(COALESCE(bookings.guest_name, (SELECT users.name FROM users WHERE users.id = bookings.user_id), '')) ".$direction);
+        } elseif ($sort === 'stay') {
+            $bookingQuery->orderBy('check_in', $direction)
+                ->orderByRaw('CASE WHEN check_in_at IS NULL THEN 1 ELSE 0 END')->orderBy('check_in_at', $direction);
         } else {
-            $bookingQuery->orderBy($sort === 'total' ? 'total_amount' : 'check_in', $direction);
-            if ($sort !== 'total') {
-                $bookingQuery->orderByRaw('CASE WHEN check_in_at IS NULL THEN 1 ELSE 0 END')->orderBy('check_in_at', $direction);
-            }
+            $bookingQuery->orderBy($sort === 'total' ? 'total_amount' : 'created_at', $direction);
         }
         $perPage = $request->integer('per_page', 25);
         $individualBookings = $bookingQuery->orderByDesc('id')

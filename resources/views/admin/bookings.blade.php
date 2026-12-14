@@ -17,6 +17,7 @@ class="admin-main bk-workspace"
     $query = request()->except('booking_page');
     $statuses = ['' => ['All', 'all_count'], 'pending' => ['Pending', 'pending'], 'confirmed' => ['Confirmed', 'confirmed'], 'in_house' => ['In house', 'in_house'], 'completed' => ['Completed', 'completed'], 'cancelled' => ['Cancelled', 'cancelled']];
     $selectedStatus = request()->query('status', '');
+    $selectedSort = request()->query('sort', 'booked');
     $canExport = \App\Support\AdminPermissions::allows(auth()->user(), 'exports');
     $export = route('admin.bookings.export', $filters);
 @endphp
@@ -60,12 +61,13 @@ class="admin-main bk-workspace"
         <div class="bk-display">
             <nav class="bk-order" aria-label="Sort bookings">
                 Sort:
-                @foreach(['stay'=>'Stay', 'guest'=>'Guest', 'total'=>'Total'] as $column => $label)
-                    @php($active = request('sort', 'stay') === $column)
+                @foreach(['booked'=>'Date booked', 'stay'=>'Stay date', 'guest'=>'Guest', 'total'=>'Total'] as $column => $label)
+                    @php($active = $selectedSort === $column)
                     @php($asc = request('direction') === 'asc')
-                    <a data-bk-nav href="{{ route('admin.bookings', array_replace($query, ['sort'=>$column, 'direction'=>$active && $asc ? 'desc' : 'asc'])) }}"
-                        @if($active) aria-current="true" aria-label="{{ $label }}, {{ $asc ? 'ascending' : 'descending' }}" @endif>
-                        {{ $label }} {{ $active ? ($asc ? '↑' : '↓') : '' }}
+                    <a data-bk-nav href="{{ route('admin.bookings', array_replace($query, ['sort'=>$column, 'direction'=>($active ? !$asc : $column !== 'booked') ? 'asc' : 'desc'])) }}"
+                        @if($active) aria-current="true" @endif>
+                        {{ $column === 'booked' && $active ? ($asc ? 'Oldest booked first' : 'Newest booked first') : $label }}
+                        @if($column !== 'booked' && $active){{ $asc ? '↑' : '↓' }}@endif
                     </a>
                 @endforeach
             </nav>
@@ -85,7 +87,7 @@ class="admin-main bk-workspace"
                         <th scope="col"><input type="checkbox" data-bk-all aria-label="Select all displayed bookings"></th>
                         @foreach(['guest'=>'Guest','stay'=>'Room and stay','total'=>'Total','status'=>'Booking and payment','actions'=>'Next step'] as $column => $label)
                             @php($sortable = in_array($column, ['guest','stay','total'], true))
-                            @php($sorted = request()->query('sort', 'stay') === $column)
+                            @php($sorted = $selectedSort === $column)
                             @php($ascending = request()->query('direction') === 'asc')
                             <th scope="col" class="bk-col-{{ $column }}" @if($sortable && $sorted) aria-sort="{{ $ascending ? 'ascending' : 'descending' }}" @endif>
                                 @if($sortable)<a class="bk-sort" data-bk-nav href="{{ route('admin.bookings', array_replace($query, ['sort'=>$column,'direction'=>$sorted && $ascending ? 'desc' : 'asc'])) }}">{{ $label }} <span aria-hidden="true">{{ $sorted ? ($ascending ? '↑' : '↓') : '↕' }}</span></a>@else{{ $label }}@endif
@@ -93,7 +95,7 @@ class="admin-main bk-workspace"
                         @endforeach
                     </tr></thead>
                     <?php
-                        $byStay = request('sort', 'stay') === 'stay';
+                        $byStay = $selectedSort === 'stay';
                         $today = $propertyNow->copy()->startOfDay();
                         $weekAgo = $today->copy()->subDays(7);
                         $groups = $individualBookings->getCollection()->groupBy(function ($booking) use ($byStay, $today, $weekAgo) {

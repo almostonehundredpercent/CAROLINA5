@@ -40,6 +40,7 @@
         <span class="bk-avatar" data-hue="{{ crc32(mb_strtolower(trim($item['guest']))) % 6 }}" aria-hidden="true">{{ $item['initials'] }}</span>
         <div><a class="bk-guest-link" aria-label="{{ $item['guest'] }}, {{ $roomName }}, {{ $formatDate($start) }} to {{ $formatDate($end) }}, {{ $item['status'] }}, {{ $item['payment'] }}" href="{{ $detail }}" data-bk-open @if($booking->guest_phone) title="{{ $booking->guest_phone }}" @endif>{{ $item['guest'] }}</a>
         @if($item['email'])<small>{{ $item['email'] }}</small>@endif
+        @if($booking->created_at)<small>Booked {{ $booking->created_at->copy()->timezone('Asia/Manila')->format('M j, Y') }}</small>@endif
         <button class="bk-reference bk-reference-mobile" type="button" data-bk-copy="{{ $booking->reference }}" aria-label="Copy {{ $booking->reference }}">{{ $booking->reference }}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></svg></button></div>
     </div></td>
     <td class="bk-col-stay">

@@ -956,6 +956,10 @@ test('bookings page navigation reaches every record with the default page size',
             adminDayBooking($room, $guest, [
                 'guest_name' => 'Reservation '.$index,
                 'guest_email' => 'reservation'.$index.'@example.test',
+                'check_in' => now()->addDays(30 - $index)->toDateString(),
+                'check_out' => now()->addDays(31 - $index)->toDateString(),
+                'check_in_at' => now()->addDays(30 - $index),
+                'check_out_at' => now()->addDays(31 - $index),
                 'created_at' => $timestamp,
                 'updated_at' => $timestamp,
             ]);
@@ -970,6 +974,11 @@ test('bookings page navigation reaches every record with the default page size',
             ->assertSee('Rows per page');
         preg_match_all('/reservation\d+@example\.test/', $firstPage->getContent(), $firstPageEmails);
         expect($firstPageEmails[0])->toHaveCount(25);
+        expect($firstPageEmails[0][0])->toBe('reservation29@example.test');
+        $firstPage->assertSee('Newest booked first');
+
+        $byStay = $this->get(route('admin.bookings', ['sort' => 'stay', 'direction' => 'desc']))->assertOk();
+        expect($byStay->viewData('individualBookings')->first()->guest_email)->toBe('reservation1@example.test');
 
         $secondPage = $this->actingAsStaff($admin)
             ->get(route('admin.bookings', ['booking_page' => 2]))
