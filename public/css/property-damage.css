@@ -41,7 +41,7 @@ html.dark-mode .damage-page { --damage-header:var(--ink); --damage-tint:var(--ad
 .damage-toolbar nav a[aria-current] { background:#faead7; color:#64350d; border-color:#d9ac7e; }
 .damage-toolbar form { position:relative; flex:0 1 170px; margin:0; }
 .damage-toolbar form svg { position:absolute; top:50%; inset-inline-start:10px; transform:translateY(-50%); width:16px; color:var(--muted); pointer-events:none; }
-.damage-toolbar form .input[type=search] { padding-inline-start:32px; font-size:.82rem; }
+.damage-toolbar form .input[type=search] { font-size:.82rem; }
 .damage-table-scroll { overflow:auto; }
 .damage-table { border-collapse:collapse; width:100%; font-size:.81rem; text-align:left; }
 .damage-table :is(th,td) { padding:9px 6px; text-align:left; }

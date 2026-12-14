@@ -1518,7 +1518,7 @@ body:has(.room-ops) .cs-shell .staff-topbar .hdr-btn:hover { background: var(--h
     box-shadow: none;
     font: 400 14px/1.4 var(--font-body);
 }
-.cs-shell .inventory-search-control .input { padding-inline-start: 36px; }
+.cs-shell :is(.inventory-search-control, .damage-toolbar form) .input { padding-inline-start: 36px; }
 .cs-shell .input::placeholder, .cs-shell .textarea::placeholder { color: var(--form-muted); opacity: 1; }
 .cs-shell .select {
     appearance: none;
