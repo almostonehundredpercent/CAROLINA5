@@ -7,7 +7,7 @@
     const dayDuration = form.querySelector('[data-day-duration]');
     const durationLabel = form.querySelector('[data-duration-label]');
     const picker = document.createElement('details');
-    picker.className = 'ops-hour-picker';
+    picker.className = 'ops-hour-picker ops-duration-picker';
     const trigger = document.createElement('summary');
     trigger.classList.add('select');
     trigger.id = 'work-duration-trigger';
@@ -87,18 +87,20 @@
             timeTrigger.focus();
         }
     });
-    timePicker.addEventListener('toggle', () => {
-        if (!timePicker.open) return;
-        const bounds = timeTrigger.getBoundingClientRect();
+    function positionPicker(menu, summary, options, maxHeight) {
+        if (!menu.open) return;
+        const bounds = summary.getBoundingClientRect();
         const below = window.innerHeight - bounds.bottom - 12;
         const above = bounds.top - 12;
-        const openAbove = below < 250 && above > below;
-        timePicker.toggleAttribute('data-open-above', openAbove);
-        timeChoices.style.setProperty('--ops-time-space', Math.max(80, Math.floor(openAbove ? above : below)) + 'px');
-        const selected = timeChoices.querySelector('[aria-pressed="true"]') ?? timeChoices.querySelector('button:not(:disabled)');
-        timeChoices.scrollTop = 0;
-        if (selected) timeChoices.scrollTop = selected.getBoundingClientRect().top - timeChoices.getBoundingClientRect().top;
-    });
+        const openAbove = below < maxHeight && above > below;
+        menu.toggleAttribute('data-open-above', openAbove);
+        options.style.setProperty('--ops-picker-space', Math.max(80, Math.floor(openAbove ? above : below)) + 'px');
+        const selected = options.querySelector('[aria-pressed="true"]') ?? options.querySelector('button:not(:disabled)');
+        options.scrollTop = 0;
+        if (selected) options.scrollTop = selected.getBoundingClientRect().top - options.getBoundingClientRect().top - parseFloat(getComputedStyle(options).paddingTop);
+    }
+    picker.addEventListener('toggle', () => positionPicker(picker, trigger, list, 320));
+    timePicker.addEventListener('toggle', () => positionPicker(timePicker, timeTrigger, timeChoices, 280));
     document.addEventListener('pointerdown', event => {
         if (!timePicker.contains(event.target)) timePicker.open = false;
     });
