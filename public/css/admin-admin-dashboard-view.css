@@ -243,7 +243,14 @@ html.dark-mode .overview-workspace {
     html:has([data-overview]) { scroll-behavior: smooth; }
 }
 /* Override the legacy admin table minimum and cell padding for these two tables. */
-.overview-workspace [data-chart-plot] .cac-sr { min-width: 0; width: 1px; }
+.overview-workspace [data-chart-plot] table.cac-sr {
+    display: block;
+    inset-block-start: 0;
+    min-width: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
 .overview-workspace #bookings .ov-table { min-width: 0; }
 .overview-workspace #bookings .ov-table :is(th, td) { padding: var(--space-1) var(--space-2); }
 .overview-workspace #bookings .ov-table td small { margin: 0; }
