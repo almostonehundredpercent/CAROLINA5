@@ -35,7 +35,7 @@
                                     @endphp
                                     <li><a @class(['nav-sub-item', 'active' => $active]) @if($active) aria-current="page" @endif title="{{ $label }}" href="{{ route('admin.room-operations', $view === 'queue' ? [] : ['view' => $view]) }}">{{ $label }}</a></li>
                                 @endforeach
-                                <li><a @class(['nav-sub-item', 'active' => request()->routeIs('admin.room-operations.damage*')]) @if(request()->routeIs('admin.room-operations.damage*')) aria-current="page" @endif title="Property Damage Report" href="{{ route('admin.room-operations.damage') }}">Property Damage Report</a></li>
+                                <li><a @class(['nav-sub-item', 'active' => request()->routeIs('admin.room-operations.damage*')]) @if(request()->routeIs('admin.room-operations.damage*')) aria-current="page" @endif title="Property Damage Report" href="{{ route('admin.room-operations.damage') }}">Property damage</a></li>
                             </ul>
                         </div>
                     </div>

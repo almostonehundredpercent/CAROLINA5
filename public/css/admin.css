@@ -54,7 +54,7 @@ body {
     .admin-shell > .admin-sidebar > * { flex-shrink: 0; }
 }
 @media (min-width: 701px) and (max-height: 760px) and (pointer: fine) {
-    .admin-shell > .admin-sidebar .admin-brand { margin-bottom: .75rem !important; }
+    .admin-shell > .admin-sidebar:not(.cs-sidebar) .admin-brand { margin-bottom: .75rem !important; }
     .admin-shell > .admin-sidebar .admin-nav > a,
     .admin-shell > .admin-sidebar .admin-nav .admin-ops-menu summary { min-height: 38px; padding-block: 6px; }
 }
@@ -4370,82 +4370,85 @@ body {
 .admin-shell {
     background: var(--paper);
 }
-.admin-sidebar {
-    padding: 24px 14px 16px !important;
-    background: rgba(255, 255, 255, 0.92) !important;
-    color: var(--ink) !important;
-    border-right: 1px solid var(--line);
-    box-shadow: none !important;
-}
-.admin-brand {
-    color: var(--ink) !important;
-    margin: 0 8px 28px !important;
-    font-family: var(--admin-font) !important;
-    font-size: 20px !important;
-    font-weight: 750 !important;
-    letter-spacing: -0.035em;
-}
-.admin-brand small {
-    color: var(--muted) !important;
-    font-family: var(--admin-font) !important;
-    font-size: 8px !important;
-    letter-spacing: 0.12em !important;
-}
-.admin-brand img,
-.admin-sidebar .admin-brand span {
-    border-color: #fff !important;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
-}
-.admin-nav {
-    gap: 3px !important;
-}
-.admin-nav::before {
-    content: "WORKSPACE";
-    display: block;
-    margin: 0 12px 7px;
-    color: #86868b;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.09em;
-}
-.admin-nav a,
-.admin-nav a:focus,
-.admin-nav a:active {
-    min-height: 42px !important;
-    padding: 10px 12px !important;
-    border: 1px solid transparent !important;
-    border-radius: 10px !important;
-    background: transparent !important;
-    color: #424245 !important;
-    font-size: 14px !important;
-    font-weight: 650 !important;
-    transition:
-        background 0.16s ease,
-        color 0.16s ease,
-        transform 0.16s ease !important;
-}
-.admin-nav a i {
-    color: #86868b !important;
-    font-size: 16px !important;
-}
-.admin-nav a:hover {
-    background: #f5f5f7 !important;
-    color: var(--ink) !important;
-}
-.admin-nav a:hover i {
-    color: var(--orange-dark) !important;
-}
-.admin-nav a.active,
-.admin-nav a.active:hover,
-.admin-nav a.active:focus,
-.admin-nav a.active:active {
-    border-color: #d9ecff !important;
-    background: #eaf4ff !important;
-    color: #0066cc !important;
-    box-shadow: none !important;
-}
-.admin-nav a.active i {
-    color: #0066cc !important;
+/* The current admin sidebar is styled by admin-shell.css. */
+@scope (:root) to (.cs-sidebar) {
+    .admin-sidebar {
+        padding: 24px 14px 16px !important;
+        background: rgba(255, 255, 255, 0.92) !important;
+        color: var(--ink) !important;
+        border-right: 1px solid var(--line);
+        box-shadow: none !important;
+    }
+    .admin-brand {
+        color: var(--ink) !important;
+        margin: 0 8px 28px !important;
+        font-family: var(--admin-font) !important;
+        font-size: 20px !important;
+        font-weight: 750 !important;
+        letter-spacing: -0.035em;
+    }
+    .admin-brand small {
+        color: var(--muted) !important;
+        font-family: var(--admin-font) !important;
+        font-size: 8px !important;
+        letter-spacing: 0.12em !important;
+    }
+    .admin-brand img,
+    .admin-sidebar .admin-brand span {
+        border-color: #fff !important;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+    }
+    .admin-nav {
+        gap: 3px !important;
+    }
+    .admin-nav::before {
+        content: "WORKSPACE";
+        display: block;
+        margin: 0 12px 7px;
+        color: #86868b;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.09em;
+    }
+    .admin-nav a,
+    .admin-nav a:focus,
+    .admin-nav a:active {
+        min-height: 42px !important;
+        padding: 10px 12px !important;
+        border: 1px solid transparent !important;
+        border-radius: 10px !important;
+        background: transparent !important;
+        color: #424245 !important;
+        font-size: 14px !important;
+        font-weight: 650 !important;
+        transition:
+            background 0.16s ease,
+            color 0.16s ease,
+            transform 0.16s ease !important;
+    }
+    .admin-nav a i {
+        color: #86868b !important;
+        font-size: 16px !important;
+    }
+    .admin-nav a:hover {
+        background: #f5f5f7 !important;
+        color: var(--ink) !important;
+    }
+    .admin-nav a:hover i {
+        color: var(--orange-dark) !important;
+    }
+    .admin-nav a.active,
+    .admin-nav a.active:hover,
+    .admin-nav a.active:focus,
+    .admin-nav a.active:active {
+        border-color: #d9ecff !important;
+        background: #eaf4ff !important;
+        color: #0066cc !important;
+        box-shadow: none !important;
+    }
+    .admin-nav a.active i {
+        color: #0066cc !important;
+    }
 }
 .admin-more {
     margin-top: 10px !important;
@@ -4598,20 +4601,22 @@ body {
 .admin-logout {
     margin-top: 5px !important;
 }
-.admin-logout .logout-button {
-    min-height: 40px !important;
-    border: 1px solid var(--line) !important;
-    border-radius: 10px !important;
-    background: #fff !important;
-    color: #424245 !important;
-    box-shadow: none !important;
-    font-weight: 650 !important;
-}
-.admin-logout .logout-button:hover {
-    border-color: #c7c7cc !important;
-    background: #f5f5f7 !important;
-    color: var(--ink) !important;
-    transform: none !important;
+@scope (:root) to (.cs-sidebar) {
+    .admin-logout .logout-button {
+        min-height: 40px !important;
+        border: 1px solid var(--line) !important;
+        border-radius: 10px !important;
+        background: #fff !important;
+        color: #424245 !important;
+        box-shadow: none !important;
+        font-weight: 650 !important;
+    }
+    .admin-logout .logout-button:hover {
+        border-color: #c7c7cc !important;
+        background: #f5f5f7 !important;
+        color: var(--ink) !important;
+        transform: none !important;
+    }
 }
 .admin-topbar {
     min-height: 52px;
