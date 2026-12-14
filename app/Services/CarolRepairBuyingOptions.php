@@ -21,7 +21,7 @@ class CarolRepairBuyingOptions
 
     public function search(string $query, ?string $category): array
     {
-        $key = 'carol:buying-options:'.hash('sha256', $category.'|'.Str::lower(Str::squish($query)));
+        $key = 'carol:buying-options:v2:'.hash('sha256', $category.'|'.Str::lower(Str::squish($query)));
         if (($cached = Cache::get($key)) !== null) {
             return $cached;
         }
@@ -51,7 +51,8 @@ class CarolRepairBuyingOptions
             }
         }
 
-        $matches = $offers->filter(fn (array $offer) => $this->matches($query, $offer))
+        $matches = $offers->filter(fn (array $offer) => $this->matches($query, $offer)
+                && $this->fitsEquipment($offer, $categories))
             ->sortBy('price')->unique(fn (array $offer) => $offer['scope'].'|'.$offer['url']);
         $supplierKeys = collect($categories)
             ->flatMap(fn (string $key) => $catalog['categories'][$key]['supplier_keys'] ?? [])
@@ -85,7 +86,11 @@ class CarolRepairBuyingOptions
             foreach ($parts as $name => $aliases) {
                 foreach ($aliases as $alias) {
                     $phrase = $this->normalized($alias);
-                    if ($phrase !== '' && str_contains($text, ' '.$phrase.' ')) {
+                    if ($phrase === '') {
+                        continue;
+                    }
+                    $variants = [$phrase, $this->pluralPhrase($phrase)];
+                    if (count(array_filter($variants, fn (string $variant) => str_contains($text, ' '.$variant.' '))) > 0) {
                         $matches[$name]['name'] = $name;
                         $matches[$name]['categories'][$categoryKey] = $categoryKey;
                         $matches[$name]['length'] = max($matches[$name]['length'] ?? 0, strlen($phrase));
@@ -103,6 +108,32 @@ class CarolRepairBuyingOptions
         $categories = collect($sameSpecificity)->flatMap(fn (array $match) => $match['categories'])->unique()->values()->all();
 
         return ['name' => $best['name'], 'categories' => $categories];
+    }
+
+    private function pluralPhrase(string $phrase): string
+    {
+        $parts = explode(' ', $phrase);
+        $last = array_pop($parts);
+        $plural = match (true) {
+            preg_match('/[^aeiou]y$/', $last) === 1 => substr($last, 0, -1).'ies',
+            preg_match('/(?:s|x|z|ch|sh)$/', $last) === 1 => $last.'es',
+            default => $last.'s',
+        };
+
+        return implode(' ', [...$parts, $plural]);
+    }
+
+    private function fitsEquipment(array $offer, array $categories): bool
+    {
+        if (! array_intersect($categories, ['ac', 'refrigerator'])) {
+            return true;
+        }
+
+        $title = $this->normalized($offer['title'] ?? '');
+        $isPortableAirCompressor = str_contains($title, 'air compressor')
+            && ! preg_match('/\b(?:aircon|air conditioning|air conditioner|refrigerator|fridge)\b/', $title);
+
+        return ! $isPortableAirCompressor;
     }
 
     private function matches(string $query, array $offer): bool
@@ -151,4 +182,5 @@ class CarolRepairBuyingOptions
         return Str::squish($value);
     }
 }
+
 
