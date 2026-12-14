@@ -65,10 +65,10 @@
                                 @if($canAssignStock)
                                     @php($adjustForm = 'room-adjust-'.$room->id.'-'.$row->inventory_item_id)
                                     <div class="room-item-adjustments">
-                                        <button type="button" class="room-item-adjust" data-assigned-step="-1" aria-label="Decrease assigned {{ $row->name }}" disabled>−</button>
-                                        <input class="room-item-amount" form="{{ $adjustForm }}" type="number" name="target_quantity" min="{{ $row->under_repair + $row->damaged }}" max="1000000" required value="{{ $row->quantity }}" inputmode="numeric" aria-label="Assigned quantity for {{ $row->name }}" readonly>
-                                        <button type="button" class="room-item-adjust" data-assigned-step="1" aria-label="Increase assigned {{ $row->name }}" disabled>+</button>
-                                        <button form="{{ $adjustForm }}" class="room-item-save" type="submit" disabled aria-label="Save assigned quantity for {{ $row->name }}">Save</button>
+                                        <button type="button" class="btn btn-ghost btn-sm room-item-adjust" data-assigned-step="-1" aria-label="Decrease assigned {{ $row->name }}" disabled>−</button>
+                                        <input class="input room-item-amount" form="{{ $adjustForm }}" type="number" name="target_quantity" min="{{ $row->under_repair + $row->damaged }}" max="1000000" required value="{{ $row->quantity }}" inputmode="numeric" aria-label="Assigned quantity for {{ $row->name }}" readonly>
+                                        <button type="button" class="btn btn-ghost btn-sm room-item-adjust" data-assigned-step="1" aria-label="Increase assigned {{ $row->name }}" disabled>+</button>
+                                        <button form="{{ $adjustForm }}" class="btn btn-primary btn-sm room-item-save" type="submit" disabled aria-label="Save assigned quantity for {{ $row->name }}">Save</button>
                                     </div>
                                     <small class="room-item-feedback" role="status"></small>
                                 @endif
@@ -80,16 +80,16 @@
                 @endif
                 @if($canAssignStock)
                     <div class="room-assignment-actions">
-                        <button class="room-assignment-add" type="button" aria-label="Assign stock to {{ $room->name }}" aria-haspopup="dialog" aria-controls="room-assign-{{ $room->id }}" onclick="const dialog = document.getElementById(this.getAttribute('aria-controls')); dialog.querySelector('form').reset(); dialog.showModal()"><span aria-hidden="true">+</span> Assign stock</button>
-                        <button class="room-assignment-add" type="button" aria-label="Return stock from {{ $room->name }}" aria-haspopup="dialog" aria-controls="room-return-{{ $room->id }}" onclick="const dialog = document.getElementById(this.getAttribute('aria-controls')); dialog.querySelector('form').reset(); dialog.showModal()" @disabled($rows->isEmpty())><span aria-hidden="true">−</span> Return stock</button>
+                        <button class="btn btn-secondary room-assignment-add" type="button" aria-label="Assign stock to {{ $room->name }}" aria-haspopup="dialog" aria-controls="room-assign-{{ $room->id }}" onclick="const dialog = document.getElementById(this.getAttribute('aria-controls')); dialog.querySelector('form').reset(); dialog.showModal()"><span aria-hidden="true">+</span> Assign stock</button>
+                        <button class="btn btn-secondary room-assignment-add" type="button" aria-label="Return stock from {{ $room->name }}" aria-haspopup="dialog" aria-controls="room-return-{{ $room->id }}" onclick="const dialog = document.getElementById(this.getAttribute('aria-controls')); dialog.querySelector('form').reset(); dialog.showModal()" @disabled($rows->isEmpty())><span aria-hidden="true">−</span> Return stock</button>
                     </div>
                 @endif
             </div>
             <div class="room-missing-prompt">
                 <strong>Report Missing Items</strong>
                 <div class="room-missing-actions">
-                    <button type="button" data-room-missing-choice="no" aria-pressed="false" aria-controls="room-missing-{{ $room->id }}">No, none found</button>
-                    <button type="button" data-room-missing-choice="yes" aria-haspopup="dialog" aria-controls="room-missing-{{ $room->id }}">Yes, report items</button>
+                    <button type="button" class="btn btn-secondary" data-room-missing-choice="no" aria-pressed="false" aria-controls="room-missing-{{ $room->id }}">No, none found</button>
+                    <button type="button" class="btn btn-primary" data-room-missing-choice="yes" aria-haspopup="dialog" aria-controls="room-missing-{{ $room->id }}">Yes, report items</button>
                 </div>
             </div>
             @if(($roomMissingHistory = $missingHistoryByRoom->get($room->id, collect()))->isNotEmpty())
@@ -103,22 +103,22 @@
                             </li>
                         @endforeach
                     </ul>
-                    <a href="{{ route('admin.room-operations', ['view' => 'missing-items', 'room_id' => $room->id]) }}">View room’s missing items log</a>
+                    <a class="link" href="{{ route('admin.room-operations', ['view' => 'missing-items', 'room_id' => $room->id]) }}">View room’s missing items log</a>
                 </details>
             @endif
             </div>
                 @if(\App\Support\AdminPermissions::allows(auth()->user(), 'inventory') && $suppliesByRoom[$room->id]->isNotEmpty())
-                    <details class="room-inspection-extras"><summary>Supplies to replenish</summary>
-                    <fieldset class="ops-issue-checklist room-replenishment-grid"><legend>Supplies to replenish</legend>
+                    <details class="room-inspection-extras"><summary id="replenishment-title-{{ $room->id }}">Supplies to replenish</summary>
+                    <fieldset class="ops-issue-checklist room-replenishment-grid" aria-labelledby="replenishment-title-{{ $room->id }}">
                         @foreach($suppliesByRoom[$room->id] as $supply)
-                            <label>{{ $supply->name }} <small>({{ $supply->stock }} in stockroom)</small>
-                                <input type="number" name="replenish[{{ $supply->id }}]" min="0" max="{{ min(1000000, $supply->stock) }}" value="0">
+                            <label class="field"><span>{{ $supply->name }} <small>({{ $supply->stock }} in stockroom)</small></span>
+                                <input class="input" type="number" name="replenish[{{ $supply->id }}]" min="0" max="{{ min(1000000, $supply->stock) }}" value="0">
                             </label>
                         @endforeach
                     </fieldset>
                     </details>
                 @endif
-            <div class="room-inspection-footer"><button type="submit">Save inspection</button></div>
+            <div class="room-inspection-footer"><button type="submit" class="btn btn-primary">Save inspection</button></div>
         </form>
         @if($canAssignStock)
             <dialog id="room-assign-{{ $room->id }}" class="ops-missing-quantity-dialog room-stock-dialog" aria-labelledby="room-assign-title-{{ $room->id }}" aria-describedby="room-assign-help-{{ $room->id }}">
