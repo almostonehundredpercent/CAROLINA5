@@ -299,3 +299,109 @@
         .ops-card-picker .ops-room-choice[data-status] .ops-room-tile { transition: none; }
     }
 }
+
+@scope (.ops-new-work) {
+    :scope { --form-height: 40px; --form-button-height: 40px; }
+    [hidden] { display: none; }
+    .work-order-heading { margin-block-end: var(--space-4); }
+    .work-order-heading h2 {
+        margin: var(--space-1) 0;
+        font: 700 clamp(26px, 3vw, 36px)/1.15 "Playfair Display", Georgia, serif;
+    }
+    .work-order-heading :is(em,.staff-hero-eyebrow), .work-order-eyebrow { color: var(--side-eyebrow); }
+    .work-order-heading > p:last-child, [data-work-summary] { margin: 0; color: var(--muted); font-size: 13px; }
+    .work-order-eyebrow {
+        margin: 0 0 var(--space-3);
+        font: 700 13px/1.4 var(--font-body);
+        letter-spacing: .1em;
+        text-transform: uppercase;
+    }
+    .ops-work-kind-panel { gap: 24px; }
+    .work-order-middle { display: grid; gap: 24px; min-width: 0; }
+    .work-order-section { min-width: 0; padding-block-start: 24px; border-block-start: 1px solid var(--border); }
+    .work-order-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); align-items: start; }
+    .work-order-full, .work-order-fields > .work-order-error { grid-column: 1 / -1; }
+    .work-order-fields label > span > :is(b,small), .work-order-fields legend b { color: var(--side-eyebrow); }
+    .work-order-fields label > span > small { color: var(--muted); }
+    .work-order-fields textarea { display: block; }
+    .work-order-fields .field { display: grid; }
+    .work-order-callout {
+        display: flex;
+        align-items: start;
+        gap: var(--space-2);
+        padding: var(--space-3);
+        border: 1px solid color-mix(in srgb, var(--booking-amber) 30%, var(--border));
+        border-radius: var(--card-radius);
+        color: var(--booking-amber);
+        background: var(--booking-amber-bg);
+        font-size: 13px;
+    }
+    .work-order-callout p { margin: 0; }
+    [data-cleaning-setup] { display: grid; justify-items: start; gap: var(--space-2); margin-top: var(--space-3); }
+    [data-cleaning-setup-summary] { font-size: 12.5px; }
+    .work-order-options { margin-block: var(--space-2) var(--space-3); }
+    .work-order-options > label {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-1);
+        flex: 0 1 auto;
+        min-height: 36px;
+        padding-inline: var(--space-3);
+        border-radius: var(--radius-pill);
+        font-size: 13px;
+    }
+    .work-order-options [data-priority=normal] { --priority-ink: var(--booking-blue); --priority-fill: var(--booking-blue-bg); }
+    .work-order-options [data-priority=low] { --priority-ink: var(--muted); --priority-fill: var(--surface-2); }
+    .work-order-options [data-priority=high] { --priority-ink: var(--booking-amber); --priority-fill: var(--booking-amber-bg); }
+    .work-order-options [data-priority=urgent] { --priority-ink: var(--booking-red); --priority-fill: var(--booking-red-bg); }
+    .work-order-options [data-priority] { background: var(--priority-fill); color: var(--priority-ink); }
+    .work-order-options [data-priority]:has(input:checked) { background: var(--priority-fill); color: var(--priority-ink); }
+    .work-order-schedule-fields {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: end;
+        gap: var(--space-3);
+    }
+    .work-order-schedule-fields .ops-start-field,
+    .work-order-schedule-fields [data-ops-calendar]:not([hidden]) { display: contents; }
+    .work-order-date { position: relative; }
+    .work-order-schedule-fields :is(.input,.select) { min-height: 40px; }
+    .work-order-schedule-fields :is(.report-date-trigger,summary.select) {
+        text-align: start;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        font-size: 13px;
+    }
+    .work-order-schedule-fields summary.select::after { content: none; }
+    .work-order-schedule-fields .select:disabled, .work-order-schedule-fields [aria-disabled=true] { color: var(--muted); cursor: not-allowed; }
+    .work-order-error { color: var(--booking-red); font-size: 12.5px; }
+    .work-order-review {
+        position: sticky;
+        bottom: 0;
+        z-index: 5;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--space-4);
+        padding: var(--space-4);
+        border-block-start: 1px solid var(--border);
+        border-radius: 0 0 var(--card-radius) var(--card-radius);
+        background: var(--surface-2);
+    }
+    .work-order-actions { display: flex; align-items: center; gap: var(--space-2); }
+    .work-order-actions .btn { min-height: 40px; border-radius: var(--radius-pill); }
+    @media (min-width: 1280px) {
+        .work-order-middle { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); align-items: start; }
+    }
+    @media (max-width: 767px) {
+        .work-order-fields, .work-order-schedule-fields { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 639px) {
+        .work-order-review, .work-order-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+        .work-order-actions .btn-primary { order: -1; }
+    }
+    @media (pointer: coarse) {
+        .work-order-actions .btn, .work-order-options > label { min-height: 44px; }
+    }
+}

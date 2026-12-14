@@ -9,6 +9,9 @@
     const picker = document.createElement('details');
     picker.className = 'ops-hour-picker';
     const trigger = document.createElement('summary');
+    trigger.classList.add('select');
+    trigger.id = 'work-duration-trigger';
+    trigger.setAttribute('aria-labelledby', 'work-duration-label work-duration-trigger');
     const list = document.createElement('div');
     list.className = 'ops-hour-options';
     const choices = [...hourDuration.options].map(option => {
@@ -68,7 +71,15 @@
         return [button, value];
     });
     timePicker.append(timeTrigger, timeChoices);
-    timeLabel.before(timePicker);
+    const timeField = document.createElement('div');
+    timeField.className = 'field work-order-time';
+    const timeCaption = document.createElement('span');
+    timeCaption.id = 'work-start-time-label';
+    timeCaption.textContent = 'Start time';
+    timeTrigger.id = 'work-start-time-trigger';
+    timeTrigger.setAttribute('aria-labelledby', 'work-start-time-label work-start-time-trigger');
+    timeField.append(timeCaption, timePicker);
+    timeLabel.before(timeField);
     timePicker.addEventListener('keydown', event => {
         if (event.key === 'Escape' && timePicker.open) {
             event.preventDefault();
@@ -129,20 +140,25 @@
             calendarDate.value = today;
         }
         form.querySelector('[data-kind-duration-unit]').hidden = cleaning;
-        form.querySelector('[data-kind-duration]').hidden = cleaning;
+        form.querySelector('[data-cleaning-details]').hidden = !cleaning;
         form.querySelector('[data-kind-notes]').hidden = cleaning;
         form.elements.notes.disabled = cleaning;
         form.elements.notes.required = false;
         form.querySelector('[data-kind-notes-label]').textContent = repair ? 'Repair notes (optional)' : 'Maintenance notes (optional)';
         form.querySelector('[data-repair-fields]').hidden = !repair;
-        form.elements.asset_reference.disabled = !repair;
+        form.querySelector('[data-asset-field]').hidden = cleaning;
+        form.querySelector('[data-repair-priority]').hidden = !repair;
+        form.elements.asset_reference.disabled = cleaning;
+        form.querySelector('#work-asset-help').hidden = !repair;
         for (const input of form.querySelectorAll('[name="problem"], [name="priority"]')) {
             input.disabled = !repair;
             input.required = repair;
         }
         form.querySelector('[data-kind-help]').textContent = cleaning ? 'Cleaning is scheduled for today and lasts two hours.' : '';
+        submit.removeAttribute('aria-busy');
         submit.textContent = cleaning ? 'Schedule cleaning' : repair ? 'Schedule repair' : 'Schedule maintenance';
         calendarTrigger.hidden = cleaning;
+        calendarTrigger.closest('[data-flex-date]').hidden = cleaning;
         if (cleaningDate) {
             const displayDate = cleaningDate.querySelector('input');
             const hasRoom = Boolean(form.querySelector('[name="room_id"]:checked'));
@@ -154,7 +170,7 @@
         const days = unit.value === 'days';
         calendar.dataset.minDate = days ? tomorrow : today;
         time.disabled = days;
-        timePicker.hidden = days;
+        timeField.hidden = days;
         if (days) timePicker.open = false;
         const config = selection();
         calendarTrigger.disabled = !config.room;
@@ -177,7 +193,7 @@
         trigger.setAttribute('aria-disabled', String(!validDate || !validTime));
         if (!validDate || !validTime) picker.open = false;
         dayDuration.disabled = !days || !config.room || !calendarDate.value;
-        timeTrigger.textContent = !validDate ? (!config.room ? 'Select a room first' : cleaning ? 'No start times left today' : 'Choose a date first') : (validTime ? 'Start time: ' + formatTime(time.value) : 'Choose start time');
+        timeTrigger.textContent = !validDate ? (!config.room ? 'Select a room first' : cleaning ? 'No start times left today' : 'Choose a date first') : (validTime ? formatTime(time.value) : 'Choose start time');
         slots.forEach(([button, value]) => button.setAttribute('aria-pressed', String(time.value === value)));
         start.value = calendarDate.value && !calendar.isDateUnavailable(calendarDate.value) && (days || validTime)
             ? calendarDate.value + (days ? '' : 'T' + time.value) : '';
@@ -186,8 +202,8 @@
         dayDuration.hidden = !days;
         picker.hidden = days;
         if (days) picker.open = false;
-        durationLabel.htmlFor = days ? dayDuration.id : '';
-        trigger.textContent = validDate && validTime ? 'Duration: ' + hourDuration.selectedOptions[0].textContent : 'Choose a start time first';
+        durationLabel.htmlFor = days ? dayDuration.id : trigger.id;
+        trigger.textContent = validDate && validTime ? hourDuration.selectedOptions[0].textContent : 'Choose a start time first';
         choices.forEach(([button, option]) => {
             const hasStart = !days && config.room && calendarDate.value && validTime;
             const conflicts = Boolean(hasStart && blocked(calendarDate.value, time.value, {
@@ -205,15 +221,79 @@
         output.textContent = config.room && calendarDate.value && calendar.isDateUnavailable(calendarDate.value) ? 'No available start time for this date and duration.'
             : start.value && duration.value && duration.validity.valid && Number.isFinite(end)
             ? 'Block ends ' + date.format(end) + '.' : '';
-        submit.disabled = form.querySelector('[data-block-schedule]').inert || !start.value || !form.checkValidity();
+        const roomName = form.querySelector('[name="room_id"]:checked')?.closest('label')
+            .querySelector('.ops-room-bottom').textContent.trim();
+        const dateTime = start.value ? date.format(Date.parse(start.value + (days ? 'T00:00Z' : 'Z'))) : '—';
+        const durationText = (start.value && duration.value) || cleaning
+            ? duration.value + (days ? ' days' : ' hrs') : '—';
+        form.querySelector('[data-work-summary]').textContent = [
+            roomName || '—', kind.charAt(0).toUpperCase() + kind.slice(1), dateTime, durationText,
+        ].join(' · ');
+        submit.disabled = schedule.inert || !start.value || [...form.elements].some(field => field.willValidate && !field.validity.valid);
+
     }
     form.addEventListener('input', render);
     form.addEventListener('change', render);
+    form.addEventListener('work:materials', render);
+    const errorSummary = form.querySelector('[data-work-errors]');
+    const errorFor = field => document.getElementById('work-error-' + field.name);
+    let firstInvalid;
+    form.addEventListener('invalid', event => {
+        const field = event.target;
+        const message = errorFor(field);
+        field.setAttribute('aria-invalid', 'true');
+        if (message) {
+            field.setAttribute('aria-describedby', message.id);
+            message.textContent = '⚠ ' + field.validationMessage;
+            message.hidden = false;
+        }
+        if (firstInvalid) return;
+        firstInvalid = field;
+        requestAnimationFrame(() => {
+            errorSummary.textContent = 'Review the marked fields before scheduling.';
+            errorSummary.hidden = false;
+            firstInvalid.scrollIntoView({ block: 'center' });
+            firstInvalid = null;
+        });
+    }, true);
+    form.addEventListener('input', ({ target }) => {
+        if (!target.validity?.valid) return;
+        target.removeAttribute('aria-invalid');
+        const message = errorFor(target);
+        if (message) message.hidden = true;
+        errorSummary.hidden = true;
+    });
+    form.addEventListener('reset', () => requestAnimationFrame(() => {
+        errorSummary.hidden = true;
+        for (const field of form.querySelectorAll('[aria-invalid]')) field.removeAttribute('aria-invalid');
+        for (const message of form.querySelectorAll('[id^="work-error-"]')) message.hidden = true;
+        const selectedKind = form.querySelector('[name="kind"]:checked');
+        selectedKind?.dispatchEvent(new Event('change', { bubbles: true }));
+        render();
+    }));
+    window.addEventListener('pageshow', render);
     form.addEventListener('submit', event => {
-        if (calendarDate.value && calendarDate.value >= calendar.dataset.minDate && start.value) return;
+        if (calendarDate.value && calendarDate.value >= calendar.dataset.minDate && start.value && !schedule.inert) {
+            queueMicrotask(() => {
+                if (event.defaultPrevented) return;
+                const button = form.querySelector('[data-kind-submit]');
+                button.disabled = true;
+                button.textContent = 'Scheduling…';
+                button.setAttribute('aria-busy', 'true');
+            });
+            return;
+        }
         event.preventDefault();
         output.textContent = unit.value === 'days' ? 'Choose a future start date.' : 'Choose a start date and time.';
         (calendarDate.value && !start.value && unit.value === 'hours' ? timeTrigger : calendarTrigger).focus();
     });
     render();
+    const firstServerError = form.querySelector('[id^="work-error-"]:not([hidden])');
+    if (firstServerError) {
+        errorSummary.textContent = 'Review the marked fields before scheduling.';
+        errorSummary.hidden = false;
+        const field = [...form.elements].find(input => errorFor(input) === firstServerError && !input.disabled);
+        field?.setAttribute('aria-invalid', 'true');
+        (field?.getClientRects().length ? field : firstServerError).scrollIntoView({ block: 'center' });
+    }
 })();

@@ -69,5 +69,11 @@
         room.dispatchEvent(new Event('change', { bubbles: true }));
         room.focus();
     });
+    form.addEventListener('reset', () => requestAnimationFrame(() => {
+        const checked = radios.find(radio => radio.checked);
+        const current = tabs.find(tab => tab.dataset.workKind === checked?.value);
+        if (current) activate(current);
+        syncRoom();
+    }));
     syncRoom();
 })();

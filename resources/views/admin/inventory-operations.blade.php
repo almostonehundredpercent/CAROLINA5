@@ -506,7 +506,11 @@
         </section>
         </div>
         <script defer src="{{ asset('js/work-order-picker.js') }}?v={{ filemtime(public_path('js/work-order-picker.js')) }}"></script>
-        <section class="panel ops-panel ops-new-work" id="new-work-order"><h2>New work order</h2>
+        <section class="panel ops-panel ops-new-work" id="new-work-order"><div class="work-order-heading">
+                <p class="staff-hero-eyebrow">Room operations</p>
+                <h2>New <em>work order.</em></h2>
+                <p>Choose a room, set a schedule, and review your work order.</p>
+            </div>
             <form class="ops-form" method="POST" action="{{ route('admin.room-operations.store') }}" data-carol-recent-repairs="{{ $carolRecentRepairs->toJson() }}" data-carol-review-url="{{ route('admin.room-operations.repair-review') }}">@csrf
                 <div class="ops-work-kind-unit">
                 @php
@@ -532,7 +536,8 @@
                 @endforeach
                 <div class="admin-folder-panel ops-work-kind-panel" id="work-kind-panel" role="tabpanel" aria-labelledby="work-kind-{{ $workKind }}">
                 <fieldset class="ops-room-picker ops-card-picker">
-                    <legend id="ops-room-picker-heading">Select a room</legend>
+                    <legend id="ops-room-picker-heading" class="work-order-eyebrow">01 · Select a room</legend>
+                    @include('admin.partials.work-order-error', ['field' => 'room_id'])
                     <div class="ops-room-picker-meta">
                         <ul class="ops-room-legend" aria-label="Room status legend">
                             <li data-status="available">Available</li><li data-status="reserved">Booked soon</li><li data-status="occupied">Occupied</li>
@@ -548,7 +553,7 @@
                                 @php
                                     $windows = $option->bookings->map(fn ($booking) => [($booking->check_in_at ?? $booking->check_in->copy()->startOfDay())->format('Y-m-d\TH:i:s'), ($booking->check_out_at ?? $booking->check_out->copy()->startOfDay())->format('Y-m-d\TH:i:s')])->concat($option->blocks->map(fn ($block) => [$block->starts_at->format('Y-m-d\TH:i:s'), $block->ends_at->format('Y-m-d\TH:i:s')]));
                                 @endphp
-                                <input type="radio" name="room_id" value="{{ $option->id }}" data-busy-windows="{{ $windows->values()->toJson() }}" @checked((string) old('room_id', request('room_id')) === (string) $option->id) required>
+                                <input type="radio" name="room_id" @error('room_id') aria-invalid="true" aria-describedby="work-error-room_id" @enderror value="{{ $option->id }}" data-busy-windows="{{ $windows->values()->toJson() }}" @checked((string) old('room_id', request('room_id')) === (string) $option->id) required>
                                 <span class="ops-room-tile">
                                     <span class="ops-room-check" aria-hidden="true"><svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 10 4 4 8-8"/></svg></span>
                                     <strong class="ops-room-number" aria-hidden="true">{{ preg_match('/\d+/', $option->name, $number) ? $number[0] : $loop->iteration }}</strong>
@@ -561,47 +566,70 @@
                         @endforelse
                     </div>
                 </fieldset>
-                <p class="ops-work-notes" data-kind-help></p>
-                <div class="ops-work-notes" data-repair-fields hidden>
-                    <label>Problem or damaged facility<textarea name="problem" maxlength="500" rows="3" disabled>{{ old('problem', request('notes')) }}</textarea></label>
-                    <label>Item or location (optional)<input name="asset_reference" maxlength="120" value="{{ old('asset_reference') }}" placeholder="e.g. Bathroom shower drain" list="carol-room-repair-items" disabled><small>Use the same name on future repairs for this item.</small></label>
-                    <datalist id="carol-room-repair-items"></datalist>
-                    <button type="button" class="ops-carol-review-trigger" data-carol-review-open aria-haspopup="dialog" hidden>Review CAROL suggestion</button>
-                    <fieldset class="ops-repair-priority"><legend>Repair priority <span class="ops-priority-required">(required)</span></legend><div class="ops-priority-options">
-                        @foreach(['low' => 'Low', 'normal' => 'Normal', 'high' => 'High', 'urgent' => 'Urgent'] as $value => $label)
-                            <label class="ops-priority-choice" data-priority="{{ $value }}"><input type="radio" name="priority" value="{{ $value }}" @checked(old('priority') === $value) disabled><span><svg class="ops-priority-check" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>{{ $label }}</span></label>
-                        @endforeach
-                    </div></fieldset>
-                </div>
-                <label class="ops-work-notes" data-kind-notes><span data-kind-notes-label>Work notes</span><input name="notes" maxlength="500" value="{{ old('notes', request('notes')) }}"><small class="ops-carol-note-status" data-carol-note-status aria-live="polite" hidden></small></label>
-                <div class="ops-schedule-row">
-                @if(isset($cleaningSetupItems) && \App\Support\AdminPermissions::allows(auth()->user(), 'inventory'))
-                    @include('admin.partials.cleaning-work-materials')
-                @endif
-                <fieldset class="ops-room-picker">
-                    <legend>Work duration</legend>
-                    <div class="ops-form" data-block-schedule>
-                        <fieldset class="ops-duration-unit" data-kind-duration-unit><legend>Duration unit</legend><div class="ops-work-types">
-                            @foreach(['hours' => 'Hours', 'days' => 'Days'] as $value => $label)
-                                <label class="ops-work-type"><input type="radio" name="duration_unit" value="{{ $value }}" @checked(old('duration_unit', 'hours') === $value) required>{{ $label }}</label>
-                            @endforeach
-                        </div></fieldset>
-                        <div class="ops-start-actions">
+                <div class="work-order-middle">
+                <section class="work-order-section" aria-labelledby="work-details-heading">
+                    <h3 id="work-details-heading" class="work-order-eyebrow">02 · Details</h3>
+                    <div class="work-order-callout" data-cleaning-details hidden>
+                        <span aria-hidden="true">ⓘ</span><p data-kind-help></p>
+                    </div>
+                    <div class="work-order-fields">
+                        <div data-repair-fields hidden class="work-order-full">
+                            <label class="field"><span>Problem or damaged facility <b>*</b></span>
+                                <textarea class="textarea" name="problem" maxlength="500" rows="3" aria-describedby="work-error-problem" disabled>{{ old('problem', request('notes')) }}</textarea>
+                            </label>
+                            @include('admin.partials.work-order-error', ['field' => 'problem'])
+                        </div>
+                        <label class="field work-order-full" data-asset-field hidden><span>Item or location <small>(optional)</small></span>
+                            <input class="input" name="asset_reference" maxlength="120" value="{{ old('asset_reference') }}" placeholder="e.g. Bathroom shower drain" list="carol-room-repair-items" aria-describedby="work-asset-help work-error-asset_reference" disabled>
+                            <small id="work-asset-help">Use the same name on future repairs for this item.</small>
+                            @include('admin.partials.work-order-error', ['field' => 'asset_reference'])
+                        </label>
+                        <datalist id="carol-room-repair-items"></datalist>
+                        <button type="button" class="btn btn-secondary ops-carol-review-trigger" data-carol-review-open aria-haspopup="dialog" hidden>Review CAROL suggestion</button>
+                        <fieldset class="ops-repair-priority work-order-full" data-repair-priority hidden>
+                            <legend>Repair priority <b>*</b></legend>
+                            <div class="choice-group work-order-options" role="radiogroup" aria-label="Repair priority" aria-describedby="work-error-priority">
+                                @foreach(['low' => 'Low', 'normal' => 'Normal', 'high' => 'High', 'urgent' => 'Urgent'] as $value => $label)
+                                    <label data-priority="{{ $value }}"><input type="radio" name="priority" value="{{ $value }}" @checked(old('priority') === $value) disabled>{{ $label }}</label>
+                                @endforeach
+                            </div>
+                            @include('admin.partials.work-order-error', ['field' => 'priority'])
+                        </fieldset>
+                        <label class="field work-order-full" data-kind-notes><span data-kind-notes-label>Work notes</span>
+                            <textarea class="textarea" name="notes" maxlength="500" rows="3" aria-describedby="work-error-notes">{{ old('notes', request('notes')) }}</textarea>
+                            <small class="ops-carol-note-status" data-carol-note-status aria-live="polite" hidden></small>
+                            @include('admin.partials.work-order-error', ['field' => 'notes'])
+                        </label>
+                    </div>
+                    @if(isset($cleaningSetupItems) && \App\Support\AdminPermissions::allows(auth()->user(), 'inventory'))
+                        @include('admin.partials.cleaning-work-materials')
+                    @endif
+                </section>
+                <section class="work-order-section work-order-schedule" aria-labelledby="work-schedule-heading">
+                    <h3 id="work-schedule-heading" class="work-order-eyebrow">03 · Schedule</h3>
+                    <div data-block-schedule>
+                        <fieldset data-kind-duration-unit class="work-order-duration-unit">
+                            <legend>Duration unit</legend>
+                            <div class="choice-group work-order-options" role="radiogroup" aria-label="Duration unit">
+                                @foreach(['hours' => 'Hours', 'days' => 'Days'] as $value => $label)
+                                    <label><input type="radio" name="duration_unit" value="{{ $value }}" @checked(old('duration_unit', 'hours') === $value) required>{{ $label }}</label>
+                                @endforeach
+                            </div>
+                        </fieldset>
+                        <div class="work-order-schedule-fields">
                         <div class="ops-start-field">
-                            <label class="field"><span data-start-caption>Start date and time (Manila)</span><input type="{{ old('duration_unit') === 'days' ? 'date' : 'datetime-local' }}" name="starts_at" value="{{ old('starts_at') }}" required></label>
+                            <label class="field"><span data-start-caption>Start date and time (Manila)</span><input class="input" aria-describedby="work-error-starts_at" type="{{ old('duration_unit') === 'days' ? 'date' : 'datetime-local' }}" name="starts_at" value="{{ old('starts_at') }}" required></label>
                             <div class="report-date-field" data-booking-date-calendar data-ops-calendar data-calendar-label="Choose work start date" data-min-date="{{ \App\Support\PropertyTime::today() }}" hidden>
                                 <label class="field" data-cleaning-fixed-date hidden>Start date<input class="input" type="text" readonly disabled></label>
                                 <input type="hidden" name="arrival" value="{{ substr((string) old('starts_at'), 0, 10) }}" disabled>
-                                <button type="button" class="report-date-trigger btn btn-secondary" data-date-trigger="arrival" aria-haspopup="dialog" aria-expanded="false" aria-controls="ops-start-calendar" hidden>Start date: <span data-date-value>Choose date</span></button>
-                                <div id="ops-start-calendar" class="report-date-calendar" data-date-calendar="arrival" role="dialog" aria-label="Choose work start date" hidden></div>
+                                <div class="field work-order-date" data-flex-date><span id="work-start-date-label">Start date</span><button type="button" class="report-date-trigger select" aria-labelledby="work-start-date-label work-start-date-value" data-date-trigger="arrival" aria-haspopup="dialog" aria-expanded="false" aria-controls="ops-start-calendar" hidden><span id="work-start-date-value" data-date-value>Choose date</span></button>
+                                <div id="ops-start-calendar" class="report-date-calendar" data-date-calendar="arrival" role="dialog" aria-label="Choose work start date" hidden></div></div>
                                 <label data-ops-time-label>Exact time (Manila, 24-hour)<input type="time" data-ops-time value="{{ substr((string) old('starts_at'), 11, 5) }}"></label>
                             </div>
                         </div>
-                            <button type="submit" class="btn btn-primary" data-kind-submit @disabled($rooms->isEmpty())>Add work order</button>
-                        </div>
-                        <div class="ops-duration-field" data-kind-duration>
-                            <label for="ops-hour-duration" data-duration-label>Duration</label>
-                            <select id="ops-hour-duration" class="ops-duration-select" name="duration" data-hour-duration @disabled(old('duration_unit') === 'days') @if(old('duration_unit') === 'days') hidden @endif required>
+                        <div class="field ops-duration-field" data-kind-duration>
+                            <label id="work-duration-label" for="ops-hour-duration" data-duration-label>Duration</label>
+                            <select id="ops-hour-duration" class="select ops-duration-select" name="duration" aria-describedby="work-error-duration" data-hour-duration @disabled(old('duration_unit') === 'days') @if(old('duration_unit') === 'days') hidden @endif required>
                                 @for($halfHours = 1; $halfHours <= 24; $halfHours++)
                                     @php
                                         $hours = $halfHours / 2;
@@ -609,12 +637,26 @@
                                     <option value="{{ $hours }}" @selected((string) old('duration', '1') === (string) $hours)>{{ $hours === 0.5 ? '30 minutes' : ($hours === 1 ? '1 hour' : $hours.' hours') }}</option>
                                 @endfor
                             </select>
-                            <input id="ops-day-duration" type="number" name="duration" data-day-duration min="1" max="30" step="1" value="{{ old('duration_unit') === 'days' ? old('duration', 1) : 1 }}" @disabled(old('duration_unit') !== 'days') @if(old('duration_unit') !== 'days') hidden @endif required>
+                            <input id="ops-day-duration" class="input" aria-describedby="work-error-duration" type="number" name="duration" data-day-duration min="1" max="30" step="1" value="{{ old('duration_unit') === 'days' ? old('duration', 1) : 1 }}" @disabled(old('duration_unit') !== 'days') @if(old('duration_unit') !== 'days') hidden @endif required>
                         </div>
                     </div>
-                    <output data-block-end aria-live="polite"></output>
-                </fieldset>
+                        @include('admin.partials.work-order-error', ['field' => 'starts_at'])
+                        @include('admin.partials.work-order-error', ['field' => 'duration'])
+                        <output data-block-end aria-live="polite"></output>
+                    </div>
+                </section>
                 </div>
+                <section class="work-order-review" aria-labelledby="work-review-heading">
+                    <div>
+                        <h3 id="work-review-heading" class="work-order-eyebrow">04 · Review</h3>
+                        <p data-work-summary aria-live="polite">— · — · — · —</p>
+                        <p class="work-order-error" data-work-errors role="alert" hidden></p>
+                    </div>
+                    <div class="work-order-actions">
+                        <button type="reset" class="btn btn-ghost">Clear</button>
+                        <button type="submit" class="btn btn-primary" data-kind-submit disabled>Schedule {{ $workKind }}</button>
+                    </div>
+                </section>
                 </div>
                 </div>
             </form>

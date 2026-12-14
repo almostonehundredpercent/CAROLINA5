@@ -23,7 +23,7 @@
         const badge = opener.querySelector('[data-material-count]');
         badge.hidden = !confirmed || !count;
         badge.textContent = count;
-        schedule.querySelector('[data-kind-submit]').disabled = schedule.inert || !form.checkValidity();
+        form.dispatchEvent(new Event('work:materials'));
         picker.querySelector('[data-cleaning-setup-summary]').textContent = !roomId() ? 'Choose a room first.'
             : !confirmed ? 'Confirm materials before choosing a start time.'
             : count ? count + ' selected · Materials confirmed' : 'No materials needed · Confirmed';
@@ -67,6 +67,7 @@
         form.elements.starts_at.value = '';
         update();
     }, true);
+    form.addEventListener('reset', () => requestAnimationFrame(update));
     form.addEventListener('submit', event => {
         if (!schedule.inert) return;
         event.preventDefault();
