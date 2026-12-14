@@ -590,7 +590,7 @@
                         <p data-carol-materials></p>
                     </details>
                     <details class="ops-carol-quote" data-carol-additional-suppliers hidden>
-                        <summary>Other supplier contacts</summary>
+                        <summary>Nearby suppliers to ask about stock</summary>
                         <ul class="ops-carol-review-list" data-carol-suppliers></ul>
                     </details>
                 </section>
