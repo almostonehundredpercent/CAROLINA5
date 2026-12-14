@@ -4788,13 +4788,13 @@ body {
 .admin-table-wrap table {
     min-width: 700px;
 }
-th {
+th:not(:where(.inventory-stockroom-table *)) {
     padding: 13px 14px !important;
     background: #fafafa;
     color: #6e6e73 !important;
     font-size: 10px !important;
 }
-td {
+td:not(:where(.inventory-stockroom-table *)) {
     padding: 15px 14px !important;
     border-color: #eeeef0 !important;
     color: #424245 !important;

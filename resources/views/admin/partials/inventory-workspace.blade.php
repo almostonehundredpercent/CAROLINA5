@@ -48,7 +48,7 @@
                     </th>
                     <td>{{ number_format($item->stock) }}</td>
                     <td>{{ number_format($reservedUnits) }}</td>
-                    <td>
+                    <td class="inventory-available">
                         {{ number_format(max(0, $item->stock - $reservedUnits)) }}
                         @if($item->stock <= $item->minimum)<span class="inventory-stock-label">Low</span>@endif
                     </td>
