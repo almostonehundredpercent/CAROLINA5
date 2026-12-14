@@ -598,8 +598,10 @@ html.dark-mode .frontdesk-page .frontdesk-room-status-tile[data-tone="cleaning"]
 .frontdesk-page .today-grid .panel-heading h2 { font-size: 15px; }
 .frontdesk-page .today-layout-priorities { gap: var(--section-gap); align-items: stretch; }
 .frontdesk-page .today-operations { gap: var(--space-3); }
-.frontdesk-page .today-operations :is(.today-layout-priorities, .today-layout-secondary) { gap: var(--space-3); }
-.frontdesk-page .today-operations .today-layout-column > :only-child { grid-column: 1 / -1; }
+.frontdesk-page .today-operations-grid,
+.frontdesk-page .today-operations-side { display: grid; gap: var(--space-3); align-items: start; min-width: 0; }
+.frontdesk-page .today-operations-side > .frontdesk-feature { width: 100%; }
+.frontdesk-page .today-operations .frontdesk-status-list { align-content: start; }
 .frontdesk-page .today-operations .frontdesk-room-status-tile {
     grid-template: auto / max-content minmax(0, 1fr) auto;
     align-items: center;
@@ -611,7 +613,7 @@ html.dark-mode .frontdesk-page .frontdesk-room-status-tile[data-tone="cleaning"]
 .frontdesk-page .today-operations .frontdesk-room-status-tile :is(strong, span, svg) { grid-area: auto; }
 .frontdesk-page .today-operations .frontdesk-room-status-tile strong { font-size: 18px; }
 @media (min-width: 1000px) {
-    .frontdesk-page .today-operations .today-layout-priorities { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .frontdesk-page .today-operations-grid:has(> .frontdesk-carol) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
     .frontdesk-page .staff-hero-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }

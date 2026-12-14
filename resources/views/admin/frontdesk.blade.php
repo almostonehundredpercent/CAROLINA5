@@ -405,7 +405,7 @@ Today · Carolina
         </section>
         <section class="frontdesk-summary today-layout today-operations" aria-labelledby="today-operations-heading">
             <h2 id="today-operations-heading" class="admin-section-title">Operations overview</h2>
-            <div class="today-layout-column today-layout-priorities">
+            <div class="today-layout-column today-operations-grid">
             @if($canSeeDecisionSupport || ($canManageMaintenanceRecommendations ?? false))
                 <section class="frontdesk-feature frontdesk-carol">
                     <div class="frontdesk-feature-title"><h3>Ranked next actions</h3></div>
@@ -419,6 +419,7 @@ Today · Carolina
                     @endif
                 </section>
             @endif
+                <div class="today-operations-side">
                 <section class="frontdesk-feature frontdesk-status">
                     <div class="frontdesk-feature-title"><h3>Room status</h3><span data-room-total>{{ $roomDetails->count() }} rooms total</span></div>
                     <div class="frontdesk-status-list">
@@ -436,7 +437,6 @@ Today · Carolina
                     <p class="today-panel-note">Held arrivals count here before staff records the guest’s check-in.</p>
                     <button class="frontdesk-text-link frontdesk-rooms-open" type="button" data-frontdesk-rooms-open aria-haspopup="dialog" aria-controls="frontdesk-rooms-dialog">View all rooms <span aria-hidden="true">→</span></button>
                 </section>
-            </div>
             @if($canSeeDecisionSupport)
                     <section class="frontdesk-feature today-attention-activity" aria-label="Recent activity" data-frontdesk-recent-activity>
                         <div class="frontdesk-feature-title">
@@ -481,6 +481,8 @@ Today · Carolina
                         @endforelse
                     </section>
             @endif
+                </div>
+            </div>
         </section>
         <section class="panel" id="ready-rooms" hidden>
             <div class="panel-heading"><div><p class="admin-kicker">ROOM AVAILABILITY</p><h2>{{ $readyRooms->count() }} room{{ $readyRooms->count() === 1 ? '' : 's' }} ready now</h2></div></div>
