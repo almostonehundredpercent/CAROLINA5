@@ -409,6 +409,11 @@ html.dark-mode .booking-calendar-page[data-calendar-view="month"] .booking-calen
     .booking-calendar-page .booking-calendar-layout { flex:0 0 auto; overflow:visible; }
     .booking-calendar-page .booking-calendar-main,.booking-calendar-page .booking-calendar-sidebar { height:auto; overflow:visible; }
     .booking-calendar-page .booking-calendar-grid { grid-auto-rows:minmax(94px,auto); overflow:visible; flex:none; }
+    .booking-calendar-page[data-calendar-view="month"] .booking-calendar-sidebar:has(.booking-calendar-selected-table tbody tr:nth-child(5)) {
+        align-self: stretch;
+        contain: size;
+        grid-template-rows: minmax(0, 1fr) auto;
+    }
 }
 @media (max-width: 700px) {
     .booking-calendar-overview { grid-template-columns: minmax(0, 1fr); }
