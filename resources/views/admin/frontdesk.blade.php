@@ -419,24 +419,6 @@ Today · Carolina
                     @endif
                 </section>
             @endif
-                <div class="today-operations-side">
-                <section class="frontdesk-feature frontdesk-status">
-                    <div class="frontdesk-feature-title"><h3>Room status</h3><span data-room-total>{{ $roomDetails->count() }} rooms total</span></div>
-                    <div class="frontdesk-status-list">
-                        @foreach([
-                            ['Available', 'available reserved', $roomStatusCounts['available']],
-                            ['Occupied or held now', 'occupied', $roomStatusCounts['occupied']],
-                            ['Available rooms reserved later', 'reserved', $roomStatusCounts['reserved']],
-                            ['Cleaning / maintenance', 'cleaning maintenance', $roomStatusCounts['cleaning'] + $roomStatusCounts['maintenance']],
-                        ] as [$label, $statuses, $count])
-                            <button type="button" class="frontdesk-room-status-tile" data-tone="{{ $count === 0 ? 'neutral' : explode(' ', $statuses)[0] }}" data-frontdesk-rooms-open data-room-statuses="{{ $statuses }}" aria-haspopup="dialog" aria-controls="frontdesk-rooms-dialog">
-                                <strong>{{ $count }}</strong><span data-room-filter-label>{{ $label }}</span><svg class="today-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
-                            </button>
-                        @endforeach
-                    </div>
-                    <p class="today-panel-note">Held arrivals count here before staff records the guest’s check-in.</p>
-                    <button class="frontdesk-text-link frontdesk-rooms-open" type="button" data-frontdesk-rooms-open aria-haspopup="dialog" aria-controls="frontdesk-rooms-dialog">View all rooms <span aria-hidden="true">→</span></button>
-                </section>
             @if($canSeeDecisionSupport)
                     <section class="frontdesk-feature today-attention-activity" aria-label="Recent activity" data-frontdesk-recent-activity>
                         <div class="frontdesk-feature-title">
@@ -481,7 +463,6 @@ Today · Carolina
                         @endforelse
                     </section>
             @endif
-                </div>
             </div>
         </section>
         <section class="panel" id="ready-rooms" hidden>
