@@ -85,7 +85,7 @@
         <tbody>
             @forelse($items as $item)
                 @php($reservedUnits = $reserved[$item->id] ?? 0)
-                <tr class="inventory-item-row" data-category="{{ $item->category }}" data-stock-name="{{ $item->name }}">
+                <tr class="inventory-item-row" style="--stockroom-row-index: {{ min($loop->index, 9) }}" data-category="{{ $item->category }}" data-stock-name="{{ $item->name }}">
                     <th scope="row">
                         <button type="button" class="inventory-item-name" data-item="{{ $item->id }}" aria-pressed="false">{{ $item->name }}</button>
                         <small>{{ $item->unit }}</small>

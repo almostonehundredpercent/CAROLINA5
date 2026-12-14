@@ -572,6 +572,19 @@ html.dark-mode .ops-validation-alert{background:#40251f;border-color:#985849;col
 .inventory-stockroom-table button:hover { text-decoration: underline; }
 .inventory-stockroom-table .inventory-item-row[hidden] { display: none; }
 .inventory-stockroom-table .inventory-item-row:is(:hover, :has(.inventory-item-name[aria-pressed="true"])) { background: var(--surface-2); }
+@media (prefers-reduced-motion: no-preference) {
+    .inventory-stockroom-table .inventory-item-row {
+        animation: stockroom-row-enter 400ms ease-out backwards;
+        animation-delay: calc(var(--stockroom-row-index, 0) * 100ms);
+        transition: background-color 150ms ease;
+    }
+    .inventory-stockroom-table .inventory-item-row:focus-within { animation: none; }
+}
+@keyframes stockroom-row-enter {
+    from { opacity: 0; transform: translateX(-20px); }
+    to { opacity: 1; transform: none; }
+}
+
 .inventory-movement-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px;align-items:end}
 .inventory-movement-form>label:first-of-type{grid-column:span 1}
 .inventory-action-help{grid-column:span 2;padding:14px;border-radius:9px;background:#f8eddd;color:#66431e;font-size:.85rem}
