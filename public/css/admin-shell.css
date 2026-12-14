@@ -1341,7 +1341,11 @@ html :is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-footer .logout-button:
     background: transparent !important;
     box-shadow: inset 0 -1px var(--folder-line);
 }
-.cs-shell .admin-folder-tabs.ov-nav { position: sticky; }
+.cs-shell .admin-folder-tabs.ov-nav {
+    position: sticky;
+    z-index: 10;
+    background: var(--page-bg, var(--surface)) !important;
+}
 .cs-shell .admin-folder-tabs > :is(a,button,label) {
     box-sizing: border-box;
     flex: none;
