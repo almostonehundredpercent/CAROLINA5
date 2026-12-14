@@ -268,31 +268,31 @@ html.dark-mode .frontdesk-page {
     padding: 8px 12px;
 }
 .frontdesk-page [data-carol-readiness-list] {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
-    gap: 8px;
-    padding: 8px;
+    display: block;
 }
 .frontdesk-page .carol-readiness-alert,
 .frontdesk-page .carol-readiness-alert + .carol-readiness-alert {
     min-width: 0;
-    padding: 10px 12px;
-    border: 1px solid var(--workspace-outline);
-    border-radius: 10px;
-    background: var(--frontdesk-surface);
+    gap: 10px 16px;
+    padding: 12px;
+    border: 0;
+    border-radius: 0;
+}
+.frontdesk-page .carol-readiness-alert + .carol-readiness-alert {
+    border-top: 1px solid var(--workspace-outline);
 }
 .frontdesk-page .carol-readiness-alert-top h3 {
     font-size: 1rem;
     line-height: 1.4;
 }
+.frontdesk-page .carol-readiness-alert-top { justify-content: flex-start; gap: 4px 10px; }
 .frontdesk-page .carol-readiness-alert .carol-readiness-reason {
-    margin: 4px 0 8px;
+    margin: 4px 0 0;
     color: var(--frontdesk-ink);
-    font-size: 0.875rem;
-    line-height: 1.5;
+    line-height: 1.4;
 }
 .frontdesk-page .carol-readiness-times {
-    margin: 0 0 8px;
+    margin: 0;
     padding: 6px 0;
     gap: 4px;
     background: var(--frontdesk-soft);
@@ -302,11 +302,28 @@ html.dark-mode .frontdesk-page {
     border-inline-start: 0;
 }
 .frontdesk-page .carol-readiness-actions :is(.carol-readiness-checkup, summary) {
+    min-height: 36px;
     padding: 6px 10px;
 }
+.frontdesk-page .carol-readiness-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.frontdesk-page .carol-readiness-actions .carol-readiness-checkup { float: none; margin: 0; }
+.frontdesk-page .carol-readiness-options[open] { flex-basis: 100%; }
+@media (min-width: 1200px) {
+    .frontdesk-page .carol-readiness-alert { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; }
+    .frontdesk-page .carol-readiness-actions { grid-column: 1 / -1; }
+    .frontdesk-page .carol-readiness-alert:not(:has(details[open])) {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto;
+    }
+    .frontdesk-page .carol-readiness-alert:not(:has(details[open])) .carol-readiness-actions { grid-column: auto; }
+}
 .frontdesk-page .today-workspace-main {
-    background: var(--frontdesk-surface);
-    border-color: var(--workspace-outline);
+    padding: 0;
+    border: 0;
+    background: transparent;
 }
 .frontdesk-page .today-workspace-main .shift-tab {
     font-size: 0.875rem;
@@ -572,8 +589,31 @@ html.dark-mode .frontdesk-page .frontdesk-room-status-tile[data-tone="cleaning"]
 .frontdesk-page .today-grid .panel-heading { margin-bottom: 6px; }
 .frontdesk-page .today-grid .panel-heading h2 { font-size: 15px; }
 .frontdesk-page .today-layout-priorities { gap: var(--section-gap); align-items: stretch; }
-.frontdesk-page .today-operations .frontdesk-room-status-tile { padding: var(--space-2) var(--space-3); }
-.frontdesk-page .frontdesk-room-status-tile strong { font-size: 22px; }
+.frontdesk-page .today-operations { gap: var(--space-3); }
+.frontdesk-page .today-operations :is(.today-layout-priorities, .today-layout-secondary) { gap: var(--space-3); }
+.frontdesk-page .today-operations .today-layout-column > :only-child { grid-column: 1 / -1; }
+.frontdesk-page .today-operations .frontdesk-room-status-tile {
+    grid-template: auto / max-content minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 6px 10px;
+    text-align: start;
+}
+.frontdesk-page .today-operations .frontdesk-room-status-tile :is(strong, span, svg) { grid-area: auto; }
+.frontdesk-page .today-operations .frontdesk-room-status-tile strong { font-size: 18px; }
+@media (min-width: 1000px) {
+    .frontdesk-page .today-operations .today-layout-priorities { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+    .frontdesk-page .staff-hero-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .frontdesk-page .today-workspace-main .shift-jump {
+        display: grid;
+        width: 100%;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .frontdesk-page .today-operations .frontdesk-status .frontdesk-status-list { grid-template-columns: minmax(0, 1fr); }
+}
 .frontdesk-page .today-attention-row { min-height: 34px; padding: 4px 10px; }
 .frontdesk-page .today-panel-note { font-size: 12.5px; margin-block: 6px; }
 

@@ -24,9 +24,9 @@ Today · Carolina
 @endpush
 
 @section('content')
-        <x-admin.page-header title="Today’s" accent="front desk" subtitle="Front desk overview" :date="$propertyNow->format('l, F j, Y')">
-            <x-slot:status><span data-staff-live-status>{{ $activeStays->count() }} in house · {{ $departures->count() }} departing · {{ $arrivals->count() }} arrivals</span></x-slot:status>
+        <x-admin.page-header title="Today’s" accent="front desk" :subtitle="$propertyNow->format('l, F j, Y')">
             <x-slot:stats>
+                <div><dt>Arrivals</dt><dd data-staff-live-status>{{ $arrivals->count() }}</dd></div>
                 <div><dt>In house</dt><dd>{{ $activeStays->count() }}</dd></div>
                 <div><dt>Departing</dt><dd>{{ $departures->count() }}</dd></div>
                 <div><dt>Available</dt><dd>{{ $roomStatusCounts['available'] }}</dd></div>
@@ -42,7 +42,7 @@ Today · Carolina
             <section class="carol-room-readiness" aria-labelledby="carol-room-readiness-heading" data-carol-room-readiness="{{ route('admin.frontdesk.room-readiness', [], false) }}" @if($roomReadinessAlerts->isEmpty()) hidden @endif>
                 <header class="carol-readiness-header">
                     <span class="frontdesk-feature-icon" aria-hidden="true">✦</span>
-                    <h2 id="carol-room-readiness-heading">CAROL · Arrivals at risk</h2>
+                    <h2 id="carol-room-readiness-heading">Arrivals at risk</h2>
                 </header>
                 <div data-carol-readiness-list>
                     @include('admin.partials.carol-room-readiness')
@@ -192,9 +192,7 @@ Today · Carolina
         @endif
 
         <section class="today-workspace-main" aria-labelledby="today-shift-heading">
-        <div class="frontdesk-details-heading"><h2 id="today-shift-heading">Shift board</h2>
-
-        </div>
+        <div class="frontdesk-details-heading"><h2 id="today-shift-heading">Shift board</h2></div>
 
         <section class="today-grid">
             @if($cancellationRequests->isNotEmpty())
@@ -265,7 +263,7 @@ Today · Carolina
                         <a class="dashboard-shift-link" href="{{ route('admin.walk-ins.create') }}">Create walk-in</a>
                     </div>
                 @else
-                <p class="today-panel-note">A guest appears under In house after staff records their actual arrival.</p>
+                <p class="today-panel-note">Record check-in to move a guest to In house.</p>
                 <div class="shift-table-scroll">
                 <table class="shift-details-table"><thead><tr><th scope="col">Guest &amp; status</th><th scope="col">Room &amp; payment</th><th scope="col">Stay schedule</th><th scope="col">Actions</th></tr></thead><tbody>
                     @foreach($arrivals as $booking)
@@ -423,12 +421,10 @@ Today · Carolina
                     <button class="frontdesk-text-link frontdesk-rooms-open" type="button" data-frontdesk-rooms-open aria-haspopup="dialog" aria-controls="frontdesk-rooms-dialog">View all rooms <span aria-hidden="true">→</span></button>
                 </section>
             </div>
-        </section>
             @if($canSeeDecisionSupport || ($canManageMaintenanceRecommendations ?? false))
-            <section class="frontdesk-summary today-layout frontdesk-secondary-summary" aria-label="Recommendations and recent activity">
             <div class="today-layout-column today-layout-secondary">
                 <section class="frontdesk-feature frontdesk-carol">
-                    <div class="frontdesk-feature-title"><span class="frontdesk-feature-icon" aria-hidden="true">✦</span><div><p class="admin-kicker">CAROL · ACTION LOOP</p><h2>Next actions</h2></div></div>
+                    <div class="frontdesk-feature-title"><h3>Next actions</h3></div>
                     @include('admin.partials.carol-action-queue')
                     @include('admin.partials.carol-work-order-dialog')
                     @if(($carolSignals ?? collect())->isNotEmpty())
@@ -441,7 +437,7 @@ Today · Carolina
                 @if($canSeeDecisionSupport)
                     <section class="frontdesk-feature today-attention-activity" aria-label="Recent activity" data-frontdesk-recent-activity>
                         <div class="frontdesk-feature-title">
-                            <h2>Recent activity</h2>
+                            <h3>Recent activity</h3>
                             @if(\App\Support\AdminPermissions::allows(auth()->user(), 'activity'))
                                 <a href="{{ route('admin.activity') }}">View activity log</a>
                             @endif
@@ -483,8 +479,8 @@ Today · Carolina
                     </section>
                 @endif
             </div>
-            </section>
             @endif
+        </section>
         <section class="panel" id="ready-rooms" hidden>
             <div class="panel-heading"><div><p class="admin-kicker">ROOM AVAILABILITY</p><h2>{{ $readyRooms->count() }} room{{ $readyRooms->count() === 1 ? '' : 's' }} ready now</h2></div></div>
             <div class="shift-table-scroll" role="region" aria-label="Rooms ready now" tabindex="0">

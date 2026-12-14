@@ -15,11 +15,13 @@
         $checkupId = $alert['checkup_id'] ?? null;
     @endphp
     <article class="carol-readiness-alert" data-carol-readiness-alert="{{ $alert['booking_id'] }}" aria-labelledby="carol-readiness-title-{{ $alert['booking_id'] }}">
-        <div class="carol-readiness-alert-top">
-            <h3 id="carol-readiness-title-{{ $alert['booking_id'] }}">{{ $alert['room'] }} may miss check-in</h3>
-            <span class="carol-readiness-risk">{{ $delayMinutes === null ? 'Ready time unconfirmed' : $delayMinutes.' min estimated delay' }}</span>
+        <div class="carol-readiness-description">
+            <div class="carol-readiness-alert-top">
+                <h3 id="carol-readiness-title-{{ $alert['booking_id'] }}">{{ $alert['room'] }} may miss check-in</h3>
+                <span class="carol-readiness-risk">{{ $delayMinutes === null ? 'Ready time unconfirmed' : $delayMinutes.' min estimated delay' }}</span>
+            </div>
+            <p class="carol-readiness-reason">{{ implode(' ', $alert['blockers']) }}</p>
         </div>
-        <p class="carol-readiness-reason">{{ implode(' ', $alert['blockers']) }}</p>
 
         <dl class="carol-readiness-times">
             @if($checkoutAt)

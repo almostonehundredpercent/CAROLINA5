@@ -87,7 +87,7 @@ test('Today shows arrivals at risk and the refresh drops resolved occupancy conf
     $this->get($refresh)->assertRedirect(route('login'));
     $this->actingAsStaff($admin)->get(route('admin.frontdesk'))
         ->assertOk()
-        ->assertSee('Upcoming arrivals')
+        ->assertSee('Arrivals at risk')
         ->assertSee('data-carol-readiness-alert="'.$arrival->id.'"', false);
 
     $this->get($refresh)->assertOk()->assertHeader('X-Carolina-Room-Readiness', '1')

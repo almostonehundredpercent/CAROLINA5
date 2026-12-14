@@ -235,8 +235,8 @@
    const incoming=new DOMParser().parseFromString(await response.text(),'text/html');
    if(!$('[data-staff-live-status]',incoming))throw new Error();
    for (const selector of [
-    '[data-staff-live-status]',
     '.staff-hero-stats',
+    '[data-staff-live-status]',
     '#frontdesk-rooms-dialog .dashboard-detail-body',
     '[data-room-total]',
    ]) {
