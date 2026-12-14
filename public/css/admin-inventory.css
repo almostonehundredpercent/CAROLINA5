@@ -722,19 +722,58 @@ html.dark-mode .ops-page button.inventory-restock-item:hover,html.dark-mode .ops
     font-weight: 700;
     white-space: nowrap;
 }
-.ops-end-work-dialog { box-sizing: border-box; width: min(600px, calc(100% - 32px)); padding: clamp(14px, 4vw, 24px); border: 1px solid var(--line); border-radius: 14px; background: var(--admin-card); color: var(--ink); white-space: normal; overflow-wrap: anywhere; }
-.ops-end-work-dialog::backdrop { background: #0007; }
-.ops-end-work-dialog h3 { margin: 0; }
-.ops-end-work-dialog dl { display: grid; gap: 6px; padding: 12px; border-radius: 8px; background: var(--admin-canvas); }
-.ops-end-work-dialog dt { font-weight: 700; }
-.ops-end-work-dialog dd { margin: 0; overflow-wrap: anywhere; }
-.ops-end-work-dialog label { display: grid; gap: 6px; font-weight: 700; }
-.ops-end-work-dialog input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 40px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--admin-canvas); color: var(--ink); }
-.ops-end-work-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
-.ops-page .ops-end-work-actions button[value="complete"] { background:#287043; color:#fff; }
-.ops-page .ops-end-work-actions button[value="complete"]:hover { background:#1d5632; }
-html.dark-mode .ops-page .ops-end-work-actions button[value="complete"] { background:#a3dcb4; color:#153721; }
-html.dark-mode .ops-page .ops-end-work-actions button[value="complete"]:hover { background:#c1edcd; }
+.ops-end-work-dialog {
+    box-sizing: border-box;
+    width: min(460px, calc(100% - 32px));
+    padding: clamp(16px, 4vw, 24px);
+    white-space: normal;
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+.ops-end-work-dialog h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin: 0;
+    font-size: 1.2rem;
+    line-height: 1.3;
+}
+.ops-end-work-kind {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: .8rem;
+    font-weight: 650;
+}
+.ops-end-work-dialog dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 12px;
+    margin: 18px 0;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-2);
+    line-height: 1.45;
+}
+.ops-end-work-dialog dt { color: var(--muted); font-size: .78rem; font-weight: 650; }
+.ops-end-work-dialog dd { margin: 4px 0 0; color: var(--text); }
+.ops-end-work-actions {
+    --form-button-height: 42px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+}
+.ops-end-work-actions .btn { height: 42px; }
+@media (max-width: 420px) {
+    .ops-end-work-dialog dl { grid-template-columns: minmax(0, 1fr); }
+    .ops-end-work-actions .btn { flex: 1 1 auto; }
+}
 .missing-log-summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr)); gap:var(--space-3); margin-bottom:var(--space-3); }
 .ops-page[data-section="missing-items"] > :is(.admin-topbar, .missing-log-summary, .missing-log-filters, .ops-panel) { margin:0; }
 .ops-page[data-section="missing-items"] > .missing-log-filters { padding:14px 18px; }

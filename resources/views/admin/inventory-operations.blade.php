@@ -358,15 +358,15 @@
                             @else
                                 <button class="ops-work-action btn-primary" type="button" value="complete" aria-haspopup="dialog" onclick="this.nextElementSibling.showModal()">End Work</button>
                                 <dialog class="ops-end-work-dialog" aria-labelledby="end-work-{{ $status }}-{{ $job->id }}">
-                                    <h3 id="end-work-{{ $status }}-{{ $job->id }}">End Work · {{ $job->kind === 'quote_review' ? 'Quote follow-up' : ucfirst($job->kind) }}</h3>
+                                    <h3 id="end-work-{{ $status }}-{{ $job->id }}">End Work <span class="ops-end-work-kind">{{ $job->kind === 'quote_review' ? 'Quote follow-up' : ucfirst($job->kind) }}</span></h3>
                                     <dl>
                                         <div><dt>Room</dt><dd>{{ $job->room_name }}</dd></div>
                                         <div><dt>Description</dt><dd>{{ $job->problem ?: ($job->notes ?: 'No description') }}</dd></div>
                                     </dl>
                                     <form method="POST" action="{{ route('admin.room-operations.update', $job->id) }}">@csrf @method('PATCH')
                                         <div class="ops-end-work-actions">
-                                            <button type="button" onclick="this.closest('dialog').close()">Cancel</button>
-                                            <button class="ops-work-action" type="submit" name="status" value="complete">Complete Work</button>
+                                            <button class="btn btn-secondary" type="button" autofocus onclick="this.closest('dialog').close()">Cancel</button>
+                                            <button class="btn btn-primary" type="submit" name="status" value="complete">Complete Work</button>
                                         </div>
                                     </form>
                                 </dialog>
