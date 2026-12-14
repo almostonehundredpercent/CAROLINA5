@@ -410,6 +410,7 @@ test('confirmed bookings reserve supplies, cancellations release them and check-
     $this->assertDatabaseCount('inventory_movements', 1);
     $return = route('admin.room-operations.supplies.return', [$next, $item]);
     $this->post($return, ['amount' => 1])->assertUnprocessable();
+    $this->get(route('admin.room-operations'))->assertOk()->assertDontSee('Checkout supply returns');
     $next->update(['checked_out_at' => now()]);
     $this->get(route('admin.room-operations'))->assertOk()->assertSee('2 eligible to return');
     $this->post($return, ['amount' => 1])->assertSessionHasNoErrors();

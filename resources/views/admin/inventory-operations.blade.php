@@ -745,23 +745,25 @@
                 </footer>
             </dialog>
         </section>
-        <section class="panel ops-panel ops-supply-returns" id="checkout-supply-returns"><h2>Checkout supply returns</h2><p>Only return unopened supplies that have been brought back to the stockroom.</p>
-            <div class="ops-list">
-                @forelse($returnableSupplies as $supply)
-                    <article class="ops-row">
-                        <strong>{{ $supply->name }} · {{ $supply->room_name }}</strong>
-                        <p>{{ $supply->reference }} · {{ $supply->deducted - $supply->returned }} eligible to return</p>
-                        <details><summary>Return unopened supplies</summary>
-                            <form class="ops-form" method="POST" action="{{ route('admin.room-operations.supplies.return', [$supply->booking_id, $supply->inventory_item_id]) }}">@csrf
-                                <label>Quantity returned<input type="number" name="amount" min="1" max="{{ $supply->deducted - $supply->returned }}" required></label>
-                                <button type="submit">Confirm return</button>
-                            </form>
-                        </details>
-                    </article>
-                @empty<p>No checked-out stays with supplies eligible to return.</p>@endforelse
-            </div>
-            @include('admin.partials.inventory-pagination', ['pages' => $returnableSupplies])
-        </section>
+        @if($returnableSupplies->total() > 0)
+            <section class="panel ops-panel ops-supply-returns" id="checkout-supply-returns"><h2>Checkout supply returns</h2><p>Only return unopened supplies that have been brought back to the stockroom.</p>
+                <div class="ops-list">
+                    @foreach($returnableSupplies as $supply)
+                        <article class="ops-row">
+                            <strong>{{ $supply->name }} · {{ $supply->room_name }}</strong>
+                            <p>{{ $supply->reference }} · {{ $supply->deducted - $supply->returned }} eligible to return</p>
+                            <details><summary>Return unopened supplies</summary>
+                                <form class="ops-form" method="POST" action="{{ route('admin.room-operations.supplies.return', [$supply->booking_id, $supply->inventory_item_id]) }}">@csrf
+                                    <label>Quantity returned<input type="number" name="amount" min="1" max="{{ $supply->deducted - $supply->returned }}" required></label>
+                                    <button type="submit">Confirm return</button>
+                                </form>
+                            </details>
+                        </article>
+                    @endforeach
+                </div>
+                @include('admin.partials.inventory-pagination', ['pages' => $returnableSupplies])
+            </section>
+        @endif
     @else
         <x-admin.tabs class="report-tabs report-type-tabs" aria-label="Report sections"><a href="{{ route('admin.reports') }}">Payments, bookings &amp; guests</a><a class="active" aria-current="page" href="{{ route('admin.reports.equipment') }}">Equipment &amp; operations</a></x-admin.tabs>
         <section class="equipment-report-toolbar admin-folder-panel" aria-label="Equipment report filters">
