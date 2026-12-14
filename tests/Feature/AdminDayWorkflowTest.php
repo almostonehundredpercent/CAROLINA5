@@ -258,6 +258,31 @@ test('admin response timing is numeric and limited to successful staff pages', f
     expect($this->get('/health')->assertOk()->headers->get('Server-Timing'))->not->toContain('admin;');
 });
 
+test('guest directory filters whole profiles by linked account after search', function () {
+    $linked = User::factory()->create(['name' => 'Directory linked']);
+    $bookingOnly = User::factory()->create(['name' => 'Directory booking only']);
+    adminDayBooking(adminDayRoom('directory-linked'), $linked);
+    adminDayBooking(adminDayRoom('directory-linked-later'), $linked, [
+        'user_id' => null,
+    ])->forceFill(['created_at' => now()->addMinute()])->save();
+    adminDayBooking(adminDayRoom('directory-booking-only'), $bookingOnly, [
+        'user_id' => null,
+        'guest_email' => 'booking-only@example.test',
+    ]);
+    adminDayBooking(adminDayRoom('directory-unrelated'), User::factory()->create(['name' => 'Unrelated guest']));
+
+    $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
+
+    foreach (['with' => $linked, 'without' => $bookingOnly] as $filter => $expected) {
+        $response = $this->get(route('admin.guests', ['search' => 'Directory', 'account' => $filter]))->assertOk();
+        expect($response->viewData('accountCounts'))->toBe(['all' => 2, 'with' => 1, 'without' => 1]);
+        $guests = $response->viewData('guests');
+        expect($guests->total())->toBe(1)
+            ->and($guests->items()[0]->name)->toBe($expected->name)
+            ->and($guests->items()[0]->bookings)->toBe($filter === 'with' ? 2 : 1);
+    }
+});
+
 test('guest detail loads room and payment records only for matching bookings', function () {
     $guest = User::factory()->create(['email' => 'history@example.test']);
     $stay = adminDayBooking(adminDayRoom('guest-history'), $guest, ['guest_email' => null]);

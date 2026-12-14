@@ -1693,20 +1693,43 @@ class AdminController extends Controller
 
     public function guests(Request $request)
     {
-        $search = strtolower(trim((string) $request->input('search')));
-        $groups = Booking::with('user')->latest()->get()->groupBy(fn (Booking $booking) => $this->guestKey($booking))->map(function ($bookings, $key) {
-            $latest = $bookings->sortByDesc('created_at')->first();
+        $search = trim($request->string('search')->toString());
+        $accountFilter = $request->string('account')->toString();
+        $accountFilter = in_array($accountFilter, ['with', 'without'], true) ? $accountFilter : 'all';
 
-            return (object) ['key' => $key, 'token' => $this->guestToken($key), 'name' => $latest->guest_name ?? $latest->user?->name ?? 'Guest', 'email' => $latest->guest_email ?? $latest->user?->email, 'phone' => $latest->guest_phone, 'bookings' => $bookings->count(), 'latest' => $latest];
+        $groups = Booking::with('user')->latest()->get()->groupBy(fn (Booking $booking) => $this->guestKey($booking))->map(function ($bookings, $key) {
+            $latest = $bookings->first();
+
+            return (object) [
+                'token' => $this->guestToken($key),
+                'name' => $latest->guest_name ?? $latest->user?->name ?? 'Guest',
+                'email' => $latest->guest_email ?? $latest->user?->email,
+                'phone' => $latest->guest_phone,
+                'bookings' => $bookings->count(),
+                'latest' => $latest,
+                'hasAccount' => $bookings->contains(fn (Booking $booking) => $booking->user !== null),
+            ];
         })->values();
+
         if ($search !== '') {
-            $groups = $groups->filter(fn ($guest) => str_contains(strtolower($guest->name.' '.$guest->email.' '.$guest->phone), $search))->values();
+            $needle = strtolower($search);
+            $groups = $groups->filter(fn ($guest) => str_contains(strtolower($guest->name.' '.$guest->email.' '.$guest->phone), $needle));
         }
+
+        $withAccount = $groups->where('hasAccount', true);
+        $withoutAccount = $groups->where('hasAccount', false);
+        $accountCounts = ['all' => $groups->count(), 'with' => $withAccount->count(), 'without' => $withoutAccount->count()];
+        $groups = match ($accountFilter) {
+            'with' => $withAccount,
+            'without' => $withoutAccount,
+            default => $groups,
+        };
+
         $page = LengthAwarePaginator::resolveCurrentPage();
         $perPage = 15;
-        $guests = new LengthAwarePaginator($groups->forPage($page, $perPage)->values(), $groups->count(), $perPage, $page, ['path' => route('admin.guests'), 'query' => $request->query()]);
+        $guests = new LengthAwarePaginator($groups->forPage($page, $perPage)->values(), $groups->count(), $perPage, $page, ['path' => route('admin.guests'), 'query' => $request->only(['search', 'account'])]);
 
-        return view('admin.guests', compact('guests'));
+        return view('admin.guests', compact('guests', 'search', 'accountFilter', 'accountCounts'));
     }
 
     public function showGuest(Request $request, string $guest)

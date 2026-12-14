@@ -1,3 +1,51 @@
 .guest-filter { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
         .guest-filter input { min-width:min(100%,280px); padding:10px; border:1px solid var(--line); border-radius:7px; font:inherit; }
         .guest-filter button { border:0; border-radius:7px; background:var(--orange); color:#fff; padding:10px 14px; font-weight:700; cursor:pointer; }
+
+.guest-filter { align-items: center; }
+.guest-search-label { font-weight: 650; }
+.guest-directory .guest-account-filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    max-width: 640px;
+}
+.guest-account-filters a {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 10px;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: .875rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+.guest-account-filters a:is(:hover, [aria-current="page"]) { border-color: var(--amber-deep); }
+.guest-account-filters a[aria-current="page"] { background: var(--surface-2); }
+.guest-account-filters strong { color: var(--amber-deep); font-variant-numeric: tabular-nums; }
+.guest-account-help { margin: 8px 0 14px; color: var(--muted); font-size: .8125rem; }
+.guest-account-tag {
+    display: inline-block;
+    padding: 3px 8px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: .75rem;
+    font-weight: 650;
+    white-space: nowrap;
+}
+.guest-account-tag[data-account="with"] {
+    background: var(--booking-green-bg);
+    color: var(--booking-green);
+}
+@media (max-width: 480px) {
+    .guest-directory .guest-account-filters { grid-template-columns: minmax(0, 1fr); }
+    .guest-filter input { width: 100%; min-width: 0; }
+}
