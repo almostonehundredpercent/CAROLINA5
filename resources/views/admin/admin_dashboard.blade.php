@@ -56,20 +56,16 @@ class="admin-main overview-workspace"
                         <thead><tr><th scope="col">Metric</th><th scope="col">Count</th></tr></thead>
                         <tbody>
                             @foreach([
-                                ['Bookings this month', $monthlyBookingCount, 'dashboard-bookings-dialog', null, 'positive'],
-                                ['Confirmed this month', $monthlyBookingCounts->get('confirmed', 0), 'dashboard-confirmed-dialog', null, 'neutral'],
-                                ['Available now', $roomsByStatus['available'], null, route('admin.rooms', ['room_status' => 'available']), 'neutral'],
-                                ['Requests awaiting review', $alerts['pending'], null, route('admin.bookings', ['status' => 'pending']), $alerts['pending'] ? 'warning' : 'neutral'],
-                            ] as [$label, $count, $dialog, $href, $tone])
+                                ['Bookings this month', $monthlyBookingCount, 'dashboard-bookings-dialog', 'positive'],
+                                ['Confirmed this month', $monthlyBookingCounts->get('confirmed', 0), 'dashboard-confirmed-dialog', 'neutral'],
+                                ['Available now', $roomsByStatus['available'], 'dashboard-available-dialog', 'neutral'],
+                                ['Requests awaiting review', $alerts['pending'], 'dashboard-pending-dialog', $alerts['pending'] ? 'warning' : 'neutral'],
+                            ] as [$label, $count, $dialog, $tone])
                                 <tr data-tone="{{ $tone }}">
                                     <th scope="row">
-                                        @if($dialog)
-                                            <button type="button" class="ov-metric-action" data-popup="{{ $dialog }}" aria-haspopup="dialog">{{ $label }}</button>
-                                        @else
-                                            <a class="ov-metric-action" href="{{ $href }}">{{ $label }}</a>
-                                        @endif
+                                        <button type="button" class="ov-metric-action" data-popup="{{ $dialog }}" aria-haspopup="dialog" aria-controls="{{ $dialog }}">{{ $label }}</button>
                                     </th>
-                                    <td>{{ number_format($count) }}</td>
+                                    <td><span class="ov-metric-count">{{ number_format($count) }}<span aria-hidden="true">›</span></span></td>
                                 </tr>
                             @endforeach
                         </tbody>

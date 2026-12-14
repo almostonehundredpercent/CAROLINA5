@@ -1,4 +1,60 @@
-        <x-admin.modal id="dashboard-payments-dialog">
+<x-admin.modal id="dashboard-available-dialog">
+    <x-slot:title>Available now · {{ $availableRoomDetails->count() }}</x-slot:title>
+    <x-slot:description>Rooms available now, including rooms with reservations later.</x-slot:description>
+    <div class="dashboard-detail-body"><section class="dashboard-detail-section">
+        @if($availableRoomDetails->isNotEmpty())
+            <div class="dashboard-detail-table-wrap" role="region" aria-label="Available rooms" tabindex="0">
+                <table class="dashboard-detail-table">
+                    <thead><tr><th scope="col">Room</th><th scope="col">Type</th><th scope="col">Capacity</th><th scope="col">Status</th></tr></thead>
+                    <tbody>
+                        @foreach($availableRoomDetails as $availableRoom)
+                            <tr>
+                                <td data-label="Room">{{ $availableRoom->name }}</td>
+                                <td data-label="Type">{{ $availableRoom->room_type ?: '—' }}</td>
+                                <td data-label="Capacity">{{ $availableRoom->guests }}</td>
+                                <td data-label="Status"><span class="dashboard-detail-status">{{ $availableRoom->display_status === 'reserved' ? 'Reserved later' : 'Available' }}</span></td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @else
+            <p class="dashboard-detail-empty">No rooms are available now.</p>
+        @endif
+        <p><a class="ov-control" href="{{ route('admin.rooms', ['room_status' => 'available']) }}">Open Rooms</a></p>
+    </section></div>
+</x-admin.modal>
+<x-admin.modal id="dashboard-pending-dialog">
+    <x-slot:title>Requests awaiting review · {{ $alerts['pending'] }}</x-slot:title>
+    <x-slot:description>Pending bookings that still reserve room time.</x-slot:description>
+    <div class="dashboard-detail-body"><section class="dashboard-detail-section">
+        @if($pendingBookingDetails->isNotEmpty())
+            <h3>Latest requests · showing {{ $pendingBookingDetails->count() }} of {{ $alerts['pending'] }}</h3>
+            <div class="dashboard-detail-table-wrap" role="region" aria-label="Pending booking requests" tabindex="0">
+                <table class="dashboard-detail-table">
+                    <thead><tr><th scope="col">Reference</th><th scope="col">Guest</th><th scope="col">Room</th><th scope="col">Stay</th><th scope="col">Status</th></tr></thead>
+                    <tbody>
+                        @foreach($pendingBookingDetails as $requestBooking)
+                            <tr>
+                                <td data-label="Reference">{{ $requestBooking->reference }}</td>
+                                <td data-label="Guest">{{ $requestBooking->guest_name ?? $requestBooking->user?->name ?? 'Guest' }}</td>
+                                <td data-label="Room">{{ $requestBooking->room?->name ?? 'Room removed' }}</td>
+                                <td data-label="Stay">{{ $requestBooking->check_in?->format('M j') }}–{{ $requestBooking->check_out?->format('M j, Y') }}</td>
+                                <td data-label="Status"><span class="dashboard-detail-status">Pending</span></td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @else
+            <p class="dashboard-detail-empty">No booking requests are awaiting review.</p>
+        @endif
+        @if(\App\Support\AdminPermissions::allows(auth()->user(), 'bookings'))
+            <p><a class="ov-control" href="{{ route('admin.bookings', ['status' => 'pending']) }}">Open pending bookings</a></p>
+        @endif
+    </section></div>
+</x-admin.modal>
+<x-admin.modal id="dashboard-payments-dialog">
     <x-slot:title>Net payments today</x-slot:title>
     <x-slot:description>{{ $paymentDay }} · Philippine time</x-slot:description>
                 <div class="dashboard-detail-body">

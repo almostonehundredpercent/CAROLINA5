@@ -154,6 +154,7 @@ class AdminController extends Controller
                 'paymentModalTotals' => $paymentModalTotals,
                 'paymentDetails' => $paymentDetails,
                 'availableRoomDetails' => $availableRoomDetails,
+                'pendingBookingDetails' => $operationalMetrics['pendingBookingDetails'],
                 'checkedInCount' => $operationalMetrics['checkedInCount'],
                 'checkedOutCount' => $operationalMetrics['checkedOutCount'],
                 'cancelledCount' => Booking::where('status', 'cancelled')->count(),
@@ -206,6 +207,7 @@ class AdminController extends Controller
                 'paymentModalTotals' => null,
                 'paymentDetails' => collect(),
                 'availableRoomDetails' => $fallbackRooms->whereIn('display_status', ['available', 'reserved'])->values(),
+                'pendingBookingDetails' => $operationalMetrics['pendingBookingDetails'],
                 'checkedInCount' => $operationalMetrics['checkedInCount'],
                 'checkedOutCount' => $operationalMetrics['checkedOutCount'],
                 'cancelledCount' => $cancelledCount,
@@ -2383,6 +2385,7 @@ class AdminController extends Controller
     {
         $now = PropertyTime::now();
         $today = PropertyTime::today();
+        $pendingBookings = Booking::query()->blocking()->where('status', 'pending');
 
         return [
             'checkedInCount' => Booking::whereNotNull('checked_in_at')->whereNull('checked_out_at')->count(),
@@ -2392,6 +2395,7 @@ class AdminController extends Controller
                 'occupied' => $rooms->where('display_status', 'occupied')->count(),
                 'maintenance' => $rooms->whereIn('display_status', ['maintenance', 'cleaning'])->count(),
             ],
+            'pendingBookingDetails' => (clone $pendingBookings)->with(['room', 'user'])->latest()->orderByDesc('id')->limit(12)->get(),
             'alerts' => [
                 'arrivals' => Booking::where('status', 'confirmed')->whereNull('checked_in_at')->whereNull('checked_out_at')
                     ->where(fn ($stay) => $stay->where('check_out_at', '>', $now)
@@ -2403,7 +2407,7 @@ class AdminController extends Controller
                     ->where(fn ($query) => $query->where('check_out_at', '<=', $now)
                         ->orWhere(fn ($legacy) => $legacy->whereNull('check_out_at')->whereDate('check_out', '<=', $today)))
                     ->count(),
-                'pending' => Booking::query()->blocking()->where('status', 'pending')->count(),
+                'pending' => $pendingBookings->count(),
                 'roomBlocks' => RoomBlock::whereNull('completed_at')
                     ->whereHas('room', fn ($room) => $room->where('is_active', true))
                     ->where('starts_at', '<=', $now->copy()->addDay())

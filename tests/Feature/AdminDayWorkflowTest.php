@@ -505,7 +505,7 @@ test('dashboard shift alerts and live inventory count the same current operation
         ]);
 
         $activeRequestRoom = adminDayRoom('dashboard-active-request-room');
-        adminDayBooking($activeRequestRoom, $guest, [
+        $activeRequest = adminDayBooking($activeRequestRoom, $guest, [
             'status' => 'pending',
             'hold_expires_at' => now()->addMinutes(20),
         ]);
@@ -521,7 +521,10 @@ test('dashboard shift alerts and live inventory count the same current operation
             ->assertSee('Guests checked in')
             ->assertSee('Guests checked out today')
             ->assertSee('Future reservations are not counted as in-house until their stay begins')
-            ->assertSee('dashboard-summary-panel');
+            ->assertSee('dashboard-summary-panel')
+            ->assertSee('data-popup="dashboard-available-dialog"', false)
+            ->assertSee('data-popup="dashboard-pending-dialog"', false)
+            ->assertSee('Requests awaiting review · 1');
         expect($response->viewData('alerts'))->toMatchArray([
             'arrivals' => 2,
             'departures' => 1,
@@ -531,7 +534,8 @@ test('dashboard shift alerts and live inventory count the same current operation
             'occupied' => 3,
             'maintenance' => 1,
         ])->and($response->viewData('checkedInCount'))->toBe(1)
-            ->and($response->viewData('checkedOutCount'))->toBe(1);
+            ->and($response->viewData('checkedOutCount'))->toBe(1)
+            ->and($response->viewData('pendingBookingDetails')->modelKeys())->toBe([$activeRequest->id]);
     } finally {
         Carbon::setTestNow();
     }
