@@ -81,9 +81,6 @@
 .frontdesk-page .frontdesk-priority-list .frontdesk-priority-row strong {
     padding-inline: 8px;
 }
-.frontdesk-page .shift-jump .shift-tab {
-    min-height: var(--control-h);
-}
 
 
 
@@ -105,19 +102,6 @@
     margin: 0;
     font-size: 17px;
 }
-.frontdesk-page .today-workspace-main .shift-jump {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-1);
-    border-radius: 12px;
-}
-.frontdesk-page .today-workspace-main .shift-tab {
-    display: flex;
-    justify-content: space-between;
-    border-radius: 8px;
-    padding-inline: var(--space-3);
-}
 .frontdesk-page .today-workspace-main .today-grid {
     grid-template-columns: minmax(0, 1fr);
 }
@@ -131,9 +115,6 @@
 @media (min-width: 701px) {
     .frontdesk-page .today-workspace-main {
         padding: var(--space-4);
-    }
-    .frontdesk-page .today-workspace-main .shift-jump {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
 
@@ -173,17 +154,6 @@
     }
 }
 
-.frontdesk-page .today-workspace-main .shift-jump {
-    display: flex;
-    width: fit-content;
-    margin: 0;
-    padding: var(--space-1);
-}
-.frontdesk-page .today-workspace-main .shift-tab {
-    justify-content: flex-start;
-    gap: var(--space-1);
-    padding: var(--space-1) var(--space-2);
-}
 .frontdesk-page .today-operations .frontdesk-status .frontdesk-status-list {
     margin-block: 8px 12px;
 }
@@ -317,9 +287,6 @@ html.dark-mode .frontdesk-page {
     border: 0;
     background: transparent;
 }
-.frontdesk-page .today-workspace-main .shift-tab {
-    font-size: 0.875rem;
-}
 
 /* Today workspace */
 .frontdesk-page {
@@ -381,7 +348,6 @@ html.dark-mode .frontdesk-page {
     background: var(--frontdesk-soft);
     color: var(--today-helper);
 }
-.frontdesk-page .shift-tab { font-size: 13px; }
 .frontdesk-page .frontdesk-priority-list button.frontdesk-priority-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto auto;
@@ -591,8 +557,6 @@ html.dark-mode .frontdesk-page .frontdesk-room-status-tile[data-tone="cleaning"]
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
-.today-workspace-main .shift-jump { padding: 3px; gap: 6px; }
-.frontdesk-page .today-workspace-main .shift-tab { min-height: max(30px, var(--control-h-compact)); }
 .frontdesk-page .today-grid > .panel { padding: var(--card-pad); margin: 0; }
 .frontdesk-page .today-grid .panel-heading { margin-bottom: 6px; }
 .frontdesk-page .today-grid .panel-heading h2 { font-size: 15px; }
@@ -606,11 +570,6 @@ html.dark-mode .frontdesk-page .frontdesk-room-status-tile[data-tone="cleaning"]
 }
 @media (max-width: 600px) {
     .frontdesk-page .staff-hero-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .frontdesk-page .today-workspace-main .shift-jump {
-        display: grid;
-        width: 100%;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
 }
 .frontdesk-page .today-attention-row { min-height: 34px; padding: 4px 10px; }
 .frontdesk-page .today-panel-note { font-size: 12.5px; margin-block: 6px; }
@@ -625,4 +584,32 @@ html.dark-mode .frontdesk-page .frontdesk-room-status-tile[data-tone="cleaning"]
     position: sticky;
     top: 0;
     z-index: 1;
+}
+
+/* The Shift Board uses the shared folder tabs inside one frame. */
+.frontdesk-page .today-workspace-main .shift-tabbed {
+    min-width: 0;
+    border: 1px solid var(--frontdesk-border);
+    border-radius: 14px;
+    background: var(--frontdesk-surface);
+}
+.frontdesk-page .today-workspace-main .shift-tabbed > .shift-jump {
+    box-sizing: border-box;
+    padding-inline: 4px !important;
+    border-radius: 13px 13px 0 0;
+    box-shadow: inset 0 -1px var(--frontdesk-border);
+}
+.frontdesk-page .today-workspace-main .shift-tabbed .shift-tab[aria-selected="true"] {
+    background: #252824 !important;
+    color: #fff !important;
+    border-color: var(--frontdesk-border) !important;
+    border-bottom-color: #252824 !important;
+}
+.frontdesk-page .today-workspace-main .shift-tabbed > .admin-folder-panel {
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 0 13px 13px;
+}
+.frontdesk-page .today-workspace-main .shift-tabbed > [role="tabpanel"][hidden] {
+    display: none;
 }

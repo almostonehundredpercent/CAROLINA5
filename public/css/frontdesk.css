@@ -529,16 +529,13 @@ html.dark-mode .today-payment-comparison[data-direction=up]{color:#8bd3a4}html.d
 .frontdesk-page .frontdesk-carol-recommendation summary{padding:14px 0}.frontdesk-page .frontdesk-carol-detail{padding:0 0 12px}
 .frontdesk-page .frontdesk-activity-row{padding:11px 0;font-size:12px}.frontdesk-page .frontdesk-activity-row small{font-size:11px}
 .frontdesk-page .frontdesk-payment-total{font-size:30px;letter-spacing:-.02em}.frontdesk-page .frontdesk-payment-cue{font-size:11px}
-.frontdesk-page .shift-jump{display:flex;flex-wrap:wrap;gap:5px;background:var(--frontdesk-soft);border-radius:24px;padding:5px;width:fit-content;margin-top:14px}
-.frontdesk-page .shift-jump .shift-tab{border:0!important;border-radius:20px!important;background:transparent!important;color:var(--frontdesk-muted)!important;padding:10px 14px;font-size:12px;box-shadow:none!important;text-decoration:none}
-.frontdesk-page .shift-jump .shift-tab:is(.active,[aria-selected=true],[aria-current=true]){background:#252824!important;color:#fff!important}
 .frontdesk-page .shift-table-scroll{border-radius:10px;border:1px solid var(--frontdesk-border)}
 .frontdesk-page .shift-details-table th{background:var(--frontdesk-soft);font-size:12.5px;letter-spacing:.05em;padding:6px 10px}
 .frontdesk-page .shift-details-table td{padding:6px 10px;font-size:13px}.frontdesk-page .today-actions{gap:8px}
 .frontdesk-page .today-actions :is(button,.button,a){border-radius:7px}.frontdesk-page .today-panel-note{font-size:12px}
 .frontdesk-page :is(button,a,summary):focus-visible{outline:2px solid #e9a03c;outline-offset:3px}
 html.dark-mode .frontdesk-page .frontdesk-metric-icon,html.dark-mode .frontdesk-page .frontdesk-feature-icon{background:#49351f!important;color:#ffd18d!important}
-@media(max-width:700px){.frontdesk-page .frontdesk-metrics{gap:12px}.frontdesk-page .frontdesk-feature,.frontdesk-page .today-grid>.panel{padding:var(--space-4)!important}.frontdesk-page .shift-jump{border-radius:12px}.frontdesk-page .shift-jump .shift-tab{padding:9px 11px}.frontdesk-page .admin-topbar h1{font-size:30px}}
+@media(max-width:700px){.frontdesk-page .frontdesk-metrics{gap:12px}.frontdesk-page .frontdesk-feature,.frontdesk-page .today-grid>.panel{padding:var(--space-4)!important}.frontdesk-page .admin-topbar h1{font-size:30px}}
 
 /* CAROL maintenance draft stays inside its existing Today recommendation card. */
 .frontdesk-page .frontdesk-carol .carol-recommendation-card.carol-maintenance-draft,
