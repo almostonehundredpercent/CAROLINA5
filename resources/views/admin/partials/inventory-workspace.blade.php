@@ -8,11 +8,55 @@
         ? \Illuminate\Support\Arr::only(session()->getOldInput(), ['room_ids', 'item_ids', 'quantities'])
         : null;
 @endphp
+@php
+    $stockroomCategories = ['amenities' => 'Amenities', 'equipment' => 'Equipment', 'furniture' => 'Furniture', 'cleaning' => 'Cleaning', 'cleaning_consumables' => 'Consumables'];
+    $inventorySummaries = [
+        'stockroom' => ['Stockroom items', 'search', $items->total(), 'Across all categories'],
+        'assigned' => ['Assigned units', 'menu', $assigned->sum(), 'Items on this page · excludes missing units'],
+        'low-stock' => ['Low-stock items', 'bell', $lowStockItems->count(), 'At or below the restock threshold'],
+    ];
+@endphp
 <section class="inventory-overview-grid" aria-label="Inventory overview">
-    <article class="admin-kpi-card"><span class="inventory-kpi-icon"><x-admin.header-icon name="search" /></span><small>Stockroom items</small><strong>{{ number_format($items->total()) }}</strong><small>Across all categories</small></article>
-    <article class="admin-kpi-card"><span class="inventory-kpi-icon"><x-admin.header-icon name="menu" /></span><small>Assigned units</small><strong>{{ number_format($assigned->sum()) }}</strong><small>Items on this page · excludes missing units</small></article>
-    <article class="admin-kpi-card" @if($lowStockCount) data-stock-low @endif><span class="inventory-kpi-icon"><x-admin.header-icon name="bell" /></span><small>Low-stock items</small><strong>{{ number_format($lowStockCount) }}</strong><small>At or below the restock threshold</small></article>
+    @foreach ($inventorySummaries as $key => [$label, $icon, $count, $description])
+        <button type="button" class="admin-kpi-card inventory-summary-trigger" aria-haspopup="dialog"
+            aria-controls="inventory-summary-{{ $key }}" data-inventory-summary
+            @if ($key === 'low-stock' && $count) data-stock-low @endif>
+            <span class="inventory-kpi-icon"><x-admin.header-icon :name="$icon" /></span>
+            <small>{{ $label }}</small><strong>{{ number_format($count) }}</strong><small>{{ $description }}</small>
+        </button>
+    @endforeach
 </section>
+@foreach ($inventorySummaries as $key => [$label, $icon, $count, $description])
+    <dialog class="inventory-restock-dialog" id="inventory-summary-{{ $key }}" aria-labelledby="inventory-summary-title-{{ $key }}">
+        <div class="inventory-restock-dialog-head">
+            <div>
+                <h2 id="inventory-summary-title-{{ $key }}">{{ $label }} · {{ number_format($count) }}</h2>
+                <p>{{ $description }}</p>
+            </div>
+            <form method="dialog"><button type="submit" aria-label="Close {{ $label }}">×</button></form>
+        </div>
+        <div class="inventory-restock-dialog-body">
+            <dl class="inventory-summary-list">
+                @if ($key === 'stockroom')
+                    @foreach ($categoryCounts as $category => $categoryCount)
+                        <div><dt>{{ $stockroomCategories[$category] ?? str($category)->headline() }}</dt><dd>{{ number_format($categoryCount) }}</dd></div>
+                    @endforeach
+                @elseif ($key === 'assigned')
+                    @foreach ($items as $stockItem)
+                        @if ($quantity = $assigned[$stockItem->id] ?? 0)
+                            <div><dt>{{ $stockItem->name }}</dt><dd>{{ number_format($quantity) }}</dd></div>
+                        @endif
+                    @endforeach
+                @else
+                    @foreach ($lowStockItems as $stockItem)
+                        <div><dt>{{ $stockItem->name }}</dt><dd>{{ number_format($stockItem->stock) }} in stock · {{ number_format($stockItem->minimum) }} threshold</dd></div>
+                    @endforeach
+                @endif
+            </dl>
+            @if (! $count)<p>No {{ strtolower($label) }} to display.</p>@endif
+        </div>
+    </dialog>
+@endforeach
 <x-admin.modal id="add-stock-item" class="inventory-add-panel">
 <x-slot:title>Add stock item</x-slot:title>
 <x-slot:description>Set the starting quantity and restock threshold.</x-slot:description>
@@ -191,6 +235,9 @@
 @endforeach
 <script>
 (() => {
+document.querySelectorAll('[data-inventory-summary]').forEach(button => button.addEventListener('click', () => {
+    document.getElementById(button.getAttribute('aria-controls'))?.showModal();
+}));
 document.querySelectorAll('[data-assignment-details]').forEach(button=>button.addEventListener('click',()=>{
     document.getElementById(button.dataset.assignmentDetails)?.showModal();
 }));

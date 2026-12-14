@@ -461,6 +461,11 @@ html.dark-mode .ops-validation-alert{background:#40251f;border-color:#985849;col
 .ops-page .inventory-header-actions .inventory-secondary-link{background:var(--admin-card);color:var(--ink);border-color:var(--line)}
 .inventory-overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2);margin-bottom:var(--space-3)}
 .ops-page .inventory-overview-grid>.panel{display:grid;align-content:start;gap:var(--space-1);margin:0;padding:var(--space-3);min-width:0;min-height:0;border-top:3px solid var(--orange-dark)}
+.inventory-summary-trigger { cursor: pointer; text-align: start; }
+.inventory-summary-trigger:focus-visible { outline: 2px solid var(--orange-dark); outline-offset: 2px; }
+.inventory-summary-list { margin: 0; }
+.inventory-summary-list div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.inventory-summary-list dd { margin: 0; text-align: end; font-variant-numeric: tabular-nums; }
 .inventory-overview-grid strong{font-size:clamp(1.25rem,3vw,1.8rem);line-height:1.15}
 .inventory-overview-grid small,.inventory-search-result{color:var(--muted)}
 .ops-page .inventory-add-panel{padding:12px 15px;scroll-margin-top:16px}

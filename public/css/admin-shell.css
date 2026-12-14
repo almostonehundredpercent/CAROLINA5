@@ -1479,7 +1479,7 @@ body:has(.room-ops) .cs-shell .staff-topbar .hdr-btn:hover { background: var(--h
 }
 
 @layer base {
-    .cs-shell button:not(:where(.ops-hour-options button)) { font: inherit; color: inherit; background: transparent; border: 0; }
+    .cs-shell button:not(:where(.ops-hour-options button, .inventory-summary-trigger)) { font: inherit; color: inherit; background: transparent; border: 0; }
 }
 .cs-shell {
     --form-ink: var(--side-text);
