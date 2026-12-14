@@ -590,7 +590,7 @@
                         <p data-carol-materials></p>
                     </details>
                     <details class="ops-carol-quote" data-carol-additional-suppliers hidden>
-                        <summary>Other supplier contacts</summary>
+                        <summary>Nearby suppliers to ask about stock</summary>
                         <ul class="ops-carol-review-list" data-carol-suppliers></ul>
                     </details>
                 </section>
@@ -904,3 +904,4 @@ document.querySelectorAll('.ops-checkup-form').forEach(form => {
 @endif
 <script src="{{ asset('js/completed-work-scroll.js') }}?v={{ filemtime(public_path('js/completed-work-scroll.js')) }}" defer></script>
 </body></html>
+

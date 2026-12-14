@@ -314,10 +314,13 @@
             renderBuyingGroup('online', data.online);
             const information = data.branch.length || data.online.length
                 ? 'Checked ' + checkedAt.format(new Date(data.checked_at)) + ' Manila time.'
-                : 'No matching items available from connected retailers.';
+                : 'No matching item or live price was found. Nearby suppliers below are suggestions only; contact them to confirm the exact part, compatibility, stock, and current price.';
             const unavailable = data.unavailable_sources.length
                 ? ' Could not check ' + data.unavailable_sources.join(', ') + '.' : '';
             buyingStatus.textContent = information + unavailable;
+            if (!data.branch.length && !data.online.length) {
+                output('additional-suppliers').open = true;
+            }
         } catch {
             if (!controller.signal.aborted) buyingStatus.textContent = 'Retailer lookup is temporarily unavailable. Try again.';
         } finally {
@@ -357,7 +360,7 @@
         details?.suppliers?.forEach(supplier => {
             const href = /^https:\/\//i.test(supplier.url) ? supplier.url : null;
             addRow(suppliers, supplier.name, supplier.location,
-                supplier.type === 'catalog' ? 'Catalog' : 'Quote needed', href);
+                supplier.type === 'catalog' ? 'Check catalog; confirm stock' : 'Ask for a quote', href);
         });
         output('additional-suppliers').hidden = !suppliers.childElementCount;
 
@@ -525,3 +528,4 @@
     updateItemNames();
     refreshAdvice();
 })();
+
