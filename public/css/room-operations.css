@@ -306,12 +306,6 @@
         border-radius: var(--radius-pill);
         font-size: 13px;
     }
-    .work-order-options [data-priority=normal] { --priority-ink: var(--booking-blue); --priority-fill: var(--booking-blue-bg); }
-    .work-order-options [data-priority=low] { --priority-ink: var(--muted); --priority-fill: var(--surface-2); }
-    .work-order-options [data-priority=high] { --priority-ink: var(--booking-amber); --priority-fill: var(--booking-amber-bg); }
-    .work-order-options [data-priority=urgent] { --priority-ink: var(--booking-red); --priority-fill: var(--booking-red-bg); }
-    .work-order-options [data-priority] { background: var(--priority-fill); color: var(--priority-ink); }
-    .work-order-options [data-priority]:has(input:checked) { background: var(--priority-fill); color: var(--priority-ink); }
     .work-order-schedule-fields {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));

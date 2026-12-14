@@ -1674,6 +1674,32 @@ html.dark-mode .cs-shell .ops-queue-actions > .ops-work-action:is([data-repair-c
     color: var(--booking-amber);
 }
 .cs-shell .room-ops .choice-group label:has(input:checked)::after { content: "✓"; }
+.cs-shell .ops-repair-priority [data-priority="low"] {
+    --priority-ink: var(--booking-green);
+    --priority-fill: var(--booking-green-bg);
+}
+.cs-shell .ops-repair-priority [data-priority="normal"] {
+    --priority-ink: var(--booking-blue);
+    --priority-fill: var(--booking-blue-bg);
+}
+.cs-shell .ops-repair-priority [data-priority="high"] {
+    --priority-ink: var(--booking-amber);
+    --priority-fill: var(--booking-amber-bg);
+}
+.cs-shell .ops-repair-priority [data-priority="urgent"] {
+    --priority-ink: var(--booking-red);
+    --priority-fill: var(--booking-red-bg);
+}
+.cs-shell .room-ops .ops-repair-priority .choice-group > label[data-priority] {
+    background: var(--priority-fill);
+    color: var(--priority-ink);
+    border-color: color-mix(in srgb, currentColor 30%, transparent);
+}
+.cs-shell .room-ops .ops-repair-priority .choice-group > label[data-priority]:has(input:checked) {
+    border-color: currentColor;
+    box-shadow: inset 0 0 0 1px currentColor;
+    font-weight: 700;
+}
 .cs-shell .room-ops .choice-group .damage-radio[data-damage-type] {
     background: var(--damage-tone-bg, var(--surface-2));
     color: var(--damage-tone-ink, var(--form-ink));
