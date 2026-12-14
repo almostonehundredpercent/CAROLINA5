@@ -252,6 +252,23 @@ html.dark-mode .cs-shell {
     color: var(--staff-text);
     text-decoration: none;
 }
+#staff-quick-menu {
+    box-sizing: border-box;
+    width: min(224px, calc(100vw - 24px));
+    min-width: 0;
+    padding: 10px;
+}
+#staff-quick-menu:not([hidden]) {
+    display: grid;
+    gap: 8px;
+}
+#staff-quick-menu > a[role="menuitem"] {
+    box-sizing: border-box;
+    min-height: 44px;
+    justify-content: flex-start;
+    padding: 8px 12px;
+    margin: 0;
+}
 #staff-profile-menu:not([hidden]) {
     display: grid;
     gap: var(--space-1);
