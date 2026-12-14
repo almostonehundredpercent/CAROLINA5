@@ -181,14 +181,15 @@ html.dark-mode .overview-workspace {
 .ov-toasts p { margin: 0; padding: 12px; border-radius: 10px; background: #3c2c22; color: #fff6eb; box-shadow: 0 4px 12px rgb(0 0 0 / 24%); }
 .admin-popup .dashboard-detail-body { padding: 0; }
 .admin-popup .dashboard-detail-table-wrap { overflow: auto; }
-@media (min-width: 1920px) {
-    .ov-lower { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 16px; }
-    .ov-lower > section { display: flex; flex-direction: column; }
-    .ov-lower #overview-operations > h2 { min-height: var(--control-h); display: flex; align-items: center; }
-    .ov-priorities { grid-template-columns: minmax(0,1fr); }
-    .ov-lower .ov-priorities, .ov-lower .ov-bookings { flex: 1; }
+.ov-view { display: grid; gap: var(--section-gap, 16px); }
+.ov-booking-planning { align-items: start; }
+.ov-booking-planning .ov-planning { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1100px) {
+    .ov-booking-planning { grid-template-columns: minmax(0, 2.15fr) minmax(0, 1fr); }
+    .ov-booking-planning #overview-planning > h2 { display: flex; align-items: center; min-height: var(--control-h); margin-bottom: var(--space-4); }
 }
 @media (max-width: 1099px) {
+    .ov-booking-planning #overview-planning { order: -1; }
     .ov-performance, .ov-priorities, .ov-planning { grid-template-columns: minmax(0,1fr); }
     .ov-table, .ov-table tbody { display: block; }
     .ov-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -205,7 +206,15 @@ html.dark-mode .overview-workspace {
     .ov-header-actions { justify-content: space-between; width: 100%; }
 
     .ov-nav { gap: 4px; }
-    .ov-nav a { padding-inline: 8px; }
+    .cs-shell .ov-nav > .ov-nav-link {
+        flex: 1 1 0;
+        justify-content: center;
+        height: auto;
+        min-width: 0;
+        padding: 6px 8px !important;
+        text-align: center;
+        white-space: normal;
+    }
     .ov-section, #reports { scroll-margin-top: 172px; }
 }
 @media (prefers-reduced-motion: no-preference) {

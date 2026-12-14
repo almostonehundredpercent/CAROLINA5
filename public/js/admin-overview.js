@@ -6,25 +6,22 @@
     const badges = { confirmed: '✓', pending: '◷', cancelled: '×' };
     const formatter = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' });
     let chart;
-    let observer;
+    let renderChart;
+    function selectView() {
+        const target = document.getElementById(location.hash.slice(1));
+        const views = all('[data-ov-view]');
+        const active = views.find((view) => view.contains(target)) ?? views[0];
+        const wasHidden = active.hidden;
+        views.forEach((view) => { view.hidden = view !== active; });
+        all('[data-ov-view-link]').forEach((link) => {
+            if (link.dataset.ovViewLink === active.dataset.ovView) link.setAttribute('aria-current', 'location');
+            else link.removeAttribute('aria-current');
+        });
+        if (wasHidden && active.dataset.ovView === 'performance') renderChart?.();
+    }
     function init() {
-        const anchors = all('.ov-nav a');
-        const sections = anchors.map((anchor) => document.getElementById(anchor.hash.slice(1)));
-        observer?.disconnect();
-        const update = () => {
-            const eligible = sections.map((section, index) => ({ index, top: section.getBoundingClientRect().top }))
-                .filter(({ top }) => top <= 136).sort((a, b) => b.top - a.top);
-            const top = eligible[0]?.top;
-            const active = eligible.find(({ index, top: offset }) => offset === top && anchors[index].hash === location.hash)?.index
-                ?? eligible[0]?.index ?? 0;
-            anchors.forEach((anchor, index) => index === active ? anchor.setAttribute('aria-current', 'location') : anchor.removeAttribute('aria-current'));
-        };
-        observer = new IntersectionObserver(update, { rootMargin: '-125px 0px -65% 0px' });
-        sections.forEach((section) => observer.observe(section));
-        anchors.forEach((anchor, index) => anchor.addEventListener('click', () => {
-            anchors.forEach((item, position) => position === index ? item.setAttribute('aria-current', 'location') : item.removeAttribute('aria-current'));
-        }));
-        update();
+        renderChart = null;
+        selectView();
         const card = query('[data-ov-chart]');
         const plot = query('[data-chart-plot]', card);
         const skeleton = query('[data-chart-skeleton]', card);
@@ -33,6 +30,7 @@
         const metric = query('[data-chart-metric]', card);
         const range = query('[data-chart-range]', card);
         const render = async () => {
+            if (card.closest('[hidden]')) return;
             const payments = metric.value === '0';
             const period = range.value;
             const data = series[period]?.[metric.value] ?? [];
@@ -51,7 +49,7 @@
             skeleton.hidden = false;
             try {
                 await import(card.dataset.chartModule);
-                if (!card.isConnected || metric.value !== (payments ? '0' : '1') || range.value !== period) return;
+                if (!card.isConnected || card.closest('[hidden]') || metric.value !== (payments ? '0' : '1') || range.value !== period) return;
                 plot.hidden = false;
                 plot.dataset.theme = document.documentElement.classList.contains('dark-mode') ? 'dark' : 'light';
                 const options = { labels, values, endLabel: false, format: payments ? 'peso' : 'count', height: 176, heightSmall: 176, ariaLabel: (payments ? 'Daily net payments' : 'Daily bookings') + ', ' + labels[0] + ' to ' + labels.at(-1) };
@@ -66,9 +64,11 @@
         };
         metric.addEventListener('change', render);
         range.addEventListener('change', render);
+        renderChart = render;
         render();
     }
     init();
+    window.addEventListener('hashchange', selectView);
     window.addEventListener('carolina:themechange', ({ detail }) => {
         query('[data-chart-plot]').dataset.theme = detail.theme;
     });
@@ -116,6 +116,14 @@
         }
     }
     root.addEventListener('click', async (event) => {
+        const viewLink = event.target.closest('[data-ov-view-link]');
+        if (viewLink && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+            event.preventDefault();
+            if (location.hash !== viewLink.hash) history.pushState(null, '', viewLink.hash);
+            selectView();
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            return;
+        }
         const button = event.target.closest('button');
         if (button?.matches('[data-ov-refresh]')) await refresh(button);
         if (button?.matches('[data-next-recommendation]')) showNext(button.closest('[data-ov-recommendation]'));
