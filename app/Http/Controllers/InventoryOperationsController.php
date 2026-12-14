@@ -838,8 +838,8 @@ class InventoryOperationsController extends Controller
                     ->join('rooms', 'rooms.id', '=', 'room_work_orders.room_id')
                     ->when($queueRoomId, fn ($query) => $query->where('room_work_orders.room_id', $queueRoomId))
                     ->when($status !== 'all', fn ($query) => $query
-                        ->where('room_work_orders.status', $status === 'archived' ? 'complete' : $status)
-                        ->when($status === 'archived', fn ($query) => $query->whereNotNull('archived_at'), fn ($query) => $query->whereNull('archived_at')))
+                        ->when($status === 'archived', fn ($query) => $query->whereNotNull('archived_at'),
+                            fn ($query) => $query->where('room_work_orders.status', $status)->whereNull('archived_at')))
                     ->select('room_work_orders.*', 'rooms.name AS room_name')
                     ->orderByDesc('room_work_orders.id')->paginate(15, ['*'], $status.'_work_page')->withQueryString()])]);
     }
@@ -992,11 +992,16 @@ class InventoryOperationsController extends Controller
 
     public function archiveJob(Request $request, int $job)
     {
-        abort_unless(DB::table('room_work_orders')->where('id', $job)->where('status', 'complete')
-            ->whereNull('archived_at')->update(['archived_at' => now()]), 409, 'Only completed, unarchived work can be archived.');
-        $this->audit($request, 'work_order_archived', 'Archived completed work #'.$job, $job);
+        DB::transaction(function () use ($request, $job) {
+            $archived = DB::table('room_work_orders')->where('id', $job)->whereNull('archived_at')
+                ->where(fn ($query) => $query->where('status', 'complete')
+                    ->orWhere(fn ($pending) => $pending->where('status', 'pending')->where('ends_at', '<=', PropertyTime::now())))
+                ->update(['archived_at' => now()]);
+            abort_unless($archived, 409, 'Only completed work or pending work whose scheduled window has ended can be archived.');
+            $this->audit($request, 'work_order_archived', 'Archived work order #'.$job, $job);
+        });
 
-        return redirect(route('admin.room-operations').'#work-table-complete')->with('success', 'Work order archived.');
+        return redirect(route('admin.room-operations').'#work-table-archived')->with('success', 'Work order archived.');
     }
 
     public function updateJob(Request $request, int $job)
@@ -1006,6 +1011,7 @@ class InventoryOperationsController extends Controller
             $query = DB::table('room_work_orders')->where('id', $job);
             $order = (clone $query)->lockForUpdate()->first();
             abort_unless($order, 404);
+            abort_if($order->archived_at, 409, 'Archived work cannot be started or completed.');
             $next = ['pending' => 'in_progress', 'in_progress' => 'complete'][$order->status] ?? null;
             if ($data['status'] !== $next) {
                 throw ValidationException::withMessages(['status' => 'Start the work order before completing it.']);
@@ -1093,7 +1099,7 @@ class InventoryOperationsController extends Controller
         DB::transaction(function () use ($job, $request, $start, $end) {
             $order = DB::table('room_work_orders')->where('id', $job)->lockForUpdate()->first();
             abort_unless($order, 404);
-            abort_unless($order->status === 'pending', 409, 'Only a pending work order can be rescheduled.');
+            abort_unless($order->status === 'pending' && !$order->archived_at, 409, 'Only a pending, unarchived work order can be rescheduled.');
             abort_unless(in_array($order->kind, ['cleaning', 'maintenance', 'repair'], true), 422, 'This follow-up does not use a room work window.');
 
             if ($order->kind === 'cleaning' && $start->toDateString() !== PropertyTime::today()) {
@@ -1334,7 +1340,7 @@ class InventoryOperationsController extends Controller
         $operationsSummary = DB::table('room_work_orders')
             ->whereBetween('created_at', [$periodStartUtc, $periodEndUtc])
             ->select('kind')
-            ->selectRaw('COUNT(*) AS total, SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS completed, SUM(CASE WHEN status != ? THEN 1 ELSE 0 END) AS pending', ['complete', 'complete'])
+            ->selectRaw('COUNT(*) AS total, SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS completed, SUM(CASE WHEN status != ? AND archived_at IS NULL THEN 1 ELSE 0 END) AS pending', ['complete', 'complete'])
             ->groupBy('kind')
             ->get()
             ->keyBy('kind');
@@ -1343,7 +1349,7 @@ class InventoryOperationsController extends Controller
             ->whereBetween('room_work_orders.created_at', [$periodStartUtc, $periodEndUtc])
             ->orderByDesc('room_work_orders.created_at')
             ->orderByDesc('room_work_orders.id')
-            ->get(['room_work_orders.id', 'room_work_orders.kind', 'room_work_orders.status', 'room_work_orders.notes', 'room_work_orders.problem', 'room_work_orders.priority', 'room_work_orders.starts_at', 'room_work_orders.ends_at', 'room_work_orders.created_at', 'rooms.name AS room_name'])
+            ->get(['room_work_orders.id', 'room_work_orders.kind', 'room_work_orders.status', 'room_work_orders.archived_at', 'room_work_orders.notes', 'room_work_orders.problem', 'room_work_orders.priority', 'room_work_orders.starts_at', 'room_work_orders.ends_at', 'room_work_orders.created_at', 'rooms.name AS room_name'])
             ->groupBy('kind');
         $cleaningTasksQuery = DB::table('room_work_orders')->where('room_work_orders.kind', 'cleaning')
             ->whereBetween('room_work_orders.created_at', [$periodStartUtc, $periodEndUtc]);
@@ -1352,15 +1358,16 @@ class InventoryOperationsController extends Controller
             ->join('rooms', 'rooms.id', '=', 'room_work_orders.room_id')
             ->orderByDesc('room_work_orders.created_at')
             ->orderByDesc('room_work_orders.id')
-            ->get(['room_work_orders.id', 'room_work_orders.status', 'room_work_orders.notes', 'room_work_orders.starts_at', 'room_work_orders.ends_at', 'room_work_orders.created_at', 'rooms.name AS room_name']);
+            ->get(['room_work_orders.id', 'room_work_orders.status', 'room_work_orders.archived_at', 'room_work_orders.notes', 'room_work_orders.starts_at', 'room_work_orders.ends_at', 'room_work_orders.created_at', 'rooms.name AS room_name']);
 
-        $openRepairsQuery = DB::table('room_work_orders')->where('room_work_orders.kind', 'repair')->where('room_work_orders.status', '!=', 'complete');
+        $openRepairsQuery = DB::table('room_work_orders')->where('room_work_orders.kind', 'repair')
+            ->where('room_work_orders.status', '!=', 'complete')->whereNull('room_work_orders.archived_at');
         $openRepairs = (clone $openRepairsQuery)->count();
         $openRepairDetails = $openRepairsQuery
             ->join('rooms', 'rooms.id', '=', 'room_work_orders.room_id')
             ->orderByDesc('room_work_orders.created_at')
             ->orderByDesc('room_work_orders.id')
-            ->get(['room_work_orders.id', 'room_work_orders.status', 'room_work_orders.notes', 'room_work_orders.problem', 'room_work_orders.priority', 'room_work_orders.starts_at', 'room_work_orders.ends_at', 'room_work_orders.created_at', 'rooms.name AS room_name']);
+            ->get(['room_work_orders.id', 'room_work_orders.status', 'room_work_orders.archived_at', 'room_work_orders.notes', 'room_work_orders.problem', 'room_work_orders.priority', 'room_work_orders.starts_at', 'room_work_orders.ends_at', 'room_work_orders.created_at', 'rooms.name AS room_name']);
 
         $totalInventoryItems = DB::table('inventory_items')->count();
         $availableStock = (int) DB::table('inventory_items')->sum('stock');
@@ -1394,7 +1401,7 @@ class InventoryOperationsController extends Controller
             ->orderByDesc('room_work_orders.created_at')
             ->orderByDesc('room_work_orders.id')
             ->limit(12)
-            ->get(['room_work_orders.id', 'room_work_orders.kind', 'room_work_orders.status', 'room_work_orders.notes', 'room_work_orders.problem', 'room_work_orders.created_at', 'rooms.name AS room_name']);
+            ->get(['room_work_orders.id', 'room_work_orders.kind', 'room_work_orders.status', 'room_work_orders.archived_at', 'room_work_orders.notes', 'room_work_orders.problem', 'room_work_orders.created_at', 'rooms.name AS room_name']);
 
         $repairExpenses = DB::table('room_work_orders')
             ->join('rooms', 'rooms.id', '=', 'room_work_orders.room_id')

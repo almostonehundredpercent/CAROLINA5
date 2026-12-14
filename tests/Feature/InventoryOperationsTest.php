@@ -6,6 +6,36 @@ use App\Models\User;
 use App\Support\PropertyTime;
 use Illuminate\Support\Facades\DB;
 
+test('staff can archive expired pending work without marking it completed', function () {
+    $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
+    $room = Room::create(['name' => 'Archive test room', 'slug' => 'archive-test-room', 'room_type' => 'Fan room',
+        'description' => 'Test', 'beds' => 1, 'guests' => 2, 'price_per_night' => 450, 'is_active' => true]);
+    $clock = PropertyTime::now();
+    $block = RoomBlock::create(['room_id' => $room->id, 'status' => 'cleaning',
+        'starts_at' => $clock->copy()->subHours(3), 'ends_at' => $clock->copy()->subHour()]);
+    $data = ['room_id' => $room->id, 'kind' => 'cleaning', 'status' => 'pending', 'notes' => 'Room cleaning', 'created_at' => now()];
+    $expired = DB::table('room_work_orders')->insertGetId($data + [
+        'room_block_id' => $block->id, 'starts_at' => $block->starts_at, 'ends_at' => $block->ends_at,
+    ]);
+    $future = DB::table('room_work_orders')->insertGetId($data + [
+        'starts_at' => $clock->copy()->addHour(), 'ends_at' => $clock->copy()->addHours(2),
+    ]);
+
+    $this->get(route('admin.room-operations'))->assertOk()
+        ->assertSee('Archive work order '.$expired)->assertDontSee('Archive work order '.$future);
+    $this->patch(route('admin.room-operations.archive', $future))->assertConflict();
+    $this->patch(route('admin.room-operations.archive', $expired))
+        ->assertRedirect(route('admin.room-operations').'#work-table-archived');
+    $this->assertDatabaseHas('room_work_orders', ['id' => $expired, 'status' => 'pending', 'completed_at' => null]);
+    expect(DB::table('room_work_orders')->where('id', $expired)->value('archived_at'))->not->toBeNull();
+    expect($block->fresh()->completed_at)->toBeNull();
+    $this->patch(route('admin.room-operations.update', $expired), ['status' => 'in_progress'])->assertConflict();
+
+    $queues = $this->get(route('admin.room-operations'))->assertOk()->viewData('jobsByStatus');
+    expect($queues['pending']['jobs']->pluck('id')->all())->toBe([$future])
+        ->and($queues['archived']['jobs']->pluck('id')->all())->toBe([$expired]);
+});
+
 test('inventory accepts the current Manila date before midnight UTC', function () {
     $this->travelTo(\Illuminate\Support\Carbon::parse('2026-12-13 17:00:00', 'UTC'));
     $this->actingAsStaff(User::factory()->create(['is_admin' => true]));

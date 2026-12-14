@@ -343,7 +343,9 @@
                     @if($status === 'all')<td>{{ $jobsByStatus[$jobStatus]['label'] ?? ucfirst($jobStatus) }}</td>@endif
                     @if(in_array($status, ['all', 'pending', 'in_progress'], true))<{{ $cellTag }} class="ops-queue-timing">
                         @if($job->starts_at && $job->ends_at)
-                            @if($job->status !== 'complete')
+                            @if($jobStatus === 'archived')
+                                <strong>Archived</strong>
+                            @elseif($job->status !== 'complete')
                                 <strong class="ops-job-timer" role="timer" data-work-window data-start="{{ $start->timestamp - $clock }}" data-end="{{ $end->timestamp - $clock }}">{{ $clock < $start->timestamp ? 'Scheduled' : ($clock < $end->timestamp ? 'Work window active' : 'Work window ended') }}</strong>
                             @else
                                 <strong>Complete</strong>
@@ -373,6 +375,11 @@
                             <form method="POST" action="{{ route('admin.room-operations.update', $job->id) }}">@csrf @method('PATCH')
                                 <button class="ops-work-action btn-primary" type="submit" name="status" value="in_progress">Start work</button>
                             </form>
+                            @if($job->ends_at && \Carbon\Carbon::parse($job->ends_at, 'UTC')->lte(\App\Support\PropertyTime::now()))
+                                <form method="POST" action="{{ route('admin.room-operations.archive', $job->id) }}" class="ops-archive-expired">@csrf @method('PATCH')
+                                    <button type="submit" class="ops-link btn-ghost" aria-label="Archive work order {{ $job->id }}">Archive</button>
+                                </form>
+                            @endif
                         @elseif($jobStatus === 'complete')
                             <form method="POST" action="{{ route('admin.room-operations.archive', $job->id) }}">@csrf @method('PATCH')
                                 <button type="submit" class="ops-link btn-ghost" aria-label="Archive work order {{ $job->id }}">Archive</button>
@@ -791,7 +798,7 @@
                                     @php
                                         $orderLabel = $kind === 'repair' ? ($order->problem ?: ($order->notes ?: 'Repair')) : ($order->notes ?: $label);
                                     @endphp
-                                    <tr><td>{{ $order->room_name }}</td><td>{{ $orderLabel }}</td><td><span class="dashboard-detail-status {{ $order->status === 'complete' ? 'is-complete' : ($order->status === 'in_progress' ? 'is-in-progress' : '') }}">{{ ucfirst(str_replace('_', ' ', $order->status)) }}</span></td><td>{{ $order->priority ? ucfirst($order->priority) : '—' }}</td><td>@if($order->starts_at && $order->ends_at){{ \Carbon\Carbon::parse($order->starts_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, g:i A') }}–{{ \Carbon\Carbon::parse($order->ends_at, 'UTC')->setTimezone('Asia/Manila')->format('g:i A') }}@elseif($order->starts_at){{ \Carbon\Carbon::parse($order->starts_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y g:i A') }}@else Not scheduled @endif</td><td>{{ \Carbon\Carbon::parse($order->created_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y g:i A') }}</td></tr>
+                                    <tr><td>{{ $order->room_name }}</td><td>{{ $orderLabel }}</td><td><span class="dashboard-detail-status {{ $order->status === 'complete' ? 'is-complete' : ($order->status === 'in_progress' ? 'is-in-progress' : '') }}">{{ $order->archived_at ? 'Archived' : ucfirst(str_replace('_', ' ', $order->status)) }}</span></td><td>{{ $order->priority ? ucfirst($order->priority) : '—' }}</td><td>@if($order->starts_at && $order->ends_at){{ \Carbon\Carbon::parse($order->starts_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, g:i A') }}–{{ \Carbon\Carbon::parse($order->ends_at, 'UTC')->setTimezone('Asia/Manila')->format('g:i A') }}@elseif($order->starts_at){{ \Carbon\Carbon::parse($order->starts_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y g:i A') }}@else Not scheduled @endif</td><td>{{ \Carbon\Carbon::parse($order->created_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y g:i A') }}</td></tr>
                                 @empty<tr><td colspan="6">No {{ strtolower($label) }} work orders were created in this period.</td></tr>@endforelse
                             </tbody></table></div>
                         </div>
@@ -847,7 +854,7 @@
                     <div data-equipment-detail-panel="cleaning" hidden>
                         <div class="dashboard-detail-table-wrap"><table class="dashboard-detail-table"><thead><tr><th>Room</th><th>Task / notes</th><th>Status</th><th>Scheduled</th><th>Created</th></tr></thead><tbody>
                             @forelse($cleaningTaskDetails as $task)
-                                <tr><td>{{ $task->room_name }}</td><td>{{ $task->notes ?: 'Cleaning' }}</td><td><span class="dashboard-detail-status {{ $task->status === 'complete' ? 'is-complete' : ($task->status === 'in_progress' ? 'is-in-progress' : '') }}">{{ ucfirst(str_replace('_', ' ', $task->status)) }}</span></td><td>@if($task->starts_at && $task->ends_at){{ \Carbon\Carbon::parse($task->starts_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, g:i A') }}–{{ \Carbon\Carbon::parse($task->ends_at, 'UTC')->setTimezone('Asia/Manila')->format('g:i A') }}@elseif($task->starts_at){{ \Carbon\Carbon::parse($task->starts_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y g:i A') }}@else Not scheduled @endif</td><td>{{ \Carbon\Carbon::parse($task->created_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y g:i A') }}</td></tr>
+                                <tr><td>{{ $task->room_name }}</td><td>{{ $task->notes ?: 'Cleaning' }}</td><td><span class="dashboard-detail-status {{ $task->status === 'complete' ? 'is-complete' : ($task->status === 'in_progress' ? 'is-in-progress' : '') }}">{{ $task->archived_at ? 'Archived' : ucfirst(str_replace('_', ' ', $task->status)) }}</span></td><td>@if($task->starts_at && $task->ends_at){{ \Carbon\Carbon::parse($task->starts_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, g:i A') }}–{{ \Carbon\Carbon::parse($task->ends_at, 'UTC')->setTimezone('Asia/Manila')->format('g:i A') }}@elseif($task->starts_at){{ \Carbon\Carbon::parse($task->starts_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y g:i A') }}@else Not scheduled @endif</td><td>{{ \Carbon\Carbon::parse($task->created_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y g:i A') }}</td></tr>
                             @empty<tr><td colspan="5">No cleaning work orders were created in this period.</td></tr>@endforelse
                         </tbody></table></div>
                     </div>
@@ -919,7 +926,7 @@
                         <td>{{ \Carbon\Carbon::parse($activity->created_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y g:i A') }}</td>
                         <td>{{ $activity->room_name }}</td>
                         <td>{{ $activityLabel }}</td>
-                        <td><span class="equipment-report-status is-{{ $activity->status }}">{{ $activity->status === 'complete' ? 'Completed' : ucfirst(str_replace('_', ' ', $activity->status)) }}</span></td>
+                        <td><span class="equipment-report-status is-{{ $activity->status }}">{{ $activity->archived_at ? 'Archived' : ($activity->status === 'complete' ? 'Completed' : ucfirst(str_replace('_', ' ', $activity->status))) }}</span></td>
                     </tr>
                 @empty
                     <tr><td colspan="4" class="no-bookings">No operational activities were recorded in this period.</td></tr>

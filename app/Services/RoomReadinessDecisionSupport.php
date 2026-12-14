@@ -100,7 +100,7 @@ class RoomReadinessDecisionSupport
     {
         return DB::table('room_work_orders')->whereIn('room_id', $roomIds)
             ->whereIn('kind', ['repair', 'maintenance', 'cleaning'])
-            ->whereIn('status', ['pending', 'in_progress'])->whereNull('completed_at')
+            ->whereIn('status', ['pending', 'in_progress'])->whereNull('completed_at')->whereNull('archived_at')
             ->where(fn ($scheduled) => $scheduled->whereNotNull('starts_at')->orWhere('status', 'in_progress'))
             ->get(['room_id', 'kind', 'status', 'starts_at', 'ends_at'])
             ->map(function (object $work) use ($now): array {
