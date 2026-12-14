@@ -26,11 +26,17 @@ class CarolRepairBuyingOptions
             return $cached;
         }
 
+        $catalog = config('carol-repair-catalog');
+        $component = $this->componentFor($query, $category, $catalog['components'] ?? []);
+        $categories = $component['categories'] ?? ($category && isset($catalog['categories'][$category]) ? [$category] : []);
+        $applianceCategory = $category && in_array($category, ['ac', 'tv', 'fan', 'refrigerator'], true)
+            ? $category
+            : (count($categories) === 1 && in_array($categories[0], ['ac', 'tv', 'fan', 'refrigerator'], true) ? $categories[0] : null);
         $sources = [
             'CitiHardware Legazpi' => fn () => $this->hardware->fetch($query),
             'Wilcon Legazpi' => fn () => $this->wilcon->fetch($query),
         ];
-        if ($category === null || in_array($category, ['ac', 'tv', 'fan', 'refrigerator'], true)) {
+        if ($applianceCategory !== null || $category === null) {
             $sources['SM Appliance'] = fn () => $this->appliances->fetch('sm', $query);
             $sources['XTREME Appliances'] = fn () => $this->appliances->fetch('xtreme', $query);
         }
@@ -47,9 +53,16 @@ class CarolRepairBuyingOptions
 
         $matches = $offers->filter(fn (array $offer) => $this->matches($query, $offer))
             ->sortBy('price')->unique(fn (array $offer) => $offer['scope'].'|'.$offer['url']);
+        $supplierKeys = collect($categories)
+            ->flatMap(fn (string $key) => $catalog['categories'][$key]['supplier_keys'] ?? [])
+            ->unique();
+        $suppliers = $supplierKeys->map(fn (string $key) => $catalog['suppliers'][$key] ?? null)
+            ->filter()->values()->all();
         $result = [
             'branch' => $matches->where('scope', 'branch')->take(5)->values()->all(),
             'online' => $matches->where('scope', 'online')->take(5)->values()->all(),
+            'recognized_component' => $component ? ['name' => $component['name'], 'categories' => $component['categories']] : null,
+            'suppliers' => $suppliers,
             'checked_at' => now('Asia/Manila')->toIso8601String(),
             'unavailable_sources' => $unavailable,
         ];
@@ -59,6 +72,37 @@ class CarolRepairBuyingOptions
         }
 
         return $result;
+    }
+
+    private function componentFor(string $query, ?string $category, array $components): ?array
+    {
+        $text = ' '.$this->normalized($query).' ';
+        $matches = [];
+        foreach ($components as $categoryKey => $parts) {
+            if ($category !== null && $category !== $categoryKey) {
+                continue;
+            }
+            foreach ($parts as $name => $aliases) {
+                foreach ($aliases as $alias) {
+                    $phrase = $this->normalized($alias);
+                    if ($phrase !== '' && str_contains($text, ' '.$phrase.' ')) {
+                        $matches[$name]['name'] = $name;
+                        $matches[$name]['categories'][$categoryKey] = $categoryKey;
+                        $matches[$name]['length'] = max($matches[$name]['length'] ?? 0, strlen($phrase));
+                    }
+                }
+            }
+        }
+        if ($matches === []) {
+            return null;
+        }
+        uasort($matches, fn (array $a, array $b) => $b['length'] <=> $a['length']);
+        $best = reset($matches);
+        $bestLength = $best['length'];
+        $sameSpecificity = array_filter($matches, fn (array $match) => $match['length'] === $bestLength);
+        $categories = collect($sameSpecificity)->flatMap(fn (array $match) => $match['categories'])->unique()->values()->all();
+
+        return ['name' => $best['name'], 'categories' => $categories];
     }
 
     private function matches(string $query, array $offer): bool
@@ -107,3 +151,4 @@ class CarolRepairBuyingOptions
         return Str::squish($value);
     }
 }
+

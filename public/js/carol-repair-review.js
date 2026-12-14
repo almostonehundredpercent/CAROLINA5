@@ -312,9 +312,15 @@
             if (!response.ok) throw new Error('Product search unavailable');
             renderBuyingGroup('local', data.branch);
             renderBuyingGroup('online', data.online);
+            if (data.suppliers?.length) {
+                renderSuppliers(data.suppliers);
+            }
+            const recognized = data.recognized_component?.name
+                ? ' CAROL recognized this as ' + data.recognized_component.name + '.'
+                : '';
             const information = data.branch.length || data.online.length
-                ? 'Checked ' + checkedAt.format(new Date(data.checked_at)) + ' Manila time.'
-                : 'No matching item or live price was found. Nearby suppliers below are suggestions only; contact them to confirm the exact part, compatibility, stock, and current price.';
+                ? 'Checked ' + checkedAt.format(new Date(data.checked_at)) + ' Manila time.' + recognized
+                : 'No matching item or live price was found.' + recognized + ' Nearby suppliers below are suggestions only; contact them to confirm the exact part, compatibility, stock, and current price.';
             const unavailable = data.unavailable_sources.length
                 ? ' Could not check ' + data.unavailable_sources.join(', ') + '.' : '';
             buyingStatus.textContent = information + unavailable;
@@ -326,6 +332,17 @@
         } finally {
             if (buyingRequest === controller && !controller.signal.aborted) buyingButton.disabled = false;
         }
+    }
+
+    function renderSuppliers(supplierList) {
+        const suppliers = output('suppliers');
+        suppliers.replaceChildren();
+        supplierList.forEach(supplier => {
+            const href = /^https:\/\//i.test(supplier.url) ? supplier.url : null;
+            addRow(suppliers, supplier.name, supplier.location,
+                supplier.type === 'catalog' ? 'Check catalog; confirm stock' : 'Ask for a quote', href);
+        });
+        output('additional-suppliers').hidden = !suppliers.childElementCount;
     }
 
     function renderReview() {
@@ -355,14 +372,7 @@
         output('materials').textContent = details?.materials?.length
             ? details.materials.join(' · ')
             : 'Confirm the damaged part and its specifications before ordering.';
-        const suppliers = output('suppliers');
-        suppliers.replaceChildren();
-        details?.suppliers?.forEach(supplier => {
-            const href = /^https:\/\//i.test(supplier.url) ? supplier.url : null;
-            addRow(suppliers, supplier.name, supplier.location,
-                supplier.type === 'catalog' ? 'Check catalog; confirm stock' : 'Ask for a quote', href);
-        });
-        output('additional-suppliers').hidden = !suppliers.childElementCount;
+        renderSuppliers(details?.suppliers ?? []);
 
         output('history-basis').textContent = !history
             ? 'Repair history is unavailable.'
@@ -528,3 +538,4 @@
     updateItemNames();
     refreshAdvice();
 })();
+
