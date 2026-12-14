@@ -1573,6 +1573,28 @@ body:has(.room-ops) .cs-shell .staff-topbar .hdr-btn:hover { background: var(--h
 .cs-shell .btn.btn-danger { color: var(--booking-red); }
 .cs-shell .btn.btn-sm { min-height: 30px; }
 .cs-shell .btn:disabled { opacity: .55; cursor: not-allowed; }
+.cs-shell .room-item-stepper {
+    --room-step-size: 32px;
+    display: grid;
+    grid-template-columns: var(--room-step-size) 3.5rem var(--room-step-size);
+    align-items: center;
+    gap: 3px;
+}
+.cs-shell .room-item-stepper > :is(.btn, .input) {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: var(--room-step-size);
+    min-height: var(--room-step-size);
+    padding-inline: 4px;
+}
+.cs-shell .room-item-stepper > .input {
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+@media (pointer: coarse) {
+    .cs-shell .room-item-stepper { --room-step-size: 44px; }
+}
 .cs-shell .room-item-adjustments .room-item-save:disabled { display: none; }
 .cs-shell .ops-queue-actions .ops-work-action[value="in_progress"] {
     background: var(--booking-amber-bg);

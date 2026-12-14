@@ -362,19 +362,9 @@
 }
 
 @scope (.room-ops) {
-    .room-item-adjustments .input {
-        width: 3.5rem;
-        min-height: 32px;
-        padding-inline: var(--space-1);
-        text-align: center;
-        font-variant-numeric: tabular-nums;
-    }
-    .room-item-adjustments .btn { min-height: 32px; min-width: 32px; padding-inline: var(--space-1); }
     .room-assignment-prompt .room-assignment-actions { margin-top: 0; }
     @media (pointer: coarse) {
-        .room-assignment-prompt .room-item-adjustments .btn,
         .room-assignment-prompt .room-assignment-add { min-height: 44px; }
-        .room-assignment-prompt .room-item-adjustments .btn { min-width: 44px; }
     }
     .room-assignment-actions, .room-missing-actions {
         display: flex;

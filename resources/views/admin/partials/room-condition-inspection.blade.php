@@ -65,9 +65,11 @@
                                 @if($canAssignStock)
                                     @php($adjustForm = 'room-adjust-'.$room->id.'-'.$row->inventory_item_id)
                                     <div class="room-item-adjustments">
-                                        <button type="button" class="btn btn-ghost btn-sm room-item-adjust" data-assigned-step="-1" aria-label="Decrease assigned {{ $row->name }}" disabled>−</button>
-                                        <input class="input room-item-amount" form="{{ $adjustForm }}" type="number" name="target_quantity" min="{{ $row->under_repair + $row->damaged }}" max="1000000" required value="{{ $row->quantity }}" inputmode="numeric" aria-label="Assigned quantity for {{ $row->name }}" readonly>
-                                        <button type="button" class="btn btn-ghost btn-sm room-item-adjust" data-assigned-step="1" aria-label="Increase assigned {{ $row->name }}" disabled>+</button>
+                                        <div class="room-item-stepper">
+                                            <button type="button" class="btn btn-ghost btn-sm room-item-adjust" data-assigned-step="-1" aria-label="Decrease assigned {{ $row->name }}" disabled>−</button>
+                                            <input class="input room-item-amount" form="{{ $adjustForm }}" type="number" name="target_quantity" min="{{ $row->under_repair + $row->damaged }}" max="1000000" required value="{{ $row->quantity }}" inputmode="numeric" aria-label="Assigned quantity for {{ $row->name }}" readonly>
+                                            <button type="button" class="btn btn-ghost btn-sm room-item-adjust" data-assigned-step="1" aria-label="Increase assigned {{ $row->name }}" disabled>+</button>
+                                        </div>
                                         <button form="{{ $adjustForm }}" class="btn btn-primary btn-sm room-item-save" type="submit" disabled aria-label="Save assigned quantity for {{ $row->name }}">Save</button>
                                     </div>
                                     <small class="room-item-feedback" role="status"></small>
