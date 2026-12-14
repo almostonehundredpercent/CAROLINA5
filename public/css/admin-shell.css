@@ -1701,15 +1701,38 @@ html.dark-mode .cs-shell .ops-queue-actions > .ops-work-action:is([data-repair-c
     font-weight: 700;
 }
 .cs-shell .room-ops .choice-group .damage-radio[data-damage-type] {
+    min-height: 56px;
+    gap: 10px;
+    padding: 10px 12px;
     background: var(--damage-tone-bg, var(--surface-2));
     color: var(--damage-tone-ink, var(--form-ink));
+    border-color: color-mix(in srgb, currentColor 52%, transparent);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
+}
+.cs-shell .room-ops .choice-group .damage-radio > input[type="radio"] {
+    position: static;
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    min-height: 0;
+    margin: 0;
+    opacity: 1;
+    appearance: auto;
+    accent-color: currentColor;
+    color: inherit;
+    cursor: pointer;
+}
+.cs-shell .room-ops .choice-group .damage-radio[data-damage-type]:hover {
+    background: color-mix(in srgb, var(--damage-tone-bg, var(--surface-2)) 90%, currentColor);
+    border-color: currentColor;
 }
 .cs-shell .room-ops .choice-group .damage-radio[data-damage-type]:has(input:checked) {
-    background: var(--damage-tone-bg, var(--surface-2));
+    background: color-mix(in srgb, var(--damage-tone-bg, var(--surface-2)) 88%, currentColor);
     color: var(--damage-tone-ink, var(--form-ink));
     border-color: currentColor;
     box-shadow: inset 0 0 0 1px currentColor;
 }
+.cs-shell .room-ops .choice-group .damage-radio:has(input:checked)::after { content: none; }
 .cs-shell .money-field { position: relative; }
 .cs-shell .money-field > span { position: absolute; inset-inline-start: var(--space-3); top: 50%; transform: translateY(-50%); }
 .cs-shell .money-field .input { padding-inline-start: 28px; }

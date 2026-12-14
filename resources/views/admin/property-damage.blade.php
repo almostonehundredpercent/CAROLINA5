@@ -48,7 +48,6 @@ Property Damage Report · Carolina Admin
                     @foreach($types as $value => $label)
                         <label class="damage-radio" data-damage-type="{{ $value }}">
                             <input type="radio" name="damage_type" value="{{ $value }}" @checked(old('damage_type') === $value) required>
-                            <span aria-hidden="true">{{ ['minor' => '○', 'major' => '△', 'destroyed' => '×'][$value] }}</span>
                             <span><strong>{{ $label }}</strong><small>{{ ['minor' => 'Still usable', 'major' => 'Needs repair', 'destroyed' => 'Beyond repair'][$value] }}</small></span>
                         </label>
                     @endforeach
