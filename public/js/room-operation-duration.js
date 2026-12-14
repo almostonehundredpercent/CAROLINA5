@@ -190,8 +190,9 @@
         const validDate = Boolean(config.room && calendarDate.value && !calendar.isDateUnavailable(calendarDate.value));
         timeTrigger.setAttribute('aria-disabled', String(!validDate));
         if (!validDate) timePicker.open = false;
-        trigger.setAttribute('aria-disabled', String(!validDate || !validTime));
-        if (!validDate || !validTime) picker.open = false;
+        trigger.setAttribute('aria-disabled', String(cleaning || !validDate || !validTime));
+        trigger.toggleAttribute('data-fixed-duration', cleaning);
+        if (cleaning || !validDate || !validTime) picker.open = false;
         dayDuration.disabled = !days || !config.room || !calendarDate.value;
         timeTrigger.textContent = !validDate ? (!config.room ? 'Select a room first' : cleaning ? 'No start times left today' : 'Choose a date first') : (validTime ? formatTime(time.value) : 'Choose start time');
         slots.forEach(([button, value]) => button.setAttribute('aria-pressed', String(time.value === value)));
@@ -203,7 +204,7 @@
         picker.hidden = days;
         if (days) picker.open = false;
         durationLabel.htmlFor = days ? dayDuration.id : trigger.id;
-        trigger.textContent = validDate && validTime ? hourDuration.selectedOptions[0].textContent : 'Choose a start time first';
+        trigger.textContent = cleaning ? '2 hours' : validDate && validTime ? hourDuration.selectedOptions[0].textContent : 'Choose a start time first';
         choices.forEach(([button, option]) => {
             const hasStart = !days && config.room && calendarDate.value && validTime;
             const conflicts = Boolean(hasStart && blocked(calendarDate.value, time.value, {

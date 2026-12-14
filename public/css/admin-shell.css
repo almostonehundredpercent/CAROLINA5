@@ -1652,3 +1652,14 @@ body:has(.room-ops) .cs-shell .staff-topbar .hdr-btn:hover { background: var(--h
     .cs-shell .missing-log-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .cs-shell .missing-log-summary > .admin-kpi-card { padding: var(--space-3); gap: var(--space-1) var(--space-2); }
 }
+
+/* Keep hidden work-order controls out of the layout even when they use shared buttons. */
+.cs-shell .ops-new-work [hidden] { display: none !important; }
+.cs-shell .ops-new-work summary.select[data-fixed-duration] {
+    background-image: none;
+    color: var(--form-muted);
+}
+.cs-shell .ops-new-work .ops-duration-field > label {
+    font-size: 13px;
+    font-weight: 600;
+}
