@@ -642,7 +642,7 @@
                                     @php
                                         $hours = $halfHours / 2;
                                     @endphp
-                                    <option value="{{ $hours }}" @selected((string) old('duration', '1') === (string) $hours)>{{ $hours === 0.5 ? '30 minutes' : ($hours === 1 ? '1 hour' : $hours.' hours') }}</option>
+                                    <option value="{{ $hours }}" @selected((string) old('duration', $requestedKind === 'cleaning' ? '0.5' : '1') === (string) $hours)>{{ $hours === 0.5 ? '30 minutes' : ($hours === 1 ? '1 hour' : $hours.' hours') }}</option>
                                 @endfor
                             </select>
                             <input id="ops-day-duration" class="input" aria-describedby="work-error-duration" type="number" name="duration" data-day-duration min="1" max="30" step="1" value="{{ old('duration_unit') === 'days' ? old('duration', 1) : 1 }}" @disabled(old('duration_unit') !== 'days') @if(old('duration_unit') !== 'days') hidden @endif required>

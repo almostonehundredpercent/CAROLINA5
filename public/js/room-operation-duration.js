@@ -148,7 +148,6 @@
         const repair = kind === 'repair';
         if (cleaning) {
             unit.value = 'hours';
-            if (Number(hourDuration.value) % 2 !== 0 || !hourDuration.value) hourDuration.value = '2';
             calendarDate.value = today;
         }
         form.querySelector('[data-kind-duration-unit]').hidden = cleaning;
@@ -166,7 +165,7 @@
             input.disabled = !repair;
             input.required = repair;
         }
-        form.querySelector('[data-kind-help]').textContent = cleaning ? 'Cleaning starts today. Choose a duration from 2 to 12 hours.' : '';
+        form.querySelector('[data-kind-help]').textContent = cleaning ? 'Cleaning starts today. Choose a duration from 30 minutes to 12 hours.' : '';
         submit.removeAttribute('aria-busy');
         submit.textContent = cleaning ? 'Schedule cleaning' : repair ? 'Schedule repair' : 'Schedule maintenance';
         calendarTrigger.hidden = cleaning;
@@ -222,8 +221,7 @@
             const conflicts = Boolean(hasStart && blocked(calendarDate.value, time.value, {
                 ...config, duration: Number(option.value) * 3600000,
             }));
-            button.hidden = cleaning && Number(option.value) % 2 !== 0;
-            button.disabled = button.hidden || (!cleaning && conflicts);
+            button.disabled = !cleaning && conflicts;
             button.setAttribute('aria-pressed', String(option.selected));
             button.setAttribute('aria-label', option.textContent + (conflicts ? ' — unavailable for this start time' : ''));
         });
@@ -239,7 +237,7 @@
             .querySelector('.ops-room-bottom').textContent.trim();
         const dateTime = start.value ? date.format(Date.parse(start.value + (days ? 'T00:00Z' : 'Z'))) : '—';
         const durationText = (start.value && duration.value) || cleaning
-            ? duration.value + (days ? ' days' : ' hrs') : '—';
+            ? (days ? duration.value + ' days' : hourDuration.selectedOptions[0].textContent) : '—';
         form.querySelector('[data-work-summary]').textContent = [
             roomName || '—', kind.charAt(0).toUpperCase() + kind.slice(1), dateTime, durationText,
         ].join(' · ');

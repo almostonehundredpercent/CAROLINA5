@@ -928,7 +928,6 @@ class InventoryOperationsController extends Controller
             'starts_at' => 'required|date_format:'.$format,
             'duration_unit' => $cleaning ? 'required|in:hours' : 'required|in:hours,days',
             'duration' => match (true) {
-                $cleaning => 'required|integer|in:2,4,6,8,10,12',
                 $days => 'required|integer|min:1|max:30',
                 default => 'required|numeric|min:0.5|max:12|multiple_of:0.5',
             },
