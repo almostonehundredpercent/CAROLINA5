@@ -134,19 +134,29 @@ Booking Calendar - Carolina Admin
                 @if($calendarView !== 'day')
                     <section class="booking-calendar-day-panel panel" aria-labelledby="booking-calendar-day-title">
                         <div class="booking-calendar-panel-heading"><h2 id="booking-calendar-day-title">Bookings on {{ $selectedDate->format('M j, Y') }}</h2><span>{{ $selectedBookings->count() }}</span></div>
-                        <div class="booking-calendar-selected-list">
-                            @forelse($selectedBookings as $booking)
-                                @php
-                                    $bookingStatus = $booking->status === 'cancelled' ? 'canceled' : $booking->status;
-                                @endphp
-                                <article class="booking-calendar-selected-booking">
-                                    <div class="booking-calendar-selected-top"><strong>{{ $booking->room?->name ?? 'Room unavailable' }}</strong><span class="calendar-status calendar-status-{{ $bookingStatus }}">{{ ucfirst($bookingStatus) }}</span></div>
-                                    <b>{{ $booking->guest_name ?? $booking->user?->name ?? 'Guest' }}</b>
-                                    <small>{{ $booking->check_in->format('M j') }}{{ $booking->check_in_at ? ' · '.$booking->check_in_at->format('g:i A') : '' }} – {{ ($booking->checked_out_at ?? $booking->check_out_at ?? $booking->check_out)->format('M j, Y') }}{{ ($checkoutTime = $booking->checked_out_at ?? $booking->check_out_at) ? ' · '.$checkoutTime->format('g:i A') : '' }}{{ $booking->checked_out_at ? ' (checked out)' : '' }}</small>
-                                </article>
-                            @empty
-                                <p class="booking-calendar-empty">No bookings on this date.</p>
-                            @endforelse
+                        <div class="booking-calendar-selected-table" role="region" aria-label="Selected bookings" tabindex="0"
+                             @if($selectedBookings->count() > 10) data-completed-work-scroll="10" @endif>
+                            <table aria-labelledby="booking-calendar-day-title">
+                                <thead><tr><th scope="col">Room</th><th scope="col">Guest &amp; stay</th><th scope="col">Status</th></tr></thead>
+                                <tbody>
+                                    @forelse($selectedBookings as $booking)
+                                        @php
+                                            $bookingStatus = $booking->status === 'cancelled' ? 'canceled' : $booking->status;
+                                            $checkoutTime = $booking->checked_out_at ?? $booking->check_out_at;
+                                        @endphp
+                                        <tr>
+                                            <th scope="row">{{ $booking->room?->name ?? 'Room unavailable' }}</th>
+                                            <td>
+                                                <strong>{{ $booking->guest_name ?? $booking->user?->name ?? 'Guest' }}</strong>
+                                                <small>{{ $booking->check_in->format('M j') }}{{ $booking->check_in_at ? ' · '.$booking->check_in_at->format('g:i A') : '' }} – {{ ($checkoutTime ?? $booking->check_out)->format('M j, Y') }}{{ $checkoutTime ? ' · '.$checkoutTime->format('g:i A') : '' }}{{ $booking->checked_out_at ? ' (checked out)' : '' }}</small>
+                                            </td>
+                                            <td><span class="calendar-status calendar-status-{{ $bookingStatus }}">{{ ucfirst($bookingStatus) }}</span></td>
+                                        </tr>
+                                    @empty
+                                        <tr><td colspan="3" class="booking-calendar-empty">No bookings on this date.</td></tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
                         </div>
                     </section>
                 @endif
@@ -170,3 +180,7 @@ Booking Calendar - Carolina Admin
             </aside>
         </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/completed-work-scroll.js') }}?v={{ filemtime(public_path('js/completed-work-scroll.js')) }}" defer></script>
+@endpush

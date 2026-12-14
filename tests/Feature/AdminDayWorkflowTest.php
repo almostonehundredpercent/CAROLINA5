@@ -595,7 +595,10 @@ test('admin calendar reflects database changes across filtered markers, agenda a
     $this->get($url)->assertOk()
         ->assertViewHas('eventsByDate', fn ($events) => collect($events['2026-12-04'])->pluck('id')->all() === [$booking->id])
         ->assertViewHas('selectedBookings', fn ($items) => $items->pluck('id')->all() === [$booking->id])
-        ->assertViewHas('bookingSummary', ['confirmed' => 1, 'pending' => 0, 'cancelled' => 0]);
+        ->assertViewHas('bookingSummary', ['confirmed' => 1, 'pending' => 0, 'cancelled' => 0])
+        ->assertSee('<table aria-labelledby="booking-calendar-day-title">', false)
+        ->assertSee('<th scope="col">Guest &amp; stay</th>', false)
+        ->assertDontSee('data-completed-work-scroll="10"', false);
 
     $booking->update(['status' => 'cancelled']);
 
