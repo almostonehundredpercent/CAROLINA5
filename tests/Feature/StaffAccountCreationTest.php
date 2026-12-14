@@ -1,0 +1,66 @@
+<?php
+
+use App\Models\ActivityLog;
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
+
+test('an organization admin can create a staff account that can sign in', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+    $this->actingAsStaff($admin)->get(route('admin.staff'))->assertOk()
+        ->assertSee('Staff accounts')->assertSee('Create a staff account');
+
+    $password = 'New team password 41';
+    $this->post(route('admin.staff.store'), [
+        'name' => 'Front Desk Member',
+        'email' => 'TEAM@example.test',
+        'staff_role' => 'front_desk',
+        'password' => $password,
+        'password_confirmation' => $password,
+        'is_admin' => true,
+    ])->assertRedirect(route('admin.staff'))->assertSessionHasNoErrors();
+
+    $staff = User::where('email', 'team@example.test')->firstOrFail();
+    expect($staff->staff_role)->toBe('front_desk')
+        ->and($staff->isAdmin())->toBeFalse()
+        ->and($staff->password)->not->toBe($password)
+        ->and(Hash::check($password, $staff->password))->toBeTrue();
+    $this->assertAuthenticatedAs($admin);
+    $this->assertDatabaseHas('activity_logs', [
+        'event' => 'staff_account_created',
+        'user_id' => $admin->id,
+        'subject_id' => $staff->id,
+        'subject_type' => User::class,
+    ]);
+    expect(ActivityLog::where('event', 'staff_account_created')->firstOrFail()->after_values)
+        ->toBe(['staff_role' => 'front_desk']);
+
+    $this->post(route('logout'));
+    $this->post(route('login.submit'), [
+        'email' => $staff->email,
+        'password' => $password,
+    ])->assertRedirect(route('admin.frontdesk'));
+    $this->assertAuthenticatedAs($staff);
+});
+
+test('creating staff is restricted to organization admins and requires a unique email and staff role', function () {
+    $existing = User::factory()->create(['email' => 'existing@example.test']);
+    $payload = [
+        'name' => 'Another Member',
+        'email' => 'new@example.test',
+        'staff_role' => 'housekeeping',
+        'password' => 'New team password 41',
+        'password_confirmation' => 'New team password 41',
+    ];
+    $this->actingAsStaff(User::factory()->create(['staff_role' => 'front_desk']))
+        ->get(route('admin.staff'))->assertForbidden();
+    $this->post(route('admin.staff.store'), $payload)->assertForbidden();
+
+    $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
+    $this->post(route('admin.staff.store'), array_replace($payload, ['email' => strtoupper($existing->email)]))
+        ->assertSessionHasErrors('email');
+    $this->post(route('admin.staff.store'), array_replace($payload, ['staff_role' => 'organization_admin']))
+        ->assertSessionHasErrors('staff_role');
+
+    $this->assertDatabaseMissing('users', ['email' => $payload['email']]);
+    expect($existing->fresh()->hasStaffAccess())->toBeFalse();
+});

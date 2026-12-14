@@ -11,6 +11,12 @@ use App\Models\User;
  */
 final class AdminPermissions
 {
+    public const STAFF_ACCOUNT_ROLES = [
+        'front_desk' => 'Front desk',
+        'housekeeping' => 'Housekeeping',
+        'viewer' => 'Viewer',
+    ];
+
     private const ABILITIES = [
         'dashboard' => ['organization_admin', 'viewer'],
         'frontdesk' => ['organization_admin', 'front_desk'],
@@ -41,7 +47,7 @@ final class AdminPermissions
             return 'organization_admin';
         }
 
-        return in_array($user->staff_role, ['front_desk', 'housekeeping', 'viewer'], true)
+        return isset(self::STAFF_ACCOUNT_ROLES[$user->staff_role])
             ? $user->staff_role
             : 'guest';
     }
@@ -78,6 +84,7 @@ final class AdminPermissions
             ['label' => 'Guests', 'route' => 'admin.guests', 'icon' => '♙', 'ability' => 'guests', 'group' => 'primary'],
             ['label' => 'Guest reviews', 'route' => 'admin.reviews', 'icon' => '★', 'ability' => 'reviews', 'group' => 'primary'],
             ['label' => 'Activity log', 'route' => 'admin.activity', 'icon' => '◷', 'ability' => 'activity', 'group' => 'more'],
+            ['label' => 'Staff accounts', 'route' => 'admin.staff', 'icon' => '♙', 'ability' => 'staff', 'group' => 'more'],
             ['label' => 'Account settings', 'route' => 'admin.account', 'icon' => '⚙', 'ability' => 'account', 'group' => 'more'],
         ];
     }

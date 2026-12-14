@@ -255,6 +255,7 @@ Route::middleware(['auth', 'admin', \App\Http\Middleware\AdminResponseTiming::cl
     Route::delete('/promos/{promo}', [PromoCodeController::class, 'destroy'])->middleware('admin.permission:promos')->name('promos.destroy');
     Route::get('/activity', [AdminController::class, 'activity'])->middleware('admin.permission:activity')->name('activity');
     Route::get('/staff', [AdminController::class, 'staff'])->middleware('admin.permission:staff')->name('staff');
+    Route::post('/staff', [AdminController::class, 'storeStaff'])->middleware('admin.permission:staff')->name('staff.store');
     Route::patch('/staff/{user}/role', [AdminController::class, 'updateStaffRole'])->middleware('admin.permission:staff')->name('staff.role');
     Route::patch('/bookings/{booking}', [AdminController::class, 'updateBooking'])->middleware('admin.permission:bookings')->name('bookings.update');
     Route::patch('/bookings/{booking}/payment', [AdminController::class, 'updatePayment'])->middleware('admin.permission:payments')->name('bookings.payment');

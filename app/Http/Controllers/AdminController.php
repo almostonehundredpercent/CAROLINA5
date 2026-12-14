@@ -2260,7 +2260,41 @@ class AdminController extends Controller
     {
         abort_unless($request->user()->isAdmin(), 403, 'Only Organization Admins can manage staff roles.');
 
-        return view('admin.staff', ['staff' => User::orderByDesc('is_admin')->orderBy('name')->get()]);
+        return view('admin.staff', [
+            'staff' => User::orderByDesc('is_admin')->orderBy('name')->get(),
+            'staffRoles' => AdminPermissions::STAFF_ACCOUNT_ROLES,
+        ]);
+    }
+
+    public function storeStaff(Request $request)
+    {
+        abort_unless(AdminPermissions::allows($request->user(), 'staff'), 403);
+
+        if (is_string($request->input('email'))) {
+            $request->merge(['email' => strtolower(trim($request->input('email')))]);
+        }
+
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => ['required', 'email:rfc', 'max:255', Rule::unique('users')],
+            'staff_role' => ['required', Rule::in(array_keys(AdminPermissions::STAFF_ACCOUNT_ROLES))],
+            'password' => ['required', 'string', 'min:12', 'max:72', 'confirmed', function ($attribute, $value, $fail) {
+                if (is_string($value) && (strlen($value) > 72 || str_contains($value, chr(0)))) {
+                    $fail('Choose a shorter password using standard characters.');
+                }
+            }],
+        ]);
+
+        $member = DB::transaction(function () use ($request, $data) {
+            $member = User::create($data);
+            $this->audit($request->user()->id, 'staff_account_created', 'Staff account created.', $member, [], [
+                'staff_role' => $member->staff_role,
+            ]);
+
+            return $member;
+        });
+
+        return to_route('admin.staff')->with('success', "Staff account created for {$member->name}.");
     }
 
     public function updateStaffRole(Request $request, User $user)

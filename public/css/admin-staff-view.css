@@ -50,3 +50,24 @@
             html:not(.dark-mode) .staff-access-table td[data-label="Email"]{color:#74685e}
             html:not(.dark-mode) .staff-access-table td[data-label="Role"]:before{color:#8d4b0b}
         }
+
+
+.staff-create-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    align-items: end;
+    gap: 16px;
+}
+.staff-create-form .field {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+}
+.staff-create-form :is(.input, .select) {
+    min-height: 44px;
+    width: 100%;
+}
+.cs-shell .staff-create-form .btn {
+    --form-button-height: 44px;
+    justify-self: start;
+}

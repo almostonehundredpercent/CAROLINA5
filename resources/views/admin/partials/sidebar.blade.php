@@ -44,8 +44,7 @@
             @endif
             @php
                 $active = request()->routeIs($item['route'], $item['route'].'.*')
-                    || ($item['route'] === 'admin.frontdesk' && request()->routeIs('admin.walk-ins.*', 'admin.arrivals'))
-                    || ($item['route'] === 'admin.account' && request()->routeIs('admin.staff'));
+                    || ($item['route'] === 'admin.frontdesk' && request()->routeIs('admin.walk-ins.*', 'admin.arrivals'));
                 if ($item['route'] === 'admin.rooms' && request()->routeIs('admin.rooms.checklist') && $adminNavigation->contains('route', 'admin.room-operations')) {
                     $active = false;
                 }

@@ -46,6 +46,9 @@
             @case('admin.activity')
                 <rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h4"/>
                 @break
+            @case('admin.staff')
+                <circle cx="9" cy="8" r="3"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m4-11v6m-3-3h6"/>
+                @break
             @case('admin.account')
                 <path d="M10 3h4l.5 2.6 1.7.9 2.5-.9 2 3.4-2 1.7v2.6l2 1.7-2 3.4-2.5-.9-1.7.9L14 21h-4l-.5-2.6-1.7-.9-2.5.9-2-3.4 2-1.7v-2.6L3.3 9l2-3.4 2.5.9 1.7-.9Z"/><circle cx="12" cy="12" r="3"/>
                 @break
