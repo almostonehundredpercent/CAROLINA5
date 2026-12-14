@@ -21,7 +21,7 @@ CAROL · Decision Support · Carolina Admin
 
 @section('content')
         <x-admin.page-header class="admin-topbar">
-            <div><p class="admin-kicker">CAROL · DECISION SUPPORT</p><h1>Operations</h1><p class="admin-subtitle">Review recurring issues, inspections, repairs, room availability, and turnover risks.</p></div>
+            <div><p class="admin-kicker">CAROL · DECISION SUPPORT</p><h1>Operations</h1><p class="admin-subtitle"><strong>Carolina Assistant for Reservations, Operations &amp; Lodging</strong></p><p class="admin-subtitle">Review recurring issues, inspections, repairs, room availability, and turnover risks.</p></div>
             <div class="admin-user"><span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span><div><b>{{ auth()->user()->name }}</b><small>Organization Admin</small></div></div>
         </x-admin.page-header>
         @include('admin.partials.flash')
