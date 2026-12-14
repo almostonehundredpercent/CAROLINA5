@@ -2765,7 +2765,7 @@ td b {
     fill: #2f2019 !important;
     stroke: #ffae40 !important;
 }
-th {
+th:not(:where(.inventory-stockroom-table tbody th)) {
     background: rgba(14, 11, 10, 0.42) !important;
     color: #cbbcaf !important;
 }
@@ -4184,7 +4184,7 @@ td b {
 .report-bars span {
     background: linear-gradient(180deg, #f9bd5b, #c86a00) !important;
 }
-th {
+th:not(:where(.inventory-stockroom-table tbody th)) {
     background: rgba(14, 11, 10, 0.42) !important;
     color: #cbbcaf !important;
 }
@@ -5221,7 +5221,7 @@ td b {
     border-color: rgba(255, 220, 182, 0.14) !important;
     background: rgba(19, 14, 12, 0.44) !important;
 }
-th {
+th:not(:where(.inventory-stockroom-table tbody th)) {
     background: rgba(14, 11, 10, 0.42) !important;
     color: #cbbcaf !important;
 }
@@ -5511,7 +5511,7 @@ html:not(.dark-mode) .admin-table-wrap {
     border-color: #e5ddd4 !important;
     background: #fffdf9 !important;
 }
-html:not(.dark-mode) th {
+html:not(.dark-mode) th:not(:where(.inventory-stockroom-table tbody th)) {
     background: #f4eee7 !important;
     color: #74685e !important;
 }
