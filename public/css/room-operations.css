@@ -126,10 +126,8 @@
     .stock-in { color: var(--booking-green); }
     .stock-out { color: var(--booking-red); }
     .damage-radio strong, .damage-radio small, .damage-upload small { display: block; }
-    .damage-radio small, .damage-upload small { color: var(--form-muted); font-size: 12.5px; }
-    .damage-radio[data-damage-type=minor] { background: var(--booking-green-bg); color: var(--booking-green); }
-    .damage-radio[data-damage-type=major] { background: var(--booking-amber-bg); color: var(--booking-amber); }
-    .damage-radio[data-damage-type=destroyed] { background: var(--booking-red-bg); color: var(--booking-red); }
+    .damage-radio small, .damage-upload small { font-size: 12.5px; }
+    .damage-upload small { color: var(--form-muted); }
     .damage-upload { width: 100%; min-height: 72px; border: 1px dashed var(--form-line); border-radius: var(--form-radius); }
     .damage-upload:focus-within { outline: 2px solid var(--form-focus); outline-offset: 2px; }
     .damage-toolbar .admin-folder-tabs, .damage-toolbar form { width: 100%; }
