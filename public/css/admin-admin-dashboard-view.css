@@ -122,14 +122,20 @@ html.dark-mode .overview-workspace {
 .ov-card.ov-metrics { padding: 0; overflow: hidden; }
 .ov-metrics table { width: 100%; min-width: 0; height: 100%; table-layout: fixed; border-collapse: collapse; }
 .ov-metrics :is(th, td) { padding: 9px var(--card-pad); text-align: start; }
-.ov-metrics thead th { background: var(--ov-tint); color: var(--ov-muted); font-size: 13px; }
+.ov-metrics thead th { background: var(--ov-tint); color: var(--ov-muted); }
 .ov-metrics tbody tr { position: relative; border-top: 1px solid var(--ov-line); }
 .ov-metrics tbody th { font-weight: 500; }
 .ov-metrics tr > :last-child { width: 5rem; text-align: end; }
-.ov-metrics td { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ov-metrics td { font-weight: 700; font-variant-numeric: tabular-nums; }
 .ov-metrics [data-tone="positive"] td { color: var(--ov-green); }
 .ov-metrics [data-tone="warning"] td { color: var(--ov-amber); }
 .ov-metric-action { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: start; text-decoration: none; cursor: pointer; }
+[data-overview] .ov-metrics :is(th, td, .ov-metric-action) {
+    font-size: 14px !important;
+    line-height: 1.4;
+    letter-spacing: normal;
+    text-transform: none;
+}
 .ov-metric-action::after { position: absolute; inset: 0; content: ""; }
 .ov-metrics tbody tr:hover, .ov-list-row:hover, .ov-demand:hover, .ov-table tbody tr:hover { background: var(--ov-tint); }
 .ov-icon, .ov-avatar { display: inline-grid; place-items: center; width: 36px; height: 36px; flex: 0 0 36px; border-radius: 10px; background: var(--ov-amber-bg); color: var(--ov-amber); font-weight: 700; }
