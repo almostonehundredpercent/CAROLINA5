@@ -21,13 +21,13 @@ class="admin-main bk-workspace"
     $export = route('admin.bookings.export', $filters);
 @endphp
 <div class="bk" data-bookings data-export="{{ $export }}" data-today="{{ $propertyNow->toDateString() }}">
-    <x-admin.page-header title="Manage" accent="bookings" subtitle="Confirm requests, manage arrivals and keep room inventory accurate.">
+    <x-admin.page-header title="Bookings" subtitle="Find a booking, review payment, or check a guest in or out.">
         <x-slot:titleAction><button class="bk-button bk-info" type="button" data-popup="bk-info" aria-expanded="false" aria-label="About payment confirmation">ⓘ</button></x-slot:titleAction>
         <x-slot:actions>
             @if(\App\Support\AdminPermissions::allows(auth()->user(), 'frontdesk'))
                 <a class="bk-button bk-primary" href="{{ route('admin.walk-ins.create') }}" data-staff-walk-in><x-admin.header-icon name="plus" /> New walk-in <kbd>N</kbd></a>
             @endif
-            @if($canExport)<a class="bk-button" href="{{ $export }}">Export CSV</a>@endif
+            @if($canExport)<a class="bk-button" href="{{ $export }}">Download bookings</a>@endif
             <button class="bk-button bk-quiet" type="button" data-bk-refresh><x-admin.header-icon name="refresh" />Refresh</button>
         </x-slot:actions>
     </x-admin.page-header>
@@ -71,7 +71,7 @@ class="admin-main bk-workspace"
             </nav>
             <div class="bk-density" role="group" aria-label="Display bookings">
                 <button type="button" data-density="cards">Cards</button>
-                <button type="button" data-density="table">Compact table</button>
+                <button type="button" data-density="table">Table</button>
             </div>
         </div>
         <div class="bk-skeleton" data-bk-skeleton hidden aria-hidden="true">@for($i=0;$i<5;$i++)<span></span>@endfor</div>
@@ -83,7 +83,7 @@ class="admin-main bk-workspace"
                 <table class="bk-table" aria-label="Reservations">
                     <thead><tr>
                         <th scope="col"><input type="checkbox" data-bk-all aria-label="Select all displayed bookings"></th>
-                        @foreach(['guest'=>'Guest','stay'=>'Stay','reference'=>'Reference','total'=>'Total','status'=>'Status','actions'=>'Actions'] as $column => $label)
+                        @foreach(['guest'=>'Guest','stay'=>'Room and stay','total'=>'Total','status'=>'Booking and payment','actions'=>'Next step'] as $column => $label)
                             @php($sortable = in_array($column, ['guest','stay','total'], true))
                             @php($sorted = request()->query('sort', 'stay') === $column)
                             @php($ascending = request()->query('direction') === 'asc')
@@ -99,14 +99,15 @@ class="admin-main bk-workspace"
                         $groups = $individualBookings->getCollection()->groupBy(function ($booking) use ($byStay, $today, $weekAgo) {
                             if (!$byStay) return 'All';
                             $arrival = $booking->check_in_at ?? $booking->check_in;
-                            if ($arrival->gte($today)) return 'Upcoming';
+                            if ($arrival->isSameDay($today)) return 'Today';
+                            if ($arrival->gt($today)) return 'Upcoming';
                             return $arrival->gte($weekAgo) ? 'Past 7 days' : 'Older';
                         });
                     ?>
                     @foreach($groups as $group => $rows)
                         <tbody>
                             @if($byStay)
-                                <tr class="bk-group"><th scope="rowgroup" colspan="7">{{ $group }} · {{ $rows->count() }}</th></tr>
+                                <tr class="bk-group"><th scope="rowgroup" colspan="6">{{ $group }} · {{ $rows->count() }}</th></tr>
                             @endif
                             @foreach($rows as $booking)
                                 @include('admin.partials.bookings-row')

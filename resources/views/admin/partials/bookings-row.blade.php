@@ -57,7 +57,6 @@
             @endif
         </small>
     </td>
-    <td class="bk-col-reference"><button class="bk-reference" type="button" data-bk-copy="{{ $booking->reference }}" aria-label="Copy {{ $booking->reference }}">{{ $booking->reference }}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></svg></button></td>
     <td class="bk-col-total">
         <strong class="bk-card-only">{{ $money($booking->total_amount) }}</strong>
         @if($item['payment'] === 'partial')
@@ -67,7 +66,7 @@
         @endif
         <strong class="bk-table-only">₱{{ number_format((float) $booking->total_amount, 2) }}</strong>
         @if(in_array($item['payment'], ['partial', 'unpaid'], true))
-            <small class="bk-table-only bk-{{ $item['payment'] }}">Paid ₱{{ number_format($item['financial']['paid'], 2) }} of ₱{{ number_format((float) $booking->total_amount, 2) }}</small>
+            <small class="bk-table-only bk-{{ $item['payment'] }}">₱{{ number_format($item['financial']['paid'], 2) }} paid</small>
         @endif
     </td>
     <td class="bk-col-status"><div class="bk-badges"><x-admin.booking-badge :status="$item['status']" /><x-admin.booking-badge :status="$item['payment']" /></div></td>

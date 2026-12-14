@@ -533,3 +533,16 @@ body:has(.admin-shell) dialog.bk-drawer[open] {
 
 .bk-status-panel { min-width: 0; padding: var(--space-4); }
 .bk .bk-status-panel .bk-toolbar { background: transparent; padding: 0; }
+.bk .bk-table .bk-reference-mobile {
+    display: inline-flex;
+    width: fit-content;
+    max-width: 100%;
+    grid-column: 1 / -1;
+    grid-row: auto;
+}
+.bk .bk-table .bk-guest small { overflow-wrap: anywhere; }
+.bk .bk-table .bk-guest-link { overflow-wrap: anywhere; }
+.bk:not(.is-cards) .bk-table :is(.bk-guest-link, .bk-col-stay strong, .bk-col-total strong) { line-height: 1.35; }
+.bk:not(.is-cards) .bk-table :is(.bk-col-guest, .bk-col-stay, .bk-col-total) small { line-height: 1.4; }
+.bk:not(.is-cards) .bk-table .bk-room { display: flex; margin-top: 2px; }
+.bk:not(.is-cards) .bk-table .bk-col-status .bk-badges { align-items: flex-start; flex-direction: column; gap: 4px; }

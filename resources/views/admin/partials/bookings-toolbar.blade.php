@@ -2,7 +2,8 @@
     @foreach(request()->only(['status','shift','sort','direction','per_page','arrival','payment_pending','checked_out_today']) as $key=>$value)
         <input type="hidden" name="{{ $key }}" value="{{ $value }}">
     @endforeach
-    <label class="bk-search"><x-admin.header-icon name="search" /><input type="search" name="search" value="{{ request('search') }}" placeholder="Name, email, phone or reference" aria-label="Search bookings" maxlength="100"><kbd>/</kbd></label>
+    <label class="bk-search"><x-admin.header-icon name="search" /><input type="search" name="search" value="{{ request('search') }}" placeholder="Guest name, email, phone or booking reference" aria-label="Search bookings" maxlength="100"></label>
+    <button class="bk-button" type="submit">Search</button>
     <select class="bk-select" data-bk-preset aria-label="Arrival date range">
         <option value="">Any arrival date</option>
         @foreach(['today'=>'Today','tomorrow'=>'Tomorrow','week'=>'This week','month'=>'This month','custom'=>'Custom'] as $key=>$label)
@@ -21,8 +22,7 @@
         <option value="">All rooms</option>
         @foreach($roomOptions as $id=>$room)<option value="{{ $id }}" @selected((string) request('room') === (string) $id)>{{ $room }}</option>@endforeach
     </select>
-    @if(array_filter($filters))<a class="bk-button bk-quiet" href="{{ route('admin.bookings', request()->only('per_page')) }}" data-bk-nav>Clear</a>@endif
-    <noscript><button class="bk-button" type="submit">Apply filters</button></noscript>
+    @if(array_filter($filters))<a class="bk-button bk-quiet" href="{{ route('admin.bookings', request()->only('per_page')) }}" data-bk-nav>Clear filters</a>@endif
 </form>
 @if(array_filter($filters))
     <div class="bk-chips" aria-label="Active filters">
