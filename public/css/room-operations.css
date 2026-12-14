@@ -26,10 +26,6 @@
         padding: var(--card-pad);
         min-width: 0;
     }
-    .ops-queue-board.is-overview {
-        grid-template: auto / repeat(3, minmax(0, 1fr));
-        align-items: stretch;
-    }
     .ops-queue-board.is-overview > [data-work-status] {
         grid-area: auto;
         background: var(--surface-2);
@@ -105,9 +101,6 @@
     @media (max-width: 639px) {
         .damage-layout, .missing-log-summary { grid-template-columns: minmax(0, 1fr); }
         .ops-queue-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 1000px) {
-        .ops-queue-board.is-overview { grid-template-columns: minmax(0, 1fr); }
     }
 }
 
