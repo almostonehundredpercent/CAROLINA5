@@ -541,7 +541,7 @@ html.dark-mode .ops-validation-alert{background:#40251f;border-color:#985849;col
     background: transparent;
     color: var(--text, var(--ink));
     font-size: 15px;
-    font-weight: 650;
+    font-weight: 700;
     letter-spacing: normal;
     text-transform: none;
 }
@@ -567,7 +567,7 @@ html.dark-mode .ops-validation-alert{background:#40251f;border-color:#985849;col
     letter-spacing: normal;
     text-transform: none;
 }
-.inventory-stockroom-table tbody .inventory-item-name { text-align: start; font-weight: 700; }
+.inventory-stockroom-table .inventory-item-name { text-align: start; }
 .inventory-stockroom-table .inventory-assigned-button svg { order: -1; color: var(--muted); }
 .inventory-stockroom-table button:hover { text-decoration: underline; }
 .inventory-stockroom-table .inventory-item-row[hidden] { display: none; }
