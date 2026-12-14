@@ -21,6 +21,33 @@ test('inventory accepts the current Manila date before midnight UTC', function (
     $this->assertDatabaseHas('inventory_movements', ['inventory_item_id' => $item, 'movement_date' => '2026-12-14']);
 });
 
+test('movement history separates manual usage from booking supply returns', function () {
+    $staff = User::factory()->create(['is_admin' => true]);
+    $this->actingAsStaff($staff);
+    $item = DB::table('inventory_items')->insertGetId([
+        'name' => 'Movement classification item', 'category' => 'cleaning_consumables', 'stock' => 3, 'minimum' => 0,
+    ]);
+    $this->post(route('admin.inventory.move', $item), ['action' => 'use', 'amount' => 1])
+        ->assertSessionHasNoErrors();
+    $reason = 'Stock used outside a booking';
+    $bookingReturn = 'Unopened supplies returned after checkout';
+    DB::table('inventory_movements')->insert([
+        'inventory_item_id' => $item, 'user_id' => $staff->id, 'stock_delta' => 1,
+        'reason' => $bookingReturn.' · QA123', 'created_at' => now(),
+    ]);
+    DB::table('inventory_items')->insert(array_map(fn ($number) => [
+        'name' => 'Pagination test '.$number, 'category' => 'amenities', 'stock' => 0, 'minimum' => 0,
+    ], range(1, 100)));
+
+    $this->get(route('admin.inventory', ['movement_type' => 'other']))->assertOk()
+        ->assertSee($reason)->assertDontSee($bookingReturn)
+        ->assertSee(route('admin.inventory', ['movement_type' => 'other', 'page' => 2]));
+    $this->get(route('admin.inventory', ['movement_type' => 'booking']))->assertOk()
+        ->assertSee($bookingReturn)->assertDontSee($reason);
+    $this->get(route('admin.inventory', ['movement_type' => ['other']]))->assertOk()
+        ->assertSee($reason)->assertSee($bookingReturn);
+});
+
 test('a batch room transfer rolls back if any selected item lacks stock', function () {
     $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
     $room = Room::create(['name' => 'Batch Room', 'slug' => 'batch-room', 'room_type' => 'Fan room',

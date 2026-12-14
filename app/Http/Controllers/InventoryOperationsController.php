@@ -83,11 +83,19 @@ class InventoryOperationsController extends Controller
     {
         $movementType = $request->query('movement_type', 'all');
         $movementGroups = ['all' => 'All movements', 'restock' => 'Restocks', 'transfers' => 'Room transfers', 'booking' => 'Booking supplies', 'opening' => 'Opening counts', 'other' => 'Other usage'];
-        if (!array_key_exists($movementType, $movementGroups)) $movementType = 'all';
+        if (!is_string($movementType) || !array_key_exists($movementType, $movementGroups)) $movementType = 'all';
         $movementQuery = DB::table('inventory_movements');
-        $classify = "CASE WHEN reason LIKE 'Delivery received%' THEN 'restock' WHEN reason LIKE 'Moved to room%' OR reason LIKE 'Returned to stockroom%' THEN 'transfers' WHEN reason LIKE 'Check-in %' OR reason LIKE 'Checkup %' OR reason LIKE '%booking%' THEN 'booking' WHEN reason LIKE 'Opening %' THEN 'opening' ELSE 'other' END";
+        $classify = "CASE
+            WHEN reason LIKE 'Delivery received%' THEN 'restock'
+            WHEN reason LIKE 'Moved to room%' OR reason LIKE 'Returned to stockroom%' THEN 'transfers'
+            WHEN reason LIKE 'Opening %' THEN 'opening'
+            WHEN reason LIKE 'Stock used outside a booking%' THEN 'other'
+            WHEN reason LIKE 'Check-in %' OR reason LIKE 'Checkup %'
+                OR reason LIKE 'Unopened supplies returned after checkout%' OR reason LIKE '%booking%' THEN 'booking'
+            ELSE 'other' END";
         if ($movementType !== 'all') $movementQuery->whereRaw("($classify) = ?", [$movementType]);
         $items = DB::table('inventory_items')->orderBy('category')->orderBy('name')->paginate(100);
+        if ($movementType !== 'all') $items->appends('movement_type', $movementType);
         $categoryCounts = DB::table('inventory_items')->selectRaw('category, COUNT(*) AS item_count')->groupBy('category')->pluck('item_count', 'category');
         $roomAssignments = DB::table('room_inventory')
             ->join('rooms', 'rooms.id', '=', 'room_inventory.room_id')
