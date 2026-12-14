@@ -3,6 +3,7 @@ document.querySelectorAll('.missing-log-filters select, [data-resolution-status]
     wrapper.className = 'missing-filter-picker';
     const trigger = document.createElement('button');
     trigger.type = 'button';
+    trigger.className = 'select';
     trigger.setAttribute('aria-haspopup', 'listbox');
     trigger.setAttribute('aria-expanded', 'false');
     const caption = select.labels[0].firstChild.textContent.trim();

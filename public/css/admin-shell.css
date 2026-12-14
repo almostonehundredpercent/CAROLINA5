@@ -1595,3 +1595,28 @@ body:has(.room-ops) .cs-shell .staff-topbar .hdr-btn:hover { background: var(--h
 .cs-shell .room-ops .admin-window-pager { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-3); }
 
 .cs-shell .room-ops a:any-link:not(.btn):not(.admin-folder-tabs > a):not(.admin-kpi-card) { color: var(--side-eyebrow); }
+
+.cs-shell .room-ops form.missing-log-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.15fr) repeat(2, minmax(0, 1fr)) auto;
+    align-items: end;
+    gap: var(--space-3);
+    padding: var(--card-pad);
+}
+.cs-shell .room-ops .missing-log-filters :is(.input,.select,.btn) { min-height: var(--form-height); }
+.cs-shell .room-ops .missing-filter-picker > button.select {
+    display: block;
+    text-align: start;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.cs-shell .room-ops .missing-filter-picker > button.select::after { content: none; }
+.cs-shell .room-ops .missing-filter-actions { display: flex; gap: var(--space-2); align-items: center; }
+@media (max-width: 1023px) {
+    .cs-shell .room-ops form.missing-log-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cs-shell .room-ops .missing-filter-actions { grid-column: 1 / -1; }
+}
+@media (max-width: 359px) {
+    .cs-shell .room-ops form.missing-log-filters { grid-template-columns: minmax(0, 1fr); }
+}
