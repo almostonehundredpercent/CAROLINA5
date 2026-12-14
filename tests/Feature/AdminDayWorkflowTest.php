@@ -83,6 +83,23 @@ test('reclassified cleaning consumables release stale loans even while cleaning 
     $this->assertDatabaseHas('inventory_items', ['id' => $item, 'stock' => 100]);
 });
 
+test('expired cleaning releases tools once despite stale work and room status', function () {
+    $room = adminDayRoom('expired-tools');
+    $room->update(['operational_status' => 'cleaning']);
+    $db = \Illuminate\Support\Facades\DB::connection();
+    $block = $room->blocks()->create(['status' => 'cleaning', 'starts_at' => PropertyTime::now()->subMinute(), 'ends_at' => PropertyTime::now()->addHour()]);
+    $db->table('room_work_orders')->insert(['room_id' => $room->id, 'room_block_id' => $block->id,
+        'kind' => 'cleaning', 'status' => 'in_progress', 'notes' => 'Cleaning', 'ends_at' => $block->ends_at]);
+    $tool = $db->table('inventory_items')->insertGetId(['name' => 'Test mop', 'category' => 'cleaning', 'unit' => 'Piece', 'stock' => 2, 'minimum' => 0]);
+    $loans = app(\App\Services\CleaningStockLoans::class);
+    $loans->assign($block, [$tool], User::factory()->create()->id);
+    $this->travel(61)->minutes();
+    $loans->sync();
+    $loans->sync();
+    $this->assertDatabaseHas('inventory_items', ['id' => $tool, 'stock' => 2]);
+    $this->assertDatabaseCount('inventory_movements', 2);
+});
+
 test('ending cleaning returns temporary tools without removing room assignments', function () {
     $room = adminDayRoom('end-cleaning-tool-room');
     $db = \Illuminate\Support\Facades\DB::connection();

@@ -18,6 +18,15 @@ test('admin notifications appear in the staff sidebar and are read independently
     $this->actingAs($guest)->get(route('admin.notifications'))->assertForbidden();
 });
 
+test('rescheduled work reaches operations staff but not viewers', function () {
+    $log = ActivityLog::create(['event' => 'work_order_rescheduled', 'description' => 'Moved work']);
+    $url = route('admin.notifications.recent', ['after' => 0]);
+    $this->actingAsStaff(User::factory()->create(['staff_role' => 'housekeeping']))
+        ->getJson($url)->assertOk()->assertJsonPath('events.0.id', $log->id);
+    $this->actingAsStaff(User::factory()->create(['staff_role' => 'viewer']))
+        ->getJson($url)->assertOk()->assertJsonCount(0, 'events');
+});
+
 test('view-only staff cannot read restricted work notifications', function () {
     $viewer = User::factory()->create(['staff_role' => 'viewer']);
     $event = ActivityLog::create(['event' => 'work_order_updated', 'description' => 'Work started']);

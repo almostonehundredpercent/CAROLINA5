@@ -23,7 +23,7 @@ class AdminNotificationsController extends Controller
             }
             if ($work) {
                 $query->orWhereIn('event', [
-                    'work_order_created', 'work_order_updated', 'repair_work_order_completed',
+                    'work_order_created', 'work_order_updated', 'work_order_rescheduled', 'repair_work_order_completed',
                     'work_order_auto_started', 'work_order_auto_completed', 'work_order_awaiting_closeout',
                     'work_order_missed', 'work_order_stock_blocked',
                 ]);

@@ -6,7 +6,17 @@
     const count = toast.querySelector('[data-admin-notice-count]');
     const detail = toast.querySelector('[data-admin-notice-detail]');
     const badge = document.querySelector('[data-admin-notification-count]');
-    let cursor = Number(toast.dataset.after);
+    const latestAtLoad = Number(toast.dataset.after);
+    const key = 'carolina:notifications:' + toast.dataset.user;
+    let cursor = latestAtLoad;
+    function restoreCursor() {
+        try {
+            const saved = sessionStorage.getItem(key);
+            if (saved !== null && /^\d+$/.test(saved)) cursor = Number(saved);
+            else sessionStorage.setItem(key, String(cursor));
+        } catch { /* Continue polling in memory when storage is unavailable. */ }
+    }
+    restoreCursor();
     let busy = false;
 
     toast.querySelector('[data-admin-notice-dismiss]').addEventListener('click', () => {
@@ -29,11 +39,12 @@
             }
             if (!events.length) return;
             const latest = events[events.length - 1];
-            cursor = latest.id;
             toast.hidden = false;
             count.textContent = events.length === 1 ? 'New notification' : `${events.length} new notifications · Latest`;
             message.textContent = latest.title;
             detail.textContent = [latest.room, latest.reference && `Booking ${latest.reference}`, latest.time].filter(Boolean).join(' · ');
+            cursor = latest.id;
+            try { sessionStorage.setItem(key, String(cursor)); } catch { /* Memory only. */ }
         } catch {
             // Retry on the next check; the inbox remains available.
         } finally {
@@ -41,6 +52,13 @@
         }
     }
 
+    if (cursor < latestAtLoad) check();
+    window.addEventListener('pageshow', event => {
+        if (event.persisted) {
+            restoreCursor();
+            check();
+        }
+    });
     setInterval(check, 15000);
     document.addEventListener('visibilitychange', check);
 })();

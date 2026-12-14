@@ -49,14 +49,12 @@ class CleaningStockLoans
             $items = DB::table('inventory_items')
                 ->whereIn('id', DB::table('cleaning_stock_loans')->select('inventory_item_id'))
                 ->orderBy('id')->lockForUpdate()->get();
+            // Only a live cleaning window can authorize tools, just as in assign().
             $active = DB::table('room_blocks')->where('status', 'cleaning')->whereNull('completed_at')
                 ->where('starts_at', '<=', $now)->where('ends_at', '>', $now)
                 ->where(fn ($blocks) => $blocks->whereNull('hold_expires_at')->orWhere('hold_expires_at', '>', now()))
                 ->whereNotIn('id', DB::table('room_work_orders')->where('status', 'complete')->whereNotNull('room_block_id')->select('room_block_id'))
                 ->pluck('room_id')
-                ->merge(DB::table('room_work_orders')->where('kind', 'cleaning')->where('status', 'in_progress')->pluck('room_id'))
-                ->merge(DB::table('rooms')->where('is_active', true)->where('operational_status', 'cleaning')
-                    ->where(fn ($rooms) => $rooms->whereNull('operational_until')->orWhere('operational_until', '>', $now))->pluck('id'))
                 ->unique()->sort()->values();
             $loans = DB::table('cleaning_stock_loans')->get()->groupBy('inventory_item_id');
             foreach ($items as $item) {

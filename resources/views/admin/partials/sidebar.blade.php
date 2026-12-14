@@ -72,7 +72,7 @@
 </aside>
 <span class="cs-rail-tooltip" data-cs-tooltip hidden aria-hidden="true"></span>
 @if(\App\Support\AdminPermissions::allows(auth()->user(), 'bookings') || \App\Support\AdminPermissions::allows(auth()->user(), 'room_operations'))
-    <div class="admin-live-notice" data-admin-notice data-recent-url="{{ route('admin.notifications.recent') }}" data-after="{{ \App\Http\Controllers\AdminNotificationsController::latestId(auth()->user()) }}" hidden>
+    <div class="admin-live-notice" data-admin-notice data-user="{{ auth()->id() }}" data-recent-url="{{ route('admin.notifications.recent') }}" data-after="{{ \App\Http\Controllers\AdminNotificationsController::latestId(auth()->user()) }}" hidden>
         <div role="status" aria-atomic="true">
             <p class="admin-live-notice-kicker" data-admin-notice-count></p>
             <p class="admin-live-notice-title" data-admin-notice-message></p>
