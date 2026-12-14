@@ -115,7 +115,6 @@
     .inventory-workspace { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: var(--section-gap); }
     .inventory-search-control { position: relative; }
     .inventory-search-control svg { position: absolute; inset-inline-start: var(--space-2); top: 50%; transform: translateY(-50%); }
-    .inventory-search-control .input { padding-inline-start: 36px; }
     .inventory-kpi-icon { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-control); background: var(--surface-2); }
     .inventory-overview-grid .admin-kpi-card strong { font-size: 28px; }
     .inventory-overview-grid .admin-kpi-card[data-stock-low] { background: var(--booking-amber-bg); color: var(--booking-amber); }

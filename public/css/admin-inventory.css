@@ -565,7 +565,6 @@ html.dark-mode .ops-validation-alert{background:#40251f;border-color:#985849;col
 .inventory-stockroom-table .inventory-item-name { text-align: start; font-weight: 650; }
 .inventory-stockroom-table .inventory-assigned-button svg { order: -1; color: var(--muted); }
 .inventory-stockroom-table button:hover { text-decoration: underline; }
-.inventory-search-control .input[data-stockroom-search] { padding-inline-start: 36px; }
 .inventory-stockroom-table .inventory-item-row[hidden] { display: none; }
 .inventory-stockroom-table .inventory-item-row:is(:hover, :has(.inventory-item-name[aria-pressed="true"])) { background: var(--surface-2); }
 .inventory-movement-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px;align-items:end}
