@@ -20,7 +20,7 @@ Property Damage Report · Carolina Admin
 
 @section('content')
     <x-admin.page-header title="Property Damage" accent="Report" subtitle="Record and manage damaged or destroyed property in the rooms.">
-        <x-slot:actions><a class="btn-primary" href="#damage-room">＋ Report Damage</a></x-slot:actions>
+        <x-slot:actions><a class="btn btn-primary" href="#damage-room" data-damage-focus>＋ Report Damage</a></x-slot:actions>
     </x-admin.page-header>
     <div class="damage-page room-ops">
     @include('admin.partials.flash')
@@ -32,57 +32,61 @@ Property Damage Report · Carolina Admin
             <h2 id="damage-form-title">Report Property Damage</h2>
             <form class="damage-form" method="post" enctype="multipart/form-data" action="{{ route('admin.room-operations.damage.store') }}">
                 @csrf
-                <label>Room <span>*</span>
-                    <select id="damage-room" name="room_id" required>
+                <label class="field">Room <span>*</span>
+                    <select class="select" id="damage-room" name="room_id" required>
                         <option value="">Select room</option>
                         @foreach($rooms as $room)<option value="{{ $room->id }}" @selected(old('room_id') == $room->id)>{{ $room->name }}</option>@endforeach
                     </select>
                 </label>
-                <label>Date Reported <span>*</span><input type="date" name="reported_on" value="{{ old('reported_on', $today) }}" max="{{ $today }}" required></label>
-                <label>Item <span>*</span>
-                    <input name="item" list="damage-items" value="{{ old('item') }}" maxlength="120" placeholder="Select or enter item" required>
+                <label class="field">Date Reported <span>*</span><input class="input" type="date" name="reported_on" value="{{ old('reported_on', $today) }}" max="{{ $today }}" required></label>
+                <label class="field">Item <span>*</span>
+                    <input class="input" name="item" list="damage-items" value="{{ old('item') }}" maxlength="120" placeholder="Select or enter item" required>
                     <datalist id="damage-items"></datalist>
                 </label>
-                <fieldset>
+                <fieldset class="choice-group damage-full">
                     <legend>Damage Type <span>*</span></legend>
                     @foreach($types as $value => $label)
-                        <label class="damage-radio"><input type="radio" name="damage_type" value="{{ $value }}" @checked(old('damage_type') === $value) required> {{ $label }}</label>
+                        <label class="damage-radio" data-damage-type="{{ $value }}">
+                            <input type="radio" name="damage_type" value="{{ $value }}" @checked(old('damage_type') === $value) required>
+                            <span aria-hidden="true">{{ ['minor' => '○', 'major' => '△', 'destroyed' => '×'][$value] }}</span>
+                            <span><strong>{{ $label }}</strong><small>{{ ['minor' => 'Still usable', 'major' => 'Needs repair', 'destroyed' => 'Beyond repair'][$value] }}</small></span>
+                        </label>
                     @endforeach
                 </fieldset>
-                <label class="damage-full">Description <span>*</span><textarea name="description" maxlength="2000" rows="3" required>{{ old('description') }}</textarea></label>
-                <label>Action Required <span>*</span>
-                    <select name="action_required" required>
+                <label class="field damage-full">Description <span>*</span><textarea class="textarea" name="description" maxlength="2000" rows="3" required>{{ old('description') }}</textarea></label>
+                <label class="field">Action Required <span>*</span>
+                    <select class="select" name="action_required" required>
                         <option value="">Select action</option>
                         @foreach($actions as $value => $label)<option value="{{ $value }}" @selected(old('action_required') === $value)>{{ $label }}</option>@endforeach
                     </select>
                 </label>
-                <label>Estimated Cost (₱)<input name="estimated_cost" type="number" min="0" max="99999999.99" step=".01" value="{{ old('estimated_cost') }}" placeholder="0.00"></label>
+                <label class="field">Estimated Cost<span class="money-field"><span aria-hidden="true">₱</span><input class="input" name="estimated_cost" type="number" min="0" max="99999999.99" step=".01" value="{{ old('estimated_cost') }}" placeholder="0.00"></span></label>
                 <div class="damage-full">
                     <span>Photo Evidence <small>(Optional)</small></span>
                     <div class="damage-photo-tools">
-                        <div class="damage-photo-preview" hidden><img alt="Selected damage evidence"><button type="button" aria-label="Remove selected photo">×</button></div>
+                        <div class="damage-photo-preview" hidden><img alt="Selected damage evidence"><button class="btn btn-ghost btn-sm" type="button" aria-label="Remove selected photo">×</button></div>
                         <label class="damage-upload">
                             <input type="file" name="photo" accept="image/jpeg,image/png,image/webp">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M5 14v6h14v-6"/></svg>
-                            Upload Photo
+                            <span>Drop photo here or browse<small>JPEG, PNG or WebP · up to 4 MB</small></span>
                         </label>
                     </div>
                 </div>
-                <div class="damage-form-actions damage-full"><button type="reset">Clear</button><button class="damage-primary" type="submit">Save Report</button></div>
+                <div class="damage-form-actions damage-full"><button class="btn btn-ghost" type="reset">Clear</button><button class="btn btn-primary" type="submit">Save report</button></div>
             </form>
         </section>
         <section class="damage-panel" aria-labelledby="damage-list-title">
             <h2 id="damage-list-title">Damage Reports</h2>
             <div class="damage-toolbar">
-                <nav aria-label="Report status filters">
+                <x-admin.tabs aria-label="Report status filters">
                     @foreach(['' => 'All'] + $statuses as $value => $label)
-                        <a @if(($status ?? '') === $value) aria-current="page" @endif href="{{ route('admin.room-operations.damage', array_filter(['status' => $value, 'q' => $search], fn ($value) => $value !== '')) }}">{{ $label }} ({{ $value === '' ? $counts->sum() : $counts->get($value, 0) }})</a>
+                        <a @if(($status ?? '') === $value) aria-current="page" @endif href="{{ route('admin.room-operations.damage', array_filter(['status' => $value, 'q' => $search], fn ($value) => $value !== '')) }}">{{ $label }} <span class="admin-folder-count">{{ $value === '' ? $counts->sum() : $counts->get($value, 0) }}</span></a>
                     @endforeach
-                </nav>
+                </x-admin.tabs>
                 <form method="get" action="{{ route('admin.room-operations.damage') }}" role="search">
                     @if($status)<input type="hidden" name="status" value="{{ $status }}">@endif
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg>
-                    <input name="q" type="search" maxlength="120" value="{{ $search }}" aria-label="Search reports" placeholder="Search report…">
+                    <input class="input" name="q" type="search" maxlength="120" value="{{ $search }}" aria-label="Search reports" placeholder="Search report…">
                 </form>
             </div>
             <div class="damage-table-scroll" tabindex="0" role="region" aria-label="Damage reports table">
@@ -96,7 +100,7 @@ Property Damage Report · Carolina Admin
                             <td><span class="damage-badge is-{{ $report->damage_type }}">{{ $types[$report->damage_type] }}</span></td>
                             <td><span class="damage-badge is-{{ $report->status }}">{{ $statuses[$report->status] }}</span></td>
                             <td class="damage-cost">{{ $report->estimated_cost === null ? '—' : '₱'.number_format($report->estimated_cost, 2) }}</td>
-                            <td><button type="button" class="damage-more" data-report-dialog="report-{{ $report->id }}" aria-haspopup="dialog" aria-label="View report for {{ $report->item }} in {{ $report->room }}">⋮</button></td>
+                            <td><button type="button" class="btn btn-ghost btn-sm damage-more" data-report-dialog="report-{{ $report->id }}" aria-haspopup="dialog" aria-label="View report for {{ $report->item }} in {{ $report->room }}">⋮</button></td>
                         </tr>
                     @empty
                         <tr><td colspan="7" class="damage-empty">{{ $status || $search !== '' ? 'No matching reports.' : 'No damage reports yet.' }}</td></tr>
@@ -104,11 +108,7 @@ Property Damage Report · Carolina Admin
                     </tbody>
                 </table>
             </div>
-            @if($reports->hasPages())<nav class="damage-pagination" aria-label="Report pages">
-                @if($reports->previousPageUrl())<a href="{{ $reports->previousPageUrl() }}">Previous</a>@endif
-                <span>Page {{ $reports->currentPage() }} of {{ $reports->lastPage() }}</span>
-                @if($reports->nextPageUrl())<a href="{{ $reports->nextPageUrl() }}">Next</a>@endif
-            </nav>@endif
+            @include('admin.partials.inventory-pagination', ['pages' => $reports])
         </section>
     </div>
     @foreach($reports as $report)
@@ -123,13 +123,13 @@ Property Damage Report · Carolina Admin
             @if($report->photo_type)<a href="{{ route('admin.room-operations.damage.photo', $report->id) }}">View photo evidence</a>@endif
             <form method="post" action="{{ route('admin.room-operations.damage.update', $report->id) }}">
                 @csrf @method('PATCH')
-                <label>Status<select name="status" required>
+                <label>Status<select class="select" name="status" required>
                     @foreach($statuses as $value => $label)<option value="{{ $value }}" @selected($report->status === $value)>{{ $label }}</option>@endforeach
                 </select></label>
-                <label>Actual cost (₱)<input name="actual_cost" type="number" min="0" max="99999999.99" step=".01" value="{{ $report->actual_cost }}" placeholder="0.00"></label>
+                <label>Actual cost (₱)<input class="input" name="actual_cost" type="number" min="0" max="99999999.99" step=".01" value="{{ $report->actual_cost }}" placeholder="0.00"></label>
                 <small>For repaired or replaced items, enter only costs not already recorded in Inventory or a work order. Leave blank if unknown.</small>
                 @if(\App\Support\AdminPermissions::allows(auth()->user(), 'inventory') && $condition !== 'replace')
-                    <label>Inventory action<select name="inventory_action" aria-describedby="damage-inventory-help-{{ $report->id }}">
+                    <label>Inventory action<select class="select" name="inventory_action" aria-describedby="damage-inventory-help-{{ $report->id }}">
                         <option value="">Keep inventory unchanged</option>
                         @if($report->damage_type === 'minor' && $condition === null)
                             <option value="damage">Mark one unit damaged, still usable</option>
@@ -145,7 +145,7 @@ Property Damage Report · Carolina Admin
                     </select></label>
                     <small id="damage-inventory-help-{{ $report->id }}">Applies to one matching item in this room. For a newly purchased replacement, receive it into Inventory first.</small>
                 @endif
-                <div class="damage-form-actions"><button type="button" data-close-report>Close</button><button class="damage-primary" type="submit">Save Status</button></div>
+                <div class="damage-form-actions"><button class="btn btn-ghost" type="button" data-close-report>Close</button><button class="btn btn-primary" type="submit">Save Status</button></div>
             </form>
         </dialog>
     @endforeach

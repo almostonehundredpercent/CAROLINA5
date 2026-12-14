@@ -17,7 +17,7 @@
  @if($section === 'equipment') class="reports-page" @endif
 @endsection
 
-@if(in_array($section, ['operations', 'checklist', 'checklists', 'missing-items'], true))
+@if(in_array($section, ['inventory', 'operations', 'checklist', 'checklists', 'missing-items'], true))
     @section('roomOperationsStyles')
         @import url("{{ asset('css/admin-inventory.css') }}?v={{ filemtime(public_path('css/admin-inventory.css')) }}") layer(pages);
         @import url("{{ asset('css/cleaning-stepper.css') }}?v={{ filemtime(public_path('css/cleaning-stepper.css')) }}") layer(components);
@@ -49,10 +49,12 @@
     @if($section === 'equipment')
     <x-admin.page-header class="admin-topbar"><div><h1>Equipment &amp; Operations Report</h1><p class="admin-subtitle">Track stock levels, room operations, cleaning, and repair work.</p></div><div class="admin-user"><span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span><div><b>{{ auth()->user()->name }}</b><small>Organization Admin</small></div></div></x-admin.page-header>
     @elseif($section === 'inventory')
-    <x-admin.page-header class="admin-topbar inventory-page-header">
-        <div><h1>Inventory</h1><p class="admin-subtitle">Track stock levels, room assignments, and recent movements.</p></div>
-        <div class="inventory-header-actions"><a class="ops-link inventory-secondary-link" href="{{ route('admin.inventory.funds') }}">Fund balances</a><a class="ops-link" href="#add-stock-item">+ Add stock item</a></div>
-    </x-admin.page-header>
+        <x-admin.page-header title="Inventory" subtitle="Track stock levels, room assignments, and recent movements.">
+            <x-slot:actions>
+                <a class="btn btn-secondary" href="{{ route('admin.inventory.funds') }}">Fund balances</a>
+                <a class="btn btn-primary" href="#add-stock-item" data-stock-add-open aria-haspopup="dialog">＋ Add stock item</a>
+            </x-slot:actions>
+        </x-admin.page-header>
     @elseif($section === 'operations')
         <x-admin.page-header title="Cleaning, maintenance" :accent="'& repairs.'" />
     @else
@@ -185,19 +187,19 @@
     @elseif($section === 'missing-items')
         <div class="missing-log-summary" aria-label="Missing item totals">
             <div class="panel"><svg class="missing-log-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6m-6 4h4"/></svg><strong>{{ $totalMissingRecords }}</strong><span>Total records</span></div>
-            <div class="panel missing-log-unresolved"><svg class="missing-log-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 17H2L12 3zm0 7v4m0 3h.01"/></svg><strong>{{ $totalMissingRecords - $resolvedMissingRecords - $lostMissingRecords }}</strong><span>Unresolved</span></div>
-            <div class="panel missing-log-resolved"><svg class="missing-log-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><strong>{{ $resolvedMissingRecords }}</strong><span>Resolved</span></div>
+            <div class="panel admin-kpi-card missing-log-unresolved"><svg class="missing-log-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 17H2L12 3zm0 7v4m0 3h.01"/></svg><strong>{{ $totalMissingRecords - $resolvedMissingRecords - $lostMissingRecords }}</strong><span>Unresolved</span></div>
+            <div class="panel admin-kpi-card missing-log-resolved"><svg class="missing-log-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><strong>{{ $resolvedMissingRecords }}</strong><span>Resolved</span></div>
             <div class="panel missing-log-lost"><svg class="missing-log-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg><strong>{{ $lostMissingRecords }}</strong><span>Lost</span></div>
         </div>
         <form class="panel ops-form missing-log-filters" method="GET" action="{{ route('admin.room-operations') }}">
             <input type="hidden" name="view" value="missing-items">
-            <label>Room<select name="room_id"><option value="">All rooms</option>@foreach($filterRooms as $filterRoom)<option value="{{ $filterRoom->id }}" @selected((string) ($filters['room_id'] ?? '') === (string) $filterRoom->id)>{{ $filterRoom->name }}</option>@endforeach</select></label>
-            <label>Item<select name="item_id"><option value="">All items</option>@foreach($filterItems as $filterItem)<option value="{{ $filterItem->id }}" @selected((string) ($filters['item_id'] ?? '') === (string) $filterItem->id)>{{ $filterItem->name }}</option>@endforeach<optgroup label="Checkout items">@foreach($checkoutSupplies as $key => $label)<option value="checkout:{{ $key }}" @selected(($filters['item_id'] ?? '') === 'checkout:'.$key)>{{ $label }}</option>@endforeach</optgroup></select></label>
-            <label>From<input type="date" name="from" value="{{ $filters['from'] ?? '' }}"></label>
-            <label>To<input type="date" name="to" value="{{ $filters['to'] ?? '' }}"></label>
+            <label class="field">Room<select class="select" name="room_id"><option value="">All rooms</option>@foreach($filterRooms as $filterRoom)<option value="{{ $filterRoom->id }}" @selected((string) ($filters['room_id'] ?? '') === (string) $filterRoom->id)>{{ $filterRoom->name }}</option>@endforeach</select></label>
+            <label class="field">Item<select class="select" name="item_id"><option value="">All items</option>@foreach($filterItems as $filterItem)<option value="{{ $filterItem->id }}" @selected((string) ($filters['item_id'] ?? '') === (string) $filterItem->id)>{{ $filterItem->name }}</option>@endforeach<optgroup label="Checkout items">@foreach($checkoutSupplies as $key => $label)<option value="checkout:{{ $key }}" @selected(($filters['item_id'] ?? '') === 'checkout:'.$key)>{{ $label }}</option>@endforeach</optgroup></select></label>
+            <label class="field">From<input class="input" type="date" name="from" value="{{ $filters['from'] ?? '' }}"></label>
+            <label class="field">To<input class="input" type="date" name="to" value="{{ $filters['to'] ?? '' }}"></label>
             <div class="missing-filter-actions">
-                <button type="submit">Apply filters</button>
-                <a class="ops-link" href="{{ route('admin.room-operations', ['view' => 'missing-items']) }}">Reset</a>
+                <button class="btn btn-primary" type="submit">Apply filters</button>
+                <a class="btn btn-ghost" href="{{ route('admin.room-operations', ['view' => 'missing-items']) }}">Reset</a>
             </div>
         </form>
         <section class="panel ops-panel">
@@ -205,7 +207,7 @@
             <div class="ops-work-table-scroll" role="region" aria-label="Missing items" tabindex="0">
                 <table class="ops-work-table missing-record-table"><thead><tr><th scope="col">No.</th><th scope="col">Room</th><th scope="col">Item</th><th scope="col">Quantity</th><th scope="col">Reported on</th><th scope="col">Resolved on</th><th scope="col">Status</th><th scope="col">Notes</th><th scope="col">Action</th></tr></thead><tbody>
                     @forelse($missingItems as $item)
-                        <tr><td>{{ $missingItems->firstItem() + $loop->index }}</td><td>{{ $item->room_name }}</td><td>{{ $item->checkup_id ? ($checkoutSupplies[$item->item_name] ?? $item->item_name) : $item->item_name }}</td><td>{{ $item->missing_quantity }}</td><td>{{ \Carbon\Carbon::parse($item->inspected_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y g:i A') }}</td><td>{{ $item->resolved_at ? \Carbon\Carbon::parse($item->resolved_at, "UTC")->timezone("Asia/Manila")->format("M j, Y, g:i A") : "—" }}</td><td><span class="missing-log-status missing-log-badge {{ $item->outcome === 'lost' ? 'is-lost' : ($item->resolved_at ? 'is-resolved' : '') }}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/>@if($item->resolved_at && $item->outcome !== 'lost')<path d="m5 8 2 2 4-4"/>@else<path d="M8 5v3.5m0 2v.1"/>@endif</svg>{{ $item->outcome === 'lost' ? 'Lost' : ($item->resolved_at ? 'Resolved' : 'Unresolved') }}</span></td><td>{{ $item->notes ?: '—' }}@if($item->resolution_notes)<div>{{ $item->resolution_notes }}</div>@endif</td><td><button type="button" class="missing-record-details {{ $item->resolved_at ? '' : 'is-resolve' }}" data-missing-resolve="missing-resolve-{{ $loop->index }}" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">@if($item->resolved_at)<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/>@else<path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/>@endif</svg>{{ $item->resolved_at ? 'View details' : 'Resolve' }}</button></td></tr>
+                        <tr><td>{{ $missingItems->firstItem() + $loop->index }}</td><td>{{ $item->room_name }}</td><td>{{ $item->checkup_id ? ($checkoutSupplies[$item->item_name] ?? $item->item_name) : $item->item_name }}</td><td>{{ $item->missing_quantity }}</td><td>{{ \Carbon\Carbon::parse($item->inspected_at, 'UTC')->setTimezone('Asia/Manila')->format('M j, Y g:i A') }}</td><td>{{ $item->resolved_at ? \Carbon\Carbon::parse($item->resolved_at, "UTC")->timezone("Asia/Manila")->format("M j, Y, g:i A") : "—" }}</td><td><span data-status="{{ $item->outcome === 'lost' ? 'cancelled' : ($item->resolved_at ? 'confirmed' : 'pending') }}" class="bk-badge missing-log-status missing-log-badge {{ $item->outcome === 'lost' ? 'is-lost' : ($item->resolved_at ? 'is-resolved' : '') }}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/>@if($item->resolved_at && $item->outcome !== 'lost')<path d="m5 8 2 2 4-4"/>@else<path d="M8 5v3.5m0 2v.1"/>@endif</svg>{{ $item->outcome === 'lost' ? 'Lost' : ($item->resolved_at ? 'Resolved' : 'Unresolved') }}</span></td><td>{{ $item->notes ?: '—' }}@if($item->resolution_notes)<div>{{ $item->resolution_notes }}</div>@endif</td><td><button type="button" class="btn btn-sm {{ $item->resolved_at ? 'btn-ghost' : 'btn-secondary' }} missing-record-details" data-missing-resolve="missing-resolve-{{ $loop->index }}" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">@if($item->resolved_at)<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/>@else<path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/>@endif</svg>{{ $item->resolved_at ? 'View details' : 'Resolve' }}</button></td></tr>
                     @empty
                         <tr><td colspan="9">No missing items match these filters.</td></tr>
                     @endforelse
@@ -221,9 +223,9 @@
                                 <input type="hidden" name="{{ $field }}" value="{{ $item->$field }}">
                             @endforeach
                             <header><h2 id="missing-resolve-title-{{ $loop->index }}">Resolve Missing Item</h2><button type="button" class="missing-resolution-close" data-missing-dismiss aria-label="Close">×</button></header>
-                            <div><label for="resolution-status-{{ $loop->index }}">Update Status *</label><select id="resolution-status-{{ $loop->index }}" data-resolution-status name="status" required><option value="recovered">Returned / Recovered</option><option value="lost">Lost</option></select></div>
-                            <label>Resolution Notes (optional)<textarea name="resolution_notes" maxlength="1000" rows="3"></textarea></label>
-                            <footer><button type="button" data-missing-dismiss>Cancel</button><button type="submit" class="missing-resolution-submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>Update Status</span></button></footer>
+                            <div><label for="resolution-status-{{ $loop->index }}">Update Status *</label><select class="select" id="resolution-status-{{ $loop->index }}" data-resolution-status name="status" required><option value="recovered">Returned / Recovered</option><option value="lost">Lost</option></select></div>
+                            <label>Resolution Notes (optional)<textarea class="textarea" name="resolution_notes" maxlength="1000" rows="3"></textarea></label>
+                            <footer><button class="btn btn-secondary" type="button" data-missing-dismiss>Cancel</button><button type="submit" class="missing-resolution-submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>Update Status</span></button></footer>
                         </form>
                     </dialog>
                 @else
@@ -234,7 +236,7 @@
                             <p><strong>Status:</strong> {{ $item->outcome === 'lost' ? 'Lost' : 'Returned / Recovered' }}</p>
                             <p><strong>Report notes:</strong> {{ $item->notes ?: '—' }}</p>
                             <p><strong>Resolution notes:</strong> {{ $item->resolution_notes ?: '—' }}</p>
-                            <footer><button type="button" data-missing-dismiss>Close</button></footer>
+                            <footer><button class="btn btn-secondary" type="button" data-missing-dismiss>Close</button></footer>
                         </div>
                     </dialog>
                 @endunless

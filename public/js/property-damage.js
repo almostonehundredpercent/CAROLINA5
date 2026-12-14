@@ -26,6 +26,22 @@
         showRoomItems();
     });
     photo.addEventListener('change', showPhoto);
+    const dropzone = photo.closest('label');
+    dropzone.addEventListener('dragover', event => event.preventDefault());
+    dropzone.addEventListener('drop', event => {
+        event.preventDefault();
+        const file = event.dataTransfer.files[0];
+        if (!file) return;
+        const selection = new DataTransfer();
+        selection.items.add(file);
+        photo.files = selection.files;
+        showPhoto();
+    });
+    document.querySelector('[data-damage-focus]')?.addEventListener('click', event => {
+        event.preventDefault();
+        room.focus({ preventScroll: true });
+        room.scrollIntoView({ block: 'center' });
+    });
     preview.querySelector('button').addEventListener('click', () => {
         photo.value = '';
         showPhoto();
