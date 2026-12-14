@@ -86,9 +86,9 @@ class="admin-main overview-workspace"
     <div class="ov-view ov-booking-planning" data-ov-view="bookings">
         @include('admin.partials.overview-recent-bookings')
         <section class="ov-section" id="overview-planning">
-            <h2 class="admin-section-title">Room planning</h2>
+            <header class="ov-section-heading"><h2>Room planning</h2></header>
             <div class="ov-planning">
-                <article class="ov-card">
+                <article class="ov-card ov-planning-recommendations">
                     <header class="ov-card-title"><span class="ov-icon" aria-hidden="true">✦</span><div><h3>Recommendations</h3><p>Carolina Assistant for Reservations, Operations &amp; Lodging</p></div></header>
                     @include('admin.partials.overview-recommendations', ['signals' => $recommendations])
                 </article>
@@ -100,7 +100,7 @@ class="admin-main overview-workspace"
                             <small>{{ $turnover['gap_label'] }} between stays</small>
                         </div>
                     @empty
-                        <div class="ov-empty"><span class="ov-icon" aria-hidden="true">✓</span><p>No same-day turnovers in the next 7 days</p></div>
+                        <p class="ov-planning-empty">No same-day turnovers in the next 7 days</p>
                     @endforelse
                 </article>
                 <article class="ov-card">

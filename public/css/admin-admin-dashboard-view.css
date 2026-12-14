@@ -184,9 +184,21 @@ html.dark-mode .overview-workspace {
 .ov-view { display: grid; gap: var(--section-gap, 16px); }
 .ov-booking-planning { align-items: start; }
 .ov-booking-planning .ov-planning { grid-template-columns: minmax(0, 1fr); }
+.ov-planning-empty { color: var(--ov-muted); }
 @media (min-width: 1100px) {
     .ov-booking-planning { grid-template-columns: minmax(0, 2.15fr) minmax(0, 1fr); }
-    .ov-booking-planning #overview-planning > h2 { display: flex; align-items: center; min-height: var(--control-h); margin-bottom: var(--space-4); }
+    .ov-booking-planning #overview-planning { container: overview-planning / inline-size; }
+}
+@container overview-planning (min-width: 350px) {
+    .ov-booking-planning .ov-planning { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ov-planning-recommendations { grid-column: 1 / -1; }
+    .ov-planning .ov-card:not(.ov-planning-recommendations) .ov-card-title { align-items: flex-start; }
+    .ov-planning .ov-card:not(.ov-planning-recommendations) .ov-card-title > .ov-icon { display: none; }
+    .ov-planning .ov-demand { gap: 4px; }
+}
+@container overview-planning (350px <= width < 480px) {
+    .ov-planning .ov-demand { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .ov-planning .ov-demand .ov-track { display: none; }
 }
 @media (max-width: 1099px) {
     .ov-booking-planning #overview-planning { order: -1; }
