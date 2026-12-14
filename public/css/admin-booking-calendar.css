@@ -57,16 +57,25 @@
 .booking-calendar-counts .summary-confirmed strong { color: #28643a; }
 .booking-calendar-counts .summary-pending strong { color: #81500d; }
 .booking-calendar-counts .summary-canceled strong { color: #9c382d; }
-.booking-calendar-selected-table { min-height: 0; overflow: auto; border: 1px solid var(--line); border-radius: 9px; }
-.booking-calendar-selected-table[data-completed-work-scroll] { max-height: calc(var(--completed-work-height) + 2px); overscroll-behavior: contain; }
+.booking-calendar-selected-table {
+    min-height: 0;
+    max-height: min(29rem, 52dvh, calc(var(--completed-work-height, 100dvh) + 2px));
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+}
 .booking-calendar-selected-table table { width: 100%; min-width: 0; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: .78rem; }
-.booking-calendar-selected-table :is(th, td) { padding: 7px 8px; text-align: start; vertical-align: top; overflow-wrap: anywhere; }
+.booking-calendar-selected-table :is(th, td, small, strong) { white-space: normal; overflow-wrap: anywhere; }
+.booking-calendar-selected-table :is(th, td) { padding: 7px 8px; text-align: start; vertical-align: top; }
 .booking-calendar-selected-table thead th { position: sticky; top: 0; z-index: 1; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--orange) 8%, var(--admin-card)); color: var(--muted); }
 .booking-calendar-selected-table thead th:first-child { width: 22%; }
 .booking-calendar-selected-table thead th:last-child { width: 5.25rem; }
 .booking-calendar-selected-table tbody tr + tr > * { border-top: 1px solid var(--line); }
 .booking-calendar-selected-table tbody th { font-weight: 650; }
-.booking-calendar-selected-table tr > :last-child:not([colspan]) { text-align: end; white-space: nowrap; }
+.booking-calendar-selected-table tr > :last-child:not([colspan]) { text-align: end; }
 .booking-calendar-selected-table small { display: block; margin-top: 2px; color: var(--muted); font-size: .68rem; line-height: 1.4; }
 .calendar-status { display: inline-flex; flex: 0 0 auto; align-items: center; padding: 3px 7px; border: 1px solid transparent; border-radius: 999px; font-size: .61rem; font-weight: 750; }
 .booking-calendar-empty { margin: 0; padding: 12px 10px; border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); font-size: .78rem; }
@@ -192,11 +201,7 @@ html.dark-mode .booking-calendar-page .booking-calendar-counts .summary-canceled
         overflow: hidden;
     }
     .booking-calendar-selected-table {
-        min-height: 0;
         flex: 1 1 auto;
-        overflow-y: auto;
-        overscroll-behavior: contain;
-        scrollbar-gutter: stable;
     }
     .booking-calendar-agenda {
         min-height: 0;
