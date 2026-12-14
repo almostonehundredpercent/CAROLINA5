@@ -260,7 +260,7 @@ html.dark-mode .frontdesk-page {
     background: #773705;
 }
 
-.frontdesk-page .today-layout .carol-room-readiness {
+.frontdesk-page .today-carol .carol-room-readiness {
     background: var(--frontdesk-surface);
     border-color: var(--workspace-outline);
 }
@@ -312,14 +312,6 @@ html.dark-mode .frontdesk-page {
 }
 .frontdesk-page .carol-readiness-actions .carol-readiness-checkup { float: none; margin: 0; }
 .frontdesk-page .carol-readiness-options[open] { flex-basis: 100%; }
-@media (min-width: 1200px) {
-    .frontdesk-page .carol-readiness-alert { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; }
-    .frontdesk-page .carol-readiness-actions { grid-column: 1 / -1; }
-    .frontdesk-page .carol-readiness-alert:not(:has(details[open])) {
-        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto;
-    }
-    .frontdesk-page .carol-readiness-alert:not(:has(details[open])) .carol-readiness-actions { grid-column: auto; }
-}
 .frontdesk-page .today-workspace-main {
     padding: 0;
     border: 0;
@@ -582,7 +574,23 @@ html.dark-mode .frontdesk-page .frontdesk-room-status-tile[data-tone="cleaning"]
 .frontdesk-page .staff-refresh { display: inline-flex; align-items: center; gap: 6px; min-height: var(--control-h); background: transparent; }
 .frontdesk-page .staff-refresh span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; text-align: start; }
 
-.frontdesk-summary:has(> .carol-room-readiness[hidden]) { display: none; }
+.today-carol:not(:has(.carol-room-readiness:not([hidden]), .frontdesk-carol)) { display: none; }
+.today-carol > h2 { margin: 0 0 8px; font-size: 17px; }
+.today-carol-panels { display: grid; gap: var(--space-3); align-items: start; }
+.today-carol-panels > * { min-width: 0; }
+.frontdesk-page .today-carol .carol-readiness-alert {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding-block: 8px;
+}
+.frontdesk-page .today-carol .carol-readiness-actions { grid-column: auto; }
+.frontdesk-page .today-carol .carol-action-list { gap: 0; }
+.frontdesk-page .today-carol .carol-action-item { padding-block: 8px; }
+@media (min-width: 1100px) {
+    .today-carol-panels:has(.carol-room-readiness:not([hidden])):has(.frontdesk-carol) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
 .today-workspace-main .shift-jump { padding: 3px; gap: 6px; }
 .frontdesk-page .today-workspace-main .shift-tab { min-height: max(30px, var(--control-h-compact)); }
 .frontdesk-page .today-grid > .panel { padding: var(--card-pad); margin: 0; }

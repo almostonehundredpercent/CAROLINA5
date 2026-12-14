@@ -38,7 +38,9 @@ Today · Carolina
         </x-admin.page-header>
         @include('admin.partials.flash')
 
-        <section class="frontdesk-summary today-layout" aria-label="Today's overview">
+        <section class="today-carol" aria-labelledby="today-carol-heading">
+            <h2 id="today-carol-heading">CAROL</h2>
+            <div class="today-carol-panels">
             <section class="carol-room-readiness" aria-labelledby="carol-room-readiness-heading" data-carol-room-readiness="{{ route('admin.frontdesk.room-readiness', [], false) }}" @if($roomReadinessAlerts->isEmpty()) hidden @endif>
                 <header class="carol-readiness-header">
                     <span class="frontdesk-feature-icon" aria-hidden="true">✦</span>
@@ -48,6 +50,20 @@ Today · Carolina
                     @include('admin.partials.carol-room-readiness')
                 </div>
             </section>
+            @if($canSeeDecisionSupport || ($canManageMaintenanceRecommendations ?? false))
+                <section class="frontdesk-feature frontdesk-carol">
+                    <div class="frontdesk-feature-title"><h3>Ranked next actions</h3></div>
+                    @include('admin.partials.carol-action-queue')
+                    @include('admin.partials.carol-work-order-dialog')
+                    @if(($carolSignals ?? collect())->isNotEmpty())
+                        <details class="frontdesk-carol-more">
+                            <summary>Other CAROL recommendations · {{ $carolSignals->count() }} <x-admin.header-icon name="chevron" /></summary>
+                            @include('admin.partials.carol-recommendation-deck', ['signals' => $carolSignals, 'todayLayout' => true])
+                        </details>
+                    @endif
+                </section>
+            @endif
+            </div>
         </section>
 
         <div hidden data-guest-issue-center data-summary-url="{{ route('admin.today.guest-issues.summary') }}" data-index-url="{{ route('admin.today.guest-issues.index') }}" data-work-orders-url="{{ route('admin.room-operations') }}#work-table-all" data-can-create-work-orders="{{ \App\Support\AdminPermissions::allows(auth()->user(), 'room_operations') ? 'true' : 'false' }}" data-initial-latest-id="{{ $latestGuestIssueMessageId }}"></div>
@@ -421,20 +437,7 @@ Today · Carolina
                     <button class="frontdesk-text-link frontdesk-rooms-open" type="button" data-frontdesk-rooms-open aria-haspopup="dialog" aria-controls="frontdesk-rooms-dialog">View all rooms <span aria-hidden="true">→</span></button>
                 </section>
             </div>
-            @if($canSeeDecisionSupport || ($canManageMaintenanceRecommendations ?? false))
-            <div class="today-layout-column today-layout-secondary">
-                <section class="frontdesk-feature frontdesk-carol">
-                    <div class="frontdesk-feature-title"><h3>Next actions</h3></div>
-                    @include('admin.partials.carol-action-queue')
-                    @include('admin.partials.carol-work-order-dialog')
-                    @if(($carolSignals ?? collect())->isNotEmpty())
-                        <details class="frontdesk-carol-more">
-                            <summary>Other CAROL recommendations · {{ $carolSignals->count() }} <x-admin.header-icon name="chevron" /></summary>
-                            @include('admin.partials.carol-recommendation-deck', ['signals' => $carolSignals, 'todayLayout' => true])
-                        </details>
-                    @endif
-                </section>
-                @if($canSeeDecisionSupport)
+            @if($canSeeDecisionSupport)
                     <section class="frontdesk-feature today-attention-activity" aria-label="Recent activity" data-frontdesk-recent-activity>
                         <div class="frontdesk-feature-title">
                             <h3>Recent activity</h3>
@@ -477,8 +480,6 @@ Today · Carolina
                             <p class="frontdesk-empty">No recent activity recorded.</p>
                         @endforelse
                     </section>
-                @endif
-            </div>
             @endif
         </section>
         <section class="panel" id="ready-rooms" hidden>
