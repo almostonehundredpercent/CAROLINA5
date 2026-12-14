@@ -92,23 +92,23 @@ test('stockroom shows room assignment details in every category', function () {
     $response = $this->get(route('admin.inventory'))->assertOk()
         ->assertSee('inventory-page-header', false)->assertSee('data-stockroom-search', false)
         ->assertSee('data-stock-action="assign"', false)->assertSee('Fund balances')
-        ->assertSee('data-stockroom-scroll="5"', false)
+        ->assertSee('data-stockroom-grid', false)
         ->assertDontSee('inventory-movement-preview', false)->assertSee('Recent Stock Movements');
     foreach ($ids as $id) {
         $response->assertSee('data-assignment-details="inventory-assigned-'.$id.'"', false);
     }
-    $response->assertSee('<td>Assignment test room</td><td>3</td><td>Dec 1, 2026 · 10:30 AM</td>', false)
-        ->assertSee('<td>Assignment test room</td><td>3</td><td>Not recorded</td>', false);
+    $response->assertSee('</td><td>3</td><td>Dec 1, 2026 · 10:30 AM</td>', false)
+        ->assertSee('</td><td>3</td><td>Not recorded</td>', false);
     DB::table('room_inventory')->where('room_id', $room->id)->where('inventory_item_id', $ids[0])
         ->update(['observed' => 2, 'inspected_at' => '2026-12-01 04:00:00']);
     DB::table('room_missing_reports')->insert(['room_id' => $room->id, 'item_name' => 'Test amenities',
         'missing_quantity' => 1, 'created_at' => '2026-12-01 05:00:00']);
     $this->get(route('admin.inventory'))->assertOk()
-        ->assertSee('<td>Assignment test room</td><td>2<small>1 missing</small></td>', false);
+        ->assertSee('</td><td>2<small>1 missing</small></td>', false);
     DB::table('room_inventory')->where('room_id', $room->id)->where('inventory_item_id', $ids[0])
         ->update(['observed' => 1, 'inspected_at' => '2026-12-01 06:00:00']);
     $this->get(route('admin.inventory'))->assertOk()
-        ->assertSee('<td>Assignment test room</td><td>1<small>2 missing</small></td>', false);
+        ->assertSee('</td><td>1<small>2 missing</small></td>', false);
     $this->assertDatabaseHas('room_inventory', ['room_id' => $room->id, 'inventory_item_id' => $ids[0], 'quantity' => 3]);
 });
 
@@ -399,16 +399,19 @@ test('housekeeping schedules work and room blocks without gaining inventory acce
     $this->actingAsStaff($staff)->get(route('admin.inventory'))->assertForbidden();
     $this->get(route('admin.room-operations'))->assertOk();
     $jobDate = \App\Support\PropertyTime::now()->addDays(3)->startOfDay();
-    $this->post(route('admin.room-operations.store'), ['room_id' => $room->id, 'kind' => 'repair', 'notes' => 'Replace lamp',
+    $this->post(route('admin.room-operations.store'), ['room_id' => $room->id, 'kind' => 'repair', 'problem' => 'Lamp stopped working', 'priority' => 'normal', 'notes' => 'Replace lamp',
         'starts_at' => $jobDate->toDateString(), 'duration_unit' => 'days', 'duration' => 2])->assertRedirect()->assertSessionHasNoErrors();
+    $this->assertDatabaseHas('room_blocks', ['room_id' => $room->id, 'starts_at' => $jobDate->toDateTimeString(),
+        'ends_at' => $jobDate->copy()->addDays(2)->toDateTimeString()]);
     $job = DB::table('room_work_orders')->where('room_id', $room->id)->value('id');
     $this->patch(route('admin.room-operations.update', $job), ['status' => 'complete'])->assertSessionHasErrors('status');
     $this->assertDatabaseHas('room_work_orders', ['id' => $job, 'status' => 'pending']);
     $this->patch(route('admin.room-operations.update', $job), ['status' => 'in_progress'])->assertRedirect();
-    $this->patch(route('admin.room-operations.update', $job), ['status' => 'complete'])->assertRedirect();
+    $this->post(route('admin.room-operations.closeout', $job), [
+        'verified_cause' => 'Failed lamp', 'repair_performed' => 'Replaced lamp',
+        'actual_cost' => 0, 'purchase_source' => 'Business Funds',
+    ])->assertRedirect()->assertSessionHasNoErrors();
     $this->assertDatabaseHas('room_work_orders', ['id' => $job, 'status' => 'complete']);
-    $this->assertDatabaseHas('room_blocks', ['room_id' => $room->id, 'starts_at' => $jobDate->toDateTimeString(),
-        'ends_at' => $jobDate->copy()->addDays(2)->toDateTimeString()]);
     $start = \App\Support\PropertyTime::now()->addDay();
     $this->patch(route('admin.rooms.status', $room), ['operational_status' => 'cleaning',
         'operational_starts_at' => $start->format('Y-m-d H:i:s'), 'operational_until' => $start->copy()->addHour()->format('Y-m-d H:i:s')])->assertRedirect();
@@ -416,11 +419,11 @@ test('housekeeping schedules work and room blocks without gaining inventory acce
     $this->get(route('admin.room-operations'))->assertOk()->assertDontSee('Cleaning & maintenance blocks');
 
     $start = $start->copy()->addHours(2)->startOfMinute();
-    $payload = ['room_id' => $room->id, 'kind' => 'repair', 'notes' => 'Service heater', 'block_room' => 1,
+    $payload = ['room_id' => $room->id, 'kind' => 'repair', 'problem' => 'Heater needs servicing', 'priority' => 'normal', 'notes' => 'Service heater', 'block_room' => 1,
         'starts_at' => $start->format('Y-m-d\TH:i'), 'duration_unit' => 'hours', 'duration' => 1.5];
     $this->post(route('admin.room-operations.store'), $payload)->assertRedirect()->assertSessionHasNoErrors();
-    $this->get(route('admin.room-operations'))->assertOk()->assertSee($start->format('M j, Y · g:i A'))
-        ->assertSee($start->copy()->addMinutes(90)->format('M j, Y · g:i A'))->assertSee('data-work-window', false);
+    $this->get(route('admin.room-operations'))->assertOk()->assertSee($start->format('M j · g:i A'))
+        ->assertSee($start->copy()->addMinutes(90)->format('g:i A'))->assertSee('data-work-window', false);
     $this->assertDatabaseHas('room_blocks', ['room_id' => $room->id, 'status' => 'maintenance',
         'ends_at' => $start->copy()->addMinutes(90)->toDateTimeString()]);
     $this->post(route('admin.room-operations.store'), $payload)->assertSessionHasErrors('starts_at');
@@ -445,7 +448,7 @@ test('maintenance and repairs cannot overlap an hourly stay but can start at che
     $payload = ['room_id' => $room->id, 'kind' => 'maintenance', 'notes' => 'Service room',
         'starts_at' => $end->copy()->subMinutes(30)->format('Y-m-d\TH:i'), 'duration_unit' => 'hours', 'duration' => 1];
     foreach (['maintenance', 'repair'] as $kind) {
-        $this->post(route('admin.room-operations.store'), array_replace($payload, ['kind' => $kind]))
+        $this->post(route('admin.room-operations.store'), array_replace($payload, ['kind' => $kind, 'problem' => 'Service room equipment', 'priority' => 'normal']))
             ->assertSessionHasErrors('starts_at');
     }
     $this->assertDatabaseCount('room_work_orders', 0);

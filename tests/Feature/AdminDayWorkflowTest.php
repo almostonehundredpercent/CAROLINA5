@@ -148,6 +148,47 @@ test('scheduled cleaning materials affect inventory only when work starts', func
     $this->assertDatabaseHas('inventory_items', ['id' => $material, 'stock' => 80]);
 });
 
+test('maintenance and repair save the location and reserve their work windows', function () {
+    $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
+    $room = adminDayRoom('work-order-location');
+    $start = PropertyTime::now()->addDays(2)->setTime(10, 30);
+    $payload = [
+        'room_id' => $room->id,
+        'kind' => 'maintenance',
+        'starts_at' => $start->format('Y-m-d\TH:i'),
+        'duration_unit' => 'hours',
+        'duration' => 2,
+        'asset_reference' => 'Window hinge',
+        'notes' => 'Tighten the loose fitting',
+    ];
+    $this->post(route('admin.room-operations.store'), $payload)
+        ->assertRedirect()->assertSessionHasNoErrors();
+    $this->assertDatabaseHas('room_work_orders', [
+        'room_id' => $room->id, 'kind' => 'maintenance', 'asset_reference' => 'Window hinge',
+        'notes' => 'Tighten the loose fitting', 'status' => 'pending',
+    ]);
+    $this->assertDatabaseHas('room_blocks', [
+        'room_id' => $room->id, 'status' => 'maintenance',
+        'starts_at' => $start->toDateTimeString(), 'ends_at' => $start->copy()->addHours(2)->toDateTimeString(),
+    ]);
+    $this->get(route('admin.room-operations', ['status' => 'pending']))
+        ->assertOk()->assertSee('Window hinge')->assertSee('10:30 AM');
+    $this->post(route('admin.room-operations.store'), $payload)->assertSessionHasErrors('starts_at');
+
+    $repair = array_replace($payload, [
+        'kind' => 'repair',
+        'starts_at' => $start->copy()->addHours(3)->format('Y-m-d\TH:i'),
+        'asset_reference' => 'Door latch',
+    ]);
+    $this->post(route('admin.room-operations.store'), $repair)->assertSessionHasErrors(['problem', 'priority']);
+    $this->post(route('admin.room-operations.store'), $repair + ['problem' => 'Latch will not close', 'priority' => 'high'])
+        ->assertRedirect()->assertSessionHasNoErrors();
+    $this->assertDatabaseHas('room_work_orders', [
+        'room_id' => $room->id, 'kind' => 'repair', 'asset_reference' => 'Door latch',
+        'problem' => 'Latch will not close', 'priority' => 'high',
+    ]);
+});
+
 test('guest message polling skips old details without dropping unread counts', function () {
     $db = \Illuminate\Support\Facades\DB::connection();
     $room = adminDayRoom('polling-room');

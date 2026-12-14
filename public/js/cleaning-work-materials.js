@@ -67,7 +67,11 @@
         form.elements.starts_at.value = '';
         update();
     }, true);
-    form.addEventListener('reset', () => requestAnimationFrame(update));
+    form.addEventListener('reset', () => requestAnimationFrame(() => {
+        saved = inputs.map(input => input.defaultValue);
+        inputs.forEach((input, index) => { input.value = saved[index]; });
+        update();
+    }));
     form.addEventListener('submit', event => {
         if (!schedule.inert) return;
         event.preventDefault();

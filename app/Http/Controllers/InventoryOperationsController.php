@@ -906,7 +906,7 @@ class InventoryOperationsController extends Controller
         $data = $request->validate(['room_id' => ['required', \Illuminate\Validation\Rule::exists('rooms', 'id')->where('is_active', true)],
             'kind' => 'required|in:cleaning,maintenance,repair', 'notes' => 'nullable|string|max:500',
             'problem' => 'exclude_unless:kind,repair|required|string|max:500',
-            'asset_reference' => 'exclude_unless:kind,repair|nullable|string|max:120',
+            'asset_reference' => 'exclude_unless:kind,maintenance,repair|nullable|string|max:120',
             'priority' => 'exclude_unless:kind,repair|required|in:low,normal,high,urgent']);
         $data['notes'] = $data['notes'] ?? match ($data['kind']) {
             'cleaning' => 'Room cleaning',

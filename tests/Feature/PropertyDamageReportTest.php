@@ -27,7 +27,7 @@ test('staff can file a room damage report, filter it and update its status', fun
     expect($report->reported_by)->toEqual($staff->id);
 
     $this->get(route('admin.room-operations.damage', ['status' => 'pending', 'q' => 'electric']))
-        ->assertOk()->assertSee('Completely Destroyed')->assertSee('Pending (1)');
+        ->assertOk()->assertSee('Completely Destroyed')->assertSeeText('Pending 1');
     $this->get(route('admin.room-operations.damage', ['q' => 'unmatched']))
         ->assertOk()->assertSee('No matching reports.');
     $photo = route('admin.room-operations.damage.photo', $report->id);
@@ -37,7 +37,7 @@ test('staff can file a room damage report, filter it and update its status', fun
         $this->from($url)->patch(route('admin.room-operations.damage.update', $report->id), ['status' => $status])
             ->assertRedirect($url)->assertSessionHasNoErrors();
         $this->get(route('admin.room-operations.damage', ['status' => $status]))
-            ->assertOk()->assertSee($label.' (1)')->assertSee('is-'.$status, false);
+            ->assertOk()->assertSeeText($label.' 1')->assertSee('is-'.$status, false);
     }
 
     $item = DB::table('inventory_items')->insertGetId(['name' => 'Electric Fan', 'category' => 'equipment', 'unit' => 'Piece', 'stock' => 1, 'minimum' => 0]);

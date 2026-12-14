@@ -49,7 +49,7 @@
     @if($section === 'equipment')
     <x-admin.page-header class="admin-topbar"><div><h1>Equipment &amp; Operations Report</h1><p class="admin-subtitle">Track stock levels, room operations, cleaning, and repair work.</p></div><div class="admin-user"><span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span><div><b>{{ auth()->user()->name }}</b><small>Organization Admin</small></div></div></x-admin.page-header>
     @elseif($section === 'inventory')
-        <x-admin.page-header title="Inventory" subtitle="Track stock levels, room assignments, and recent movements.">
+        <x-admin.page-header class="inventory-page-header" title="Inventory" subtitle="Track stock levels, room assignments, and recent movements.">
             <x-slot:actions>
                 <a class="btn btn-secondary" href="{{ route('admin.inventory.funds') }}">Fund balances</a>
                 <a class="btn btn-primary" href="#add-stock-item" data-stock-add-open aria-haspopup="dialog">＋ Add stock item</a>
@@ -332,7 +332,7 @@
                         @php
                             $clock = \App\Support\PropertyTime::now()->getTimestamp();
                         @endphp
-                            {{ $start->timezone('Asia/Manila')->format('M j · g:i A') }}–{{ $end->timezone('Asia/Manila')->format($start->isSameDay($end) ? 'g:i A' : 'M j · g:i A') }}
+                            {{ $start->format('M j · g:i A') }}–{{ $end->format($start->isSameDay($end) ? 'g:i A' : 'M j · g:i A') }}
                     @else
                         No work time scheduled.
                     @endif
@@ -474,8 +474,9 @@
                     if (push && tab.href !== location.href) history.pushState(null, '', tab.href);
                 };
                 const sync = () => {
-                    const status = new URLSearchParams(location.search).get('status')
-                        || location.hash.replace(/^#work-table-/, '') || 'board';
+                    const status = location.hash.startsWith('#work-table-')
+                        ? location.hash.slice('#work-table-'.length)
+                        : new URLSearchParams(location.search).get('status') || 'board';
                     select(tabs.find(tab => tab.dataset.queueFilter === status) ?? tabs[0]);
                 };
                 picker.closest('.ops-top-work-queue').addEventListener('click', event => {
