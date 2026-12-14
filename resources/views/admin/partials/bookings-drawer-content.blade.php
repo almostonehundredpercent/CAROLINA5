@@ -73,7 +73,7 @@
         <form method="POST" action="{{ route('admin.bookings.payment.recheck-paymongo', $booking) }}">@csrf<button class="bk-button" type="submit">Verify with PayMongo</button></form>
     @endif
     @if($booking->status === 'cancelled' && $refund > 0 && $booking->isRefundEligible())
-        <details><summary>Record refund</summary><form class="bk-refund" method="POST" action="{{ route('admin.bookings.refunds.store', $booking) }}">
+        <details class="bk-refund-disclosure"><summary class="bk-button bk-danger">Record refund</summary><form class="bk-refund" method="POST" action="{{ route('admin.bookings.refunds.store', $booking) }}">
             @csrf
             <p>Record this refund after completing any cash or GCash transfer separately.</p>
             <label>Amount <input name="amount" type="number" min="0.01" max="{{ number_format($refund, 2, '.', '') }}" step="0.01" required></label>

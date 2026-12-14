@@ -200,6 +200,19 @@ body:has(.admin-shell) dialog.bk-drawer[open] {
     .bk-detail-footer .bk-button { justify-content: center; }
 }
 .bk-refund { display: grid; gap: 8px; }
+.bk-refund-disclosure > summary.bk-button {
+    display: inline-flex;
+    width: fit-content;
+    margin-block-start: 6px;
+    border-color: #a12e2e;
+    background: #a12e2e;
+    color: #fff;
+    cursor: pointer;
+    list-style: none;
+}
+.bk-refund-disclosure > summary::-webkit-details-marker { display: none; }
+.bk-refund-disclosure > summary.bk-button:is(:hover, :focus-visible) { background: #842323; color: #fff; }
+.bk-refund-disclosure[open] > summary { margin-block-end: 8px; }
 .bk .bk-warning { background: var(--bk-red-bg); border: 1px solid var(--bk-red); color: var(--bk-red); }
 
 .bk { font-variant-numeric: tabular-nums; }
