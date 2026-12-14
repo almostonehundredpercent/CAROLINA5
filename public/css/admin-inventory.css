@@ -491,7 +491,7 @@ html.dark-mode .ops-validation-alert{background:#40251f;border-color:#985849;col
 .inventory-item-list[data-stockroom-scroll]:focus-visible{outline:2px solid var(--orange-dark);outline-offset:2px}
 .inventory-item-list[data-stockroom-scroll] :is(button,[tabindex]):focus-visible{outline-offset:-3px}
 .ops-page .inventory-item-row{display:grid;grid-template-columns:minmax(120px,1.5fr) .6fr .6fr auto 12px;gap:12px;text-align:left;align-items:center;background:transparent;color:inherit;border:1px solid var(--line);padding:14px 12px;min-width:0}
-.inventory-item-row[hidden]{display:none}
+.ops-page .inventory-item-row[hidden]{display:none}
 .ops-page .inventory-item-row > .inventory-item-name{justify-content:flex-start;min-width:0;padding:0;background:transparent;color:inherit;border:0;text-align:start}
 .ops-page .inventory-item-row > .inventory-assigned-button{--assigned-ink:#783b08;--assigned-border:#bb864e;--assigned-bg:#fff6e9;--assigned-hover:#ffe6c5;justify-content:space-between;gap:4px;min-width:0;padding:5px 8px;text-align:start;color:var(--assigned-ink);border:1px solid var(--assigned-border);background:var(--assigned-bg)}
 .ops-page .inventory-item-row > .inventory-assigned-button:is(:hover,:focus-visible){background:var(--assigned-hover)}

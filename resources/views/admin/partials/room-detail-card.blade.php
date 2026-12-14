@@ -24,6 +24,7 @@
             <div>
                 <h2 class="room-card-title" id="room-detail-title-{{ $slot }}">{{ $room->name }}</h2>
                 <p class="room-card-meta">{{ $room->room_type }} · Sleeps {{ $room->guests }}</p>
+                <p class="room-card-meta">Amenities assigned: {{ $room->assigned_amenities }}</p>
                 @unless($sideChecklist ?? false)
                     <p class="room-card-meta">Amenities counted: {{ $room->counted_amenities ?? 'Not counted' }} · <a href="{{ route('admin.rooms.checklist', $room) }}">Room checklist</a></p>
                 @endunless

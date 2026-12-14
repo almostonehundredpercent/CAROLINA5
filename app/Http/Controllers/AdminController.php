@@ -1160,9 +1160,10 @@ class AdminController extends Controller
             : collect();
         $amenityCounts = DB::table('room_inventory')->join('inventory_items', 'inventory_items.id', '=', 'room_inventory.inventory_item_id')
             ->where('category', 'amenities')->where('quantity', '>', 0)->groupBy('room_id')
-            ->selectRaw('room_id, SUM(observed) AS observed, COUNT(*) AS assigned, COUNT(observed) AS counted')->get()->keyBy('room_id');
+            ->selectRaw('room_id, SUM(quantity) AS assigned_units, SUM(observed) AS observed, COUNT(*) AS assigned, COUNT(observed) AS counted')->get()->keyBy('room_id');
         foreach ($rooms as $room) {
             $count = $amenityCounts->get($room->id);
+            $room->assigned_amenities = (int) ($count->assigned_units ?? 0);
             $room->counted_amenities = $count && $count->assigned === $count->counted ? $count->observed : null;
             $room->pending_room_checkups = $pendingRoomCheckups->get($room->id, collect());
         }

@@ -6,6 +6,21 @@ use App\Models\User;
 use App\Support\PropertyTime;
 use Illuminate\Support\Facades\DB;
 
+test('inventory accepts the current Manila date before midnight UTC', function () {
+    $this->travelTo(\Illuminate\Support\Carbon::parse('2026-12-13 17:00:00', 'UTC'));
+    $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
+    $item = DB::table('inventory_items')->insertGetId([
+        'name' => 'Date test stock', 'category' => 'equipment', 'unit' => 'Piece', 'stock' => 0, 'minimum' => 0,
+    ]);
+    $url = route('admin.inventory.move', $item);
+    $data = ['action' => 'receive', 'amount' => 2];
+
+    $this->post($url, $data + ['movement_date' => '2026-12-14'])->assertSessionHasNoErrors();
+    $this->post($url, $data + ['movement_date' => '2026-12-15'])->assertSessionHasErrors('movement_date');
+    $this->assertDatabaseHas('inventory_items', ['id' => $item, 'stock' => 2]);
+    $this->assertDatabaseHas('inventory_movements', ['inventory_item_id' => $item, 'movement_date' => '2026-12-14']);
+});
+
 test('a batch room transfer rolls back if any selected item lacks stock', function () {
     $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
     $room = Room::create(['name' => 'Batch Room', 'slug' => 'batch-room', 'room_type' => 'Fan room',
@@ -21,6 +36,31 @@ test('a batch room transfer rolls back if any selected item lacks stock', functi
     $this->post($url, $data + ['quantities' => [$first => 2, $second => 1]])->assertSessionHasNoErrors();
     $this->assertDatabaseHas('room_inventory', ['inventory_item_id' => $first, 'room_id' => $room->id, 'quantity' => 2]);
     $this->assertDatabaseHas('room_inventory', ['inventory_item_id' => $second, 'room_id' => $room->id, 'quantity' => 1]);
+});
+
+test('moving amenities to two rooms updates their assigned counts and checklists', function () {
+    $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
+    $rooms = collect([1, 2])->map(fn ($number) => Room::create([
+        'name' => 'Amenity transfer '.$number, 'slug' => 'amenity-transfer-'.$number, 'room_type' => 'Fan room',
+        'description' => 'Test', 'beds' => 1, 'guests' => 2, 'price_per_night' => 450, 'is_active' => true,
+    ]));
+    $item = DB::table('inventory_items')->insertGetId([
+        'name' => 'Transfer test amenity', 'category' => 'amenities', 'unit' => 'Piece', 'stock' => 5, 'minimum' => 0,
+    ]);
+
+    $this->from(route('admin.inventory'))->post(route('admin.inventory.move-batch'), [
+        'action' => 'assign', 'item_ids' => [$item], 'room_ids' => $rooms->pluck('id')->all(), 'quantities' => [$item => 2],
+    ])->assertRedirect(route('admin.inventory'))->assertSessionHasNoErrors();
+
+    $this->assertDatabaseHas('inventory_items', ['id' => $item, 'stock' => 1]);
+    foreach ($rooms as $room) {
+        $this->assertDatabaseHas('room_inventory', [
+            'inventory_item_id' => $item, 'room_id' => $room->id, 'quantity' => 2, 'observed' => null,
+        ]);
+        $this->get(route('admin.rooms.checklist', $room))->assertOk()
+            ->assertSee('Transfer test amenity')->assertSee('Expected: 2');
+    }
+    $this->get(route('admin.rooms'))->assertOk()->assertSee('Amenities assigned: 2');
 });
 
 test('closing an unscheduled repair leaves the separate maintenance block intact', function () {
@@ -243,11 +283,20 @@ test('restock history opens recorded purchase details and preserves missing lega
     ])->assertRedirect();
     $item = DB::table('inventory_items')->where('name', 'Purchase detail test item')->value('id');
 
-    $this->post(route('admin.inventory.move', $item), [
-        'action' => 'receive', 'amount' => 2, 'movement_date' => \App\Support\PropertyTime::today(),
-        'unit_price' => '12.50', 'purchase_source' => 'Business Funds',
+    $delivery = [
+        'action' => 'receive', 'item_id' => $item, 'amount' => 2, 'movement_date' => PropertyTime::today(),
+        'purchase_source' => 'Business Funds',
         'supplier' => 'Local market', 'receipt_number' => 'RCPT-42',
-    ])->assertRedirect()->assertSessionHasNoErrors();
+    ];
+    $this->from(route('admin.inventory'))->post(route('admin.inventory.move', $item), $delivery)
+        ->assertRedirect(route('admin.inventory'))->assertSessionHasErrors('unit_price')
+        ->assertSessionHasInput('item_id', $item);
+    $this->assertDatabaseHas('inventory_items', ['id' => $item, 'stock' => 0]);
+    $this->get(route('admin.inventory'))->assertOk()->assertSee('id="restock-price-error"', false);
+
+    $this->post(route('admin.inventory.move', $item), $delivery + ['unit_price' => '12.50'])
+        ->assertRedirect()->assertSessionHasNoErrors();
+    $this->assertDatabaseHas('inventory_items', ['id' => $item, 'stock' => 2]);
     DB::table('inventory_movements')->insert([
         'inventory_item_id' => $item, 'user_id' => $admin->id, 'stock_delta' => 1,
         'reason' => 'Delivery received', 'created_at' => now(),

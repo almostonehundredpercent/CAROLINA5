@@ -1,3 +1,13 @@
+@php
+    $restockDraft = $errors->any() && old('action') === 'receive' && old('item_id')
+        ? array_filter(\Illuminate\Support\Arr::only(session()->getOldInput(), [
+            'item_id', 'amount', 'movement_date', 'unit_price', 'purchase_source', 'supplier', 'receipt_number',
+        ]), 'is_scalar')
+        : [];
+    $transferDraft = $errors->any() && old('action') === 'assign'
+        ? \Illuminate\Support\Arr::only(session()->getOldInput(), ['room_ids', 'item_ids', 'quantities'])
+        : null;
+@endphp
 <section class="inventory-overview-grid" aria-label="Inventory overview">
     <article class="admin-kpi-card"><span class="inventory-kpi-icon"><x-admin.header-icon name="search" /></span><small>Stockroom items</small><strong>{{ number_format($items->total()) }}</strong><small>Across all categories</small></article>
     <article class="admin-kpi-card"><span class="inventory-kpi-icon"><x-admin.header-icon name="menu" /></span><small>Assigned units</small><strong>{{ number_format($assigned->sum()) }}</strong><small>Items on this page · excludes missing units</small></article>
@@ -68,18 +78,19 @@
 <form class="inventory-movement-form" method="POST" data-movement-form data-batch-url="{{ route('admin.inventory.move-batch') }}">@csrf
 <label class="field">Select Action<select class="select" name="action" required><option value="receive">Restock</option><option value="assign">Move to room</option><option value="return">Return from room</option><option value="register">Count items already in room</option><option value="use">Other stock use</option></select></label>
 <p class="inventory-action-help" data-action-help>Add new stock to the stockroom.</p>
-<label class="field">Item<select class="select" data-movement-item required><option value="">Select an item</option>@foreach($items as $item)<option value="{{ $item->id }}" data-url="{{ route('admin.inventory.move', $item->id) }}">{{ $item->name }}</option>@endforeach</select></label>
+<label class="field">Item<select class="select" name="item_id" data-movement-item required><option value="">Select an item</option>@foreach($items as $item)<option value="{{ $item->id }}" data-url="{{ route('admin.inventory.move', $item->id) }}">{{ $item->name }}</option>@endforeach</select></label>
 <label class="field">Quantity<input class="input" type="number" name="amount" min="1" max="1000000" required></label>
 <fieldset class="inventory-batch-picker" data-batch-picker hidden>
     <legend>Stockroom items</legend>
     <div class="inventory-batch-list">
         @foreach($items as $item)
-            @if($item->stock > 0)
-                <div class="inventory-batch-row">
-                    <label><input type="checkbox" name="item_ids[]" value="{{ $item->id }}" disabled><span>{{ $item->name }} <small>{{ $item->stock }} in stock</small></span></label>
+            @php($available = max(0, $item->stock - ($reserved[$item->id] ?? 0)))
+            @if($available > 0)
+                <div class="inventory-batch-row" data-available="{{ $available }}">
+                    <label><input type="checkbox" name="item_ids[]" value="{{ $item->id }}" disabled><span>{{ $item->name }} <small>{{ $available }} available</small></span></label>
                     <div class="inventory-quantity-stepper">
                         <button class="btn btn-secondary" type="button" data-quantity-step="-1" aria-label="Decrease quantity for {{ $item->name }}" disabled>−</button>
-                        <input class="input" aria-label="Quantity for {{ $item->name }}" type="number" inputmode="numeric" name="quantities[{{ $item->id }}]" min="1" max="{{ $item->stock }}" value="1" required disabled>
+                        <input class="input" aria-label="Quantity per room for {{ $item->name }}" type="number" inputmode="numeric" name="quantities[{{ $item->id }}]" min="1" max="{{ $available }}" value="1" required disabled>
                         <button class="btn btn-secondary" type="button" data-quantity-step="1" aria-label="Increase quantity for {{ $item->name }}" disabled>+</button>
                     </div>
                 </div>
@@ -89,7 +100,7 @@
 </fieldset>
 <label class="field">Date<input class="input" type="date" name="movement_date" value="{{ \App\Support\PropertyTime::today() }}" max="{{ \App\Support\PropertyTime::today() }}" required></label>
 <div class="inventory-purchase" data-purchase-fields>
-<div class="inventory-price-row"><label class="field">Unit price<span class="money-field"><span aria-hidden="true">₱</span><input class="input" type="number" name="unit_price" min="0" max="999999.99" step="0.01" placeholder="0.00"></span></label><label class="field">Total Cost (₱)<output data-total-cost>₱0.00</output></label></div>
+<div class="inventory-price-row"><label class="field">Unit price<span class="money-field"><span aria-hidden="true">₱</span><input class="input" type="number" name="unit_price" min="0" max="999999.99" step="0.01" placeholder="0.00" @if($restockDraft && $errors->has('unit_price')) aria-invalid="true" aria-describedby="restock-price-error" @endif></span>@if($restockDraft && $errors->has('unit_price')) <small id="restock-price-error">{{ $errors->first('unit_price') }}</small>@endif</label><label class="field">Total Cost (₱)<output data-total-cost>₱0.00</output></label></div>
 <h3>Purchase Details</h3>
 <label class="field">Purchase Source<select class="select" name="purchase_source"><option>Business Funds</option><option>Personal Funds</option><option>Donation</option><option>Other</option></select></label>
 <label class="field">Supplier / Store<input class="input" name="supplier" maxlength="160" placeholder="Supplier or store name"></label>
@@ -164,22 +175,40 @@ document.querySelectorAll('[data-restock-details]').forEach(button=>button.addEv
     document.getElementById(button.dataset.restockDetails)?.showModal();
 }));
 const form=document.querySelector('[data-movement-form]'), item=form.querySelector('[data-movement-item]');
+const restockDraft=@js($restockDraft);
+Object.entries(restockDraft).forEach(([name,value])=>{
+    form.elements.namedItem(name).value=value;
+});
+const actionField=form.elements.namedItem('action');
 const picker=form.querySelector('[data-batch-picker]');
 const roomPicker=form.querySelector('[data-batch-rooms]');
 const roomTiles=[...roomPicker.querySelectorAll('input')];
 const batchRows=[...picker.querySelectorAll('.inventory-batch-row')];
+const transferDraft=@js($transferDraft);
+if(transferDraft){
+    actionField.value='assign';
+    const roomIds=Array.isArray(transferDraft.room_ids)?transferDraft.room_ids.map(String):[];
+    const itemIds=Array.isArray(transferDraft.item_ids)?transferDraft.item_ids.map(String):[];
+    roomTiles.forEach(tile=>tile.checked=roomIds.includes(tile.value));
+    batchRows.forEach(row=>{
+        const checkbox=row.querySelector('input[type=checkbox]');
+        checkbox.checked=itemIds.includes(checkbox.value);
+        const quantity=transferDraft.quantities?.[checkbox.value];
+        if(checkbox.checked&&(typeof quantity==='number'||typeof quantity==='string')){
+            row.querySelector('input[type=number]').value=quantity;
+        }
+    });
+}
 const syncItems=()=>{
-    const batch=form.elements.action.value==='assign';
-    form.action=batch?form.dataset.batchUrl:item.selectedOptions[0]?.dataset.url||'';
+    const batch=actionField.value==='assign';
+    const endpoint=batch?form.dataset.batchUrl:item.selectedOptions[0]?.dataset.url;
+    if(endpoint) form.setAttribute('action',endpoint);
+    else form.removeAttribute('action');
     picker.hidden=!batch;
     roomPicker.hidden=!batch;
     roomTiles.forEach(tile=>tile.disabled=!batch);
-    roomTiles[0]?.setCustomValidity(batch&&!roomTiles.some(tile=>tile.checked)?'Select at least one room.':'');
-    if(batch){
-        const singleRoom=form.querySelector('[data-movement-room]');
-        singleRoom.hidden=true;
-        singleRoom.querySelector('select').disabled=true;
-    }
+    const roomCount=roomTiles.filter(tile=>tile.checked).length;
+    roomTiles[0]?.setCustomValidity(batch&&!roomCount?'Select at least one room.':'');
     item.disabled=batch;
     item.closest('label').hidden=batch;
     form.elements.amount.disabled=batch;
@@ -191,13 +220,17 @@ const syncItems=()=>{
         checkbox.disabled=!batch;
         const quantity=row.querySelector('input[type=number]');
         quantity.disabled=!batch||!checkbox.checked;
+        const available=Number(row.dataset.available);
+        quantity.max=Math.floor(available/Math.max(1,roomCount));
+        quantity.setCustomValidity(!quantity.disabled&&quantity.valueAsNumber*roomCount>available
+            ? 'Only '+available+' units are available for the selected rooms.' : '');
         const value=quantity.valueAsNumber;
         row.querySelector('[data-quantity-step="-1"]').disabled=quantity.disabled||(Number.isFinite(value)&&value<=Number(quantity.min));
         row.querySelector('[data-quantity-step="1"]').disabled=quantity.disabled||(Number.isFinite(value)&&value>=Number(quantity.max));
     });
     const first=batchRows[0]?.querySelector('input');
     if(first) first.setCustomValidity(batch&&!batchRows.some(row=>row.querySelector('input').checked)?'Select at least one item.':'');
-    syncSave();
+    form.querySelector('[data-stock-save]').disabled=batch&&(!first||!roomTiles.length);
 };
 item.addEventListener('change',syncItems);
 picker.addEventListener('change',syncItems);
@@ -211,7 +244,7 @@ picker.addEventListener('click',event=>{
     syncItems();
 });
 roomPicker.addEventListener('change',syncItems);
-form.addEventListener('submit',event=>{if(!item.value)event.preventDefault();});
+form.addEventListener('submit',event=>{if(!form.hasAttribute('action'))event.preventDefault();});
 const tabs=[...document.querySelectorAll('[data-inventory-tab]')], search=document.querySelector('[data-stockroom-search]');
 const stockList=document.querySelector('[data-stockroom-grid]');
 const stockRows=[...stockList.querySelectorAll('[data-stock-name]')];
@@ -252,8 +285,8 @@ if(location.hash==='#add-stock-item') addDialog.showModal();
 @endif
 const actionTabs=document.querySelectorAll('[data-stock-action]');
 actionTabs.forEach(button=>button.addEventListener('click',()=>{
-    form.elements.action.value=button.dataset.stockAction;
-    form.elements.action.dispatchEvent(new Event('change'));
+    actionField.value=button.dataset.stockAction;
+    actionField.dispatchEvent(new Event('change'));
     (item.disabled ? picker.querySelector('input[type=checkbox]') : item)?.focus();
 }));
 document.querySelectorAll('.inventory-item-row').forEach(row=>row.addEventListener('click',event=>{
@@ -265,37 +298,35 @@ item.value=row.dataset.item;item.dispatchEvent(new Event('change'));
 if(!picker.hidden){
     const checkbox=batchRows.map(entry=>entry.querySelector('input')).find(input=>input.value===row.dataset.item);
     if(checkbox) checkbox.click();
+    return;
 }
 document.getElementById("inventory-assigned-"+row.dataset.item)?.showModal();
 }));
 const syncStockAction=()=>{
-const action=form.elements.action.value,room=form.querySelector('[data-movement-room]'),needs=['assign','return','register'].includes(action);
+const action=actionField.value,room=form.querySelector('[data-movement-room]'),needs=['return','register'].includes(action);
 actionTabs.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.stockAction===action)));
 room.hidden=!needs;room.querySelector('select').disabled=!needs;room.querySelector('select').required=needs;
 const purchase=form.querySelector('[data-purchase-fields]');purchase.hidden=action!=='receive';purchase.querySelectorAll('input,select').forEach(input=>input.disabled=action!=='receive');
+syncPurchasePrice();
 form.querySelector('[data-action-help]').textContent={receive:'Add new stock to the stockroom.',assign:'Transfer stockroom items into a room.',return:'Return room items to the stockroom.',register:'Register existing room items without deducting stock.',use:'Record stock used outside a booking.'}[action];
 syncItems();
 };
-form.elements.action.addEventListener('change',syncStockAction);
-window.addEventListener('pageshow',syncStockAction);
-syncStockAction();
+const syncPurchasePrice=()=>{
+    form.elements.unit_price.required=actionField.value==='receive'&&form.elements.purchase_source.value==='Business Funds';
+};
 const updateCost=()=>{form.querySelector('[data-total-cost]').textContent=new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format((Number(form.elements.amount.value)||0)*(Number(form.elements.unit_price.value)||0));};
+actionField.addEventListener('change',syncStockAction);
+form.elements.purchase_source.addEventListener('change',syncPurchasePrice);
+window.addEventListener('pageshow',()=>{syncStockAction();updateCost();});
+syncStockAction();
+updateCost();
 form.elements.amount.addEventListener('input',updateCost);
 form.elements.unit_price.addEventListener('input',updateCost);
-function syncSave(){
-    const noBatchOptions=form.elements.action.value==='assign' && (!batchRows.length || !roomTiles.length);
-    form.querySelector('[data-stock-save]').disabled=noBatchOptions || !form.checkValidity();
-}
-form.addEventListener('input',syncSave);
-form.addEventListener('change',syncSave);
-form.addEventListener('click',()=>queueMicrotask(syncSave));
-syncSave();
 form.addEventListener('reset',()=>{
     setTimeout(()=>{
         item.dispatchEvent(new Event('change'));
-        form.elements.action.dispatchEvent(new Event('change'));
+        actionField.dispatchEvent(new Event('change'));
         updateCost();
-        syncSave();
         form.querySelectorAll('details').forEach(details=>details.open=false);
         document.querySelectorAll('[data-item]').forEach(row=>row.setAttribute('aria-pressed','false'));
     },0);

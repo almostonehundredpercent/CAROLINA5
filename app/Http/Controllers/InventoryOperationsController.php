@@ -252,7 +252,7 @@ class InventoryOperationsController extends Controller
             'room_id' => 'required_if:action,assign,return,register|nullable|exists:rooms,id',
             'amount' => 'required|integer|min:1|max:1000000',
             'reason' => 'nullable|string|max:240',
-            'movement_date' => 'nullable|date_format:Y-m-d|before_or_equal:today',
+            'movement_date' => 'nullable|date_format:Y-m-d|before_or_equal:'.PropertyTime::today(),
             'unit_price' => 'nullable|numeric|min:0|max:999999.99',
             'purchase_source' => 'nullable|in:Business Funds,Personal Funds,Donation,Other',
             'supplier' => 'nullable|string|max:160',
