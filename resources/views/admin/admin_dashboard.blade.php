@@ -52,18 +52,29 @@ class="admin-main overview-workspace"
                     </dl>
                 @endif
             </article>
-            <div class="ov-kpis">
-                @foreach([
-                    ['Bookings this month', $monthlyBookingCount, '▤', 'dashboard-bookings-dialog', null, 'positive'],
-                    ['Confirmed this month', $monthlyBookingCounts->get('confirmed', 0), '✓', 'dashboard-confirmed-dialog', null, 'neutral'],
-                    ['Available now', $roomsByStatus['available'], '⌂', null, route('admin.rooms', ['room_status' => 'available']), 'neutral'],
-                    ['Requests awaiting review', $alerts['pending'], '!', null, route('admin.bookings', ['status' => 'pending']), $alerts['pending'] ? 'warning' : 'neutral'],
-                ] as [$label, $count, $icon, $dialog, $href, $tone])
-                    @if($dialog)<button type="button" class="ov-card ov-kpi" data-popup="{{ $dialog }}" aria-haspopup="dialog" data-tone="{{ $tone }}">
-                    @else<a class="ov-card ov-kpi" href="{{ $href }}" data-tone="{{ $tone }}">@endif
-                        <span class="ov-icon" aria-hidden="true">{{ $icon }}</span><span>{{ $label }}</span><strong>{{ $count }}</strong>
-                    @if($dialog)</button>@else</a>@endif
-                @endforeach
+            <div class="ov-card ov-metrics">
+                <table aria-label="Performance metrics">
+                    <thead><tr><th scope="col">Metric</th><th scope="col">Count</th></tr></thead>
+                    <tbody>
+                        @foreach([
+                            ['Bookings this month', $monthlyBookingCount, 'dashboard-bookings-dialog', null, 'positive'],
+                            ['Confirmed this month', $monthlyBookingCounts->get('confirmed', 0), 'dashboard-confirmed-dialog', null, 'neutral'],
+                            ['Available now', $roomsByStatus['available'], null, route('admin.rooms', ['room_status' => 'available']), 'neutral'],
+                            ['Requests awaiting review', $alerts['pending'], null, route('admin.bookings', ['status' => 'pending']), $alerts['pending'] ? 'warning' : 'neutral'],
+                        ] as [$label, $count, $dialog, $href, $tone])
+                            <tr data-tone="{{ $tone }}">
+                                <th scope="row">
+                                    @if($dialog)
+                                        <button type="button" class="ov-metric-action" data-popup="{{ $dialog }}" aria-haspopup="dialog">{{ $label }}</button>
+                                    @else
+                                        <a class="ov-metric-action" href="{{ $href }}">{{ $label }}</a>
+                                    @endif
+                                </th>
+                                <td>{{ number_format($count) }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
             </div>
             <div id="reports">@include('admin.partials.overview-area-chart')</div>
         </div>

@@ -28,7 +28,7 @@
 <label class="field inventory-search-label">Find a stock item<span class="inventory-search-control"><x-admin.header-icon name="search" /><input class="input" type="search" data-stockroom-search placeholder="Search items on this page"></span></label>
 <x-admin.tabs class="inventory-tabs" aria-label="Stock categories">@foreach(['all'=>'All','amenities'=>'Amenities','equipment'=>'Equipment','furniture'=>'Furniture','cleaning'=>'Cleaning','cleaning_consumables'=>'Consumables'] as $value=>$label)<button type="button" data-inventory-tab="{{ $value }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">{{ $label }} ({{ $value === 'all' ? $items->total() : ($categoryCounts[$value] ?? 0) }})</button>@endforeach</x-admin.tabs>
 <p class="inventory-search-result" data-stockroom-result role="status" hidden></p>
-<div class="ops-work-table-scroll admin-folder-panel" data-stockroom-table role="region" aria-label="Stockroom items" tabindex="0">
+<div class="ops-work-table-scroll admin-folder-panel" data-stockroom-table="10" role="region" aria-label="Stockroom items" tabindex="0">
     <table class="ops-work-table inventory-stockroom-table" aria-label="Stockroom inventory">
         <thead><tr>
             <th scope="col">Item</th>
@@ -270,7 +270,21 @@ roomPicker.addEventListener('change',syncItems);
 form.addEventListener('submit',event=>{if(!form.hasAttribute('action'))event.preventDefault();});
 const tabs=[...document.querySelectorAll('[data-inventory-tab]')], search=document.querySelector('[data-stockroom-search]');
 const stockList=document.querySelector('[data-stockroom-table]');
+const stockTable=stockList.querySelector('table');
 const stockRows=[...stockList.querySelectorAll('[data-stock-name]')];
+const visibleStockLimit=Number(stockList.dataset.stockroomTable);
+const sizeStockroom=()=>{
+    const visible=stockRows.filter(row=>!row.hidden);
+    if(visible.length<=visibleStockLimit){
+        stockList.style.removeProperty('--stockroom-height');
+        return;
+    }
+    const contentHeight=visible[visibleStockLimit-1].getBoundingClientRect().bottom-stockTable.getBoundingClientRect().top;
+    const frameHeight=stockList.offsetHeight-stockList.clientHeight;
+    stockList.style.setProperty('--stockroom-height',Math.ceil(contentHeight+frameHeight)+'px');
+};
+new ResizeObserver(sizeStockroom).observe(stockTable);
+sizeStockroom();
 const filterStock=()=>{
     const category=tabs.find(tab=>tab.getAttribute('aria-pressed')==='true').dataset.inventoryTab;
     const query=search.value.trim().toLocaleLowerCase();
@@ -282,7 +296,8 @@ const filterStock=()=>{
     const result=document.querySelector('[data-stockroom-result]');
     result.hidden=false;
     result.textContent=shown?shown+' items shown':'No matching items on this page.';
-
+    stockList.scrollTop=0;
+    sizeStockroom();
 };
 let stockFade;
 tabs.forEach(tab=>tab.addEventListener('click',()=>{

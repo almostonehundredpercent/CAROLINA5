@@ -159,7 +159,7 @@ test('stockroom shows room assignment details in every category', function () {
     $response = $this->get(route('admin.inventory'))->assertOk()
         ->assertSee('inventory-page-header', false)->assertSee('data-stockroom-search', false)
         ->assertSee('data-stock-action="assign"', false)->assertSee('Fund balances')
-        ->assertSee('data-stockroom-table', false)
+        ->assertSee('data-stockroom-table="10"', false)
         ->assertSee('<th scope="col">Reserved</th>', false)
         ->assertDontSee('inventory-movement-preview', false)->assertSee('Recent Stock Movements');
     foreach ($ids as $id) {

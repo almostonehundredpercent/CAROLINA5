@@ -487,10 +487,11 @@ html.dark-mode .ops-validation-alert{background:#40251f;border-color:#985849;col
 .ops-page .inventory-tabs button{background:transparent;color:inherit;border-color:var(--line);min-height:38px}
 .ops-page .inventory-tabs button[aria-pressed="true"]{background:#fff0df;border-color:#c58c50;color:#793c08}
 .inventory-stockroom-table { min-width: 540px; }
+[data-stockroom-table] { max-height: var(--stockroom-height, none); }
 .inventory-stockroom-table :is(th, td) { padding: 8px 10px; }
 .inventory-stockroom-table :is(th:not(:first-child), td) { text-align: right; font-variant-numeric: tabular-nums; }
 .inventory-stockroom-table td[colspan] { text-align: left; }
-.inventory-stockroom-table thead th { white-space: nowrap; }
+.inventory-stockroom-table thead th { position: sticky; top: 0; z-index: 1; white-space: nowrap; }
 .inventory-stockroom-table tbody th { width: 100%; min-width: 126px; }
 .ops-page .inventory-stockroom-table tbody th small { color: var(--muted); font-size: .78rem; }
 .ops-page .inventory-stockroom-table :is(.inventory-item-name, .inventory-assigned-button) {
