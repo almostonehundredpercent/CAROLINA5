@@ -8,9 +8,11 @@ html.dark-mode .damage-page { --damage-header:var(--ink); --damage-tint:var(--ad
 .damage-layout { display:grid; grid-template-columns:minmax(280px, 38fr) minmax(0, 62fr); gap:14px; align-items:start; }
 .damage-panel,.damage-dialog { min-width:0; padding:16px; border:1px solid var(--line); border-radius:14px; background:var(--admin-card); color:var(--ink); box-shadow:0 2px 7px #3216000b; }
 .damage-panel h2,.damage-dialog h2 { font-size:1.12rem; margin:0 0 14px; padding-bottom:10px; border-bottom:1px solid var(--line); }
-.damage-form { display:grid; grid-template-columns:1.15fr 1fr; align-items:start; gap:10px; }
+.damage-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:10px; }
 .damage-form > label,.damage-form > div,.damage-form legend,.damage-dialog label { min-width:0; font-weight:650; font-size:.86rem; }
-.damage-form label > span,.damage-form legend span { color:#be3529; }
+.damage-form .damage-required { color:var(--danger,#be3529); }
+.damage-form .field > :is(input,select,textarea),.damage-form .money-field .input { margin-top:0; }
+.damage-form .choice-group .damage-radio { flex:1 1 145px; overflow-wrap:anywhere; }
 .damage-page :is(input:not([type=radio],[type=file]),select,textarea) {
     width:100%; box-sizing:border-box; min-height:34px; padding:6px 9px; border:1px solid var(--line);
     border-radius:7px; background:var(--admin-card); color:var(--ink); font:inherit; font-weight:400;
@@ -38,8 +40,8 @@ html.dark-mode .damage-page { --damage-header:var(--ink); --damage-tint:var(--ad
 .damage-toolbar nav a { padding-inline:9px; }
 .damage-toolbar nav a[aria-current] { background:#faead7; color:#64350d; border-color:#d9ac7e; }
 .damage-toolbar form { position:relative; flex:0 1 170px; margin:0; }
-.damage-toolbar form svg { position:absolute; top:9px; left:8px; width:16px; color:var(--muted); pointer-events:none; }
-.damage-toolbar input[type=search] { padding-left:29px; font-size:.82rem; }
+.damage-toolbar form svg { position:absolute; top:50%; inset-inline-start:10px; transform:translateY(-50%); width:16px; color:var(--muted); pointer-events:none; }
+.damage-toolbar form .input[type=search] { padding-inline-start:32px; font-size:.82rem; }
 .damage-table-scroll { overflow:auto; }
 .damage-table { border-collapse:collapse; width:100%; font-size:.81rem; text-align:left; }
 .damage-table :is(th,td) { padding:9px 6px; text-align:left; }

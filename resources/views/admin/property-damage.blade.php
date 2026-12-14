@@ -32,19 +32,19 @@ Property Damage Report · Carolina Admin
             <h2 id="damage-form-title">Report Property Damage</h2>
             <form class="damage-form" method="post" enctype="multipart/form-data" action="{{ route('admin.room-operations.damage.store') }}">
                 @csrf
-                <label class="field">Room <span>*</span>
+                <label class="field"><span class="damage-field-label">Room <span class="damage-required" aria-hidden="true">*</span></span>
                     <select class="select" id="damage-room" name="room_id" required>
                         <option value="">Select room</option>
                         @foreach($rooms as $room)<option value="{{ $room->id }}" @selected(old('room_id') == $room->id)>{{ $room->name }}</option>@endforeach
                     </select>
                 </label>
-                <label class="field">Date Reported <span>*</span><input class="input" type="date" name="reported_on" value="{{ old('reported_on', $today) }}" max="{{ $today }}" required></label>
-                <label class="field">Item <span>*</span>
+                <label class="field"><span class="damage-field-label">Date Reported <span class="damage-required" aria-hidden="true">*</span></span><input class="input" type="date" name="reported_on" value="{{ old('reported_on', $today) }}" max="{{ $today }}" required></label>
+                <label class="field damage-full"><span class="damage-field-label">Item <span class="damage-required" aria-hidden="true">*</span></span>
                     <input class="input" name="item" list="damage-items" value="{{ old('item') }}" maxlength="120" placeholder="Select or enter item" required>
                     <datalist id="damage-items"></datalist>
                 </label>
                 <fieldset class="choice-group damage-full">
-                    <legend>Damage Type <span>*</span></legend>
+                    <legend>Damage Type <span class="damage-required" aria-hidden="true">*</span></legend>
                     @foreach($types as $value => $label)
                         <label class="damage-radio" data-damage-type="{{ $value }}">
                             <input type="radio" name="damage_type" value="{{ $value }}" @checked(old('damage_type') === $value) required>
@@ -53,14 +53,14 @@ Property Damage Report · Carolina Admin
                         </label>
                     @endforeach
                 </fieldset>
-                <label class="field damage-full">Description <span>*</span><textarea class="textarea" name="description" maxlength="2000" rows="3" required>{{ old('description') }}</textarea></label>
-                <label class="field">Action Required <span>*</span>
+                <label class="field damage-full"><span class="damage-field-label">Description <span class="damage-required" aria-hidden="true">*</span></span><textarea class="textarea" name="description" maxlength="2000" rows="3" required>{{ old('description') }}</textarea></label>
+                <label class="field"><span class="damage-field-label">Action Required <span class="damage-required" aria-hidden="true">*</span></span>
                     <select class="select" name="action_required" required>
                         <option value="">Select action</option>
                         @foreach($actions as $value => $label)<option value="{{ $value }}" @selected(old('action_required') === $value)>{{ $label }}</option>@endforeach
                     </select>
                 </label>
-                <label class="field">Estimated Cost<span class="money-field"><span aria-hidden="true">₱</span><input class="input" name="estimated_cost" type="number" min="0" max="99999999.99" step=".01" value="{{ old('estimated_cost') }}" placeholder="0.00"></span></label>
+                <label class="field"><span class="damage-field-label">Estimated Cost</span><span class="money-field"><span aria-hidden="true">₱</span><input class="input" name="estimated_cost" type="number" min="0" max="99999999.99" step=".01" value="{{ old('estimated_cost') }}" placeholder="0.00"></span></label>
                 <div class="damage-full">
                     <span>Photo Evidence <small>(Optional)</small></span>
                     <div class="damage-photo-tools">
