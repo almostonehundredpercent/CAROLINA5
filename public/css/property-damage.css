@@ -1,3 +1,4 @@
+@scope (.damage-page) {
 .damage-page { --damage-accent:#934100; --damage-header:#421918; --damage-tint:#f6f1eb; }
 html.dark-mode .damage-page { --damage-header:var(--ink); --damage-tint:var(--admin-bg); }
 .damage-header { display:grid; grid-template-columns:34px minmax(0,1fr) auto; align-items:center; gap:12px; margin-bottom:24px; }
@@ -72,4 +73,6 @@ html.dark-mode .damage-page { --damage-header:var(--ink); --damage-tint:var(--ad
     .damage-header > a { grid-column:2; justify-self:start; }
     .damage-panel { padding:12px; }
     .damage-page :is(.damage-primary,.damage-form-actions button,.damage-toolbar nav a) { min-height:44px; }
+}
+
 }

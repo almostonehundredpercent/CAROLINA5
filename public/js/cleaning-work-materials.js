@@ -20,6 +20,10 @@
         const confirmed = Boolean(roomId() && review.value === roomId());
         schedule.inert = !picker.hidden && !confirmed;
         const count = saved.filter(value => Number(value) > 0).length;
+        const badge = opener.querySelector('[data-material-count]');
+        badge.hidden = !confirmed || !count;
+        badge.textContent = count;
+        schedule.querySelector('[data-kind-submit]').disabled = schedule.inert || !form.checkValidity();
         picker.querySelector('[data-cleaning-setup-summary]').textContent = !roomId() ? 'Choose a room first.'
             : !confirmed ? 'Confirm materials before choosing a start time.'
             : count ? count + ' selected · Materials confirmed' : 'No materials needed · Confirmed';

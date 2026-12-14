@@ -11,16 +11,29 @@
 {{ $title }} - Carolina Admin
 @endsection
 @section('mainAttributes')
- class="admin-main ops-page" data-section="{{ $section }}"
+ class="admin-main"
 @endsection
 @section('bodyAttributes')
  @if($section === 'equipment') class="reports-page" @endif
 @endsection
 
+@if(in_array($section, ['operations', 'checklist', 'checklists', 'missing-items'], true))
+    @section('roomOperationsStyles')
+        @import url("{{ asset('css/admin-inventory.css') }}?v={{ filemtime(public_path('css/admin-inventory.css')) }}") layer(pages);
+        @import url("{{ asset('css/cleaning-stepper.css') }}?v={{ filemtime(public_path('css/cleaning-stepper.css')) }}") layer(components);
+        @import url("{{ asset('css/cleaning-picker.css') }}?v={{ filemtime(public_path('css/cleaning-picker.css')) }}") layer(components);
+        @if($section === 'operations')
+            @import url("{{ asset('css/admin-report-calendar.css') }}?v={{ filemtime(public_path('css/admin-report-calendar.css')) }}") layer(components);
+        @endif
+    @endsection
+@endif
+
 @push('styles')
+    @unless(View::hasSection('roomOperationsStyles'))
 <link rel="stylesheet" href="{{ asset('css/admin-inventory.css') }}?v={{ filemtime(public_path('css/admin-inventory.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/cleaning-stepper.css') }}?v={{ filemtime(public_path('css/cleaning-stepper.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/cleaning-picker.css') }}?v={{ filemtime(public_path('css/cleaning-picker.css')) }}">
+    @endunless
     @if($section === 'missing-items')
         <script src="{{ asset('js/missing-log-filters.js') }}?v={{ filemtime(public_path('js/missing-log-filters.js')) }}" defer></script>
     @endif
@@ -29,9 +42,6 @@
 
 
     <link rel="stylesheet" href="{{ asset('css/admin-reports-toolbar.css') }}?v={{ filemtime(public_path('css/admin-reports-toolbar.css')) }}">
-    @endif
-    @if($section === 'operations')
-        <link rel="stylesheet" href="{{ asset('css/admin-report-calendar.css') }}?v={{ filemtime(public_path('css/admin-report-calendar.css')) }}">
     @endif
 @endpush
 
@@ -43,9 +53,12 @@
         <div><h1>Inventory</h1><p class="admin-subtitle">Track stock levels, room assignments, and recent movements.</p></div>
         <div class="inventory-header-actions"><a class="ops-link inventory-secondary-link" href="{{ route('admin.inventory.funds') }}">Fund balances</a><a class="ops-link" href="#add-stock-item">+ Add stock item</a></div>
     </x-admin.page-header>
+    @elseif($section === 'operations')
+        <x-admin.page-header title="Cleaning, maintenance" :accent="'& repairs.'" />
     @else
-    <x-admin.page-header class="admin-topbar"><div><h1>{{ $title }}</h1></div></x-admin.page-header>
+        <x-admin.page-header :title="$title" />
     @endif
+    <div class="ops-page room-ops" data-section="{{ $section }}">
     @if(session('success'))<div class="admin-flash" role="status">{{ session('success') }}</div>@endif
     @if($errors->any())<section class="ops-validation-alert" role="alert"><strong>{{ $section === 'inventory' ? 'Inventory change could not be saved' : 'Checkup could not be completed' }}</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></section>@endif
     @if($section === 'inventory')
@@ -237,33 +250,42 @@
     @elseif($section === 'operations')
         <div>
         <section class="panel ops-panel ops-top-work-queue">
-        <div class="ops-queue-heading"><h2 id="work-queue-title">Work Queue</h2><a class="ops-link" href="#new-work-order">+ New work order</a></div>
+        <div class="ops-queue-heading"><h2 id="work-queue-title">Work Queue</h2><a class="ops-link btn-secondary" href="#new-work-order">+ New work order</a></div>
+        @php
+            $queueStatus = request()->query('status', 'board');
+            $queueStatuses = collect(['board' => ['label' => 'Board']])->union($jobsByStatus);
+            $queueStatus = is_string($queueStatus) && $queueStatuses->has($queueStatus) ? $queueStatus : 'board';
+            $queueUrl = fn ($status) => route('admin.room-operations', array_filter([
+                'queue_room' => $queueRoomId, 'status' => $status === 'board' ? null : $status,
+            ]));
+        @endphp
         <div class="ops-queue-metrics" aria-label="Work order totals">
-            @foreach(['Open' => $jobsByStatus['pending']['jobs']->total() + $jobsByStatus['in_progress']['jobs']->total(), 'In progress' => $jobsByStatus['in_progress']['jobs']->total(), 'Pending' => $jobsByStatus['pending']['jobs']->total(), 'Completed' => $jobsByStatus['complete']['jobs']->total()] as $label => $count)
-                <div><strong>{{ number_format($count) }}</strong> {{ $label }}</div>
+            @foreach(['board' => ['Open', $jobsByStatus['pending']['jobs']->total() + $jobsByStatus['in_progress']['jobs']->total()], 'in_progress' => ['In progress', $jobsByStatus['in_progress']['jobs']->total()], 'pending' => ['Pending', $jobsByStatus['pending']['jobs']->total()], 'complete' => ['Completed', $jobsByStatus['complete']['jobs']->total()]] as $key => [$label, $count])
+                <a class="admin-kpi-card" href="{{ $queueUrl($key) }}" data-queue-filter="{{ $key }}" @if(!$count) data-empty @endif>
+                    <span>{{ $label }}</span><strong>{{ number_format($count) }}</strong>
+                </a>
             @endforeach
         </div>
         <form class="ops-queue-room" method="GET" action="{{ route('admin.room-operations') }}">
+            <input type="hidden" name="status" value="{{ $queueStatus }}">
             <label for="queue-room">Room</label>
             <select id="queue-room" name="queue_room"><option value="">All rooms</option>
                 @foreach($rooms as $queueRoom)
                     <option value="{{ $queueRoom->id }}" @selected((int) $queueRoomId === $queueRoom->id)>{{ $queueRoom->name }}</option>
                 @endforeach
             </select>
-            <button type="submit">Apply</button>
         </form>
-        <fieldset class="ops-room-picker" id="work-status-picker" hidden>
-            <legend>Status</legend>
-            <x-admin.tabs tag="div" class="ops-work-types ops-job-type-tabs">
-                <label class="ops-work-type"><input type="radio" name="work_queue_status" value="board" aria-controls="ops-queue-board"> <span>Board</span></label>
-                @foreach($jobsByStatus as $status => $group)
-                    <label class="ops-work-type"><input type="radio" name="work_queue_status" value="{{ $status }}" aria-controls="work-table-{{ $status }}"> <span>{{ $group['label'] }} ({{ $group['jobs']->total() }})</span></label>
-                @endforeach
-            </x-admin.tabs>
-        </fieldset>
-        <div id="ops-queue-board" class="ops-queue-board">
+        <x-admin.tabs id="work-status-picker" role="tablist" aria-label="Work status">
+            @foreach($queueStatuses as $status => $group)
+                <a href="{{ $queueUrl($status) }}" id="ops-tab-{{ $status }}" role="tab" aria-controls="ops-queue-board"
+                    aria-selected="{{ $queueStatus === $status ? 'true' : 'false' }}" tabindex="{{ $queueStatus === $status ? 0 : -1 }}" data-queue-filter="{{ $status }}">
+                    {{ $group['label'] }} @if(isset($group['jobs']))<span class="admin-folder-count">{{ number_format($group['jobs']->total()) }}</span>@endif
+                </a>
+            @endforeach
+        </x-admin.tabs>
+        <div id="ops-queue-board" @class(['ops-queue-board admin-folder-panel', 'is-overview' => $queueStatus === 'board']) role="tabpanel" aria-labelledby="ops-tab-{{ $queueStatus }}">
         @foreach($jobsByStatus->sortBy(fn ($group, $status) => array_search($status, ['in_progress', 'pending', 'complete', 'archived', 'all'], true)) as $status => $group)
-        <section id="work-table-{{ $status }}" data-work-status="{{ $status }}">
+        <section id="work-table-{{ $status }}" data-work-status="{{ $status }}" @if($queueStatus === 'board' ? !in_array($status, ['pending', 'in_progress', 'complete'], true) : $queueStatus !== $status) hidden @endif>
         <h3 class="ops-queue-lane-title" id="work-status-{{ $status }}">
             {{ $status === 'complete' ? 'Completed' : $group['label'] }}
             <span class="ops-queue-lane-count">{{ number_format($group['jobs']->total()) }}</span>
@@ -287,7 +309,7 @@
                     @if($cards)
                     <header class="ops-queue-card-title">
                         <span class="ops-queue-room-label">{{ $job->room_name }}</span>
-                        <span>{{ $job->kind === 'quote_review' ? 'Quote follow-up' : ucfirst($job->kind) }}</span>
+                        <span class="ops-type-chip" data-kind="{{ $job->kind }}">{{ $job->kind === 'quote_review' ? 'Quote follow-up' : ucfirst($job->kind) }}</span>
                         @if($job->problem)<strong>{{ $job->problem }}</strong>@endif
                     @else
                     <th scope="row">{{ $job->room_name }} · {{ $job->kind === 'quote_review' ? 'Quote follow-up' : ucfirst($job->kind) }}
@@ -308,8 +330,7 @@
                         @php
                             $clock = \App\Support\PropertyTime::now()->getTimestamp();
                         @endphp
-                            <div><strong>Starts</strong> {{ $start->format('M j, Y · g:i A') }}</div>
-                            <div><strong>Ends</strong> {{ $end->format('M j, Y · g:i A') }}</div>
+                            {{ $start->timezone('Asia/Manila')->format('M j · g:i A') }}–{{ $end->timezone('Asia/Manila')->format($start->isSameDay($end) ? 'g:i A' : 'M j · g:i A') }}
                     @else
                         No work time scheduled.
                     @endif
@@ -329,9 +350,9 @@
                     </{{ $cellTag }}><{{ $cellTag }} class="ops-queue-actions">
                         @if($jobStatus === 'in_progress')
                             @if(in_array($job->kind, ['maintenance', 'repair'], true))
-                                <button class="ops-work-action" type="button" aria-haspopup="dialog" data-repair-closeout-open data-closeout-url="{{ route('admin.room-operations.closeout', $job->id) }}" data-closeout-room="{{ $job->room_name }}">End Work</button>
+                                <button class="ops-work-action btn-primary" type="button" aria-haspopup="dialog" data-repair-closeout-open data-closeout-url="{{ route('admin.room-operations.closeout', $job->id) }}" data-closeout-room="{{ $job->room_name }}">End Work</button>
                             @else
-                                <button class="ops-work-action" type="button" value="complete" aria-haspopup="dialog" onclick="this.nextElementSibling.showModal()">End Work</button>
+                                <button class="ops-work-action btn-primary" type="button" value="complete" aria-haspopup="dialog" onclick="this.nextElementSibling.showModal()">End Work</button>
                                 <dialog class="ops-end-work-dialog" aria-labelledby="end-work-{{ $status }}-{{ $job->id }}">
                                     <h3 id="end-work-{{ $status }}-{{ $job->id }}">End Work · {{ $job->kind === 'quote_review' ? 'Quote follow-up' : ucfirst($job->kind) }}</h3>
                                     <dl>
@@ -348,33 +369,33 @@
                             @endif
                         @elseif($jobStatus === 'pending')
                             <form method="POST" action="{{ route('admin.room-operations.update', $job->id) }}">@csrf @method('PATCH')
-                                <button class="ops-work-action" type="submit" name="status" value="in_progress">Start work</button>
+                                <button class="ops-work-action btn-primary" type="submit" name="status" value="in_progress">Start work</button>
                             </form>
                         @elseif($jobStatus === 'complete')
                             <form method="POST" action="{{ route('admin.room-operations.archive', $job->id) }}">@csrf @method('PATCH')
-                                <button type="submit" class="ops-link" aria-label="Archive work order {{ $job->id }}">Archive</button>
+                                <button type="submit" class="ops-link btn-ghost" aria-label="Archive work order {{ $job->id }}">Archive</button>
                             </form>
                         @else — @endif
                     </{{ $cellTag }}>@elseif($status === 'complete')
                     <{{ $cellTag }} class="ops-queue-actions">
                         @if(in_array($job->kind, ['maintenance', 'repair'], true) && $job->completed_at)
-                            <div class="ops-queue-closeout-details">
+                            <details class="ops-queue-closeout-details"><summary>Details</summary>
                             <small><strong>Verified cause:</strong> {{ $job->verified_cause ?: 'Not recorded' }}</small>
                             <small><strong>Repair:</strong> {{ $job->repair_performed ?: 'Not recorded' }}</small>
                             @php
                                 $repairCost = $job->actual_cost ?? ($job->repair_cost ?? null);
                             @endphp
                             @if($repairCost !== null)<small><strong>Actual cost:</strong> ₱{{ number_format((float) $repairCost, 2) }}@if($job->purchase_source) · {{ $job->purchase_source }}@endif</small>@endif
-                            </div>
+                            </details>
                         @endif
                         <form method="POST" action="{{ route('admin.room-operations.archive', $job->id) }}">@csrf @method('PATCH')
-                        <button type="submit" class="ops-link" aria-label="Archive work order {{ $job->id }}">Archive</button>
+                        <button type="submit" class="ops-link btn-ghost" aria-label="Archive work order {{ $job->id }}">Archive</button>
                         </form>
                     </{{ $cellTag }}>
                     @endif
                 </{{ $rowTag }}>
             @empty
-                @if($cards)<p class="ops-queue-empty">No {{ strtolower($group['label']) }} work orders.</p>
+                @if($cards)<p class="ops-queue-empty"><span aria-hidden="true">○</span> No {{ strtolower($group['label']) }} work orders.</p>
                 @else<tr><td colspan="{{ $status === 'all' ? 5 : 2 }}">No work orders to show.</td></tr>@endif
             @endforelse
         @if($cards)
@@ -430,25 +451,54 @@
         <script>
             (() => {
                 const picker = document.getElementById('work-status-picker');
-                const choices = [...picker.querySelectorAll('input')];
-                const tables = [...document.querySelectorAll('[data-work-status]')];
-                const hashChoice = choices.find(choice => location.hash === '#work-table-' + choice.value);
+                const tabs = [...picker.querySelectorAll('[role="tab"]')];
                 const board = document.getElementById('ops-queue-board');
-                const show = choice => {
-                    choice.checked = true;
-                    const overview = choice.value === 'board';
-                    board.classList.toggle('is-overview', overview);
-                    tables.forEach(table => { table.hidden = overview
-                        ? !['in_progress', 'pending', 'complete'].includes(table.dataset.workStatus)
-                        : table.dataset.workStatus !== choice.value; });
+                const tables = [...board.querySelectorAll('[data-work-status]')];
+                const roomFilter = document.getElementById('queue-room');
+                const select = (tab, push = false) => {
+                    const status = tab.dataset.queueFilter;
+                    tabs.forEach(item => {
+                        item.tabIndex = item === tab ? 0 : -1;
+                        item.setAttribute('aria-selected', String(item === tab));
+                    });
+                    board.setAttribute('aria-labelledby', tab.id);
+                    board.classList.toggle('is-overview', status === 'board');
+                    tables.forEach(table => {
+                        table.hidden = status === 'board'
+                            ? !['in_progress', 'pending', 'complete'].includes(table.dataset.workStatus)
+                            : table.dataset.workStatus !== status;
+                    });
+                    roomFilter.form.elements.status.value = status;
+                    if (push && tab.href !== location.href) history.pushState(null, '', tab.href);
                 };
-                choices.forEach(choice => choice.addEventListener('change', () => show(choice)));
-                board.querySelectorAll('[data-queue-view-all]').forEach(button => button.addEventListener('click', () => {
-                    const choice = choices.find(input => input.value === button.dataset.queueViewAll);
-                    if (choice) { show(choice); choice.focus(); }
-                }));
-                show(hashChoice ?? choices.find(choice => choice.value === 'board'));
-                picker.hidden = false;
+                const sync = () => {
+                    const status = new URLSearchParams(location.search).get('status')
+                        || location.hash.replace(/^#work-table-/, '') || 'board';
+                    select(tabs.find(tab => tab.dataset.queueFilter === status) ?? tabs[0]);
+                };
+                picker.closest('.ops-top-work-queue').addEventListener('click', event => {
+                    const trigger = event.target.closest('[data-queue-filter],[data-queue-view-all]');
+                    if (!trigger || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                    const tab = tabs.find(item => item.dataset.queueFilter === (trigger.dataset.queueFilter ?? trigger.dataset.queueViewAll));
+                    if (!tab) return;
+                    event.preventDefault();
+                    select(tab, true);
+                    if (trigger !== tab) tab.focus({ preventScroll: true });
+                });
+                picker.addEventListener('keydown', event => {
+                    const index = tabs.indexOf(event.target);
+                    if (index < 0) return;
+                    const next = { ArrowLeft: (index + tabs.length - 1) % tabs.length, ArrowRight: (index + 1) % tabs.length,
+                        Home: 0, End: tabs.length - 1, ' ': index }[event.key];
+                    if (next === undefined) return;
+                    event.preventDefault();
+                    select(tabs[next], true);
+                    tabs[next].focus({ preventScroll: true });
+                    tabs[next].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                });
+                roomFilter.addEventListener('change', () => roomFilter.form.requestSubmit());
+                window.addEventListener('popstate', sync);
+                sync();
             })();
         </script>
         </section>
@@ -471,7 +521,7 @@
                             @php
                                 $status = $option->display_status;
                             @endphp
-                            <label class="ops-room-choice" data-status="{{ $status }}">
+                            <label class="ops-room-choice" data-status="{{ $status }}" @if(in_array($status, ['occupied', 'cleaning'], true)) title="Currently {{ $status }}. Choose an available time to schedule work." @endif>
                                 @php
                                     $windows = $option->bookings->map(fn ($booking) => [($booking->check_in_at ?? $booking->check_in->copy()->startOfDay())->format('Y-m-d\TH:i:s'), ($booking->check_out_at ?? $booking->check_out->copy()->startOfDay())->format('Y-m-d\TH:i:s')])->concat($option->blocks->map(fn ($block) => [$block->starts_at->format('Y-m-d\TH:i:s'), $block->ends_at->format('Y-m-d\TH:i:s')]));
                                 @endphp
@@ -500,6 +550,7 @@
                     </div></fieldset>
                 </div>
                 <label class="ops-work-notes" data-kind-notes><span data-kind-notes-label>Work notes</span><input name="notes" maxlength="500" value="{{ old('notes', request('notes')) }}"><small class="ops-carol-note-status" data-carol-note-status aria-live="polite" hidden></small></label>
+                <div class="ops-schedule-row">
                 @if(isset($cleaningSetupItems) && \App\Support\AdminPermissions::allows(auth()->user(), 'inventory'))
                     @include('admin.partials.cleaning-work-materials')
                 @endif
@@ -521,7 +572,7 @@
                                 <label data-ops-time-label>Exact time (Manila, 24-hour)<input type="time" data-ops-time value="{{ substr((string) old('starts_at'), 11, 5) }}"></label>
                             </div>
                         </div>
-                            <button type="submit" data-kind-submit @disabled($rooms->isEmpty())>Add work order</button>
+                            <button type="submit" class="btn-primary" data-kind-submit @disabled($rooms->isEmpty())>Add work order</button>
                         </div>
                         <div class="ops-duration-field" data-kind-duration>
                             <label for="ops-hour-duration" data-duration-label>Duration</label>
@@ -538,6 +589,7 @@
                     </div>
                     <output data-block-end aria-live="polite"></output>
                 </fieldset>
+                </div>
             </form>
             <dialog class="ops-carol-repair-dialog" data-carol-repair-dialog data-carol-buying-url="{{ route('admin.room-operations.repair-buying-options') }}" aria-labelledby="carol-repair-review-title">
                 <header class="ops-carol-review-head">
@@ -616,7 +668,7 @@
                 </footer>
             </dialog>
         </section>
-        <section class="panel ops-panel" id="checkout-supply-returns"><h2>Checkout supply returns</h2><p>Only return unopened supplies that have been brought back to the stockroom.</p>
+        <section class="panel ops-panel ops-supply-returns" id="checkout-supply-returns"><h2>Checkout supply returns</h2><p>Only return unopened supplies that have been brought back to the stockroom.</p>
             <div class="ops-list">
                 @forelse($returnableSupplies as $supply)
                     <article class="ops-row">
@@ -805,6 +857,7 @@
             </tbody></table></div>
         </section>
     @endif
+    </div>
 @endsection
 
 @push('scripts')

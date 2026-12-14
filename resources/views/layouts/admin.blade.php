@@ -21,10 +21,22 @@
             root.classList.toggle('dark-mode', theme === 'dark' || (!theme && matchMedia('(prefers-color-scheme: dark)').matches));
         })();
     </script>
+    @hasSection('roomOperationsStyles')
+        <style>
+            @layer base, components, pages, shell;
+            @import url("{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}") layer(base);
+            @import url("{{ asset('css/admin-core.css') }}?v={{ filemtime(public_path('css/admin-core.css')) }}") layer(base);
+            @yield('roomOperationsStyles')
+            @import url("{{ asset('css/room-operations.css') }}?v={{ filemtime(public_path('css/room-operations.css')) }}") layer(pages);
+            @import url("{{ asset('css/admin-shell.css') }}?v={{ filemtime(public_path('css/admin-shell.css')) }}") layer(shell);
+        </style>
+        @stack('styles')
+    @else
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
     @stack('styles')
     <link rel="stylesheet" href="{{ asset('css/admin-core.css') }}?v={{ filemtime(public_path('css/admin-core.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/admin-shell.css') }}?v={{ filemtime(public_path('css/admin-shell.css')) }}">
+    @endif
     <script defer src="{{ asset('js/theme-switch.js') }}?v={{ filemtime(public_path('js/theme-switch.js')) }}"></script>
     <script defer src="{{ asset('js/admin-shell.js') }}?v={{ filemtime(public_path('js/admin-shell.js')) }}"></script>
     <script defer src="{{ asset('js/admin-mobile-tables.js') }}?v={{ filemtime(public_path('js/admin-mobile-tables.js')) }}"></script>

@@ -1,0 +1,112 @@
+@scope (.room-ops) {
+    :scope {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--section-gap);
+        min-width: 0;
+    }
+    :scope > *, .damage-layout > *, .damage-table-scroll, .missing-log-filters > * { min-width: 0; }
+    .damage-table-scroll { position: relative; }
+    .damage-table-scroll, .ops-work-table-scroll { max-width: 100%; overflow-x: auto; }
+    .ops-queue-heading { flex-wrap: wrap; }
+    .ops-queue-room {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        margin-block: var(--space-3);
+    }
+    .ops-queue-room select {
+        width: min(100%, 240px);
+        min-height: var(--control-h);
+        background: var(--surface);
+        color: var(--text);
+        border-color: var(--border);
+    }
+    .ops-queue-board {
+        padding: var(--card-pad);
+        min-width: 0;
+    }
+    .ops-queue-board.is-overview {
+        grid-template: auto / repeat(3, minmax(0, 1fr));
+        align-items: stretch;
+    }
+    .ops-queue-board.is-overview > [data-work-status] {
+        grid-area: auto;
+        background: var(--surface-2);
+        box-shadow: none;
+    }
+    .ops-queue-board [data-work-status] > .ops-queue-lane-title {
+        padding: var(--space-2);
+        background: transparent;
+        color: var(--text);
+    }
+    .ops-queue-board .ops-queue-lane-count {
+        min-block-size: 22px;
+        min-inline-size: 24px;
+        border-radius: var(--radius-pill);
+        background: var(--surface);
+        color: var(--muted);
+        font-size: 13px;
+    }
+    .ops-queue-cards > article {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: var(--card-radius);
+    }
+    .ops-queue-schedule, .ops-queue-closeout-details small, .ops-queue-empty, .ops-work-notes small {
+        color: var(--muted);
+        font-size: 13px;
+    }
+    .ops-queue-timing .ops-job-timer { color: var(--booking-amber); font-size: 13px; }
+    .ops-type-chip {
+        border-radius: var(--radius-pill);
+        padding: 2px var(--space-2);
+        background: var(--booking-blue-bg);
+        color: var(--booking-blue);
+        font-size: 13px;
+    }
+    .ops-type-chip[data-kind=repair] { background: var(--booking-amber-bg); color: var(--booking-amber); }
+    .ops-type-chip[data-kind=maintenance] { background: var(--booking-purple-bg); color: var(--booking-purple); }
+    .ops-queue-closeout-details summary { cursor: pointer; }
+    .ops-new-work .ops-job-type-tabs { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+    .ops-new-work .ops-job-type-tabs .ops-work-type { position: relative; }
+    .ops-new-work .ops-job-type-tabs input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+    }
+    .ops-new-work .ops-job-type-tabs label:has(:focus-visible),
+    .ops-room-choice input:checked + .ops-room-tile {
+        outline: 2px solid var(--staff-focus);
+        outline-offset: 2px;
+    }
+    .ops-room-number { font-size: 20px; font-weight: 700; }
+    .ops-room-choice:is([data-status=occupied],[data-status=cleaning]) .ops-room-tile {
+        background: var(--surface-2);
+        color: var(--muted);
+    }
+    .ops-new-work [data-kind-submit]:disabled { opacity: .55; cursor: not-allowed; }
+    .ops-schedule-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+    @media (min-width: 1024px) {
+        .ops-schedule-row:has(> [data-cleaning-setup]:not([hidden])) {
+            grid-template-columns: minmax(160px, 1fr) minmax(0, 3fr);
+        }
+    }
+    .ops-supply-returns { padding: var(--card-pad); }
+    [data-cleaning-setup] [data-material-count] {
+        padding-inline: var(--space-2);
+        border-radius: var(--radius-pill);
+        background: var(--booking-amber-bg);
+        color: var(--booking-amber);
+        font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 639px) {
+        .damage-layout, .missing-log-summary { grid-template-columns: minmax(0, 1fr); }
+        .ops-queue-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 1000px) {
+        .ops-queue-board.is-overview { grid-template-columns: minmax(0, 1fr); }
+    }
+}

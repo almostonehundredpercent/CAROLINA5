@@ -117,6 +117,7 @@
         return config.days ? blocked(day, '00:00', config) : slots.every(([, clock]) => blocked(day, clock, config));
     };
     function render() {
+        const submit = form.querySelector('[data-kind-submit]');
         const kind = form.elements.kind.value;
         const cleaning = kind === 'cleaning';
         const repair = kind === 'repair';
@@ -138,7 +139,7 @@
             input.required = repair;
         }
         form.querySelector('[data-kind-help]').textContent = cleaning ? 'Cleaning is scheduled for today and lasts two hours.' : '';
-        form.querySelector('[data-kind-submit]').textContent = cleaning ? 'Schedule cleaning' : repair ? 'Schedule repair' : 'Schedule maintenance';
+        submit.textContent = cleaning ? 'Schedule cleaning' : repair ? 'Schedule repair' : 'Schedule maintenance';
         calendarTrigger.hidden = cleaning;
         const days = unit.value === 'days';
         calendar.dataset.minDate = days ? tomorrow : today;
@@ -194,6 +195,7 @@
         output.textContent = config.room && calendarDate.value && calendar.isDateUnavailable(calendarDate.value) ? 'No available start time for this date and duration.'
             : start.value && duration.value && duration.validity.valid && Number.isFinite(end)
             ? 'Block ends ' + date.format(end) + '.' : '';
+        submit.disabled = form.querySelector('[data-block-schedule]').inert || !start.value || !form.checkValidity();
     }
     form.addEventListener('input', render);
     form.addEventListener('change', render);

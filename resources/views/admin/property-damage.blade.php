@@ -7,20 +7,22 @@ Property Damage Report
 Property Damage Report · Carolina Admin
 @endsection
 @section('mainAttributes')
- class="admin-main damage-page"
+ class="admin-main"
+@endsection
+
+@section('roomOperationsStyles')
+    @import url("{{ asset('css/property-damage.css') }}?v={{ filemtime(public_path('css/property-damage.css')) }}") layer(pages);
 @endsection
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/property-damage.css') }}?v={{ filemtime(public_path('css/property-damage.css')) }}">
     <script src="{{ asset('js/property-damage.js') }}?v={{ filemtime(public_path('js/property-damage.js')) }}" defer></script>
 @endpush
 
 @section('content')
-    <x-admin.page-header class="damage-header">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="M8 5H5v16h14V5h-3M8 3h8v4H8zM8 11h8m-8 4h6"/></svg>
-        <div><h1>Property Damage Report</h1><p>Record and manage damaged or destroyed property in the rooms.</p></div>
-        <a class="damage-primary" href="#damage-room">＋ Report Damage</a>
+    <x-admin.page-header title="Property Damage" accent="Report" subtitle="Record and manage damaged or destroyed property in the rooms.">
+        <x-slot:actions><a class="btn-primary" href="#damage-room">＋ Report Damage</a></x-slot:actions>
     </x-admin.page-header>
+    <div class="damage-page room-ops">
     @include('admin.partials.flash')
     @if($errors->any())
         <ul class="damage-errors" role="alert">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
@@ -148,4 +150,5 @@ Property Damage Report · Carolina Admin
         </dialog>
     @endforeach
     <script type="application/json" id="damage-room-items">@json($itemsByRoom)</script>
+    </div>
 @endsection

@@ -1398,3 +1398,59 @@ html :is(.cs-shell,.staff-sidebar-drawer) .cs-sidebar .cs-footer .logout-button:
     .admin-folder-tabs { --folder-tab-h: 38px; }
     .cs-shell .admin-folder-tabs > :is(a,button,label) { padding-inline: var(--space-3) !important; }
 }
+
+/* Header controls stay independent from page forms. */
+body:has(.room-ops) .cs-shell .staff-topbar .hdr-btn {
+    background: transparent;
+    border-color: transparent;
+    color: var(--hdr-text, var(--staff-text));
+    font: inherit;
+}
+body:has(.room-ops) .cs-shell .staff-topbar .hdr-btn:hover { background: var(--hdr-ctrl-hover, var(--staff-tint)); }
+.cs-shell .staff-topbar .hdr-btn:focus:not(:focus-visible) { outline: none; }
+
+.admin-kpi-card {
+    display: grid;
+    gap: var(--space-1);
+    min-width: 0;
+    padding: var(--card-pad);
+    border: 1px solid var(--hairline, var(--border));
+    border-radius: var(--card-radius);
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+}
+.admin-kpi-card strong { font-size: 24px; font-variant-numeric: tabular-nums; }
+.admin-kpi-card[data-empty] strong { color: var(--muted); }
+.admin-kpi-card:hover { background: var(--surface-2); }
+
+.cs-shell :is(.room-ops,.staff-page-actions) :is(.btn-primary,.btn-secondary,.btn-ghost) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--control-h);
+    padding-inline: var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    font: inherit;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--surface);
+}
+.cs-shell :is(.room-ops,.staff-page-actions) .btn-primary {
+    background: var(--hdr-primary-bg, var(--staff-focus));
+    color: var(--hdr-primary-text, #140a08);
+}
+.cs-shell :is(.room-ops,.staff-page-actions) .btn-ghost { background: transparent; }
+.cs-shell :is(.room-ops,.staff-page-actions) :is(.btn-secondary,.btn-ghost):hover { background: var(--surface-2); }
+.cs-shell .staff-header-card .staff-page-actions .btn-primary {
+    background: var(--hdr-primary-bg);
+    color: var(--hdr-primary-text);
+}
+.cs-shell .admin-folder-tabs .admin-folder-count {
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+}
