@@ -1620,3 +1620,35 @@ body:has(.room-ops) .cs-shell .staff-topbar .hdr-btn:hover { background: var(--h
 @media (max-width: 359px) {
     .cs-shell .room-ops form.missing-log-filters { grid-template-columns: minmax(0, 1fr); }
 }
+
+.cs-shell .missing-log-summary > .admin-kpi-card {
+    --missing-kpi-fill: var(--booking-blue-bg);
+    --missing-kpi-ink: var(--booking-blue);
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    grid-template-areas: "icon count" "icon label";
+    align-items: center;
+    align-content: center;
+    gap: var(--space-1) var(--space-3);
+    min-width: 0;
+    margin: 0;
+    padding: var(--space-4);
+}
+.cs-shell .missing-log-summary > .missing-log-unresolved { --missing-kpi-fill: var(--booking-amber-bg); --missing-kpi-ink: var(--booking-amber); }
+.cs-shell .missing-log-summary > .missing-log-resolved { --missing-kpi-fill: var(--booking-green-bg); --missing-kpi-ink: var(--booking-green); }
+.cs-shell .missing-log-summary > .missing-log-lost { --missing-kpi-fill: var(--booking-red-bg); --missing-kpi-ink: var(--booking-red); }
+.cs-shell .missing-log-summary .missing-log-icon {
+    grid-area: icon;
+    width: 40px;
+    height: 40px;
+    padding: var(--space-2);
+    border-radius: var(--radius-control);
+    background: var(--missing-kpi-fill);
+    color: var(--missing-kpi-ink);
+}
+.cs-shell .missing-log-summary > .admin-kpi-card > strong { grid-area: count; font-size: 26px; line-height: 1; font-variant-numeric: tabular-nums; }
+.cs-shell .missing-log-summary > .admin-kpi-card > span { grid-area: label; color: var(--muted); font-size: 13px; }
+@media (max-width: 767px) {
+    .cs-shell .missing-log-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cs-shell .missing-log-summary > .admin-kpi-card { padding: var(--space-3); gap: var(--space-1) var(--space-2); }
+}
