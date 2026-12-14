@@ -28,15 +28,38 @@
 <label class="field inventory-search-label">Find a stock item<span class="inventory-search-control"><x-admin.header-icon name="search" /><input class="input" type="search" data-stockroom-search placeholder="Search items on this page"></span></label>
 <x-admin.tabs class="inventory-tabs" aria-label="Stock categories">@foreach(['all'=>'All','amenities'=>'Amenities','equipment'=>'Equipment','furniture'=>'Furniture','cleaning'=>'Cleaning','cleaning_consumables'=>'Consumables'] as $value=>$label)<button type="button" data-inventory-tab="{{ $value }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">{{ $label }} ({{ $value === 'all' ? $items->total() : ($categoryCounts[$value] ?? 0) }})</button>@endforeach</x-admin.tabs>
 <p class="inventory-search-result" data-stockroom-result role="status" hidden></p>
-<div class="inventory-item-list admin-folder-panel" data-stockroom-grid role="region" aria-label="Stockroom items">
-@foreach($items as $item)
-<div class="inventory-item-row" data-category="{{ $item->category }}" data-stock-name="{{ $item->name }}">
-<button type="button" class="inventory-item-name" data-item="{{ $item->id }}" aria-pressed="false"><span><strong>{{ $item->name }}</strong><small>Unit: {{ $item->unit }} · Threshold: {{ $item->minimum }}</small>@if($reserved[$item->id] ?? 0)<small>{{ $reserved[$item->id] }} reserved · {{ max(0, $item->stock - $reserved[$item->id]) }} unreserved</small>@endif</span></button>
-<span><small>In Stock</small><strong>{{ $item->stock }}</strong></span>
-<button type="button" class="inventory-assigned-button" data-assignment-details="inventory-assigned-{{ $item->id }}" aria-haspopup="dialog" aria-controls="inventory-assigned-{{ $item->id }}" aria-label="View room assignments for {{ $item->name }} ({{ $assigned[$item->id] ?? 0 }} assigned)"><span><small>Assigned</small><strong>{{ $assigned[$item->id] ?? 0 }}</strong></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></button>
-<span class="inventory-stock-label {{ $item->stock <= $item->minimum ? 'is-low' : '' }}">{{ $item->stock <= $item->minimum ? '● Low' : 'Available '.max(0, $item->stock - ($reserved[$item->id] ?? 0)) }}</span><span aria-hidden="true">›</span>
-</div>
-@endforeach
+<div class="ops-work-table-scroll admin-folder-panel" data-stockroom-table role="region" aria-label="Stockroom items" tabindex="0">
+    <table class="ops-work-table inventory-stockroom-table" aria-label="Stockroom inventory">
+        <thead><tr>
+            <th scope="col">Item</th>
+            <th scope="col">In stock</th>
+            <th scope="col">Reserved</th>
+            <th scope="col">Available</th>
+            <th scope="col">Assigned</th>
+            <th scope="col">Threshold</th>
+        </tr></thead>
+        <tbody>
+            @forelse($items as $item)
+                @php($reservedUnits = $reserved[$item->id] ?? 0)
+                <tr class="inventory-item-row" data-category="{{ $item->category }}" data-stock-name="{{ $item->name }}">
+                    <th scope="row">
+                        <button type="button" class="inventory-item-name" data-item="{{ $item->id }}" aria-pressed="false">{{ $item->name }}</button>
+                        <small>{{ $item->unit }}</small>
+                    </th>
+                    <td>{{ number_format($item->stock) }}</td>
+                    <td>{{ number_format($reservedUnits) }}</td>
+                    <td>
+                        {{ number_format(max(0, $item->stock - $reservedUnits)) }}
+                        @if($item->stock <= $item->minimum)<span class="inventory-stock-label">Low</span>@endif
+                    </td>
+                    <td><button type="button" class="inventory-assigned-button" data-assignment-details="inventory-assigned-{{ $item->id }}" aria-haspopup="dialog" aria-controls="inventory-assigned-{{ $item->id }}" aria-label="View room assignments for {{ $item->name }} ({{ $assigned[$item->id] ?? 0 }} assigned)">{{ number_format($assigned[$item->id] ?? 0) }}<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></button></td>
+                    <td>{{ number_format($item->minimum) }}</td>
+                </tr>
+            @empty
+                <tr><td colspan="6">No stock items on this page.</td></tr>
+            @endforelse
+        </tbody>
+    </table>
 </div>@include('admin.partials.inventory-pagination', ['pages'=>$items])
 @foreach($items as $item)
     <dialog class="inventory-restock-dialog" id="inventory-assigned-{{ $item->id }}" aria-labelledby="inventory-assigned-title-{{ $item->id }}">
@@ -246,7 +269,7 @@ picker.addEventListener('click',event=>{
 roomPicker.addEventListener('change',syncItems);
 form.addEventListener('submit',event=>{if(!form.hasAttribute('action'))event.preventDefault();});
 const tabs=[...document.querySelectorAll('[data-inventory-tab]')], search=document.querySelector('[data-stockroom-search]');
-const stockList=document.querySelector('[data-stockroom-grid]');
+const stockList=document.querySelector('[data-stockroom-table]');
 const stockRows=[...stockList.querySelectorAll('[data-stock-name]')];
 const filterStock=()=>{
     const category=tabs.find(tab=>tab.getAttribute('aria-pressed')==='true').dataset.inventoryTab;
