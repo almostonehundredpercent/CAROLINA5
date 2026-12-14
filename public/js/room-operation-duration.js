@@ -40,11 +40,13 @@
     const calendar = form.querySelector('[data-ops-calendar]');
     const calendarDate = calendar.querySelector('[name="arrival"]');
     const calendarTrigger = calendar.querySelector('[data-date-trigger]');
+    const cleaningDate = calendar.querySelector('[data-cleaning-fixed-date]');
     const time = calendar.querySelector('[data-ops-time]');
     const timeLabel = calendar.querySelector('[data-ops-time-label]');
     const timePicker = document.createElement('details');
     timePicker.className = 'ops-hour-picker ops-time-picker';
     const timeTrigger = document.createElement('summary');
+    timeTrigger.classList.add('select');
     const timeChoices = document.createElement('div');
     timeChoices.className = 'ops-hour-options';
     const timeFormat = new Intl.DateTimeFormat('en-PH', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC' });
@@ -141,6 +143,14 @@
         form.querySelector('[data-kind-help]').textContent = cleaning ? 'Cleaning is scheduled for today and lasts two hours.' : '';
         submit.textContent = cleaning ? 'Schedule cleaning' : repair ? 'Schedule repair' : 'Schedule maintenance';
         calendarTrigger.hidden = cleaning;
+        if (cleaningDate) {
+            const displayDate = cleaningDate.querySelector('input');
+            const hasRoom = Boolean(form.querySelector('[name="room_id"]:checked'));
+            cleaningDate.hidden = !cleaning;
+            displayDate.disabled = !hasRoom;
+            displayDate.value = hasRoom ? new Intl.DateTimeFormat('en-PH', { dateStyle: 'medium', timeZone: 'UTC' })
+                .format(Date.parse(today + 'T00:00Z')) : 'Select a room first';
+        }
         const days = unit.value === 'days';
         calendar.dataset.minDate = days ? tomorrow : today;
         time.disabled = days;
@@ -167,7 +177,7 @@
         trigger.setAttribute('aria-disabled', String(!validDate || !validTime));
         if (!validDate || !validTime) picker.open = false;
         dayDuration.disabled = !days || !config.room || !calendarDate.value;
-        timeTrigger.textContent = !validDate ? (!config.room ? 'Choose a room first' : cleaning ? 'No start times left today' : 'Choose a date first') : (validTime ? 'Start time: ' + formatTime(time.value) : 'Choose start time');
+        timeTrigger.textContent = !validDate ? (!config.room ? 'Select a room first' : cleaning ? 'No start times left today' : 'Choose a date first') : (validTime ? 'Start time: ' + formatTime(time.value) : 'Choose start time');
         slots.forEach(([button, value]) => button.setAttribute('aria-pressed', String(time.value === value)));
         start.value = calendarDate.value && !calendar.isDateUnavailable(calendarDate.value) && (days || validTime)
             ? calendarDate.value + (days ? '' : 'T' + time.value) : '';

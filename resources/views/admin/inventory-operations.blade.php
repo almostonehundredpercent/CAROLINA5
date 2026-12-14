@@ -505,20 +505,41 @@
         </script>
         </section>
         </div>
+        <script defer src="{{ asset('js/work-order-picker.js') }}?v={{ filemtime(public_path('js/work-order-picker.js')) }}"></script>
         <section class="panel ops-panel ops-new-work" id="new-work-order"><h2>New work order</h2>
             <form class="ops-form" method="POST" action="{{ route('admin.room-operations.store') }}" data-carol-recent-repairs="{{ $carolRecentRepairs->toJson() }}" data-carol-review-url="{{ route('admin.room-operations.repair-review') }}">@csrf
-                <fieldset class="ops-room-picker"><legend>Work type</legend>
-                    <div class="ops-work-types ops-job-type-tabs">
-                        @foreach(['cleaning' => 'Cleaning', 'maintenance' => 'Maintenance', 'repair' => 'Repair'] as $value => $label)
-                            <label class="ops-work-type">
-                                <input type="radio" name="kind" value="{{ $value }}" @checked(old('kind', request('kind', 'cleaning')) === $value) required>
-                                <span>{{ $label }}</span>
-                            </label>
-                        @endforeach
+                <div class="ops-work-kind-unit">
+                @php
+                    $workTypes = [
+                        'cleaning' => ['Cleaning', 'M12 2l1.5 5.5L19 9l-5.5 1.5L12 16l-1.5-5.5L5 9l5.5-1.5L12 2M5 15v6m-3-3h6'],
+                        'maintenance' => ['Maintenance', 'M14 7l3 3 4-4a6 6 0 0 1-8 8l-7 7-3-3 7-7a6 6 0 0 1 8-8l-4 4Z'],
+                        'repair' => ['Repair', 'm3 21 9-9m-2-2 3-3-2-2 2-2 7 7-2 2-2-2-3 3Z'],
+                    ];
+                    $requestedKind = old('kind', request('kind', 'cleaning'));
+                    $workKind = is_string($requestedKind) && isset($workTypes[$requestedKind]) ? $requestedKind : 'cleaning';
+                @endphp
+                <x-admin.tabs role="tablist" aria-label="Work type" data-work-kind-tabs>
+                    @foreach($workTypes as $value => [$label, $path])
+                        <button type="button" role="tab" id="work-kind-{{ $value }}" aria-controls="work-kind-panel"
+                            aria-selected="{{ $workKind === $value ? 'true' : 'false' }}" tabindex="{{ $workKind === $value ? 0 : -1 }}" data-work-kind="{{ $value }}">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $path }}"/></svg>
+                            {{ $label }}
+                        </button>
+                    @endforeach
+                </x-admin.tabs>
+                @foreach(['cleaning', 'maintenance', 'repair'] as $value)
+                    <input type="radio" name="kind" value="{{ $value }}" @checked($workKind === $value) required hidden>
+                @endforeach
+                <div class="admin-folder-panel ops-work-kind-panel" id="work-kind-panel" role="tabpanel" aria-labelledby="work-kind-{{ $workKind }}">
+                <fieldset class="ops-room-picker ops-card-picker">
+                    <legend id="ops-room-picker-heading">Select a room</legend>
+                    <div class="ops-room-picker-meta">
+                        <ul class="ops-room-legend" aria-label="Room status legend">
+                            <li data-status="available">Available</li><li data-status="reserved">Booked soon</li><li data-status="occupied">Occupied</li>
+                        </ul>
+                        <div class="ops-room-selection"><span aria-live="polite" data-room-selection>No room selected</span> <button type="button" class="btn btn-ghost btn-sm" data-clear-room hidden>Clear</button></div>
                     </div>
-                </fieldset>
-                <fieldset class="ops-room-picker"><legend>Select a room</legend>
-                    <div class="ops-room-grid">
+                    <div class="ops-room-grid" role="radiogroup" aria-labelledby="ops-room-picker-heading">
                         @forelse($rooms as $option)
                             @php
                                 $status = $option->display_status;
@@ -529,6 +550,7 @@
                                 @endphp
                                 <input type="radio" name="room_id" value="{{ $option->id }}" data-busy-windows="{{ $windows->values()->toJson() }}" @checked((string) old('room_id', request('room_id')) === (string) $option->id) required>
                                 <span class="ops-room-tile">
+                                    <span class="ops-room-check" aria-hidden="true"><svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 10 4 4 8-8"/></svg></span>
                                     <strong class="ops-room-number" aria-hidden="true">{{ preg_match('/\d+/', $option->name, $number) ? $number[0] : $loop->iteration }}</strong>
                                     <span class="ops-room-bottom"><span>{{ $option->name }}</span></span>
                                     <small class="ops-room-status">{{ $status === 'reserved' ? 'Booked soon' : ucfirst($status) }}</small>
@@ -566,15 +588,16 @@
                         </div></fieldset>
                         <div class="ops-start-actions">
                         <div class="ops-start-field">
-                            <label><span data-start-caption>Start date and time (Manila)</span><input type="{{ old('duration_unit') === 'days' ? 'date' : 'datetime-local' }}" name="starts_at" value="{{ old('starts_at') }}" required></label>
+                            <label class="field"><span data-start-caption>Start date and time (Manila)</span><input type="{{ old('duration_unit') === 'days' ? 'date' : 'datetime-local' }}" name="starts_at" value="{{ old('starts_at') }}" required></label>
                             <div class="report-date-field" data-booking-date-calendar data-ops-calendar data-calendar-label="Choose work start date" data-min-date="{{ \App\Support\PropertyTime::today() }}" hidden>
+                                <label class="field" data-cleaning-fixed-date hidden>Start date<input class="input" type="text" readonly disabled></label>
                                 <input type="hidden" name="arrival" value="{{ substr((string) old('starts_at'), 0, 10) }}" disabled>
-                                <button type="button" class="report-date-trigger" data-date-trigger="arrival" aria-haspopup="dialog" aria-expanded="false" aria-controls="ops-start-calendar" hidden>Start date: <span data-date-value>Choose date</span></button>
+                                <button type="button" class="report-date-trigger btn btn-secondary" data-date-trigger="arrival" aria-haspopup="dialog" aria-expanded="false" aria-controls="ops-start-calendar" hidden>Start date: <span data-date-value>Choose date</span></button>
                                 <div id="ops-start-calendar" class="report-date-calendar" data-date-calendar="arrival" role="dialog" aria-label="Choose work start date" hidden></div>
                                 <label data-ops-time-label>Exact time (Manila, 24-hour)<input type="time" data-ops-time value="{{ substr((string) old('starts_at'), 11, 5) }}"></label>
                             </div>
                         </div>
-                            <button type="submit" class="btn-primary" data-kind-submit @disabled($rooms->isEmpty())>Add work order</button>
+                            <button type="submit" class="btn btn-primary" data-kind-submit @disabled($rooms->isEmpty())>Add work order</button>
                         </div>
                         <div class="ops-duration-field" data-kind-duration>
                             <label for="ops-hour-duration" data-duration-label>Duration</label>
@@ -591,6 +614,8 @@
                     </div>
                     <output data-block-end aria-live="polite"></output>
                 </fieldset>
+                </div>
+                </div>
                 </div>
             </form>
             <dialog class="ops-carol-repair-dialog" data-carol-repair-dialog data-carol-buying-url="{{ route('admin.room-operations.repair-buying-options') }}" aria-labelledby="carol-repair-review-title">

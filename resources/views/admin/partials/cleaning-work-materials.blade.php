@@ -1,6 +1,6 @@
 <div data-cleaning-setup>
     <input type="hidden" name="cleaning_review_room" value="{{ old('cleaning_review_room') }}">
-    <button type="button" class="ops-link btn-secondary" data-cleaning-setup-open aria-haspopup="dialog" aria-controls="cleaning-work-materials" disabled>Materials… <span data-material-count hidden></span></button>
+    <button type="button" class="btn btn-secondary" data-cleaning-setup-open aria-haspopup="dialog" aria-controls="cleaning-work-materials" disabled>Materials <span data-material-count hidden></span></button>
     <span data-cleaning-setup-summary aria-live="polite"></span>
     @error('cleaning_review_room') <p role="alert">{{ $message }}</p> @enderror
     <dialog id="cleaning-work-materials" class="dashboard-detail-dialog cleaning-materials-dialog" data-cleaning-planner aria-labelledby="cleaning-work-materials-title">
