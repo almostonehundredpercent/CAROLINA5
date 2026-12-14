@@ -471,7 +471,7 @@ html.dark-mode .ops-validation-alert{background:#40251f;border-color:#985849;col
 .ops-work-table .ops-job-timer{min-height:40px;box-sizing:border-box;padding:8px 12px;border-radius:8px;line-height:1.4}
 .inventory-workspace{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);align-items:start}
 .ops-page[data-section="inventory"] .inventory-page-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line);background:transparent}
-.inventory-header-actions,.inventory-quick-actions{display:flex;flex-wrap:wrap;gap:8px}
+.inventory-header-actions{display:flex;flex-wrap:wrap;gap:8px}
 .ops-page .inventory-header-actions .inventory-secondary-link{background:var(--admin-card);color:var(--ink);border-color:var(--line)}
 .inventory-overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2);margin-bottom:var(--space-3)}
 .ops-page .inventory-overview-grid>.panel{display:grid;align-content:start;gap:var(--space-1);margin:0;padding:var(--space-3);min-width:0;min-height:0;border-top:3px solid var(--orange-dark)}
@@ -488,7 +488,6 @@ html.dark-mode .ops-validation-alert{background:#40251f;border-color:#985849;col
 .ops-page[data-section="inventory"] .inventory-workspace{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3);align-items:stretch;margin-bottom:var(--space-3)}
 .ops-page[data-section="inventory"] .inventory-workspace>.panel{margin:0;min-width:0}
 .inventory-search-label{display:grid;gap:3px;margin-top:10px}
-.inventory-quick-actions{margin:8px 0 14px;gap:3px;border-bottom:1px solid var(--line)}
 .inventory-batch-picker{grid-column:1/-1;min-width:0;padding:8px;border:1px solid var(--line);border-radius:12px}
 .inventory-movement-form [hidden]{display:none}
 .inventory-batch-list{max-height:16rem;overflow:auto}
@@ -513,18 +512,6 @@ html.dark-mode .ops-validation-alert{background:#40251f;border-color:#985849;col
 .inventory-room-tiles label:has(:focus-visible){outline:2px solid var(--orange);outline-offset:2px}
 .inventory-movement-form .inventory-room-tiles label{position:relative}
 .inventory-movement-form .inventory-room-tiles input[type=checkbox]{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
-.ops-page .inventory-quick-actions button{
-    min-height:44px;margin-bottom:-1px;padding:8px clamp(6px,2vw,14px);
-    border:1px solid var(--line);border-radius:9px 9px 0 0;
-    background:var(--surface-2,var(--admin-card));color:var(--muted);box-shadow:none;
-}
-.ops-page .inventory-quick-actions button:is(:hover,[aria-pressed="true"]){
-    background:var(--surface,var(--admin-card));color:var(--ink);
-}
-.ops-page .inventory-quick-actions button[aria-pressed="true"]{
-    border-top:2px solid var(--orange);border-bottom-color:var(--surface,var(--admin-card));font-weight:800;
-}
-.ops-page .inventory-quick-actions button:focus-visible{outline:2px solid var(--orange);outline-offset:2px;z-index:1}
 @media(max-width:1100px){.ops-page[data-section="inventory"] .inventory-workspace{grid-template-columns:minmax(0,1fr)}}
 .ops-page .inventory-add{grid-template-columns:1.3fr 1.1fr .8fr .85fr .85fr 1fr}
 .inventory-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}

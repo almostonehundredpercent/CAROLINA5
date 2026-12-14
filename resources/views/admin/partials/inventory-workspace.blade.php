@@ -137,12 +137,13 @@
 @endforeach
 </section>
 <section class="panel ops-panel"><h2>Manage Stock</h2>
-<div class="inventory-quick-actions choice-group" aria-label="Quick stock actions">
-    <button class="btn btn-secondary" type="button" data-stock-action="receive" aria-pressed="true">Restock</button>
-    <button class="btn btn-secondary" type="button" data-stock-action="assign" aria-pressed="false">Move to room</button>
-    <button class="btn btn-secondary" type="button" data-stock-action="return" aria-pressed="false">Return stock</button>
-</div>
-<form class="inventory-movement-form" method="POST" data-movement-form data-batch-url="{{ route('admin.inventory.move-batch') }}">@csrf
+<div class="inventory-stock-action-panel">
+<x-admin.tabs tag="div" class="inventory-quick-actions" role="group" aria-label="Quick stock actions">
+    <button type="button" aria-controls="inventory-movement-form" data-stock-action="receive" aria-pressed="true">Restock</button>
+    <button type="button" aria-controls="inventory-movement-form" data-stock-action="assign" aria-pressed="false">Move to room</button>
+    <button type="button" aria-controls="inventory-movement-form" data-stock-action="return" aria-pressed="false">Return stock</button>
+</x-admin.tabs>
+<form class="inventory-movement-form" id="inventory-movement-form" method="POST" data-movement-form data-batch-url="{{ route('admin.inventory.move-batch') }}">@csrf
 <label class="field">Select Action<select class="select" name="action" required><option value="receive">Restock</option><option value="assign">Move to room</option><option value="return">Return from room</option><option value="register">Count items already in room</option><option value="use">Other stock use</option></select></label>
 <p class="inventory-action-help" data-action-help>Add new stock to the stockroom.</p>
 <label class="field">Item<select class="select" name="item_id" data-movement-item required><option value="">Select an item</option>@foreach($items as $item)<option value="{{ $item->id }}" data-url="{{ route('admin.inventory.move', $item->id) }}">{{ $item->name }}</option>@endforeach</select></label>
@@ -184,6 +185,7 @@
     </div>
 </fieldset>
 <div class="inventory-form-actions"><button type="reset" class="btn btn-ghost inventory-clear">Clear</button><button type="submit" class="btn btn-primary" data-stock-save>Save</button></div></form>
+</div>
 </section>
 </div>
 <section class="panel ops-panel"><h2>Recent Stock Movements</h2><x-admin.tabs class="inventory-movement-tabs" aria-label="Movement tables">@foreach($movementGroups as $value => $caption)<a href="{{ route('admin.inventory', ['movement_type' => $value]) }}#stock-movements" @if($movementType === $value) aria-current="page" @endif>{{ $caption }}</a>@endforeach</x-admin.tabs><h3 class="inventory-movement-heading" id="stock-movements">{{ $movementGroups[$movementType] }}</h3><div class="ops-work-table-scroll" @if($movementType === 'all' && $movements->count() > 10) data-completed-work-scroll="10" @endif role="region" aria-labelledby="stock-movements" tabindex="0"><table class="ops-work-table inventory-movement-table"><thead><tr><th>Date &amp; Time</th><th>Item</th><th>Action</th><th>Quantity</th><th>Unit price</th><th>Total cost</th><th>Room</th><th>Handled By</th></tr></thead><tbody>
