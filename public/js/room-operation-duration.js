@@ -87,6 +87,18 @@
             timeTrigger.focus();
         }
     });
+    timePicker.addEventListener('toggle', () => {
+        if (!timePicker.open) return;
+        const bounds = timeTrigger.getBoundingClientRect();
+        const below = window.innerHeight - bounds.bottom - 12;
+        const above = bounds.top - 12;
+        const openAbove = below < 250 && above > below;
+        timePicker.toggleAttribute('data-open-above', openAbove);
+        timeChoices.style.setProperty('--ops-time-space', Math.max(80, Math.floor(openAbove ? above : below)) + 'px');
+        const selected = timeChoices.querySelector('[aria-pressed="true"]') ?? timeChoices.querySelector('button:not(:disabled)');
+        timeChoices.scrollTop = 0;
+        if (selected) timeChoices.scrollTop = selected.getBoundingClientRect().top - timeChoices.getBoundingClientRect().top;
+    });
     document.addEventListener('pointerdown', event => {
         if (!timePicker.contains(event.target)) timePicker.open = false;
     });
@@ -136,7 +148,7 @@
         const repair = kind === 'repair';
         if (cleaning) {
             unit.value = 'hours';
-            hourDuration.value = '2';
+            if (Number(hourDuration.value) % 2 !== 0 || !hourDuration.value) hourDuration.value = '2';
             calendarDate.value = today;
         }
         form.querySelector('[data-kind-duration-unit]').hidden = cleaning;
@@ -154,7 +166,7 @@
             input.disabled = !repair;
             input.required = repair;
         }
-        form.querySelector('[data-kind-help]').textContent = cleaning ? 'Cleaning is scheduled for today and lasts two hours.' : '';
+        form.querySelector('[data-kind-help]').textContent = cleaning ? 'Cleaning starts today. Choose a duration from 2 to 12 hours.' : '';
         submit.removeAttribute('aria-busy');
         submit.textContent = cleaning ? 'Schedule cleaning' : repair ? 'Schedule repair' : 'Schedule maintenance';
         calendarTrigger.hidden = cleaning;
@@ -182,6 +194,7 @@
         for (const [button, clock] of slots) {
             const status = calendarDate.value ? slotStatus(calendarDate.value, clock, config) : 'neutral';
             button.dataset.availability = status;
+            button.hidden = status === 'past';
             button.disabled = status !== 'available';
             button.setAttribute('aria-label', button.textContent + (status === 'blocked' ? ' — conflicts with booking or block' : status === 'past' ? ' — past time' : ''));
         }
@@ -190,9 +203,8 @@
         const validDate = Boolean(config.room && calendarDate.value && !calendar.isDateUnavailable(calendarDate.value));
         timeTrigger.setAttribute('aria-disabled', String(!validDate));
         if (!validDate) timePicker.open = false;
-        trigger.setAttribute('aria-disabled', String(cleaning || !validDate || !validTime));
-        trigger.toggleAttribute('data-fixed-duration', cleaning);
-        if (cleaning || !validDate || !validTime) picker.open = false;
+        trigger.setAttribute('aria-disabled', String(!config.room || (!cleaning && (!validDate || !validTime))));
+        if (trigger.getAttribute('aria-disabled') === 'true') picker.open = false;
         dayDuration.disabled = !days || !config.room || !calendarDate.value;
         timeTrigger.textContent = !validDate ? (!config.room ? 'Select a room first' : cleaning ? 'No start times left today' : 'Choose a date first') : (validTime ? formatTime(time.value) : 'Choose start time');
         slots.forEach(([button, value]) => button.setAttribute('aria-pressed', String(time.value === value)));
@@ -204,13 +216,14 @@
         picker.hidden = days;
         if (days) picker.open = false;
         durationLabel.htmlFor = days ? dayDuration.id : trigger.id;
-        trigger.textContent = cleaning ? '2 hours' : validDate && validTime ? hourDuration.selectedOptions[0].textContent : 'Choose a start time first';
+        trigger.textContent = cleaning || (validDate && validTime) ? hourDuration.selectedOptions[0].textContent : 'Choose a start time first';
         choices.forEach(([button, option]) => {
             const hasStart = !days && config.room && calendarDate.value && validTime;
             const conflicts = Boolean(hasStart && blocked(calendarDate.value, time.value, {
                 ...config, duration: Number(option.value) * 3600000,
             }));
-            button.disabled = conflicts;
+            button.hidden = cleaning && Number(option.value) % 2 !== 0;
+            button.disabled = button.hidden || (!cleaning && conflicts);
             button.setAttribute('aria-pressed', String(option.selected));
             button.setAttribute('aria-label', option.textContent + (conflicts ? ' — unavailable for this start time' : ''));
         });

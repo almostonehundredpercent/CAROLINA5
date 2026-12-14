@@ -922,13 +922,16 @@ class InventoryOperationsController extends Controller
             default => '',
         };
         if ($cleaning) {
-            $request->merge(['duration_unit' => 'hours', 'duration' => \App\Models\Booking::CLEANING_HOURS]);
+            $request->mergeIfMissing(['duration_unit' => 'hours', 'duration' => \App\Models\Booking::CLEANING_HOURS]);
         }
         $schedule = $request->validate([
             'starts_at' => 'required|date_format:'.$format,
-            'duration_unit' => 'required|in:hours,days',
-            'duration' => $request->input('duration_unit') === 'days'
-                ? 'required|integer|min:1|max:30' : 'required|numeric|min:0.5|max:12|multiple_of:0.5',
+            'duration_unit' => $cleaning ? 'required|in:hours' : 'required|in:hours,days',
+            'duration' => match (true) {
+                $cleaning => 'required|integer|in:2,4,6,8,10,12',
+                $days => 'required|integer|min:1|max:30',
+                default => 'required|numeric|min:0.5|max:12|multiple_of:0.5',
+            },
         ]);
 
         DB::transaction(function () use ($request, $data, $schedule, $format, $days, $cleaning, $plan) {

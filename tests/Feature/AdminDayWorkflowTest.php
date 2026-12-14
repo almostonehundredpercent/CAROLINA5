@@ -148,6 +148,28 @@ test('scheduled cleaning materials affect inventory only when work starts', func
     $this->assertDatabaseHas('inventory_items', ['id' => $material, 'stock' => 80]);
 });
 
+test('work queue cleaning accepts two-hour intervals up to twelve hours', function () {
+    $this->travelTo(Carbon::parse('2026-12-14 08:00', 'Asia/Manila'));
+    $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
+    $room = adminDayRoom('flexible-cleaning-duration');
+    $payload = [
+        'room_id' => $room->id, 'cleaning_review_room' => $room->id, 'kind' => 'cleaning',
+        'starts_at' => '2026-12-14T09:00', 'duration_unit' => 'hours',
+    ];
+    foreach ([3, 14] as $duration) {
+        $this->post(route('admin.room-operations.store'), $payload + ['duration' => $duration])
+            ->assertSessionHasErrors('duration');
+    }
+    $this->post(route('admin.room-operations.store'), $payload + ['duration' => 12])
+        ->assertRedirect()->assertSessionHasNoErrors();
+    $this->assertDatabaseHas('room_blocks', [
+        'room_id' => $room->id, 'status' => 'cleaning', 'ends_at' => '2026-12-14 21:00:00',
+    ]);
+    $this->assertDatabaseHas('room_work_orders', [
+        'room_id' => $room->id, 'kind' => 'cleaning', 'ends_at' => '2026-12-14 21:00:00',
+    ]);
+});
+
 test('maintenance and repair save the location and reserve their work windows', function () {
     $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
     $room = adminDayRoom('work-order-location');

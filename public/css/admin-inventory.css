@@ -163,8 +163,18 @@ html.dark-mode :is(.ops-availability-calendar, .ops-time-picker) { --ops-free: #
 .ops-availability-legend { display: flex; flex-wrap: wrap; gap: 5px 11px; margin-top: 9px; font-size: .72rem; }
 .ops-availability-legend span { display: inline-flex; align-items: center; gap: 5px; }
 .ops-availability-legend span::after { content: ''; order: -1; }
-.ops-page .ops-time-picker .ops-hour-options { gap: 6px; }
+.ops-page .ops-time-picker .ops-hour-options {
+    inset-block: calc(100% + 5px) auto;
+    height: auto;
+    max-height: min(280px, var(--ops-time-space, 280px));
+    align-content: start;
+    overscroll-behavior: contain;
+    gap: 6px;
+}
+.ops-page .ops-time-picker[data-open-above] .ops-hour-options { inset-block: auto calc(100% + 5px); }
+.ops-page .ops-hour-options button[hidden] { display: none; }
 .ops-page .ops-time-picker button { display: inline-flex; gap: 6px; justify-content: center; align-items: center; border: 1px solid var(--line); border-radius: 7px; }
+.ops-page .ops-time-picker button { min-height: 36px; }
 .ops-time-picker button[data-availability]::before { content: ''; flex: none; }
 .ops-page .ops-time-picker button[data-availability="blocked"] { opacity: 1; border-color: color-mix(in srgb, var(--ops-busy) 45%, transparent); background: color-mix(in srgb, var(--ops-busy) 10%, transparent); }
 html.dark-mode .ops-hour-picker :is(summary, .ops-hour-options) { background: #2b2019; color: #fff8f1; }
