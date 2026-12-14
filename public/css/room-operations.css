@@ -362,22 +362,20 @@
 }
 
 @scope (.room-ops) {
-    .room-assigned-items-editable { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
-    .room-assigned-items-editable li { justify-content: space-between; padding: var(--space-2); }
-    .room-item-adjustments {
-        display: grid;
-        grid-template-columns: 32px 52px 32px 56px;
-        align-items: center;
-        gap: var(--space-1);
-    }
     .room-item-adjustments .input {
+        width: 3.5rem;
         min-height: 32px;
         padding-inline: var(--space-1);
         text-align: center;
         font-variant-numeric: tabular-nums;
     }
-    .room-item-adjustments .btn { min-width: 0; padding-inline: var(--space-1); }
-    .room-item-adjustments .room-item-save:disabled { visibility: hidden; }
+    .room-item-adjustments .btn { min-height: 32px; min-width: 32px; padding-inline: var(--space-1); }
+    .room-assignment-prompt .room-assignment-actions { margin-top: 0; }
+    @media (pointer: coarse) {
+        .room-assignment-prompt .room-item-adjustments .btn,
+        .room-assignment-prompt .room-assignment-add { min-height: 44px; }
+        .room-assignment-prompt .room-item-adjustments .btn { min-width: 44px; }
+    }
     .room-assignment-actions, .room-missing-actions {
         display: flex;
         flex-wrap: wrap;
@@ -406,9 +404,5 @@
         flex-wrap: wrap;
         align-items: center;
         gap: var(--space-2);
-    }
-    @media (max-width: 639px) {
-        .room-assigned-items-editable li > span { flex-basis: 100%; max-width: none; }
-        .room-item-adjustments { grid-template-columns: 32px minmax(48px, 1fr) 32px 56px; width: 100%; }
     }
 }
