@@ -52,7 +52,7 @@ class CarolRepairBuyingOptions
         }
 
         $matches = $offers->filter(fn (array $offer) => $this->matches($query, $offer)
-                && $this->fitsEquipment($offer, $categories))
+                && $this->fitsEquipment($offer, $categories, $component))
             ->sortBy('price')->unique(fn (array $offer) => $offer['scope'].'|'.$offer['url']);
         $supplierKeys = collect($categories)
             ->flatMap(fn (string $key) => $catalog['categories'][$key]['supplier_keys'] ?? [])
@@ -94,6 +94,7 @@ class CarolRepairBuyingOptions
                         $matches[$name]['name'] = $name;
                         $matches[$name]['categories'][$categoryKey] = $categoryKey;
                         $matches[$name]['length'] = max($matches[$name]['length'] ?? 0, strlen($phrase));
+                        $matches[$name]['terms'][$phrase] = $phrase;
                     }
                 }
             }
@@ -107,7 +108,9 @@ class CarolRepairBuyingOptions
         $sameSpecificity = array_filter($matches, fn (array $match) => $match['length'] === $bestLength);
         $categories = collect($sameSpecificity)->flatMap(fn (array $match) => $match['categories'])->unique()->values()->all();
 
-        return ['name' => $best['name'], 'categories' => $categories];
+        $terms = collect($sameSpecificity)->flatMap(fn (array $match) => $match['terms'])->unique()->values()->all();
+
+        return ['name' => $best['name'], 'categories' => $categories, 'terms' => $terms];
     }
 
     private function pluralPhrase(string $phrase): string
@@ -123,17 +126,43 @@ class CarolRepairBuyingOptions
         return implode(' ', [...$parts, $plural]);
     }
 
-    private function fitsEquipment(array $offer, array $categories): bool
+    private function fitsEquipment(array $offer, array $categories, ?array $component): bool
     {
-        if (! array_intersect($categories, ['ac', 'refrigerator'])) {
+        if ($component === null) {
             return true;
         }
 
         $title = $this->normalized($offer['title'] ?? '');
-        $isPortableAirCompressor = str_contains($title, 'air compressor')
-            && ! preg_match('/\b(?:aircon|air conditioning|air conditioner|refrigerator|fridge)\b/', $title);
+        $terms = array_merge([$this->normalized($component['name'])], $component['terms'] ?? []);
+        $isPartListing = count(array_filter($terms, fn (string $term) => $term !== '' && str_contains($title, ' '.$term.' '))) > 0;
+        if (! $isPartListing) {
+            return false;
+        }
 
-        return ! $isPortableAirCompressor;
+        $isPortableAirCompressor = str_contains($title, ' air compressor ')
+            && ! preg_match('/\b(?:aircon|air conditioning|air conditioner|refrigerator|fridge)\b/', $title);
+        if ($isPortableAirCompressor) {
+            return false;
+        }
+
+        $hasExplicitPartLanguage = (bool) preg_match('/\b(?:(?:replacement|spare|repair|service)\s+(?:part|component)|component|motor only|motor assembly|for (?:an? )?(?:aircon|air conditioner|fan|refrigerator|fridge|tv|television))\b/', $title);
+        $wholeUnit = [
+            'ac' => (bool) preg_match('/\b(?:aircon|air conditioner|air conditioning|window type|split type)\b/', $title)
+                && (bool) preg_match('/\b(?:\d+(?:\.\d+)? hp|\d+ btu|complete unit|indoor and outdoor)\b/', $title),
+            'fan' => (bool) preg_match('/\b(?:stand|desk|table|ceiling|wall|pedestal|tower|exhaust|electric) fan\b/', $title)
+                && (bool) preg_match('/\b(?:\d+(?:\.\d+)? inch|\d+ w|\d+ speed|oscillat|with remote)\b/', $title),
+            'refrigerator' => (bool) preg_match('/\b(?:refrigerator|fridge|freezer)\b/', $title)
+                && (bool) preg_match('/\b(?:\d+(?:\.\d+)? cu ft|\d+ ltr|\d+ liter|two door|top freezer|no frost)\b/', $title),
+            'tv' => (bool) preg_match('/\b(?:smart tv|television|tv)\b/', $title)
+                && (bool) preg_match('/\b(?:\d+ inch|\d+k|oled|qled|uhd|4k)\b/', $title),
+        ];
+        foreach ($categories as $category) {
+            if (($wholeUnit[$category] ?? false) && ! $hasExplicitPartLanguage) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private function matches(string $query, array $offer): bool
@@ -182,5 +211,3 @@ class CarolRepairBuyingOptions
         return Str::squish($value);
     }
 }
-
-

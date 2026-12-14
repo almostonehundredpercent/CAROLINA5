@@ -316,8 +316,19 @@
                 renderSuppliers(data.suppliers);
             }
             const recognized = data.recognized_component?.name
-                ? ' CAROL recognized this as ' + data.recognized_component.name + '.'
+                ? ' CAROL recognized ' + data.recognized_component.name + ' as a replacement part.'
                 : '';
+            const applianceSearch = ['ac', 'fan', 'refrigerator', 'tv'].includes(details?.category?.key);
+            if (data.recognized_component) {
+                output('local-offers').querySelector('h3').textContent = 'Matching parts reporting stock';
+                output('online-offers').querySelector('h3').textContent = 'Matching parts available to order';
+            } else if (applianceSearch) {
+                output('local-offers').querySelector('h3').textContent = 'Replacement equipment reporting stock';
+                output('online-offers').querySelector('h3').textContent = 'Replacement equipment available to order';
+            } else {
+                output('local-offers').querySelector('h3').textContent = 'Matching items reporting stock';
+                output('online-offers').querySelector('h3').textContent = 'Matching items available to order';
+            }
             const information = data.branch.length || data.online.length
                 ? 'Checked ' + checkedAt.format(new Date(data.checked_at)) + ' Manila time.' + recognized
                 : 'No matching item or live price was found.' + recognized + ' Nearby suppliers below are suggestions only; contact them to confirm the exact part, compatibility, stock, and current price.';
@@ -538,4 +549,3 @@
     updateItemNames();
     refreshAdvice();
 })();
-

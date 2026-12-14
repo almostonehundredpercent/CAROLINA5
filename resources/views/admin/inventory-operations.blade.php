@@ -571,7 +571,7 @@
                     <form class="ops-carol-buying-form" data-carol-buying-form>
                         <label for="carol-buying-query">Model or size and part</label>
                         <div>
-                            <input id="carol-buying-query" name="query" type="search" minlength="4" maxlength="80" placeholder="e.g. 1/2 PPR elbow" autocomplete="off" required>
+                            <input id="carol-buying-query" name="query" type="search" minlength="4" maxlength="80" placeholder="Part or replacement unit, e.g. fan motor or 16-inch electric fan" autocomplete="off" required>
                             <button type="submit" class="primary">Find prices</button>
                         </div>
                     </form>
