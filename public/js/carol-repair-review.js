@@ -263,6 +263,18 @@
             output(group + '-offers').hidden = true;
             output(group + '-list').replaceChildren();
         });
+        output('marketplace-searches').hidden = true;
+        output('marketplace-searches-list').replaceChildren();
+    }
+
+    function renderMarketplaceSearches(query) {
+        const term = query.trim();
+        const encoded = encodeURIComponent(term);
+        const list = output('marketplace-searches-list');
+        list.replaceChildren();
+        addRow(list, 'Shopee Philippines', 'Search listings for “' + term + '”', 'Search', 'https://shopee.ph/search?keyword=' + encoded);
+        addRow(list, 'Lazada Philippines', 'Search listings for “' + term + '”', 'Search', 'https://www.lazada.com.ph/catalog/?q=' + encoded);
+        output('marketplace-searches').hidden = false;
     }
 
     function renderBuyingGroup(group, offers) {
@@ -315,6 +327,8 @@
             if (data.suppliers?.length) {
                 renderSuppliers(data.suppliers);
             }
+            const hasListings = data.branch.length || data.online.length;
+            if (!hasListings) renderMarketplaceSearches(buyingQuery.value);
             const recognized = data.recognized_component?.name
                 ? ' CAROL recognized ' + data.recognized_component.name + ' as a replacement part.'
                 : '';
@@ -329,9 +343,9 @@
                 output('local-offers').querySelector('h3').textContent = 'Matching items reporting stock';
                 output('online-offers').querySelector('h3').textContent = 'Matching items available to order';
             }
-            const information = data.branch.length || data.online.length
+            const information = hasListings
                 ? 'Checked ' + checkedAt.format(new Date(data.checked_at)) + ' Manila time.' + recognized
-                : 'No matching item or live price was found.' + recognized + ' Nearby suppliers below are suggestions only; contact them to confirm the exact part, compatibility, stock, and current price.';
+                : 'No matching item or live price was found.' + recognized + ' Nearby supplier leads and marketplace searches are suggestions only; contact suppliers to confirm compatibility, stock, and current price.';
             const unavailable = data.unavailable_sources.length
                 ? ' Could not check ' + data.unavailable_sources.join(', ') + '.' : '';
             buyingStatus.textContent = information + unavailable;

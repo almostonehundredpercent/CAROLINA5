@@ -593,6 +593,11 @@
                         <summary>Nearby suppliers to ask about stock</summary>
                         <ul class="ops-carol-review-list" data-carol-suppliers></ul>
                     </details>
+                    <div class="ops-carol-buying-group" data-carol-marketplace-searches hidden>
+                        <h3>Search online marketplaces</h3>
+                        <ul class="ops-carol-review-list" data-carol-marketplace-searches-list></ul>
+                        <p class="ops-carol-review-guidance">These are external marketplace searches, not CAROL price or stock quotes. Confirm the exact model, seller, delivery cost, and return terms.</p>
+                    </div>
                 </section>
                 <section class="ops-carol-review-panel" id="carol-repair-history" data-carol-panel="history" aria-label="Repair history" hidden>
                     <p data-carol-history-basis></p>
