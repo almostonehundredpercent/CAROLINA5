@@ -1573,6 +1573,32 @@ body:has(.room-ops) .cs-shell .staff-topbar .hdr-btn:hover { background: var(--h
 .cs-shell .btn.btn-danger { color: var(--booking-red); }
 .cs-shell .btn.btn-sm { min-height: 30px; }
 .cs-shell .btn:disabled { opacity: .55; cursor: not-allowed; }
+.cs-shell .ops-queue-actions .ops-work-action[value="in_progress"] {
+    background: var(--booking-amber-bg);
+    color: var(--booking-amber);
+    border-color: color-mix(in srgb, var(--booking-amber) 35%, transparent);
+}
+.cs-shell .ops-queue-actions .ops-work-action[value="in_progress"]:is(:hover,:focus-visible) {
+    background: color-mix(in srgb, var(--booking-amber) 12%, var(--booking-amber-bg));
+}
+.cs-shell .ops-queue-actions > .ops-work-action:is([data-repair-closeout-open],[value="complete"]) {
+    background: #a6372b;
+    color: #fff;
+    border-color: #a6372b;
+}
+.cs-shell .ops-queue-actions > .ops-work-action:is([data-repair-closeout-open],[value="complete"]):is(:hover,:focus-visible) {
+    background: #842a21;
+}
+html.dark-mode .cs-shell .ops-queue-actions > .ops-work-action:is([data-repair-closeout-open],[value="complete"]) {
+    background: #f3a89c;
+    color: #4a1711;
+    border-color: #f3a89c;
+}
+html.dark-mode .cs-shell .ops-queue-actions > .ops-work-action:is([data-repair-closeout-open],[value="complete"]):is(:hover,:focus-visible) {
+    background: #ffc5bc;
+}
+.cs-shell .ops-queue-actions form > .ops-link { background: var(--admin-card); color: var(--ink); border-color: var(--line); }
+.cs-shell .ops-queue-actions form > .ops-link:is(:hover,:focus-visible) { background: var(--surface-2); }
 .cs-shell .room-ops .btn:not(:disabled):not(.btn-primary):hover { background: var(--surface-2); }
 .cs-shell :is(.btn,.input,.select,.textarea,.link):focus-visible,
 .cs-shell .room-ops .choice-group label:has(input:focus-visible) { outline: 2px solid var(--form-focus); outline-offset: 2px; }

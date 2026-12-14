@@ -354,9 +354,9 @@
                     </{{ $cellTag }}><{{ $cellTag }} class="ops-queue-actions">
                         @if($jobStatus === 'in_progress')
                             @if(in_array($job->kind, ['maintenance', 'repair'], true))
-                                <button class="ops-work-action btn-primary" type="button" aria-haspopup="dialog" data-repair-closeout-open data-closeout-url="{{ route('admin.room-operations.closeout', $job->id) }}" data-closeout-room="{{ $job->room_name }}">End Work</button>
+                                <button class="btn ops-work-action" type="button" aria-haspopup="dialog" data-repair-closeout-open data-closeout-url="{{ route('admin.room-operations.closeout', $job->id) }}" data-closeout-room="{{ $job->room_name }}">End Work</button>
                             @else
-                                <button class="ops-work-action btn-primary" type="button" value="complete" aria-haspopup="dialog" onclick="this.nextElementSibling.showModal()">End Work</button>
+                                <button class="btn ops-work-action" type="button" value="complete" aria-haspopup="dialog" onclick="this.nextElementSibling.showModal()">End Work</button>
                                 <dialog class="ops-end-work-dialog" aria-labelledby="end-work-{{ $status }}-{{ $job->id }}">
                                     <h3 id="end-work-{{ $status }}-{{ $job->id }}">End Work <span class="ops-end-work-kind">{{ $job->kind === 'quote_review' ? 'Quote follow-up' : ucfirst($job->kind) }}</span></h3>
                                     <dl>
@@ -373,16 +373,16 @@
                             @endif
                         @elseif($jobStatus === 'pending')
                             <form method="POST" action="{{ route('admin.room-operations.update', $job->id) }}">@csrf @method('PATCH')
-                                <button class="ops-work-action btn-primary" type="submit" name="status" value="in_progress">Start work</button>
+                                <button class="btn ops-work-action" type="submit" name="status" value="in_progress">Start work</button>
                             </form>
                             @if($job->ends_at && \Carbon\Carbon::parse($job->ends_at, 'UTC')->lte(\App\Support\PropertyTime::now()))
                                 <form method="POST" action="{{ route('admin.room-operations.archive', $job->id) }}" class="ops-archive-expired">@csrf @method('PATCH')
-                                    <button type="submit" class="ops-link btn-ghost" aria-label="Archive work order {{ $job->id }}">Archive</button>
+                                    <button type="submit" class="btn ops-link" aria-label="Archive work order {{ $job->id }}">Archive</button>
                                 </form>
                             @endif
                         @elseif($jobStatus === 'complete')
                             <form method="POST" action="{{ route('admin.room-operations.archive', $job->id) }}">@csrf @method('PATCH')
-                                <button type="submit" class="ops-link btn-ghost" aria-label="Archive work order {{ $job->id }}">Archive</button>
+                                <button type="submit" class="btn ops-link" aria-label="Archive work order {{ $job->id }}">Archive</button>
                             </form>
                         @else — @endif
                     </{{ $cellTag }}>@elseif($status === 'complete')
@@ -398,7 +398,7 @@
                             </details>
                         @endif
                         <form method="POST" action="{{ route('admin.room-operations.archive', $job->id) }}">@csrf @method('PATCH')
-                        <button type="submit" class="ops-link btn-ghost" aria-label="Archive work order {{ $job->id }}">Archive</button>
+                        <button type="submit" class="btn ops-link" aria-label="Archive work order {{ $job->id }}">Archive</button>
                         </form>
                     </{{ $cellTag }}>
                     @endif
@@ -438,7 +438,7 @@
                     <label>Receipt number <span>Optional</span><input name="receipt_number" maxlength="100"></label>
                 </div>
                 <p>The amount is recorded against the selected source when you complete this work order.</p>
-                <div class="ops-closeout-actions"><button class="ops-link" type="button" data-repair-closeout-cancel>Cancel</button><button class="ops-work-action" type="submit">Save repair and complete</button></div>
+                <div class="ops-closeout-actions"><button class="ops-link" type="button" data-repair-closeout-cancel>Cancel</button><button class="btn ops-work-action" type="submit">Save repair and complete</button></div>
             </form>
         </dialog>
         <script>
