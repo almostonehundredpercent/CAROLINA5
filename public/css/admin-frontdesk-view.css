@@ -574,20 +574,20 @@ html.dark-mode .frontdesk-page .frontdesk-room-status-tile[data-tone="cleaning"]
 .frontdesk-page .staff-refresh { display: inline-flex; align-items: center; gap: 6px; min-height: var(--control-h); background: transparent; }
 .frontdesk-page .staff-refresh span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; text-align: start; }
 
-.today-carol:not(:has(.carol-room-readiness:not([hidden]), .frontdesk-carol)) { display: none; }
 .today-carol > h2 { margin: 0 0 8px; font-size: 17px; }
 .today-carol-panels { display: grid; gap: var(--space-3); align-items: start; }
 .today-carol-panels > * { min-width: 0; }
+.today-carol-panels .frontdesk-attention h3 { margin: 0; font-size: 1rem; }
 .frontdesk-page .today-carol .carol-readiness-alert {
     grid-template-columns: minmax(0, 1fr);
     gap: 6px;
     padding-block: 8px;
 }
 .frontdesk-page .today-carol .carol-readiness-actions { grid-column: auto; }
-.frontdesk-page .today-carol .carol-action-list { gap: 0; }
-.frontdesk-page .today-carol .carol-action-item { padding-block: 8px; }
+.frontdesk-page .today-operations .carol-action-list { gap: 0; }
+.frontdesk-page .today-operations .frontdesk-carol .carol-action-item { padding-block: 8px; }
 @media (min-width: 1100px) {
-    .today-carol-panels:has(.carol-room-readiness:not([hidden])):has(.frontdesk-carol) {
+    .today-carol-panels:has(.carol-room-readiness:not([hidden])) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }

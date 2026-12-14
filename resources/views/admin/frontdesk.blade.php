@@ -50,19 +50,18 @@ Today · Carolina
                     @include('admin.partials.carol-room-readiness')
                 </div>
             </section>
-            @if($canSeeDecisionSupport || ($canManageMaintenanceRecommendations ?? false))
-                <section class="frontdesk-feature frontdesk-carol">
-                    <div class="frontdesk-feature-title"><h3>Ranked next actions</h3></div>
-                    @include('admin.partials.carol-action-queue')
-                    @include('admin.partials.carol-work-order-dialog')
-                    @if(($carolSignals ?? collect())->isNotEmpty())
-                        <details class="frontdesk-carol-more">
-                            <summary>Other CAROL recommendations · {{ $carolSignals->count() }} <x-admin.header-icon name="chevron" /></summary>
-                            @include('admin.partials.carol-recommendation-deck', ['signals' => $carolSignals, 'todayLayout' => true])
-                        </details>
+                <section class="frontdesk-feature frontdesk-attention">
+                    <div class="frontdesk-feature-title"><h3>Requests and guest issues</h3></div>
+                    <div class="frontdesk-priority-list">
+                        <button class="frontdesk-priority-row" type="button" @disabled(!$pendingRequests && $pastPendingBookings->isEmpty() && $cancellationRequests->isEmpty() && $earlyCheckoutRequests->isEmpty()) data-frontdesk-request-dialog-open aria-haspopup="dialog" aria-controls="frontdesk-request-dialog"><span>Bookings waiting for confirmation</span><strong @if(!$pendingRequests) data-empty @endif>{{ $pendingRequests }}</strong><svg class="today-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+                        <button class="frontdesk-priority-row frontdesk-guest-issue-row" type="button" data-guest-issues-open aria-haspopup="dialog" aria-controls="frontdesk-guest-issues-dialog"><span>Guest issues waiting</span><strong data-guest-issue-open-count @if(!$guestIssueUnreadCount) data-empty @endif>{{ $guestIssueUnreadCount }}</strong><svg class="today-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+                    </div>
+                    @if($pastPendingBookings->isNotEmpty())
+                        <div class="today-attention-row"><span>{{ $pastPendingBookings->count() }} past {{ Str::plural('booking', $pastPendingBookings->count()) }} still pending</span><button type="button" data-frontdesk-request-dialog-open aria-haspopup="dialog" aria-controls="frontdesk-request-dialog">Review <svg class="today-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
+                    @elseif(!$pendingRequests && $cancellationRequests->isEmpty() && $earlyCheckoutRequests->isEmpty())
+                        <p class="today-all-clear" data-today-all-clear @if($guestIssueUnreadCount) hidden @endif><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg> All clear</p>
                     @endif
                 </section>
-            @endif
             </div>
         </section>
 
@@ -407,18 +406,19 @@ Today · Carolina
         <section class="frontdesk-summary today-layout today-operations" aria-labelledby="today-operations-heading">
             <h2 id="today-operations-heading" class="admin-section-title">Operations overview</h2>
             <div class="today-layout-column today-layout-priorities">
-                <section class="frontdesk-feature frontdesk-attention">
-                    <div class="frontdesk-feature-title"><h3>Requests and guest issues</h3></div>
-                    <div class="frontdesk-priority-list">
-                        <button class="frontdesk-priority-row" type="button" @disabled(!$pendingRequests && $pastPendingBookings->isEmpty() && $cancellationRequests->isEmpty() && $earlyCheckoutRequests->isEmpty()) data-frontdesk-request-dialog-open aria-haspopup="dialog" aria-controls="frontdesk-request-dialog"><span>Bookings waiting for confirmation</span><strong @if(!$pendingRequests) data-empty @endif>{{ $pendingRequests }}</strong><svg class="today-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-                        <button class="frontdesk-priority-row frontdesk-guest-issue-row" type="button" data-guest-issues-open aria-haspopup="dialog" aria-controls="frontdesk-guest-issues-dialog"><span>Guest issues waiting</span><strong data-guest-issue-open-count @if(!$guestIssueUnreadCount) data-empty @endif>{{ $guestIssueUnreadCount }}</strong><svg class="today-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-                    </div>
-                    @if($pastPendingBookings->isNotEmpty())
-                        <div class="today-attention-row"><span>{{ $pastPendingBookings->count() }} past {{ Str::plural('booking', $pastPendingBookings->count()) }} still pending</span><button type="button" data-frontdesk-request-dialog-open aria-haspopup="dialog" aria-controls="frontdesk-request-dialog">Review <svg class="today-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
-                    @elseif(!$pendingRequests && $cancellationRequests->isEmpty() && $earlyCheckoutRequests->isEmpty())
-                        <p class="today-all-clear" data-today-all-clear @if($guestIssueUnreadCount) hidden @endif><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg> All clear</p>
+            @if($canSeeDecisionSupport || ($canManageMaintenanceRecommendations ?? false))
+                <section class="frontdesk-feature frontdesk-carol">
+                    <div class="frontdesk-feature-title"><h3>Ranked next actions</h3></div>
+                    @include('admin.partials.carol-action-queue')
+                    @include('admin.partials.carol-work-order-dialog')
+                    @if(($carolSignals ?? collect())->isNotEmpty())
+                        <details class="frontdesk-carol-more">
+                            <summary>Other CAROL recommendations · {{ $carolSignals->count() }} <x-admin.header-icon name="chevron" /></summary>
+                            @include('admin.partials.carol-recommendation-deck', ['signals' => $carolSignals, 'todayLayout' => true])
+                        </details>
                     @endif
                 </section>
+            @endif
                 <section class="frontdesk-feature frontdesk-status">
                     <div class="frontdesk-feature-title"><h3>Room status</h3><span data-room-total>{{ $roomDetails->count() }} rooms total</span></div>
                     <div class="frontdesk-status-list">
