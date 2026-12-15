@@ -147,8 +147,9 @@
                 @endif
                 <p>Unselected supplies remain in the room. Selected quantities are transferred from stockroom inventory when this checkup is completed.</p>
             </section>
+        @else
+            @include('admin.partials.room-inspection-card')
         @endif
-        @include('admin.partials.room-inspection-card')
     @elseif($section === 'checklists')
         <section class="panel ops-panel">
             <h2>Choose a room</h2>
