@@ -25,6 +25,7 @@
                 $cleaning = $checks->only(['bedding', 'bathroom', 'floors_bins', 'walls_surfaces', 'odor_ventilation']);
                 $choices = ['ok' => 'Checked', 'attention' => 'Needs attention', 'broken' => 'Broken', 'na' => 'Not applicable'];
             @endphp
+            <div class="inspection-controls">
             <div class="room-condition-toolbar">
                 <p>Select one status per item. Add notes if needed.</p>
                 <label class="ops-inspection-choice room-condition-select-all">
@@ -36,13 +37,12 @@
             <div class="ops-detailed-checks">
                 @foreach(['Cleaning' => $cleaning, 'Equipment and Fixtures' => $checks->except($cleaning->keys()->all())] as $group => $items)
                     <fieldset class="ops-detail-group"><legend>{{ $group }}</legend>
-                        <p class="ops-detail-scroll-hint">Scroll sideways to see every status and notes.</p>
                         <div class="ops-detail-scroll" role="region" aria-label="{{ $group }} inspection" tabindex="0">
                             <table class="ops-detail-table room-condition-table"><thead><tr><th scope="col">Item</th>@foreach($choices as $caption)<th scope="col">{{ $caption }}</th>@endforeach<th scope="col">Notes</th></tr></thead><tbody>
                             @foreach($items as $key => $label)
                                 <tr class="ops-detail-row"><th scope="row"><span class="room-condition-item-label">{{ $label }}</span></th>
                                     @foreach($choices as $value => $caption)
-                                        <td><label class="ops-inspection-choice" data-result="{{ $value }}"><input type="checkbox" data-condition-key="{{ $key }}" name="checks[{{ $key }}]" value="{{ $value }}" aria-label="{{ $label }}: {{ $caption }}"></label></td>
+                                        <td><label class="ops-inspection-choice" data-result="{{ $value }}"><input type="checkbox" data-condition-key="{{ $key }}" name="checks[{{ $key }}]" value="{{ $value }}" aria-label="{{ $label }}: {{ $caption }}"><span aria-hidden="true">{{ $caption }}</span></label></td>
                                     @endforeach
                                     <td><details class="ops-item-notes"><summary>Add notes (optional)</summary>
                                         <input name="check_notes[{{ $key }}]" aria-label="{{ $label }} notes" maxlength="500" placeholder="Describe the issue or comment">
@@ -53,6 +53,7 @@
                         </div>
                     </fieldset>
                 @endforeach
+            </div>
             </div>
             <div class="room-inspection-action-grid">
             <div class="room-assignment-prompt">

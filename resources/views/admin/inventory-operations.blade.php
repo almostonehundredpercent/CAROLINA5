@@ -29,6 +29,9 @@
 @endif
 
 @push('styles')
+    @if($section === 'checklists' || ($section === 'checklist' && $checkup && !$checkup->completed_at))
+        <link rel="stylesheet" href="{{ asset('css/admin-checkout-checkup.css') }}?v={{ filemtime(public_path('css/admin-checkout-checkup.css')) }}">
+    @endif
     @unless(View::hasSection('roomOperationsStyles'))
 <link rel="stylesheet" href="{{ asset('css/admin-inventory.css') }}?v={{ filemtime(public_path('css/admin-inventory.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/cleaning-stepper.css') }}?v={{ filemtime(public_path('css/cleaning-stepper.css')) }}">
@@ -65,11 +68,6 @@
     @if($section === 'inventory')
         @include('admin.partials.inventory-workspace')
     @elseif($section === 'checklist')
-        @if($checkup && !$checkup->completed_at)
-            @push('styles')
-                <link rel="stylesheet" href="{{ asset('css/admin-checkout-checkup.css') }}?v={{ filemtime(public_path('css/admin-checkout-checkup.css')) }}">
-            @endpush
-        @endif
         <nav class="ops-nav"><a class="ops-link ops-back-operations" href="{{ route('admin.rooms') }}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m10 6-6 6 6 6M4 12h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Back to Rooms</a></nav>
         @if($checkup)
             <section class="panel ops-panel"><h2>Checkout checkup</h2>
@@ -79,7 +77,7 @@
                 </p>
                 @if(!$checkup->completed_at)
                     <p>Review each item by category. Mark its status, add notes if needed, and confirm only work that was done.</p>
-                    <form class="ops-form ops-checkup-form" method="POST" action="{{ route('admin.room-operations.checkups.update', $checkup) }}">@csrf @method('PATCH')
+                    <form class="ops-form ops-checkup-form inspection-controls" method="POST" action="{{ route('admin.room-operations.checkups.update', $checkup) }}">@csrf @method('PATCH')
                         <div class="ops-detailed-checks">
                         @foreach(\App\Models\CheckoutRoomCheckup::CHECKS as $group => $checks)
                             @php
