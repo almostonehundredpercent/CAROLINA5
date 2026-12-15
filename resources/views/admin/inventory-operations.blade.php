@@ -65,6 +65,11 @@
     @if($section === 'inventory')
         @include('admin.partials.inventory-workspace')
     @elseif($section === 'checklist')
+        @if($checkup && !$checkup->completed_at)
+            @push('styles')
+                <link rel="stylesheet" href="{{ asset('css/admin-checkout-checkup.css') }}?v={{ filemtime(public_path('css/admin-checkout-checkup.css')) }}">
+            @endpush
+        @endif
         <nav class="ops-nav"><a class="ops-link ops-back-operations" href="{{ route('admin.rooms') }}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m10 6-6 6 6 6M4 12h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Back to Rooms</a></nav>
         @if($checkup)
             <section class="panel ops-panel"><h2>Checkout checkup</h2>
@@ -81,13 +86,12 @@
                                 $choices = ['checked' => 'Checked', 'attention' => 'Needs attention'] + ($group === 'Supplies' ? ['missing' => 'Missing', 'broken' => 'Broken'] : []);
                             @endphp
                             <fieldset class="ops-detail-group"><legend>{{ $group }}</legend>
-                                <p class="ops-detail-scroll-hint">Scroll sideways to see every status and notes.</p>
                                 <div class="ops-detail-scroll" role="region" aria-label="{{ $group }} checkup" tabindex="0">
                                     <table class="ops-detail-table"><thead><tr><th scope="col">Item</th>@foreach($choices as $caption)<th scope="col">{{ $caption }}</th>@endforeach<th scope="col">Notes</th></tr></thead><tbody>
                                     @foreach($checks as $key => $label)
                                         <tr class="ops-detail-row"><th scope="row">{{ $label }}</th>
                                             @foreach($choices as $value => $caption)
-                                                <td><label class="ops-inspection-choice" data-result="{{ $value }}"><input type="checkbox" name="details[{{ $key }}][status]" value="{{ $value }}" aria-label="{{ $label }}: {{ $caption }}" @checked(old("details.$key.status", $checkup->details[$key]['status'] ?? '') === $value)></label></td>
+                                                <td><label class="ops-inspection-choice" data-result="{{ $value }}"><input type="checkbox" name="details[{{ $key }}][status]" value="{{ $value }}" aria-label="{{ $label }}: {{ $caption }}" @checked(old("details.$key.status", $checkup->details[$key]['status'] ?? '') === $value)><span aria-hidden="true">{{ $caption }}</span></label></td>
                                             @endforeach
                                             <td><details class="ops-item-notes" @if(old("details.$key.notes", $checkup->details[$key]['notes'] ?? '')) open @endif>
                                                 <summary>Add notes (optional)</summary>
