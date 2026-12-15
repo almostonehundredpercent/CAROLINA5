@@ -32,6 +32,11 @@
             const response = await fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store' });
             if (!response.ok || document.hidden) return;
             const { events, unread } = await response.json();
+            const bell = document.querySelector('[data-staff-unread]');
+            if (bell) {
+                bell.hidden = !unread;
+                bell.textContent = unread > 9 ? '9+' : String(unread);
+            }
             if (badge) {
                 badge.hidden = !unread;
                 badge.textContent = unread >= 100 ? '99+' : String(unread);

@@ -19,6 +19,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withSchedule(function (Schedule $schedule): void {
+        $schedule->call(fn () => app(\App\Services\WorkQueueAlerts::class)->sync())
+            ->name('room-work:notify')->everyMinute()->withoutOverlapping(5);
         $schedule->call(fn () => app(\App\Services\CleaningStockLoans::class)->sync())
             ->name('inventory:sync-cleaning-loans')->everyMinute()->withoutOverlapping(5);
         $schedule->command('bookings:expire-holds')->everyMinute()->withoutOverlapping(10);
@@ -27,11 +29,18 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->call(function (): void {
             $now = now();
             // Work orders record their transition to complete in updated_at.
-            DB::table('room_work_orders')
-                ->where('status', 'complete')
-                ->whereNull('archived_at')
-                ->where('updated_at', '<=', $now->copy()->subWeek())
-                ->update(['archived_at' => $now]);
+            DB::transaction(function () use ($now) {
+                $ids = DB::table('room_work_orders')->where('status', 'complete')
+                    ->whereNull('archived_at')->where('updated_at', '<=', $now->copy()->subWeek())
+                    ->orderBy('id')->lockForUpdate()->pluck('id');
+                if ($ids->isEmpty()) return;
+                DB::table('room_work_orders')->whereIn('id', $ids)->update(['archived_at' => $now]);
+                DB::table('activity_logs')->insert($ids->map(fn ($id) => [
+                    'event' => 'work_order_archived', 'subject_id' => $id,
+                    'description' => 'Automatically archived work order #'.$id,
+                    'created_at' => $now, 'updated_at' => $now,
+                ])->all());
+            });
         })->name('room-work:archive-completed')->everyMinute()->withoutOverlapping(10);
         $schedule->command('carol:generate-promo-drafts')->dailyAt('02:00')->timezone('Asia/Manila')->withoutOverlapping();
     })

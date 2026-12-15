@@ -82,6 +82,12 @@
   try{
    const data=await json(h.dataset.notificationsUrl);
    badge.hidden=!data.unread;badge.textContent=data.unread>9?'9+':data.unread;
+   const sidebar=document.querySelector('[data-admin-notification-count]');
+   if(sidebar){
+    sidebar.hidden=!data.unread;
+    sidebar.textContent=data.unread>=100?'99+':String(data.unread);
+    sidebar.setAttribute('aria-label',data.unread>=100?'100 or more unread':data.unread+' unread');
+   }
    target.replaceChildren();
    for(const item of data.items){
     const a=document.createElement('a'),label=document.createElement('span'),stamp=document.createElement('small');

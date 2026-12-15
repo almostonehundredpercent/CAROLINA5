@@ -459,6 +459,9 @@ class InventoryOperationsController extends Controller
                     $replenished[] = $stock->name.' × '.(int) $quantity;
                 }
             }
+            if (array_intersect($checks, ['attention', 'broken', 'missing'])) {
+                $this->audit($request, 'room_inspection_flagged', $room->name, $room->id);
+            }
             DB::table('room_condition_inspections')->insert([
             'room_id' => $room->id, 'user_id' => $request->user()->id,
             'checks' => json_encode(array_map(fn ($key) => [
@@ -958,11 +961,11 @@ class InventoryOperationsController extends Controller
                 $block = RoomBlock::create(['room_id' => $room->id, 'status' => $data['kind'] === 'cleaning' ? 'cleaning' : 'maintenance',
                     'starts_at' => $start, 'ends_at' => $end, 'notes' => \Illuminate\Support\Str::limit($data['notes'], 255, ''),
                     'created_by' => $request->user()->id]);
-            DB::table('room_work_orders')->insert($data + ['starts_at' => $start, 'ends_at' => $end, 'status' => 'pending', 'updated_by' => $request->user()->id,
+            $job = DB::table('room_work_orders')->insertGetId($data + ['starts_at' => $start, 'ends_at' => $end, 'status' => 'pending', 'updated_by' => $request->user()->id,
                 'room_block_id' => $block->id,
                 'cleaning_stock_plan' => $plan ? json_encode($plan, JSON_THROW_ON_ERROR) : null,
                 'created_at' => now(), 'updated_at' => now()]);
-            $this->audit($request, 'work_order_created', $room->name.' · '.ucfirst($data['kind']).' · '.$start->format('M j, Y g:i A').' to '.$end->format('M j, Y g:i A').' · '.($data['problem'] ?? $data['notes']));
+            $this->audit($request, 'work_order_created', $room->name.' · '.ucfirst($data['kind']).' · '.$start->format('M j, Y g:i A').' to '.$end->format('M j, Y g:i A').' · '.($data['problem'] ?? $data['notes']), $job);
         });
 
         return back()->with('success', 'Work order created and room block scheduled.');
@@ -1069,7 +1072,8 @@ class InventoryOperationsController extends Controller
                 }
                 app(CleaningStockLoans::class)->sync();
             }
-            $this->audit($request, 'work_order_updated', 'Work #'.$job.' · '.$order->status.' → '.$data['status'], $job);
+            $this->audit($request, $data['status'] === 'complete' ? 'work_order_completed' : 'work_order_started',
+                'Work #'.$job.' · '.$order->status.' → '.$data['status'], $job);
         });
 
         $statusSection = $data['status'] === 'in_progress' ? 'in_progress' : 'complete';

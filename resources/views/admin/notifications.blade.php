@@ -30,16 +30,17 @@ Notifications · Carolina
                 <article id="notification-{{ $log->id }}" class="admin-notification @unless($read->has($log->id)) is-unread @endunless">
                     <div>
                         <h3>
-                            {{ \Illuminate\Support\Str::headline($log->event) }}
-                            @if($log->booking?->room)
-                                <span class="admin-notification-room">{{ $log->booking->room->name }}</span>
+                            {{ $log->title }}
+                            @if($log->roomName)
+                                <span class="admin-notification-room">{{ $log->roomName }}</span>
                             @endif
                         </h3>
                         <time datetime="{{ $log->created_at->toAtomString() }}">{{ $log->created_at->copy()->setTimezone('Asia/Manila')->format('M j, Y · g:i A') }}</time>
                         @if($log->booking)
                             <a href="{{ route('admin.bookings.show', $log->booking) }}">Booking {{ $log->booking->reference }} →</a>
-                        @elseif(!$log->booking_id && \App\Support\AdminPermissions::allows(auth()->user(), 'room_operations'))
-                            <a href="{{ route('admin.room-operations') }}#work-queue-title">Open work queue →</a>
+                        @endif
+                        @if($log->queueUrl)
+                            <a href="{{ $log->queueUrl }}">{{ $log->event === 'room_inspection_flagged' ? 'Open room checkup' : 'Open work queue' }} →</a>
                         @endif
                     </div>
                     @if($read->has($log->id))
