@@ -1,3 +1,12 @@
+.room-inspection-footer .btn.btn-primary {
+    min-height: 52px;
+    min-width: min(100%, 210px);
+    padding: 12px 24px;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 12px;
+}
+
 .inspection-controls {
     --edge: color-mix(in srgb, var(--text) 22%, var(--surface));
     --tint: color-mix(in srgb, var(--amber) 14%, var(--surface));

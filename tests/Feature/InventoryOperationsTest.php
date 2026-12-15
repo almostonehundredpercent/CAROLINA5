@@ -220,7 +220,7 @@ test('staff can inspect an unstocked room and see the saved condition history', 
     $page = route('admin.room-operations', ['view' => 'checklists', 'room_id' => $room->id]);
     $this->get($page)->assertOk()->assertSee('Room condition checks')->assertSee('Electric fan')
         ->assertSee('No items assigned to this room.')
-        ->assertDontSee('Items and quantities')->assertSee('Recent inspection history')->assertSee('Supplies to replenish')->assertSee('ops-detail-table', false)
+        ->assertDontSee('Items and quantities')->assertSee('Recent inspection history')->assertDontSee('Supplies to replenish')->assertSee('ops-detail-table', false)
         ->assertSee('name="check_notes[door_lock]"', false)
         ->assertSee('Report Missing Items')->assertSee('No, none found')->assertSee('Yes, report items')
         ->assertSee('Save Report')->assertSee('name="items[0][name]"', false)

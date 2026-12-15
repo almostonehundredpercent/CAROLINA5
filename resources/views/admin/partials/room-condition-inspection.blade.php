@@ -110,17 +110,6 @@
                 </details>
             @endif
             </div>
-                @if(\App\Support\AdminPermissions::allows(auth()->user(), 'inventory') && $suppliesByRoom[$room->id]->isNotEmpty())
-                    <details class="room-inspection-extras"><summary id="replenishment-title-{{ $room->id }}">Supplies to replenish</summary>
-                    <fieldset class="ops-issue-checklist room-replenishment-grid" aria-labelledby="replenishment-title-{{ $room->id }}">
-                        @foreach($suppliesByRoom[$room->id] as $supply)
-                            <label class="field"><span>{{ $supply->name }} <small>({{ $supply->stock }} in stockroom)</small></span>
-                                <input class="input" type="number" name="replenish[{{ $supply->id }}]" min="0" max="{{ min(1000000, $supply->stock) }}" value="0">
-                            </label>
-                        @endforeach
-                    </fieldset>
-                    </details>
-                @endif
             <div class="room-inspection-footer"><button type="submit" class="btn btn-primary">Save inspection</button></div>
         </form>
         @if($canAssignStock)
