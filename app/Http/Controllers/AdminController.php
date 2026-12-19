@@ -2286,7 +2286,7 @@ class AdminController extends Controller
 
         return view('admin.staff', [
             'staff' => User::where('is_admin', true)
-                ->orWhereIn('staff_role', array_keys(AdminPermissions::STAFF_ACCOUNT_ROLES))
+                ->orWhereIn('staff_role', [...array_keys(AdminPermissions::STAFF_ACCOUNT_ROLES), 'repair'])
                 ->orderByDesc('is_admin')->orderBy('name')->get(),
             'staffRoles' => AdminPermissions::STAFF_ACCOUNT_ROLES,
         ]);
@@ -2326,7 +2326,7 @@ class AdminController extends Controller
     public function updateStaffRole(Request $request, User $user)
     {
         abort_unless($request->user()->isAdmin(), 403, 'Only Organization Admins can manage staff roles.');
-        abort_unless(isset(AdminPermissions::STAFF_ACCOUNT_ROLES[$user->staff_role]) && ! $user->isAdmin(), 403);
+        abort_unless((isset(AdminPermissions::STAFF_ACCOUNT_ROLES[$user->staff_role]) || $user->staff_role === 'repair') && ! $user->isAdmin(), 403);
         $role = $request->validate([
             'staff_role' => ['required', Rule::in(array_keys(AdminPermissions::STAFF_ACCOUNT_ROLES))],
         ])['staff_role'];

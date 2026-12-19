@@ -377,7 +377,9 @@ Today · Carolina
 
             <section class="panel admin-folder-panel" id="shift-operations" tabindex="-1">
                 <div class="panel-heading"><div><p class="admin-kicker">ROOM OPERATIONS</p><h2>{{ $roomOperationBlocks->count() }} item{{ $roomOperationBlocks->count() === 1 ? '' : 's' }} today</h2></div></div>
-                <a class="frontdesk-text-link shift-operations-link" href="{{ route('admin.room-operations') }}">Open work queue <span aria-hidden="true">→</span></a>
+                @if(\App\Support\AdminPermissions::allows(auth()->user(), 'room_operations'))
+                    <a class="frontdesk-text-link shift-operations-link" href="{{ route('admin.room-operations') }}">Open work queue <span aria-hidden="true">→</span></a>
+                @endif
                 <div class="today-list">
                     <table class="shift-details-table"><thead><tr><th scope="col">Room &amp; status</th><th scope="col">Schedule &amp; notes</th><th scope="col">Checkup &amp; countdown</th></tr></thead><tbody>
                     @forelse($roomOperationBlocks as $block)
@@ -388,7 +390,7 @@ Today · Carolina
                             <small>{{ $block->starts_at->format('M j · g:i A') }} – {{ $block->ends_at->format('M j · g:i A') }}</small>
                             @if($block->notes)<p class="today-maintenance-note">{{ $block->notes }}</p>@endif
                             </td><td>
-                            @if($block->checkoutCheckup)<a class="status-select" href="{{ route('admin.room-operations', ['view' => 'checklists', 'room_id' => $block->room_id]) }}#room-inspection">Room checkup</a>@endif
+                            @if($block->checkoutCheckup && \App\Support\AdminPermissions::allows(auth()->user(), 'room_operations'))<a class="status-select" href="{{ route('admin.room-operations', ['view' => 'checklists', 'room_id' => $block->room_id]) }}#room-inspection">Room checkup</a>@endif
                             @if($block->status === 'cleaning' && $block->starts_at->lte($propertyNow) && \App\Support\AdminPermissions::allows(auth()->user(), 'inventory'))
                                 <button class="status-select" type="button" data-cleaning-usage-url="{{ route('admin.frontdesk.cleaning-materials', $block) }}" data-cleaning-tools-url="{{ route('admin.frontdesk.cleaning-tools', $block) }}" data-cleaning-active="{{ $block->ends_at->gt($propertyNow) ? 'yes' : 'no' }}" data-cleaning-room="{{ $block->room?->name }}" data-cleaning-room-id="{{ $block->room_id }}" aria-haspopup="dialog" aria-controls="cleaning-materials-dialog">Record materials</button>
                             @endif

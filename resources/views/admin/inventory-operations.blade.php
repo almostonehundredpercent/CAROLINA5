@@ -71,7 +71,9 @@
     @if($section === 'inventory')
         @include('admin.partials.inventory-workspace')
     @elseif($section === 'checklist')
-        <nav class="ops-nav"><a class="ops-link ops-back-operations" href="{{ route('admin.rooms') }}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m10 6-6 6 6 6M4 12h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Back to Rooms</a></nav>
+        @if(\App\Support\AdminPermissions::allows(auth()->user(), 'rooms'))
+            <nav class="ops-nav"><a class="ops-link ops-back-operations" href="{{ route('admin.rooms') }}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m10 6-6 6 6 6M4 12h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Back to Rooms</a></nav>
+        @endif
         @if($checkup)
             <section class="panel ops-panel"><h2>Checkout checkup</h2>
                 <p>Cleaning window ends {{ $checkup->due_at->format('M j, g:i A') }}.

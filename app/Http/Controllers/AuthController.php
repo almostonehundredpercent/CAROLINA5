@@ -82,7 +82,14 @@ class AuthController extends Controller
             ]);
         }
 
-        return redirect()->intended(route(AdminPermissions::landingRoute($user)));
+        $landing = route(AdminPermissions::landingRoute($user));
+        if (in_array(AdminPermissions::role($user), ['front_desk', 'housekeeping'], true)) {
+            $request->session()->forget('url.intended');
+
+            return redirect()->to($landing);
+        }
+
+        return redirect()->intended($landing);
     }
 
     public function register(Request $request)

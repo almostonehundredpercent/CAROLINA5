@@ -58,7 +58,7 @@ test('creating staff is restricted to organization admins and requires a unique 
     $this->actingAsStaff(User::factory()->create(['is_admin' => true]));
     $this->post(route('admin.staff.store'), array_replace($payload, ['email' => strtoupper($existing->email)]))
         ->assertSessionHasErrors('email');
-    foreach (['organization_admin', 'guest', 'viewer'] as $role) {
+    foreach (['organization_admin', 'guest', 'viewer', 'repair'] as $role) {
         $this->post(route('admin.staff.store'), array_replace($payload, ['staff_role' => $role]))
             ->assertSessionHasErrors('staff_role');
     }
@@ -76,7 +76,7 @@ test('the staff page shows employees and limits role changes to employee roles',
     $this->actingAsStaff($admin)->get(route('admin.staff'))->assertOk()
         ->assertSee($cleaner->email)
         ->assertSee('>Cleaner<', false)
-        ->assertSee('>Repair<', false)
+        ->assertDontSee('value="repair"', false)
         ->assertDontSee($guest->email)
         ->assertDontSee($viewer->email)
         ->assertDontSee('value="guest"', false)
@@ -89,7 +89,7 @@ test('the staff page shows employees and limits role changes to employee roles',
 
     $this->patch(route('admin.staff.role', $guest), ['staff_role' => 'repair'])->assertForbidden();
     $this->patch(route('admin.staff.role', $cleaner), ['staff_role' => 'repair'])
-        ->assertRedirect()->assertSessionHasNoErrors();
+        ->assertSessionHasErrors('staff_role');
 
     $this->actingAsStaff($cleaner->fresh())->get(route('admin.room-operations'))->assertOk();
     $this->get(route('admin.bookings'))->assertForbidden();

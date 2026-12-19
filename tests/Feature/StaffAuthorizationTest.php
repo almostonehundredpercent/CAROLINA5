@@ -20,7 +20,8 @@ test('staff and customers reach their role-specific pages after password login',
 })->with([
     'administrator' => ['admin', '/admin/dashboard'],
     'front desk' => ['front_desk', '/admin/today'],
-    'housekeeping' => ['housekeeping', '/admin/rooms'],
+    'housekeeping' => ['housekeeping', '/admin/room-operations'],
+    'retired repair' => ['repair', '/profile'],
     'viewer' => ['viewer', '/admin/dashboard'],
     'guest' => ['guest', '/profile'],
 ]);
@@ -36,7 +37,13 @@ test('role boundaries are enforced on direct administrative URLs', function () {
     $this->actingAsStaff($frontDesk)->get(route('admin.bookings'))->assertOk();
     $this->actingAsStaff($frontDesk)->get(route('admin.reports'))->assertForbidden();
     $this->actingAsStaff($frontDesk)->patch('/admin/guests/not-a-guest/restriction', ['action' => 'remove'])->assertForbidden();
-    $this->actingAsStaff($housekeeping)->get(route('admin.rooms'))->assertOk();
+    $this->actingAsStaff($frontDesk)->get(route('admin.rooms'))->assertOk();
+    $this->actingAsStaff($frontDesk)->get(route('admin.room-operations'))->assertForbidden();
+    $this->actingAsStaff($frontDesk)->get(route('admin.guests'))->assertForbidden();
+    $this->actingAsStaff($housekeeping)->get(route('admin.room-operations'))->assertOk();
+    $this->actingAsStaff($housekeeping)->get(route('admin.rooms'))->assertForbidden();
+    $this->actingAsStaff($housekeeping)->get(route('admin.inventory'))->assertForbidden();
+    $this->actingAs(staffAccount('repair'))->get(route('admin.room-operations'))->assertForbidden();
     $this->actingAsStaff($housekeeping)->get(route('admin.bookings'))->assertForbidden();
     $this->actingAsStaff($viewer)->get(route('admin.dashboard'))->assertOk();
     $this->actingAsStaff($viewer)->get(route('admin.rooms'))->assertOk();
@@ -53,8 +60,7 @@ test('admin navigation shows every section and a home link without a More menu',
 
     $response->assertOk()
         ->assertSee(route('home'), false)
-        ->assertSee('class="admin-home-link"', false)
-        ->assertSee('Home</a>', false)
+        ->assertSee('aria-label="Carolina home"', false)
         ->assertSee('Today')
         ->assertSee('Bookings')
         ->assertSee('Rooms')
@@ -64,7 +70,7 @@ test('admin navigation shows every section and a home link without a More menu',
         ->assertSee('CAROL · Decision support')
         ->assertSee('Promo codes')
         ->assertSee('Activity log')
-        ->assertSee('Staff access')
+        ->assertSee('Staff accounts')
         ->assertDontSee('admin-more', false)
         ->assertDontSee('<summary>More', false);
 });
@@ -76,7 +82,18 @@ test('only operational staff can change room operations', function () {
     $housekeeping = staffAccount('housekeeping');
 
     $payload = ['operational_status' => 'cleaning', 'operational_starts_at' => now()->addHour()->toDateTimeString(), 'operational_until' => now()->addHours(2)->toDateTimeString()];
-    $this->actingAsStaff($frontDesk)->patch(route('admin.rooms.status', $room), $payload)->assertRedirect();
+    $this->actingAsStaff($frontDesk)->patch(route('admin.rooms.status', $room), $payload)->assertForbidden();
     $this->actingAsStaff($viewer)->patch(route('admin.rooms.status', $room), $payload)->assertForbidden();
     $this->actingAsStaff($housekeeping)->patch(route('admin.rooms.status', $room), $payload)->assertRedirect();
+});
+
+test('front desk and cleaner only see their assigned navigation sections', function () {
+    $this->actingAsStaff(staffAccount('front_desk'))->get(route('admin.frontdesk'))
+        ->assertOk()->assertSee('data-tooltip="Bookings"', false)
+        ->assertDontSee('data-tooltip="Room operations"', false)
+        ->assertDontSee('data-tooltip="Guests"', false);
+    $this->actingAsStaff(staffAccount('housekeeping'))->get(route('admin.room-operations'))
+        ->assertOk()->assertSee('data-tooltip="Room operations"', false)
+        ->assertDontSee('data-tooltip="Bookings"', false)
+        ->assertDontSee('data-tooltip="Inventory"', false);
 });

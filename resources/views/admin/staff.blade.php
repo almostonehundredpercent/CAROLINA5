@@ -56,7 +56,7 @@ Staff accounts · Carolina
                     @php
                         $memberRole = \App\Support\AdminPermissions::role($member);
                         $roleLabels = ['organization_admin' => 'Organization Admin'] + $staffRoles;
-                        $memberRoleLabel = $roleLabels[$memberRole];
+                        $memberRoleLabel = $roleLabels[$memberRole] ?? 'Access revoked — choose a role';
                     @endphp
                     <tr>
                         <td data-label="Staff member"><b>{{ $member->name }}</b></td><td data-label="Email">{{ $member->email }}</td>
@@ -66,7 +66,10 @@ Staff accounts · Carolina
                             <td data-label="Role"><form id="staff-{{ $member->id }}" class="staff-role-form" method="POST" action="{{ route('admin.staff.role', $member) }}">
                                 @csrf @method('PATCH')
                                 <div class="staff-role-picker" data-staff-role-picker>
-                                    <select name="staff_role" aria-label="Role for {{ $member->name }}">
+                                    <select name="staff_role" required aria-label="Role for {{ $member->name }}">
+                                        @unless(isset($roleLabels[$memberRole]))
+                                            <option value="" selected disabled>Choose a role</option>
+                                        @endunless
                                         @foreach ($staffRoles as $value => $label)
                                             <option value="{{ $value }}" @selected($memberRole === $value)>{{ $label }}</option>
                                         @endforeach

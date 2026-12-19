@@ -14,28 +14,24 @@ final class AdminPermissions
     public const STAFF_ACCOUNT_ROLES = [
         'front_desk' => 'Front desk',
         'housekeeping' => 'Cleaner',
-        'repair' => 'Repair',
     ];
 
     private const ABILITIES = [
         'dashboard' => ['organization_admin', 'viewer'],
         'frontdesk' => ['organization_admin', 'front_desk'],
         'bookings' => ['organization_admin', 'front_desk'],
-        'guests' => ['organization_admin', 'front_desk'],
+        'guests' => ['organization_admin'],
         'payments' => ['organization_admin', 'front_desk'],
-        'reviews' => ['organization_admin', 'front_desk'],
-        'rooms' => ['organization_admin', 'front_desk', 'housekeeping', 'repair', 'viewer'],
-        // Front desk needs to mark a room ready, cleaning, or under
-        // maintenance as part of an arrival/departure workflow. They cannot
-        // edit the room catalogue or staff accounts.
-        'room_operations' => ['organization_admin', 'front_desk', 'housekeeping', 'repair'],
+        'reviews' => ['organization_admin'],
+        'rooms' => ['organization_admin', 'front_desk', 'viewer'],
+        'room_operations' => ['organization_admin', 'housekeeping'],
         'reports' => ['organization_admin'],
         'inventory' => ['organization_admin'],
         'promos' => ['organization_admin'],
         'decision_support' => ['organization_admin'],
         'activity' => ['organization_admin'],
         'staff' => ['organization_admin'],
-        'account' => ['organization_admin', 'front_desk', 'housekeeping', 'repair', 'viewer'],
+        'account' => ['organization_admin', 'front_desk', 'housekeeping', 'viewer'],
         'rate_approval_settings' => ['organization_admin'],
         'elevate_staff' => ['organization_admin'],
         'exports' => ['organization_admin', 'front_desk'],
@@ -63,7 +59,7 @@ final class AdminPermissions
             'organization_admin' => 'admin.dashboard',
             'front_desk' => 'admin.frontdesk',
             'viewer' => 'admin.dashboard',
-            'housekeeping', 'repair' => 'admin.rooms',
+            'housekeeping' => 'admin.room-operations',
             default => 'profile.show',
         };
     }

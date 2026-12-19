@@ -7,7 +7,8 @@
         'Guests and business' => ['admin.guests', 'admin.reviews', 'admin.promos', 'admin.reports'],
     ];
     $navigationRoutes = collect($navigationSections)->flatten();
-    $navigationSections['Administration'] = $adminNavigation->pluck('route')->diff($navigationRoutes)->all();
+    $navigationSections['Administration'] = $adminNavigation->pluck('route')->diff($navigationRoutes)
+        ->reject(fn ($route) => $route === 'admin.account' && ! auth()->user()->isAdmin())->all();
     $navigationSections = collect($navigationSections)->map(fn ($routes) => $adminNavigation->whereIn('route', $routes))->filter(fn ($items) => $items->isNotEmpty());
     $unreadNotifications ??= \App\Http\Controllers\AdminNotificationsController::unreadCount(auth()->user());
 @endphp
