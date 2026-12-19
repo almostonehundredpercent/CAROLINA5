@@ -69,7 +69,11 @@
                     </div>
                     <section class="dashboard-detail-section"><h3>Latest payment and refund entries</h3>
                         @if($paymentDetails->isNotEmpty())<div class="dashboard-detail-table-wrap" role="region" aria-label="Latest payment and refund records" tabindex="0"><table class="dashboard-detail-table"><thead><tr><th>Recorded</th><th>Reference</th><th>Guest</th><th>Method</th><th>Status</th><th>Amount</th></tr></thead><tbody>
-                            @foreach($paymentDetails as $paymentEntry)<tr><td data-label="Recorded">{{ ($paymentEntry->paid_at ?? $paymentEntry->created_at)?->copy()->timezone('Asia/Manila')->format('g:i A') ?? '—' }}</td><td data-label="Reference">{{ $paymentEntry->booking?->reference ?? '—' }}</td><td data-label="Guest">{{ $paymentEntry->booking?->guest_name ?? $paymentEntry->booking?->user?->name ?? 'Guest' }}</td><td data-label="Method">{{ ucfirst($paymentEntry->method ?? '—') }}</td><td data-label="Status"><span class="dashboard-detail-status">{{ ucfirst($paymentEntry->status) }}</span></td><td data-label="Amount">{{ $paymentEntry->status === 'refunded' ? '−' : '' }}₱{{ number_format((float) $paymentEntry->amount, 2) }}</td></tr>@endforeach
+                            @foreach($paymentDetails as $paymentEntry)<tr><td data-label="Recorded">{{ ($paymentEntry->paid_at ?? $paymentEntry->created_at)?->copy()->timezone('Asia/Manila')->format('g:i A') ?? '—' }}</td><td data-label="Reference">{{ $paymentEntry->booking?->reference ?? '—' }}</td><td data-label="Guest">{{ $paymentEntry->booking?->guest_name ?? $paymentEntry->booking?->user?->name ?? 'Guest' }}</td><td data-label="Method">{{ ucfirst($paymentEntry->method ?? '—') }}
+                                @if(($reason = $paymentEntry->checkoutExtraReason()) !== null)
+                                    <br><strong>Extra checkout payment</strong><br><small>{{ $reason }}</small>
+                                @endif
+                            </td><td data-label="Status"><span class="dashboard-detail-status">{{ ucfirst($paymentEntry->status) }}</span></td><td data-label="Amount">{{ $paymentEntry->status === 'refunded' ? '−' : '' }}₱{{ number_format((float) $paymentEntry->amount, 2) }}</td></tr>@endforeach
                         </tbody></table></div>@else<p class="dashboard-detail-empty">No payments or refunds recorded today.</p>@endif
                     </section>
                     @endif

@@ -366,6 +366,14 @@ test('dashboard ledger only includes payments recorded today in Manila', functio
     $response = $this->actingAsStaff($admin)->get(route('admin.dashboard'))->assertOk();
     expect($response->viewData('paymentDetails')->pluck('amount')->all())->toBe(['100.00', '500.00']);
     expect($response->viewData('paymentModalTotals')['net_collected'])->toBe(400.0);
+    $booking->payments()->create([
+        'amount' => '25.50', 'method' => 'cash', 'status' => 'paid',
+        'paid_at' => '2026-12-08 02:00:00',
+        'notes' => \App\Models\Payment::CHECKOUT_EXTRA_NOTE_PREFIX.'Extra towel',
+    ]);
+    $updated = $this->get(route('admin.dashboard'))->assertOk()
+        ->assertSee('Extra checkout payment')->assertSee('Extra towel')->assertSee('₱25.50');
+    expect($updated->viewData('paymentModalTotals')['net_collected'])->toBe(425.50);
 });
 
 test('dashboard booking breakdown counts bookings created this Manila month', function () {
