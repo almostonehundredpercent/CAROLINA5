@@ -8,10 +8,16 @@
             <fieldset class="admin-confirm-payment" data-confirm-payment hidden disabled aria-describedby="checkout-payment-help">
                 <legend>Additional cash payment <small>· Optional</small></legend>
                 <p id="checkout-payment-help">Only record cash already received. Leave both fields blank to check out without an additional payment.</p>
-                <label for="checkout-payment-amount">Amount received (₱)</label>
-                <input class="input" id="checkout-payment-amount" name="checkout_payment_amount" type="text" inputmode="decimal" autocomplete="off" pattern="[0-9]+([.][0-9]{1,2})?" maxlength="11" data-confirm-payment-amount>
-                <label for="checkout-payment-reason">Reason</label>
-                <textarea class="input" id="checkout-payment-reason" name="checkout_payment_reason" rows="2" maxlength="500" data-confirm-payment-reason></textarea>
+                <div class="admin-confirm-payment-fields">
+                    <div>
+                        <label for="checkout-payment-amount">Amount received (₱)</label>
+                        <input class="input" id="checkout-payment-amount" name="checkout_payment_amount" type="text" inputmode="decimal" autocomplete="off" pattern="[0-9]+([.][0-9]{1,2})?" maxlength="11" placeholder="0.00" data-confirm-payment-amount>
+                    </div>
+                    <div>
+                        <label for="checkout-payment-reason">Reason</label>
+                        <input class="input" id="checkout-payment-reason" name="checkout_payment_reason" type="text" autocomplete="off" maxlength="500" placeholder="e.g. Extra towel" data-confirm-payment-reason>
+                    </div>
+                </div>
             </fieldset>
         @endif
         <div class="admin-confirm-actions">

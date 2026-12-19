@@ -634,8 +634,28 @@ body.admin-dark .booking-directory nav[aria-label="Pagination Navigation"] [aria
 .admin-confirm-payment legend { padding-inline: 4px; }
 .admin-confirm-payment :is(small, p) { font-size: 13px; font-weight: 400; }
 .admin-confirm-payment p { margin: 0 0 4px; line-height: 1.5; }
-.admin-confirm-payment .input { box-sizing: border-box; width: 100%; min-height: 44px; }
-.admin-confirm-payment textarea { resize: vertical; }
+.admin-confirm-payment-fields { display: grid; gap: 12px; }
+.admin-confirm-payment-fields > div { display: grid; gap: 4px; min-width: 0; }
+.admin-confirm-payment-fields .input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control, 12px);
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
+}
+.admin-confirm-payment-fields .input::placeholder { color: var(--muted); opacity: 1; }
+.admin-confirm-payment-fields .input:focus-visible {
+    outline: 2px solid var(--amber-light, #f0a020);
+    outline-offset: 2px;
+}
+@media (min-width: 420px) {
+    .admin-confirm-payment-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .admin-confirm-actions button {
     min-width: 112px;
     min-height: 44px;
