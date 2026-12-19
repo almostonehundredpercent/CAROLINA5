@@ -291,7 +291,7 @@ class InventoryOperationsController extends Controller
             'room_id' => 'required_if:action,assign,return,register|nullable|exists:rooms,id',
             'amount' => 'required|integer|min:1|max:1000000',
             'reason' => 'nullable|string|max:240',
-            'movement_date' => 'nullable|date_format:Y-m-d|before_or_equal:'.PropertyTime::today(),
+            'movement_date' => 'nullable|date_format:Y-m-d|'.($request->filled('damage_report_id') ? 'date_equals:' : 'before_or_equal:').PropertyTime::today(),
             'damage_report_id' => 'prohibited_unless:action,receive|nullable|integer|min:1',
             'request_key' => 'required_with:damage_report_id|nullable|string|max:80',
             'location' => 'sometimes|array',
@@ -419,7 +419,7 @@ class InventoryOperationsController extends Controller
         $cost = isset($receipt['unit_price']) ? (string) BigDecimal::of((string) $receipt['unit_price'])->multipliedBy($delta) : null;
         $id = DB::table('inventory_movements')->insertGetId(['inventory_item_id' => $item, 'room_id' => $room,
             'user_id' => $request->user()->id, 'stock_delta' => $delta, 'reason' => $reason,
-            'movement_date' => $request->input('movement_date', PropertyTime::today()),
+            'movement_date' => isset($receipt['damage_report_id']) ? PropertyTime::today() : $request->input('movement_date', PropertyTime::today()),
             'unit_price' => $receipt['unit_price'] ?? null,
             'total_cost' => $cost,
             'purchase_source' => $receipt['purchase_source'] ?? null,

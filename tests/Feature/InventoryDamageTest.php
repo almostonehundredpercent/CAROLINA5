@@ -59,6 +59,25 @@ describe('Isolation', function () {
         $this->get(route('admin.reports.equipment'))->assertViewHas('repairExpenses', fn ($expenses) => $expenses->isEmpty());
     });
 
+    it('Purchase rejects prior-period replacements without changing stock, expenses or need', function () {
+        $this->actingAsStaff($this->actor);
+        $url = route('admin.inventory.move', $this->item);
+        $damage = app(InventoryDamage::class);
+        $id = $damage->file($this->actor, $this->data);
+        $damage->resolve($this->actor, $id, ['action' => 'replace', 'quantity' => 1, 'operation_id' => 'replace']);
+        $receipt = ['action' => 'receive', 'amount' => 1, 'unit_price' => '175', 'purchase_source' => 'Business Funds'];
+        $past = ['movement_date' => PropertyTime::now()->subYear()->toDateString()];
+        $linked = ['damage_report_id' => $id, 'request_key' => 'current'] + $receipt;
+        $this->post($url, $past + $linked)->assertSessionHasErrors('movement_date');
+        $this->assertDatabaseHas('inventory_items', ['id' => $this->item, 'stock' => 4]);
+        $this->assertDatabaseHas('property_damage_reports', ['id' => $id, 'replacement_needed' => 1]);
+        expect(app(InventoryValue::class)->snapshot($this->item)['purchase_centavos'])->toBe(0);
+        $this->post($url, $linked)->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('inventory_movements', ['damage_report_id' => $id, 'movement_date' => PropertyTime::today()]);
+        $this->post($url, $past + $receipt)->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('inventory_movements', $past + ['inventory_item_id' => $this->item, 'damage_report_id' => null]);
+    });
+
     it('Purchase keeps unknown opening until verified', function () {
         $value = app(InventoryValue::class);
         expect($value->snapshot($this->item)['usable_centavos'])->toBeNull();
