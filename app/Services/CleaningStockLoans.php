@@ -35,6 +35,9 @@ class CleaningStockLoans
                 if ($amount <= 0) {
                     continue;
                 }
+                if ($loan && (!$loan->room_block_id || !$loan->generation)) {
+                    throw ValidationException::withMessages(['tool_ids' => 'Return and reissue this legacy cleaning assignment first.']);
+                }
                 $reserved = DB::table('booking_supplies')->where('inventory_item_id', $id)->whereNull('deducted')->sum('quantity');
                 if ($item->stock - $reserved < $amount) {
                     throw ValidationException::withMessages(['tool_ids' => 'No unreserved stock is available for '.$item->name.'.']);

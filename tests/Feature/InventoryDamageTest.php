@@ -93,10 +93,63 @@ describe('Isolation', function () {
         $decide('dispose');
         expect($report()->replacement_needed)->toBe(0);
         expect(fn () => $decide('release'))->toThrow(ValidationException::class);
-        $decide('replace');
+        $decide('approve_disposed');
         expect($report()->replacement_needed)->toBe(1);
-        expect(fn () => $decide('replace'))->toThrow(ValidationException::class);
+        expect(fn () => $decide('approve_disposed'))->toThrow(ValidationException::class);
         expect(DB::table('inventory_items')->find($this->item)->stock)->toBe(4);
+    });
+
+    it('requires a single location for mixed holds and records approval at the disposal site', function () {
+        $this->actingAsStaff($this->actor);
+        $service = app(InventoryDamage::class);
+        $id = $service->file($this->actor, ['quantity' => 2, 'damage_type' => 'minor'] + $this->data);
+        $this->post(route('admin.inventory.move', $this->item), ['action' => 'assign', 'room_id' => $this->room->id, 'amount' => 1, 'minor_first' => true])->assertSessionHasNoErrors();
+        $room = ['source' => 'room', 'room_id' => $this->room->id, 'assignment_id' => DB::table('room_inventory')->where('inventory_item_id', $this->item)->value('id')];
+        $resolve = fn ($action, $key, $location = []) => $service->resolve($this->actor, $id, ['action' => $action, 'operation_id' => $key, 'quantity' => 1] + $location);
+        $resolve('escalate', 'first', $room);
+        $resolve('escalate', 'second', ['source' => 'stockroom']);
+        expect(fn () => $resolve('release', 'ambiguous'))->toThrow(ValidationException::class);
+        expect(fn () => $resolve('dispose', 'ambiguous'))->toThrow(ValidationException::class);
+        $resolve('dispose', 'room', $room);
+        $resolve('dispose', 'stock', ['source' => 'stockroom']);
+        expect(fn () => $resolve('approve_disposed', 'ambiguous'))->toThrow(ValidationException::class);
+        $resolve('approve_disposed', 'room-approval', $room);
+        $this->assertDatabaseHas('inventory_damage_outcomes', ['report_id' => $id, 'action' => 'approve_disposed'] + $room);
+        expect(fn () => $resolve('approve_disposed', 'duplicate', $room))->toThrow(ValidationException::class);
+    });
+
+    it('never disposes held units to cover an excessive approval', function () {
+        $service = app(InventoryDamage::class);
+        $id = $service->file($this->actor, ['quantity' => 3] + $this->data);
+        $resolve = fn ($action, $n) => $service->resolve($this->actor, $id, ['action' => $action, 'quantity' => $n, 'operation_id' => $action]);
+        $resolve('dispose', 1);
+        expect(fn () => $resolve('approve_disposed', 2))->toThrow(ValidationException::class);
+        $resolve('approve_disposed', 1);
+        $this->assertDatabaseHas('property_damage_reports', ['id' => $id, 'disposed_quantity' => 1, 'replacement_needed' => 1, 'isolated_quantity' => 2]);
+        $resolve('replace', 2);
+        $this->assertDatabaseHas('property_damage_reports', ['id' => $id, 'disposed_quantity' => 3, 'replacement_needed' => 3, 'isolated_quantity' => 0]);
+    });
+
+    it('isolates destroyed consumables without allowing minor flags', function () {
+        DB::table('inventory_items')->where('id', $this->item)->update(['category' => 'amenities']);
+        $service = app(InventoryDamage::class);
+        expect(fn () => $service->file($this->actor, ['damage_type' => 'minor'] + $this->data))->toThrow(ValidationException::class);
+        $service->file($this->actor, $this->data);
+        $this->assertDatabaseHas('inventory_items', ['id' => $this->item, 'stock' => 4]);
+    });
+
+    it('blocks use below flagged stock', function () {
+        $this->actingAsStaff($this->actor);
+        app(InventoryDamage::class)->file($this->actor, ['damage_type' => 'minor'] + $this->data);
+        $this->post(route('admin.inventory.move', $this->item), ['action' => 'use', 'amount' => 5])->assertSessionHasErrors();
+        $this->assertDatabaseHas('inventory_items', ['id' => $this->item, 'stock' => 5]);
+    });
+
+    it('does not adopt a legacy cleaning loan on increase', function () {
+        ($this->issue)();
+        DB::table('cleaning_stock_loans')->where('inventory_item_id', $this->item)->update(['room_block_id' => null, 'generation' => null]);
+        expect(fn () => $this->loans->assign($this->block, [$this->item], $this->actor->id, [$this->item => 2]))->toThrow(ValidationException::class);
+        $this->assertDatabaseHas('cleaning_stock_loans', ['inventory_item_id' => $this->item, 'quantity' => 1, 'generation' => null]);
     });
 
     it('moves intact first and escalates only the minor units returned', function () {

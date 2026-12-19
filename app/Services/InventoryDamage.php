@@ -61,6 +61,8 @@ class InventoryDamage
 
             $n = (int) $fields['quantity'];
             $minor = $fields['damage_type'] === 'minor';
+            $this->check(! $minor || in_array($item->category, ['equipment', 'furniture', 'cleaning'], true),
+                'Minor damage tracking is only available for reusable items.');
             $this->take($item, $loc, $n, $minor);
             $id = DB::table('property_damage_reports')->insertGetId($fields + $loc + [
                 'workflow_version' => 2, 'reported_by' => $actor->id, 'item' => $item->name,
@@ -134,7 +136,7 @@ class InventoryDamage
     {
         abort_unless(AdminPermissions::allows($actor, 'inventory'), 403);
         validator($data, [
-            'action' => 'required|in:repair,release,dispose,replace,escalate',
+            'action' => 'required|in:repair,release,dispose,replace,approve_disposed,escalate',
             'quantity' => 'required|integer|min:1|max:1000000',
             'operation_id' => 'required|string|max:80',
         ])->validate();
@@ -155,17 +157,22 @@ class InventoryDamage
                 DB::table('inventory_damage_holds')->insert($loc + ['report_id' => $report, 'quantity' => $n]);
                 $row->isolated_quantity += $n;
                 $delta = -$n;
-            } elseif ($action === 'replace' && $row->disposed_quantity - $row->replacement_approved >= $n) {
-                // Previously disposed, not approved yet.
+            } elseif ($action === 'approve_disposed') {
+                $balance = "SUM(CASE WHEN action = 'dispose' THEN quantity ELSE -quantity END)";
+                $disposals = DB::table('inventory_damage_outcomes')->where('report_id', $report)
+                    ->whereIn('action', ['dispose', 'approve_disposed'])
+                    ->select(self::LOCATION)->selectRaw("$balance as remaining")
+                    ->groupBy(self::LOCATION)->havingRaw("$balance > 0");
+                $site = $this->decisionSite($disposals, $data, $item->id);
+                $this->check($site->remaining >= $n);
+                $loc = Arr::only((array) $site, self::LOCATION);
                 $row->replacement_needed += $n;
                 $row->replacement_approved += $n;
             } else {
                 $this->check($row->isolated_quantity >= $n);
                 $holds = DB::table('inventory_damage_holds')->where('report_id', $report);
-                if (isset($data['source'])) {
-                    $holds->where($this->location(['inventory_item_id' => $item->id] + $data));
-                }
-                $loc = Arr::only((array) (clone $holds)->first(), self::LOCATION);
+                $site = $this->decisionSite((clone $holds)->select(self::LOCATION)->distinct(), $data, $item->id);
+                $loc = Arr::only((array) $site, self::LOCATION);
                 $this->consume($holds->where($loc), $n);
                 $row->isolated_quantity -= $n;
                 if (in_array($action, ['repair', 'release'], true)) {
@@ -195,6 +202,17 @@ class InventoryDamage
             ]);
             $this->record($report, $actor->id, $loc, $action, $n, $delta, $op);
         }, 3);
+    }
+
+    private function decisionSite($query, array $data, int $item): object
+    {
+        if (Arr::hasAny($data, ['source', 'room_id', 'assignment_id', 'generation', 'room_block_id'])) {
+            $query->where($this->location(['inventory_item_id' => $item] + $data));
+        }
+        $sites = $query->limit(2)->get();
+        $this->check($sites->count() === 1, 'Select a single eligible damage location.');
+
+        return $sites->first();
     }
 
     // Call under the inventory item lock, with the usable count before movement.

@@ -321,6 +321,10 @@ class InventoryOperationsController extends Controller
                 throw ValidationException::withMessages(['amount' => 'The resulting stockroom count is outside the allowed range.']);
             }
             if ($stockDelta < 0) {
+                if ($data['action'] === 'use' && $stock->stock + $stockDelta < DB::table('inventory_damage_flags')
+                    ->where('inventory_item_id', $item)->where('source', 'stockroom')->sum('quantity')) {
+                    throw ValidationException::withMessages(['amount' => 'Resolve minor damage before using these units.']);
+                }
                 $reserved = DB::table('booking_supplies')->where('inventory_item_id', $item)->whereNull('deducted')->sum('quantity');
                 if ($stock->stock + $stockDelta < $reserved) {
                     throw ValidationException::withMessages(['amount' => 'This stock is reserved for confirmed bookings.']);
