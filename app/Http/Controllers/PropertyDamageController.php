@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Room;
+use App\Services\InventoryDamage;
 use App\Support\AdminPermissions;
 use App\Support\PropertyTime;
 use Illuminate\Http\Request;
@@ -20,6 +21,8 @@ class PropertyDamageController extends Controller
         'repaired' => 'Repaired',
         'replaced' => 'Replaced',
         'unresolved' => 'Unresolved',
+        'released' => 'Released',
+        'disposed' => 'Disposed',
     ];
 
     public function index(Request $request)
@@ -30,7 +33,7 @@ class PropertyDamageController extends Controller
         ]);
         $status = $filters['status'] ?? null;
         $search = trim($filters['q'] ?? '');
-        $query = DB::table('property_damage_reports as reports')->join('rooms', 'rooms.id', '=', 'reports.room_id')
+        $query = DB::table('property_damage_reports as reports')->leftJoin('rooms', 'rooms.id', '=', 'reports.room_id')
             ->when($search !== '', fn ($query) => $query->where(fn ($match) => $match
                 ->whereLike('rooms.name', '%'.$search.'%')->orWhereLike('reports.item', '%'.$search.'%')
                 ->orWhereLike('reports.description', '%'.$search.'%')));
@@ -53,6 +56,16 @@ class PropertyDamageController extends Controller
 
     public function store(Request $request)
     {
+        if ($request->hasAny(['source', 'inventory_item_id', 'generation', 'assignment_id', 'quantity', 'request_key'])) {
+            $request->validate(['photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096']);
+            $photo = $request->file('photo');
+            app(InventoryDamage::class)->file($request->user(), [
+                'photo_type' => $photo?->getMimeType(),
+                'photo_data' => $photo ? base64_encode($photo->getContent()) : null,
+            ] + $request->except('photo'));
+
+            return redirect()->route('admin.room-operations.damage')->with('success', 'Damage report saved.');
+        }
         $data = $request->validate([
             'room_id' => ['required', 'integer', Rule::exists('rooms', 'id')->where('is_active', true)],
             'reported_on' => 'required|date_format:Y-m-d|before_or_equal:'.PropertyTime::today(),
@@ -78,13 +91,18 @@ class PropertyDamageController extends Controller
 
     public function update(Request $request, int $report, InventoryOperationsController $inventory)
     {
+        if ($request->hasAny(['operation_id', 'action', 'quantity'])) {
+            app(InventoryDamage::class)->resolve($request->user(), $report, $request->all());
+
+            return back()->with('success', 'Damage decision recorded.');
+        }
         $data = $request->validate([
-            'status' => ['required', Rule::in(array_keys(self::STATUSES))],
+            'status' => ['required', Rule::in(array_diff(array_keys(self::STATUSES), ['disposed', 'released']))],
             'inventory_action' => 'nullable|in:damage,repair,restore,dispose,replace',
             'actual_cost' => 'nullable|numeric|decimal:0,2|min:0|max:99999999.99',
         ]);
         $action = $data['inventory_action'] ?? null;
-        if ($action) {
+        if ($action || in_array($data['status'], ['repair', 'repaired', 'replaced'], true)) {
             abort_unless(AdminPermissions::allows($request->user(), 'inventory'), 403);
         }
 
@@ -92,6 +110,9 @@ class PropertyDamageController extends Controller
             $query = DB::table('property_damage_reports')->where('id', $report);
             $record = $query->lockForUpdate()->first();
             abort_unless($record, 404);
+            if ($record->workflow_version == 2) {
+                throw ValidationException::withMessages(['action' => 'Select an inventory decision and quantity.']);
+            }
             $updates = ['status' => $data['status'], 'updated_at' => now()];
             if (in_array($data['status'], ['repaired', 'replaced'], true)) {
                 $updates['resolved_at'] = $record->resolved_at ?? now();
@@ -140,8 +161,9 @@ class PropertyDamageController extends Controller
         $item = $matches->first();
         $assignment = DB::table('room_inventory')->where('room_id', $report->room_id)->where('inventory_item_id', $item?->id);
         $roomItem = $assignment->lockForUpdate()->first();
+        $flagged = DB::table('inventory_damage_flags')->where('assignment_id', $roomItem?->id)->where('source', 'room')->sum('quantity');
         if (!$item || !$roomItem || ($condition !== 'dispose'
-            && $roomItem->quantity <= $roomItem->under_repair + $roomItem->damaged
+            && $roomItem->quantity <= $roomItem->under_repair + $roomItem->damaged + $flagged
             && !in_array($condition, ['repair', 'damage'], true))) {
             throw ValidationException::withMessages(['inventory_action' => 'No matching unit is available in this room’s assigned inventory.']);
         }

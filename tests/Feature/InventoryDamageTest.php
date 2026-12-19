@@ -1,0 +1,136 @@
+<?php
+
+use App\Models\Booking;
+use App\Models\Room;
+use App\Models\RoomBlock;
+use App\Models\User;
+use App\Services\CleaningStockLoans;
+use App\Services\InventoryDamage;
+use App\Support\PropertyTime;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+
+describe('Isolation', function () {
+    it('returns released loans to stock and records replacement disposal only once', function () {
+        $damage = app(InventoryDamage::class);
+        $id = $damage->file($this->actor, ($this->issue)());
+        $damage->resolve($this->actor, $id, ['action' => 'release', 'quantity' => 1, 'operation_id' => 'release']);
+        $this->assertDatabaseHas('inventory_items', ['id' => $this->item, 'stock' => 5]);
+        $this->assertDatabaseMissing('cleaning_stock_loans', ['inventory_item_id' => $this->item]);
+        $next = $damage->file($this->actor, ['request_key' => 'next'] + $this->data);
+        $damage->resolve($this->actor, $next, ['action' => 'replace', 'quantity' => 1, 'operation_id' => 'replacement']);
+        $this->assertDatabaseHas('property_damage_reports', ['id' => $next, 'replacement_needed' => 1, 'disposed_quantity' => 1]);
+        $this->assertDatabaseHas('inventory_damage_outcomes', ['report_id' => $next, 'action' => 'replace', 'stock_delta' => 0, 'location_delta' => 0]);
+        $this->actingAsStaff($this->actor);
+        $this->get(route('admin.room-operations.damage'))->assertOk();
+    });
+
+    beforeEach(function () {
+        $this->actor = User::factory()->create(['is_admin' => true]);
+        $this->room = Room::create(['name' => 'Test', 'slug' => 'damage-test', 'room_type' => 'Fan room', 'description' => 'Test', 'beds' => 1, 'guests' => 2, 'price_per_night' => 450, 'is_active' => true]);
+        $this->item = DB::table('inventory_items')->insertGetId(['name' => 'Test broom', 'category' => 'cleaning', 'unit' => 'Piece', 'stock' => 5, 'minimum' => 0]);
+        $this->block = RoomBlock::create(['room_id' => $this->room->id, 'status' => 'cleaning', 'starts_at' => PropertyTime::now()->subHour(), 'ends_at' => PropertyTime::now()->addHour()]);
+        $this->data = ['inventory_item_id' => $this->item, 'source' => 'stockroom', 'quantity' => 1, 'damage_type' => 'destroyed', 'description' => 'Broken', 'action_required' => 'replacement', 'reported_on' => PropertyTime::today(), 'request_key' => 'test'];
+        $this->loans = app(CleaningStockLoans::class);
+        $this->issue = function () {
+            $this->loans->assign($this->block, [$this->item], $this->actor->id);
+
+            return ['source' => 'cleaning', 'room_id' => $this->room->id, 'room_block_id' => $this->block->id, 'generation' => DB::table('cleaning_stock_loans')->where('inventory_item_id', $this->item)->value('generation')] + $this->data;
+        };
+    });
+
+    it('never returns a destroyed loan or deducts a replay twice', function () {
+        $data = ($this->issue)();
+        $damage = app(InventoryDamage::class);
+        $id = $damage->file($this->actor, $data);
+        expect($damage->file($this->actor, $data))->toBe($id);
+        $this->block->update(['completed_at' => now()]);
+        $this->loans->sync();
+        $this->loans->sync();
+        expect(DB::table('inventory_items')->find($this->item)->stock)->toBe(4);
+        expect(DB::table('property_damage_reports')->find($id)->isolated_quantity)->toBe(1);
+    });
+
+    it('rejects returned and reissued loans', function () {
+        $data = ($this->issue)();
+        $this->block->update(['completed_at' => now()]);
+        $this->loans->sync();
+        $file = fn () => app(InventoryDamage::class)->file($this->actor, $data);
+        expect($file)->toThrow(ValidationException::class);
+        $this->block->update(['completed_at' => null]);
+        ($this->issue)();
+        expect($file)->toThrow(ValidationException::class);
+    });
+
+    it('excludes reserved quantities', function () {
+        $this->block->delete();
+        $booking = Booking::create(['user_id' => $this->actor->id, 'room_id' => $this->room->id, 'guest_name' => 'Test', 'guest_email' => 'test@example.com', 'guest_phone' => '09171234567', 'check_in' => today(), 'check_out' => today()->addDay(), 'guests' => 1, 'nights' => 1, 'total_amount' => 1000, 'payment_method' => 'cash', 'status' => 'pending']);
+        DB::table('booking_supplies')->insert(['booking_id' => $booking->id, 'inventory_item_id' => $this->item, 'quantity' => 5]);
+        expect(fn () => app(InventoryDamage::class)->file($this->actor, $this->data))->toThrow(ValidationException::class);
+    });
+
+    it('preserves legacy rows and restricts decisions including status shortcuts', function () {
+        $legacy = DB::table('property_damage_reports')->insertGetId(['room_id' => $this->room->id, 'item' => 'Test broom', 'reported_on' => today(), 'description' => 'Test', 'action_required' => 'repair', 'damage_type' => 'major']);
+        $damage = app(InventoryDamage::class);
+        $id = $damage->file($this->actor, $this->data);
+        $staff = User::factory()->create(['staff_role' => 'housekeeping']);
+        $this->actingAsStaff($staff);
+        foreach ([$legacy, $id] as $report) {
+            $this->patch(route('admin.room-operations.damage.update', $report), ['status' => 'replaced'])->assertForbidden();
+        }
+        $this->assertDatabaseHas('property_damage_reports', ['id' => $legacy, 'quantity' => 1, 'isolated_quantity' => 0, 'status' => 'pending']);
+        expect(fn () => $damage->resolve($staff, $id, ['action' => 'dispose', 'quantity' => 1, 'operation_id' => 'deny']))->toThrow(HttpException::class);
+    });
+
+    it('repairs partially, disposes once and only opens approved needs', function () {
+        $damage = app(InventoryDamage::class);
+        $id = $damage->file($this->actor, ['quantity' => 3, 'damage_type' => 'major'] + $this->data);
+        $decide = fn ($action, $quantity = 1) => $damage->resolve($this->actor, $id, ['action' => $action, 'quantity' => $quantity, 'operation_id' => $action]);
+        $report = fn () => DB::table('property_damage_reports')->find($id);
+        $decide('repair', 2);
+        expect($report()->isolated_quantity)->toBe(1);
+        $decide('dispose');
+        expect($report()->replacement_needed)->toBe(0);
+        expect(fn () => $decide('release'))->toThrow(ValidationException::class);
+        $decide('replace');
+        expect($report()->replacement_needed)->toBe(1);
+        expect(fn () => $decide('replace'))->toThrow(ValidationException::class);
+        expect(DB::table('inventory_items')->find($this->item)->stock)->toBe(4);
+    });
+
+    it('moves intact first and escalates only the minor units returned', function () {
+        $damage = app(InventoryDamage::class);
+        $id = $damage->file($this->actor, ['quantity' => 2, 'damage_type' => 'minor'] + $this->data);
+        $this->loans->assign($this->block, [$this->item], $this->actor->id, [$this->item => 4]);
+        $this->assertDatabaseHas('inventory_damage_flags', ['report_id' => $id, 'source' => 'cleaning', 'quantity' => 1]);
+        $this->block->update(['completed_at' => now()]);
+        $this->loans->sync();
+        $damage->resolve($this->actor, $id, ['action' => 'escalate', 'source' => 'stockroom', 'quantity' => 2, 'operation_id' => 'escalate']);
+        $this->assertDatabaseCount('inventory_damage_flags', 0);
+        $this->assertDatabaseHas('inventory_items', ['id' => $this->item, 'stock' => 3]);
+    });
+
+    it('releases only to the original room once', function () {
+        $assignment = DB::table('room_inventory')->insertGetId(['room_id' => $this->room->id, 'inventory_item_id' => $this->item, 'quantity' => 1]);
+        $damage = app(InventoryDamage::class);
+        $id = $damage->file($this->actor, ['room_id' => $this->room->id, 'source' => 'room', 'assignment_id' => $assignment] + $this->data);
+        $this->assertDatabaseHas('room_inventory', ['id' => $assignment, 'quantity' => 0]);
+        $release = fn () => $damage->resolve($this->actor, $id, ['action' => 'release', 'quantity' => 1, 'operation_id' => 'once']);
+        $release();
+        expect($release)->toThrow(ValidationException::class);
+        $this->assertDatabaseHas('room_inventory', ['id' => $assignment, 'quantity' => 1]);
+    });
+
+    it('moves marked units through permanent assignments and rejects a status-only bypass', function () {
+        $this->actingAsStaff($this->actor);
+        $this->post(route('admin.room-operations.damage.store'), ['damage_type' => 'minor', 'quantity' => 2] + $this->data)->assertSessionHasNoErrors();
+        $id = DB::table('property_damage_reports')->where('request_key', 'test')->value('id');
+        $this->patch(route('admin.room-operations.damage.update', $id), ['status' => 'replaced'])->assertSessionHasErrors();
+        $url = route('admin.inventory.move', $this->item);
+        $this->post($url, ['action' => 'assign', 'room_id' => $this->room->id, 'amount' => 4])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('inventory_damage_flags', ['report_id' => $id, 'source' => 'room', 'quantity' => 1]);
+        $this->post($url, ['action' => 'return', 'room_id' => $this->room->id, 'minor_first' => true, 'amount' => 1])->assertSessionHasNoErrors();
+        expect(DB::table('inventory_damage_flags')->where('source', 'stockroom')->sum('quantity'))->toBe(2);
+    });
+});

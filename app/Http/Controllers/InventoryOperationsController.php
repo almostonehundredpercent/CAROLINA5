@@ -9,6 +9,7 @@ use App\Models\FundAccount;
 use App\Services\CarolRepairBuyingOptions;
 use App\Services\CarolRepairReviewService;
 use App\Services\CleaningStockLoans;
+use App\Services\InventoryDamage;
 use App\Services\FundBalanceService;
 use App\Support\PropertyTime;
 use Carbon\Carbon;
@@ -259,6 +260,7 @@ class InventoryOperationsController extends Controller
     {
         $data = $request->validate([
             'action' => 'required|in:receive,use,assign,return,register',
+            'minor_first' => 'sometimes|boolean',
             'room_id' => 'required_if:action,assign,return,register|nullable|exists:rooms,id',
             'amount' => 'required|integer|min:1|max:1000000',
             'reason' => 'nullable|string|max:240',
@@ -338,6 +340,9 @@ class InventoryOperationsController extends Controller
                     'quantity' => $quantity, 'observed' => null, 'broken' => null, 'notes' => null,
                     'inspected_at' => null, 'inspected_by' => null,
                 ]);
+                if ($stockDelta) {
+                    $this->transferFlags($request, $key, $stockDelta, $stock->stock, $assignment, $data['minor_first'] ?? false);
+                }
             }
             DB::table('inventory_items')->where('id', $item)->update(['stock' => $stock->stock + $stockDelta, 'updated_at' => now()]);
             $reason = match ($data['action']) {
@@ -349,6 +354,15 @@ class InventoryOperationsController extends Controller
             };
             $this->movement($request, $item, $roomId, $stockDelta, $reason.(!empty($data['reason']) ? ': '.$data['reason'] : ''));
         }
+    }
+
+    private function transferFlags(Request $request, array $key, int $delta, int $stock, ?object $assignment, bool $minorFirst = false): void
+    {
+        $room = $key + ['source' => 'room', 'assignment_id' => $assignment->id ?? DB::table('room_inventory')->where($key)->value('id')];
+        $store = ['source' => 'stockroom'];
+        $available = $delta < 0 ? $stock : $assignment->quantity - $assignment->under_repair - $assignment->damaged;
+        app(InventoryDamage::class)->transfer($key['inventory_item_id'], $delta < 0 ? $store : $room,
+            $delta < 0 ? $room : $store, $available, abs($delta), $request->user()->id, $minorFirst);
     }
 
     public function movement(Request $request, int $item, ?int $room, int $delta, string $reason): void
@@ -455,6 +469,7 @@ class InventoryOperationsController extends Controller
                         $update['observed'] = $assignment->observed + (int) $quantity;
                     }
                     DB::table('room_inventory')->updateOrInsert($key, $update);
+                    $this->transferFlags($request, $key, -(int) $quantity, $stock->stock, $assignment);
                     $this->movement($request, (int) $id, $room->id, -(int) $quantity, 'Moved to room: inspection replenishment');
                     $replenished[] = $stock->name.' × '.(int) $quantity;
                 }
@@ -659,6 +674,7 @@ class InventoryOperationsController extends Controller
                     $key = ['room_id' => $locked->room_id, 'inventory_item_id' => $item->id];
                     $existing = DB::table('room_inventory')->where($key)->lockForUpdate()->first();
                     DB::table('room_inventory')->updateOrInsert($key, ['quantity' => ($existing->quantity ?? 0) + $amount]);
+                    $this->transferFlags($request, $key, -$amount, $item->stock, $existing);
                     $this->movement($request, $item->id, $locked->room_id, -$amount, 'Checkup #'.$locked->id.' replenishment');
                 }
             }
