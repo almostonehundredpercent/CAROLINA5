@@ -1999,6 +1999,7 @@ class AdminController extends Controller
                 ->whereBetween('completed_at', [$paymentStart, $paymentEnd])
                 ->selectRaw('completed_at, COALESCE(actual_cost, repair_cost, 0) AS amount')->get();
             $operationsCosts = $operationsCosts->concat(DB::table('property_damage_reports')
+                ->whereNotExists(fn ($q) => $q->selectRaw('1')->from('inventory_movements')->whereColumn('damage_report_id', 'property_damage_reports.id'))
                 ->whereBetween('resolved_at', [$paymentStart, $paymentEnd])
                 ->whereNotNull('actual_cost')
                 ->selectRaw('resolved_at AS completed_at, actual_cost AS amount')->get());

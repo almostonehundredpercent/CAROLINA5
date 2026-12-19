@@ -179,6 +179,8 @@ Route::middleware(['auth', 'admin', \App\Http\Middleware\AdminResponseTiming::cl
             Route::post('/inventory', 'createItem')->name('inventory.store');
             Route::post('/inventory/supply-rules', 'supplyRule')->name('inventory.supply-rules');
             Route::post('/inventory/{item}/movements', 'move')->whereNumber('item')->name('inventory.move');
+            Route::post('/inventory/{item}/opening', 'opening')->whereNumber('item')->name('inventory.opening');
+            Route::post('/inventory/replacements/{report}', 'fulfill')->whereNumber('report')->name('inventory.fulfill');
             Route::post('/inventory/batch-assignment', 'moveBatch')->name('inventory.move-batch');
             Route::post('/today/cleaning/{block}/materials', 'recordCleaningMaterials')->name('frontdesk.cleaning-materials');
             Route::post('/today/cleaning/{block}/tools', 'assignCleaningTools')->name('frontdesk.cleaning-tools');

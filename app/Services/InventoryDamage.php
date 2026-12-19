@@ -200,7 +200,51 @@ class InventoryDamage
                 'updated_at' => now(), 'resolved_at' => $pending ? null : now(),
                 'status' => $pending ? 'pending' : ($row->disposed_quantity ? 'disposed' : ($action === 'release' ? 'released' : 'repaired')),
             ]);
-            $this->record($report, $actor->id, $loc, $action, $n, $delta, $op);
+            $cost = in_array($action, ['dispose', 'replace'], true) ? $item->average_cost : null;
+            $this->record($report, $actor->id, $loc + ['unit_cost' => $cost], $action, $n, $delta, $op);
+        }, 3);
+    }
+
+    public function fulfill(User $actor, int $report, int $quantity, ?int $movement, string $key, array $location = []): void
+    {
+        abort_unless(AdminPermissions::allows($actor, 'inventory'), 403);
+        $this->check($quantity > 0 && trim($key) !== '' && strlen($key) <= 80);
+        DB::transaction(function () use ($actor, $report, $quantity, $movement, $key, $location) {
+            $query = DB::table('property_damage_reports')->where('workflow_version', 2)->where('id', $report);
+            $item = DB::table('inventory_items')->lockForUpdate()->find($query->value('inventory_item_id'));
+            $row = $query->lockForUpdate()->first();
+            $this->check($item && $row && $row->replacement_needed >= $quantity);
+            $op = 'fulfill:'.$key;
+            $events = DB::table('inventory_damage_outcomes');
+            $this->check(! (clone $events)->where('operation_id', $op)->exists(), 'Already processed.');
+            $balance = "SUM(CASE WHEN action = 'fulfill' THEN -quantity ELSE quantity END)";
+            $needs = (clone $events)->where('report_id', $report)->whereIn('action', ['replace', 'approve_disposed', 'fulfill'])
+                ->select(self::LOCATION)->selectRaw("$balance as remaining")->groupBy(self::LOCATION)->havingRaw("$balance > 0");
+            $site = $this->decisionSite($needs, $location, $item->id);
+            $this->check($site->remaining >= $quantity);
+            if ($movement !== null) {
+                $receipt = DB::table('inventory_movements')->lockForUpdate()->find($movement);
+                $this->check($receipt && $receipt->inventory_item_id == $item->id && $receipt->stock_delta == $quantity
+                    && $receipt->receipt_key === $key && $receipt->damage_report_id == $report && $receipt->unit_price !== null
+                    && ! (clone $events)->where('movement_id', $movement)->exists());
+            } else {
+                $this->check($site->source === 'room');
+            }
+            $transfer = $site->source === 'room' ? $quantity : 0;
+            if ($transfer) {
+                $this->take($item, ['source' => 'stockroom', 'inventory_item_id' => $item->id], $quantity);
+                $room = DB::table('room_inventory')->where(['id' => $site->assignment_id, 'inventory_item_id' => $item->id, 'room_id' => $site->room_id]);
+                $record = $room->lockForUpdate()->first();
+                $this->check($record && $record->quantity + $quantity <= 1000000 && DB::table('rooms')->where('id', $site->room_id)->where('is_active', true)->exists());
+                $room->increment('quantity', $quantity, ['observed' => $record->observed === null ? null : $record->observed + $quantity]);
+                DB::table('inventory_movements')->insert(['inventory_item_id' => $item->id, 'user_id' => $actor->id, 'room_id' => $site->room_id,
+                    'stock_delta' => -$quantity, 'reason' => 'Room replacement for damage #'.$report, 'movement_date' => PropertyTime::today(), 'created_at' => now()]);
+            }
+            $remaining = $row->replacement_needed - $quantity;
+            $pending = $remaining || $row->isolated_quantity || DB::table('inventory_damage_flags')->where('report_id', $report)->exists();
+            $query->update(['replacement_needed' => $remaining, 'updated_at' => now(), 'resolved_at' => $pending ? null : now(), 'status' => $pending ? 'pending' : 'disposed']);
+            $loc = Arr::only((array) $site, self::LOCATION);
+            $this->record($report, $actor->id, $loc + ['movement_id' => $movement, 'stock_delta' => -$transfer], 'fulfill', $quantity, $transfer, $op);
         }, 3);
     }
 

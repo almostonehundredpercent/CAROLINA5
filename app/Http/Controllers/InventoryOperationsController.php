@@ -10,6 +10,8 @@ use App\Services\CarolRepairBuyingOptions;
 use App\Services\CarolRepairReviewService;
 use App\Services\CleaningStockLoans;
 use App\Services\InventoryDamage;
+use App\Services\InventoryValue;
+use Brick\Math\BigDecimal;
 use App\Services\FundBalanceService;
 use App\Support\PropertyTime;
 use Carbon\Carbon;
@@ -256,6 +258,31 @@ class InventoryOperationsController extends Controller
         return back()->with('success', 'Inventory item added.');
     }
 
+    public function opening(Request $request, int $item, InventoryValue $value)
+    {
+        abort_unless(\App\Support\AdminPermissions::allows($request->user(), 'inventory'), 403);
+        $data = $request->validate(['owned' => 'required|integer|min:1', 'unit_cost' => 'required|decimal:0,2|min:0|max:999999.99']);
+        DB::transaction(function () use ($request, $item, $value, $data) {
+            $row = DB::table('inventory_items')->lockForUpdate()->find($item);
+            abort_unless($row, 404);
+            if ($row->average_cost !== null || $value->counts($row)['owned'] != $data['owned']) {
+                throw ValidationException::withMessages(['owned' => 'Refresh and verify the current inventory before setting its cost.']);
+            }
+            DB::table('inventory_items')->where('id', $item)->update(['average_cost' => $data['unit_cost']]);
+            $this->audit($request, 'inventory_changed', "Verified opening: {$data['owned']} units at ₱{$data['unit_cost']}", $item);
+        });
+
+        return back()->with('success', 'Opening cost verified.');
+    }
+
+    public function fulfill(Request $request, int $report, InventoryDamage $damage)
+    {
+        $data = $request->validate(['quantity' => 'required|integer|min:1|max:1000000', 'request_key' => 'required|string|max:80', 'location' => 'sometimes|array']);
+        $damage->fulfill($request->user(), $report, $data['quantity'], null, $data['request_key'], $data['location'] ?? []);
+
+        return back()->with('success', 'Replacement assigned.');
+    }
+
     public function move(Request $request, int $item)
     {
         $data = $request->validate([
@@ -265,8 +292,11 @@ class InventoryOperationsController extends Controller
             'amount' => 'required|integer|min:1|max:1000000',
             'reason' => 'nullable|string|max:240',
             'movement_date' => 'nullable|date_format:Y-m-d|before_or_equal:'.PropertyTime::today(),
-            'unit_price' => 'nullable|numeric|min:0|max:999999.99',
-            'purchase_source' => 'nullable|in:Business Funds,Personal Funds,Donation,Other',
+            'damage_report_id' => 'prohibited_unless:action,receive|nullable|integer|min:1',
+            'request_key' => 'required_with:damage_report_id|nullable|string|max:80',
+            'location' => 'sometimes|array',
+            'unit_price' => 'required_with:damage_report_id|nullable|decimal:0,2|min:0|max:999999.99',
+            'purchase_source' => 'required_with:damage_report_id|nullable|in:Business Funds,Personal Funds,Donation,Other',
             'supplier' => 'nullable|string|max:160',
             'receipt_number' => 'nullable|string|max:100',
         ]);
@@ -317,6 +347,17 @@ class InventoryOperationsController extends Controller
         {
             $stock = DB::table('inventory_items')->where('id', $item)->lockForUpdate()->first();
             abort_unless($stock, 404);
+            if ($data['action'] === 'receive') {
+                if (isset($data['request_key']) && DB::table('inventory_movements')->where('receipt_key', $data['request_key'])->exists()) {
+                    throw ValidationException::withMessages(['request_key' => 'Receipt already processed.']);
+                }
+                if (isset($data['damage_report_id']) && ! DB::table('property_damage_reports')->where('inventory_item_id', $item)->where('id', $data['damage_report_id'])->exists()) {
+                    throw ValidationException::withMessages(['damage_report_id' => 'Select a replacement for this item.']);
+                }
+                app(InventoryValue::class)->receive($stock, $amount, $data['unit_price'] ?? null);
+            } elseif ($data['action'] === 'register') {
+                app(InventoryValue::class)->receive($stock, $amount, null);
+            }
             if ($stock->stock + $stockDelta < 0 || $stock->stock + $stockDelta > 1000000) {
                 throw ValidationException::withMessages(['amount' => 'The resulting stockroom count is outside the allowed range.']);
             }
@@ -356,7 +397,10 @@ class InventoryOperationsController extends Controller
                 'return' => 'Returned to stockroom',
                 'register' => 'Opening room count ('.$amount.')',
             };
-            $this->movement($request, $item, $roomId, $stockDelta, $reason.(!empty($data['reason']) ? ': '.$data['reason'] : ''));
+            $movement = $this->movement($request, $item, $roomId, $stockDelta, $reason.(!empty($data['reason']) ? ': '.$data['reason'] : ''), $data);
+            if (isset($data['damage_report_id'])) {
+                app(InventoryDamage::class)->fulfill($request->user(), $data['damage_report_id'], $amount, $movement, $data['request_key'], $data['location'] ?? []);
+            }
         }
     }
 
@@ -369,21 +413,27 @@ class InventoryOperationsController extends Controller
             $delta < 0 ? $room : $store, $available, abs($delta), $request->user()->id, $minorFirst);
     }
 
-    public function movement(Request $request, int $item, ?int $room, int $delta, string $reason): void
+    public function movement(Request $request, int $item, ?int $room, int $delta, string $reason, array $data = []): int
     {
-        DB::table('inventory_movements')->insert(['inventory_item_id' => $item, 'room_id' => $room,
+        $receipt = ($data['action'] ?? null) === 'receive' ? $data : [];
+        $cost = isset($receipt['unit_price']) ? (string) BigDecimal::of((string) $receipt['unit_price'])->multipliedBy($delta) : null;
+        $id = DB::table('inventory_movements')->insertGetId(['inventory_item_id' => $item, 'room_id' => $room,
             'user_id' => $request->user()->id, 'stock_delta' => $delta, 'reason' => $reason,
             'movement_date' => $request->input('movement_date', PropertyTime::today()),
-            'unit_price' => $request->input('action') === 'receive' ? $request->input('unit_price') : null,
-            'total_cost' => $request->input('action') === 'receive' && $request->filled('unit_price') ? round((float) $request->input('unit_price') * abs($delta), 2) : null,
-            'purchase_source' => $request->input('action') === 'receive' ? $request->input('purchase_source') : null,
-            'supplier' => $request->input('action') === 'receive' ? $request->input('supplier') : null,
-            'receipt_number' => $request->input('action') === 'receive' ? $request->input('receipt_number') : null,
+            'unit_price' => $receipt['unit_price'] ?? null,
+            'total_cost' => $cost,
+            'purchase_source' => $receipt['purchase_source'] ?? null,
+            'supplier' => $receipt['supplier'] ?? null,
+            'receipt_number' => $receipt['receipt_number'] ?? null,
+            'damage_report_id' => $receipt['damage_report_id'] ?? null,
+            'receipt_key' => $receipt['request_key'] ?? null,
             'created_at' => now()]);
         $name = DB::table('inventory_items')->where('id', $item)->value('name');
         $this->audit($request, 'inventory_changed', $reason.' · '.$name.' · stock change '.($delta > 0 ? '+' : '').$delta
             .($room ? ' · Room #'.$room : '')
-            .($request->input('action') === 'receive' && $request->filled('unit_price') ? ' · Cost ₱'.number_format((float) $request->input('unit_price') * abs($delta), 2).' · '.$request->input('purchase_source') : ''), $item);
+            .($cost !== null ? ' · Cost ₱'.number_format((float) $cost, 2).' · '.($receipt['purchase_source'] ?? '') : ''), $item);
+
+        return $id;
     }
 
     private function audit(Request $request, string $event, string $description, ?int $subject = null): void
@@ -1438,6 +1488,7 @@ class InventoryOperationsController extends Controller
             ->orderByDesc('room_work_orders.completed_at')
             ->get(['rooms.name AS room_name', 'room_work_orders.kind', 'room_work_orders.problem', 'room_work_orders.notes', 'room_work_orders.completed_at', 'room_work_orders.repair_cost']);
         $repairExpenses = $repairExpenses->concat(DB::table('property_damage_reports as damage')
+            ->whereNotExists(fn ($q) => $q->selectRaw('1')->from('inventory_movements')->whereColumn('damage_report_id', 'damage.id'))
             ->join('rooms', 'rooms.id', '=', 'damage.room_id')
             ->whereNotNull('damage.actual_cost')->whereBetween('damage.resolved_at', [$periodStartUtc, $periodEndUtc])
             ->selectRaw("rooms.name AS room_name, 'Property damage' AS kind, damage.item AS problem, damage.description AS notes, damage.resolved_at AS completed_at, damage.actual_cost AS repair_cost")

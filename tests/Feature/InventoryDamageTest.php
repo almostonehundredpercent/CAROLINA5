@@ -6,6 +6,7 @@ use App\Models\RoomBlock;
 use App\Models\User;
 use App\Services\CleaningStockLoans;
 use App\Services\InventoryDamage;
+use App\Services\InventoryValue;
 use App\Support\PropertyTime;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -38,6 +39,52 @@ describe('Isolation', function () {
 
             return ['source' => 'cleaning', 'room_id' => $this->room->id, 'room_block_id' => $this->block->id, 'generation' => DB::table('cleaning_stock_loans')->where('inventory_item_id', $this->item)->value('generation')] + $this->data;
         };
+    });
+
+    it('Purchase freezes broom loss and records one receipt on retry', function () {
+        $this->actingAsStaff($this->actor);
+        DB::table('inventory_items')->where('id', $this->item)->update(['stock' => 0]);
+        $url = route('admin.inventory.move', $this->item);
+        $base = ['action' => 'receive', 'purchase_source' => 'Personal Funds'];
+        $this->post($url, $base + ['amount' => 5, 'unit_price' => '150'])->assertSessionHasNoErrors();
+        $damage = app(InventoryDamage::class);
+        $id = $damage->file($this->actor, ($this->issue)());
+        $damage->resolve($this->actor, $id, ['action' => 'replace', 'quantity' => 1, 'operation_id' => 'r']);
+        $receipt = $base + ['amount' => 1, 'unit_price' => '175', 'damage_report_id' => $id, 'request_key' => 'receipt'];
+        $this->post($url, $receipt)->assertSessionHasNoErrors();
+        $this->post($url, $receipt);
+        expect(DB::table('inventory_items')->find($this->item)->stock)->toBe(5);
+        expect(app(InventoryValue::class)->snapshot($this->item))->toMatchArray(['usable_centavos' => 77500, 'loss_centavos' => 15000, 'purchase_centavos' => 92500, 'replacement_centavos' => 17500]);
+        DB::table('property_damage_reports')->where('id', $id)->update(['actual_cost' => 175]);
+        $this->get(route('admin.reports.equipment'))->assertViewHas('repairExpenses', fn ($expenses) => $expenses->isEmpty());
+    });
+
+    it('Purchase keeps unknown opening until verified', function () {
+        $value = app(InventoryValue::class);
+        expect($value->snapshot($this->item)['usable_centavos'])->toBeNull();
+        $this->actingAsStaff($this->actor);
+        $this->post(route('admin.inventory.opening', $this->item), ['unit_cost' => '12.34', 'owned' => 5])->assertSessionHasNoErrors();
+        expect($value->snapshot($this->item)['usable_centavos'])->toBe(6170);
+    });
+
+    it('Purchase rejects wrong items, overfill and insufficient stock then allows split room receipts', function () {
+        $this->actingAsStaff($this->actor);
+        $url = route('admin.inventory.move', $this->item);
+        $this->post($url, ['action' => 'assign', 'amount' => 5, 'room_id' => $this->room->id])->assertSessionHasNoErrors();
+        $damage = app(InventoryDamage::class);
+        $id = $damage->file($this->actor, ['source' => 'room', 'room_id' => $this->room->id, 'assignment_id' => DB::table('room_inventory')->where('inventory_item_id', $this->item)->value('id'), 'quantity' => 2] + $this->data);
+        $damage->resolve($this->actor, $id, ['action' => 'replace', 'quantity' => 2, 'operation_id' => 'r']);
+        expect(fn () => $damage->fulfill($this->actor, $id, 1, null, 'stock'))->toThrow(ValidationException::class);
+        $receipt = ['action' => 'receive', 'purchase_source' => 'Personal Funds', 'unit_price' => 10, 'damage_report_id' => $id, 'request_key' => 'first', 'amount' => 1];
+        $other = DB::table('inventory_items')->insertGetId(['name' => 'Other broom', 'category' => 'cleaning', 'unit' => 'Piece', 'stock' => 0, 'minimum' => 0]);
+        $this->post(route('admin.inventory.move', $other), $receipt)->assertSessionHasErrors();
+        $this->post($url, ['amount' => 3] + $receipt)->assertSessionHasErrors();
+        $this->post($url, $receipt)->assertSessionHasNoErrors();
+        $this->post($url, ['request_key' => 'second'] + $receipt)->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('room_inventory', ['inventory_item_id' => $this->item, 'quantity' => 5]);
+        $this->assertDatabaseHas('inventory_items', ['id' => $this->item, 'stock' => 0]);
+        $this->assertDatabaseHas('property_damage_reports', ['id' => $id, 'replacement_needed' => 0]);
+        expect(app(InventoryValue::class)->snapshot($this->item)['usable_centavos'])->toBeNull();
     });
 
     it('never returns a destroyed loan or deducts a replay twice', function () {
