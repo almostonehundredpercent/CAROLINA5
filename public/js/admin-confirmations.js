@@ -26,8 +26,10 @@
         dialog.classList.toggle('is-cancellation', form.dataset.confirmStyle === 'cancellation');
         kicker.textContent = form.dataset.confirmKicker || 'CONFIRM ACTION';
         mark.textContent = form.dataset.confirmIcon || '✓';
+        const isCheckout = Boolean(form.querySelector('[data-confirm-trigger]'));
+        mark.hidden = isCheckout;
         if (payment) {
-            payment.hidden = payment.disabled = !form.querySelector('[data-confirm-trigger]');
+            payment.hidden = payment.disabled = !isCheckout;
             amount.value = reason.value = '';
             amount.setCustomValidity('');
             reason.setCustomValidity('');

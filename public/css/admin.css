@@ -596,6 +596,7 @@ body.admin-dark .booking-directory nav[aria-label="Pagination Navigation"] [aria
     font-size: 18px;
     font-weight: 800;
 }
+.admin-confirm-dialog .admin-confirm-mark[hidden] { display: none; }
 .admin-confirm-kicker {
     margin: 0 0 7px;
     color: #a45100;
