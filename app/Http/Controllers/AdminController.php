@@ -38,6 +38,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
@@ -2340,6 +2341,24 @@ class AdminController extends Controller
         });
 
         return to_route('admin.staff')->with('success', "Staff account created for {$member->name}.");
+    }
+
+    public function sendStaffPasswordReset(Request $request, User $user)
+    {
+        abort_unless(AdminPermissions::allows($request->user(), 'staff')
+            && ! $user->isAdmin() && isset(AdminPermissions::STAFF_ACCOUNT_ROLES[$user->staff_role]), 403);
+
+        try {
+            $status = Password::sendResetLink(['id' => $user->id, 'email' => $user->email]);
+        } catch (\Throwable $exception) {
+            Log::warning('Staff password reset email failed.', ['staff_id' => $user->id, 'exception_type' => get_class($exception)]);
+
+            return back()->withErrors(['staff_reset' => 'The reset email could not be sent. Try again later.']);
+        }
+
+        return $status === Password::RESET_LINK_SENT
+            ? back()->with('success', 'Password reset email queued for '.$user->name.'.')
+            : back()->withErrors(['staff_reset' => __($status)]);
     }
 
     public function updateStaffRole(Request $request, User $user)

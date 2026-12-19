@@ -259,6 +259,7 @@ Route::middleware(['auth', 'admin', \App\Http\Middleware\AdminResponseTiming::cl
     Route::get('/staff', [AdminController::class, 'staff'])->middleware('admin.permission:staff')->name('staff');
     Route::post('/staff', [AdminController::class, 'storeStaff'])->middleware('admin.permission:staff')->name('staff.store');
     Route::patch('/staff/{user}/role', [AdminController::class, 'updateStaffRole'])->middleware('admin.permission:staff')->name('staff.role');
+    Route::post('/staff/{user}/password-reset', [AdminController::class, 'sendStaffPasswordReset'])->middleware(['admin.permission:staff', 'throttle:6,1'])->name('staff.password-reset');
     Route::patch('/bookings/{booking}', [AdminController::class, 'updateBooking'])->middleware('admin.permission:bookings')->name('bookings.update');
     Route::patch('/bookings/{booking}/payment', [AdminController::class, 'updatePayment'])->middleware('admin.permission:payments')->name('bookings.payment');
     Route::post('/bookings/{booking}/payment/recheck-paymongo', [AdminController::class, 'recheckPayMongoPayment'])->middleware('admin.permission:payments')->name('bookings.payment.recheck-paymongo');

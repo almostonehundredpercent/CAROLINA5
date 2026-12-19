@@ -48,9 +48,9 @@ Staff accounts · Carolina
             </form>
         </section>
         <section class="panel">
-            <p class="role-help"><b>Organization Admin</b> manages the organization, including operations and staff access. <b>Front desk</b> handles bookings and guest service. <b>Cleaner</b> and <b>Repair</b> use the room operations tools.</p>
+            <p class="role-help"><b>Organization Admin</b> manages the organization, including operations and staff access. <b>Front desk</b> handles bookings and guest service. <b>Cleaner</b> uses the room operations tools.</p>
             <div class="admin-table-wrap"><table class="staff-access-table">
-                <thead><tr><th>Account</th><th>Email</th><th>Role</th><th>Save</th></tr></thead>
+                <thead><tr><th>Account</th><th>Email</th><th>Role</th><th>Save</th><th>Password</th></tr></thead>
                 <tbody>
                 @forelse ($staff as $member)
                     @php
@@ -87,11 +87,25 @@ Staff accounts · Carolina
                             </form></td>
                             <td data-label="Save"><button class="staff-role-save" type="submit" form="staff-{{ $member->id }}">Save</button></td>
                         @endif
+                        <td data-label="Password">
+                            @if(isset($staffRoles[$memberRole]))
+                                <form method="POST" action="{{ route('admin.staff.password-reset', $member) }}" data-admin-confirm data-confirm-title="Send a password reset link?" data-confirm-message="Email a reset link to {{ $member->email }}. The current password stays unchanged until they set a new one." data-confirm-action="Send reset link">
+                                    @csrf
+                                    <button class="btn btn-secondary" type="submit" aria-label="Send reset link to {{ $member->name }}">Send reset link</button>
+                                </form>
+                            @else
+                                —
+                            @endif
+                        </td>
                     </tr>
                 @empty
-                    <tr><td colspan="4" class="no-bookings">No staff accounts are configured yet.</td></tr>
+                    <tr><td colspan="5" class="no-bookings">No staff accounts are configured yet.</td></tr>
                 @endforelse
                 </tbody>
             </table></div>
         </section>
 @endsection
+
+@push('scripts')
+    @include('admin.partials.confirmation-dialog')
+@endpush

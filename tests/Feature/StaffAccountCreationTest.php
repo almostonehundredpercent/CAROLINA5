@@ -67,6 +67,24 @@ test('creating staff is restricted to organization admins and requires a unique 
     expect($existing->fresh()->hasStaffAccess())->toBeFalse();
 });
 
+test('only organization admins can queue password reset links for active staff', function () {
+    \Illuminate\Support\Facades\Notification::fake();
+    $admin = User::factory()->create(['is_admin' => true]);
+    $cleaner = User::factory()->create(['staff_role' => 'housekeeping']);
+    $guest = User::factory()->create(['staff_role' => 'guest']);
+    $url = route('admin.staff.password-reset', $cleaner);
+
+    $this->actingAsStaff($cleaner)->post($url)->assertForbidden();
+    $this->actingAsStaff($admin)->post(route('admin.staff.password-reset', $guest))->assertForbidden();
+    $this->post(route('admin.staff.password-reset', $admin))->assertForbidden();
+    \Illuminate\Support\Facades\Notification::assertNothingSent();
+
+    $this->get(route('admin.staff'))->assertOk()->assertSee($url, false);
+    $this->post($url)->assertRedirect()->assertSessionHasNoErrors();
+    \Illuminate\Support\Facades\Notification::assertSentToTimes($cleaner, \App\Notifications\QueuedResetPassword::class, 1);
+    expect($cleaner->fresh()->password)->toBe($cleaner->password);
+});
+
 test('the staff page shows employees and limits role changes to employee roles', function () {
     $admin = User::factory()->create(['is_admin' => true]);
     $cleaner = User::factory()->create(['staff_role' => 'housekeeping']);
