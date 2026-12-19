@@ -278,8 +278,12 @@ class AdminController extends Controller
             return back()->with('success', 'Guest checked in and notified.');
         }
         if ($action === 'check_out') {
+            $extraPayment = $request->validate([
+                'checkout_payment_amount' => ['nullable', 'required_with:checkout_payment_reason', 'numeric', 'decimal:0,2', 'min:0.01', 'max:99999999.99'],
+                'checkout_payment_reason' => ['nullable', 'required_with:checkout_payment_amount', 'string', 'max:500'],
+            ]);
             abort_if(! $booking->checked_in_at || $booking->checked_out_at, 422, 'This guest is not currently checked in.');
-            $checkout = DB::transaction(function () use ($booking, $request) {
+            $checkout = DB::transaction(function () use ($booking, $request, $extraPayment) {
                 $lockedRoom = Room::whereKey($booking->room_id)->lockForUpdate()->firstOrFail();
                 $lockedBooking = Booking::whereKey($booking->id)->lockForUpdate()->firstOrFail();
                 abort_if(! $lockedBooking->checked_in_at || $lockedBooking->checked_out_at, 422, 'This guest is not currently checked in.');
@@ -288,6 +292,16 @@ class AdminController extends Controller
                 $wasEarlyCheckoutRequest = $lockedBooking->early_checkout_status === 'requested';
                 $financial = FinancialSummary::forBooking($lockedBooking->load('payments'));
                 abort_if($financial['outstanding'] > 0.001, 422, 'Record the remaining balance before checking out this guest.');
+                if (isset($extraPayment['checkout_payment_amount'])) {
+                    $lockedBooking->payments()->create([
+                        'amount' => $extraPayment['checkout_payment_amount'],
+                        'method' => 'cash',
+                        'status' => 'paid',
+                        'notes' => 'Additional checkout payment: '.$extraPayment['checkout_payment_reason'],
+                        'paid_at' => $checkedOutAt,
+                        'recorded_by' => $request->user()->id,
+                    ]);
+                }
                 $attributes = ['checked_out_at' => $checkedOutAt];
                 if ($wasEarlyCheckoutRequest) {
                     $attributes += [

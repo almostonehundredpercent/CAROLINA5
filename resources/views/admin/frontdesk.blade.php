@@ -331,7 +331,7 @@ Today · Carolina
                                 <button class="status-select" type="button" data-frontdesk-booking-details="{{ route('admin.bookings.show', ['booking' => $booking, 'from' => 'today']) }}" data-booking-reference="{{ $booking->reference }}" aria-haspopup="dialog" aria-controls="frontdesk-booking-dialog">View booking</button>
                                 <button class="status-select confirmed" type="button" data-frontdesk-booking-details="{{ route('admin.bookings.show', ['booking' => $booking, 'from' => 'today']) }}" data-booking-reference="{{ $booking->reference }}" data-booking-details-target="stay-extension" aria-haspopup="dialog" aria-controls="frontdesk-booking-dialog">Extend hours</button>
                                 <form method="POST" action="{{ route('admin.bookings.check-out', $booking) }}" data-admin-confirm data-confirm-kicker="GUEST DEPARTURE" data-confirm-title="{{ $booking->early_checkout_status === 'requested' ? 'Confirm early check-out?' : 'Check out this guest?' }}" data-confirm-message="{{ $booking->early_checkout_status === 'requested' ? 'Confirm this guest’s requested departure now? This records check-out and starts room cleaning.' : 'Check out ' . ($booking->guest_name ?? $booking->user?->name ?? 'this guest') . ' now? This records the departure and starts room cleaning.' }}" data-confirm-action="Check out guest">
-                                    @csrf<input type="hidden" name="action" value="check_out"><button class="checkout-action-button" type="submit" @disabled($activeStayBalance > 0.001)>Check out</button>
+                                    @csrf<input type="hidden" name="action" value="check_out"><button class="checkout-action-button" type="button" data-confirm-trigger aria-haspopup="dialog" aria-controls="admin-confirm-dialog" @disabled($activeStayBalance > 0.001)>Check out</button>
                                 </form>
                                 @if($activeStayBalance > 0.001)
                                     @include('admin.partials.balance-dialog', ['booking' => $booking, 'balance' => $activeStayBalance, 'dialogContext' => 'active-stay'])
@@ -360,7 +360,7 @@ Today · Carolina
                             </dl>
                             </td><td><div class="today-actions">
                                 <form method="POST" action="{{ route('admin.bookings.check-out', $booking) }}" data-admin-confirm data-confirm-kicker="GUEST DEPARTURE" data-confirm-title="{{ $booking->early_checkout_status === 'requested' ? 'Confirm early check-out?' : 'Check out this guest?' }}" data-confirm-message="{{ $booking->early_checkout_status === 'requested' ? 'Confirm this guest’s requested departure now? This records check-out and starts room cleaning.' : 'Check out ' . ($booking->guest_name ?? $booking->user?->name ?? 'this guest') . ' now? This records the departure and marks the room for cleaning.' }}" data-confirm-action="Check out guest">
-                                    @csrf<input type="hidden" name="action" value="check_out"><button class="checkout-action-button" type="submit" @disabled($departureBalance > 0.001)>{{ $booking->early_checkout_status === 'requested' ? 'Confirm request' : 'Check out' }}</button>
+                                    @csrf<input type="hidden" name="action" value="check_out"><button class="checkout-action-button" type="button" data-confirm-trigger aria-haspopup="dialog" aria-controls="admin-confirm-dialog" @disabled($departureBalance > 0.001)>{{ $booking->early_checkout_status === 'requested' ? 'Confirm request' : 'Check out' }}</button>
                                 </form>
                                 @if($departureBalance > 0.001)
                                     @include('admin.partials.balance-dialog', ['booking' => $booking, 'balance' => $departureBalance, 'dialogContext' => 'departure'])
@@ -536,7 +536,7 @@ Today · Carolina
 @if(\App\Support\AdminPermissions::allows(auth()->user(), 'inventory') && $roomOperationBlocks->contains('status', 'cleaning'))
     @include('admin.partials.cleaning-materials')
 @endif
-@include('admin.partials.confirmation-dialog')
+@include('admin.partials.confirmation-dialog', ['showCheckoutPayment' => true])
 @if($canSeeDecisionSupport)
 @endif
 <script src="{{ asset('js/frontdesk-shift-tabs.js') }}?v={{ filemtime(public_path('js/frontdesk-shift-tabs.js')) }}" defer></script>

@@ -4,6 +4,16 @@
         <p class="admin-confirm-kicker">CONFIRM CHECK-IN</p>
         <h2 id="admin-confirm-title">Check in this guest?</h2>
         <p id="admin-confirm-message"></p>
+        @if($showCheckoutPayment ?? false)
+            <fieldset class="admin-confirm-payment" data-confirm-payment hidden disabled aria-describedby="checkout-payment-help">
+                <legend>Additional cash payment <small>· Optional</small></legend>
+                <p id="checkout-payment-help">Only record cash already received. Leave both fields blank to check out without an additional payment.</p>
+                <label for="checkout-payment-amount">Amount received (₱)</label>
+                <input class="input" id="checkout-payment-amount" name="checkout_payment_amount" type="text" inputmode="decimal" autocomplete="off" pattern="[0-9]+([.][0-9]{1,2})?" maxlength="11" data-confirm-payment-amount>
+                <label for="checkout-payment-reason">Reason</label>
+                <textarea class="input" id="checkout-payment-reason" name="checkout_payment_reason" rows="2" maxlength="500" data-confirm-payment-reason></textarea>
+            </fieldset>
+        @endif
         <div class="admin-confirm-actions">
             <button class="admin-confirm-cancel" type="button" data-confirm-cancel>Cancel</button>
             <button class="admin-confirm-accept" type="button" data-confirm-accept>Check in guest</button>

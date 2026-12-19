@@ -857,6 +857,28 @@ test('checkout starts one two-hour cleaning timer and cannot be repeated', funct
     }
 });
 
+test('checkout records optional cash once and requires an amount and reason together', function () {
+    Mail::fake();
+    $staff = User::factory()->create(['staff_role' => 'front_desk']);
+    $guest = User::factory()->create();
+    $booking = adminDayBooking(adminDayRoom('checkout-cash-room'), $guest, [
+        'checked_in_at' => now()->subHour(), 'status' => 'confirmed',
+    ]);
+    $booking->payments()->create(['amount' => $booking->total_amount, 'method' => 'cash', 'status' => 'paid', 'paid_at' => now()]);
+    $url = route('admin.bookings.check-out', $booking);
+    $this->actingAsStaff($staff);
+    $input = ['action' => 'check_out', 'checkout_payment_amount' => '125.50'];
+    $this->post($url, $input)->assertSessionHasErrors('checkout_payment_reason');
+    $this->assertNull($booking->fresh()->checked_out_at);
+    $input['checkout_payment_reason'] = 'Extra towel';
+    $this->post($url, $input)->assertRedirect()->assertSessionHasNoErrors();
+    $this->post($url, $input)->assertUnprocessable();
+    $this->assertDatabaseHas('payments', ['booking_id' => $booking->id, 'amount' => '125.50', 'status' => 'paid',
+        'method' => 'cash', 'notes' => 'Additional checkout payment: Extra towel', 'recorded_by' => $staff->id]);
+    expect($booking->payments()->count())->toBe(2);
+    expect($booking->fresh()->total_amount)->toEqual($booking->total_amount);
+});
+
 test('room views show a live cleaning countdown based on the server time', function () {
     Carbon::setTestNow('2026-10-24 12:00:00');
 

@@ -620,6 +620,22 @@ body.admin-dark .booking-directory nav[aria-label="Pagination Navigation"] [aria
     justify-content: flex-end;
     gap: 10px;
 }
+.admin-confirm-payment:not([hidden]) {
+    display: grid;
+    gap: 8px;
+    min-inline-size: 0;
+    margin: 0 0 18px;
+    padding: 12px;
+    border: 1px solid var(--border, currentColor);
+    border-radius: 12px;
+    text-align: start;
+}
+.admin-confirm-payment legend, .admin-confirm-payment label { font-size: 13px; font-weight: 650; }
+.admin-confirm-payment legend { padding-inline: 4px; }
+.admin-confirm-payment :is(small, p) { font-size: 13px; font-weight: 400; }
+.admin-confirm-payment p { margin: 0 0 4px; line-height: 1.5; }
+.admin-confirm-payment .input { box-sizing: border-box; width: 100%; min-height: 44px; }
+.admin-confirm-payment textarea { resize: vertical; }
 .admin-confirm-actions button {
     min-width: 112px;
     min-height: 44px;
