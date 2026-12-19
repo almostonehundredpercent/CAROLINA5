@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Payment extends Model
 {
+    public const CHECKOUT_EXTRA_NOTE_PREFIX = 'Additional checkout payment: ';
+
     protected $fillable = ['booking_id', 'amount', 'method', 'status', 'reference', 'notes', 'paid_at', 'recorded_by'];
 
     protected function casts(): array

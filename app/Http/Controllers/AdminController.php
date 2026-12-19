@@ -297,7 +297,7 @@ class AdminController extends Controller
                         'amount' => $extraPayment['checkout_payment_amount'],
                         'method' => 'cash',
                         'status' => 'paid',
-                        'notes' => 'Additional checkout payment: '.$extraPayment['checkout_payment_reason'],
+                        'notes' => Payment::CHECKOUT_EXTRA_NOTE_PREFIX.$extraPayment['checkout_payment_reason'],
                         'paid_at' => $checkedOutAt,
                         'recorded_by' => $request->user()->id,
                     ]);
@@ -1639,7 +1639,12 @@ class AdminController extends Controller
             ])->header('Cache-Control', 'private, no-store');
         }
 
-        return view('admin.booking-show', compact('booking', 'financial', 'backUrl'));
+        $checkoutExtraTotal = $booking->payments->where('status', 'paid')->where('method', 'cash')
+            ->sum(fn (Payment $payment) => str_starts_with((string) $payment->notes, Payment::CHECKOUT_EXTRA_NOTE_PREFIX)
+                ? (float) $payment->amount
+                : 0);
+
+        return view('admin.booking-show', compact('booking', 'financial', 'backUrl', 'checkoutExtraTotal'));
     }
 
     public function exportBookings(Request $request)

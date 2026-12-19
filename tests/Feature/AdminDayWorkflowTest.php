@@ -877,6 +877,9 @@ test('checkout records optional cash once and requires an amount and reason toge
         'method' => 'cash', 'notes' => 'Additional checkout payment: Extra towel', 'recorded_by' => $staff->id]);
     expect($booking->payments()->count())->toBe(2);
     expect($booking->fresh()->total_amount)->toEqual($booking->total_amount);
+    $this->get(route('admin.bookings.show', $booking))->assertOk()
+        ->assertSee('Extra payments at checkout (included above)')
+        ->assertSee('₱125.50')->assertSee('Additional checkout payment: Extra towel');
 });
 
 test('room views show a live cleaning countdown based on the server time', function () {
