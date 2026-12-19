@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\DB;
 
 class AdminNotificationsController extends Controller
 {
+    private const STOCK_EVENTS = ['inventory_damage','inventory_adjusted','inventory_low_stock','damage_decision','replacement_needed','replacement_fulfilled'];
+
     private const WORK_EVENTS = [
         'work_order_created', 'work_order_updated', 'work_order_rescheduled', 'repair_work_order_completed',
         'work_order_auto_started', 'work_order_auto_completed', 'work_order_awaiting_closeout',
@@ -36,6 +38,13 @@ class AdminNotificationsController extends Controller
             $log->title = \Illuminate\Support\Str::headline($log->event);
             $log->roomName = $log->booking?->room?->name;
             $log->queueUrl = null;
+            if (in_array($log->event,self::STOCK_EVENTS,true)) {
+                $log->title = ucfirst(str_replace('_',' ',$log->event)).' · '.$log->description;
+                $log->queueUrl = $log->subject_type === 'damage_report'
+                    ? route('admin.room-operations.damage',['report'=>$log->subject_id])
+                    : route('admin.inventory',['valuation'=>$log->subject_id]).'#valuation';
+                continue;
+            }
             if (!$operations) continue;
             if ($log->event === 'room_inspection_flagged') {
                 $log->roomName = $log->description;
@@ -64,8 +73,9 @@ class AdminNotificationsController extends Controller
         $bookings = AdminPermissions::allows($staff, 'bookings');
         $work = AdminPermissions::allows($staff, 'room_operations');
 
-        return ActivityLog::query()->where(function (Builder $query) use ($bookings, $work) {
+        return ActivityLog::query()->where(function (Builder $query) use ($bookings, $work, $staff) {
             $query->whereRaw('1 = 0');
+            if (AdminPermissions::allows($staff,'inventory')) $query->orWhereIn('event',self::STOCK_EVENTS);
             if ($bookings) {
                 $query->orWhereNotNull('booking_id');
             }
@@ -98,12 +108,13 @@ class AdminNotificationsController extends Controller
         $input = $request->validate(['after' => 'required|integer|min:0']);
         $staff = $request->user();
         $events = self::unread($staff)->where('activity_logs.id', '>', $input['after'])
-            ->orderBy('activity_logs.id')->limit(20)->get(['id', 'event', 'booking_id', 'created_at', 'subject_id', 'description']);
+            ->orderBy('activity_logs.id')->limit(20)->get(['id', 'event', 'booking_id', 'created_at', 'subject_id', 'subject_type', 'description']);
         self::describe($events, $staff);
 
         return response()->json([
             'events' => $events->map(fn (ActivityLog $log) => [
                 'id' => $log->id, 'title' => $log->title,
+                'url'=>$log->queueUrl,
                 'reference' => $log->booking?->reference,
                 'room' => $log->roomName,
                 'time' => $log->created_at?->copy()->setTimezone('Asia/Manila')->format('M j, g:i A'),
@@ -115,7 +126,7 @@ class AdminNotificationsController extends Controller
     public function preview(Request $request)
     {
         $staff = $request->user();
-        $logs = self::feed($staff)->latest('id')->limit(8)->get(['id', 'event', 'booking_id', 'created_at', 'subject_id', 'description']);
+        $logs = self::feed($staff)->latest('id')->limit(8)->get(['id', 'event', 'booking_id', 'created_at', 'subject_id', 'subject_type', 'description']);
         self::describe($logs, $staff);
         $unread = self::unread($staff)->whereIn('activity_logs.id', $logs->pluck('id'))->pluck('activity_logs.id')->flip();
 
@@ -124,7 +135,7 @@ class AdminNotificationsController extends Controller
                 'label' => $log->roomName ? $log->roomName.' · '.$log->title : $log->title,
                 'time' => $log->created_at?->diffForHumans(),
                 'unread' => $unread->has($log->id),
-                'url' => route('admin.notifications').'#notification-'.$log->id,
+                'url' => $log->queueUrl ?? route('admin.notifications').'#notification-'.$log->id,
             ]),
             'unread' => self::unreadCount($staff),
         ])->header('Cache-Control', 'private, no-store');

@@ -2,9 +2,11 @@
 
 namespace App\Services;
 
+use App\Models\ActivityLog;
 use App\Models\User;
 use App\Support\AdminPermissions;
 use App\Support\PropertyTime;
+use Brick\Math\BigDecimal;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -54,7 +56,10 @@ class InventoryDamage
             $this->check((bool) $item);
             $prior = DB::table('property_damage_reports')->where('request_key', $fields['request_key'])->first();
             if ($prior) {
-                $this->check($prior->reported_by == $actor->id && ! array_diff_assoc($loc + $fields, (array) $prior), 'Request already used.');
+                $this->check($prior->reported_by == $actor->id && ! array_diff_assoc($loc + Arr::except($fields, 'estimated_cost'), (array) $prior)
+                    && ($prior->estimated_cost === null
+                        ? ! isset($fields['estimated_cost'])
+                        : isset($fields['estimated_cost']) && BigDecimal::of((string) $prior->estimated_cost)->isEqualTo((string) $fields['estimated_cost'])), 'Request already used.');
 
                 return $prior->id;
             }
@@ -282,8 +287,37 @@ class InventoryDamage
         }
     }
 
+    public function stockEvent(int $id, ?int $actor, int $delta, ?int $report = null): void
+    {
+        $item = DB::table('inventory_items')->find($id);
+        $this->notify('inventory_adjusted', $actor, $report, $id, $item->name.' · '.($delta > 0 ? '+' : '').$delta);
+        if ($item->stock <= $item->minimum && $item->stock - $delta > $item->minimum) {
+            $this->notify('inventory_low_stock', $actor, $report, $id, $item->name.' · '.$item->stock.' left');
+        }
+    }
+
+    private function notify(string $event, ?int $actor, ?int $report, int $item, string $description): void
+    {
+        ActivityLog::create(['user_id' => $actor, 'subject_id' => $report ?? $item,
+            'subject_type' => $report ? 'damage_report' : 'inventory_item', 'event' => $event, 'description' => $description]);
+    }
+
     private function record(int $id, ?int $actor, array $loc, string $action, int $n, int $delta, string $key): void
     {
+        if (! in_array($action, ['minor_in', 'minor_out'], true)) {
+            $item = DB::table('inventory_items')->find($loc['inventory_item_id']);
+            $event = match ($action) {
+                'replace','approve_disposed' => 'replacement_needed',
+                'fulfill' => 'replacement_fulfilled',
+                'minor','isolate','escalate' => 'inventory_damage',
+                default => 'damage_decision',
+            };
+            $this->notify($event, $actor, $id, $item->id, '#'.$id.' · '.$item->name.' × '.$n.' · '.$action);
+            $stockDelta = $loc['stock_delta'] ?? ($loc['source'] === 'stockroom' ? $delta : 0);
+            if ($stockDelta) {
+                $this->stockEvent($item->id, $actor, $stockDelta, $id);
+            }
+        }
         DB::table('inventory_damage_outcomes')->insert($loc + [
             'report_id' => $id, 'actor_id' => $actor, 'action' => $action, 'operation_id' => $key,
             'quantity' => $n, 'stock_delta' => $loc['source'] === 'stockroom' ? $delta : 0,

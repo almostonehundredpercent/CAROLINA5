@@ -20,6 +20,16 @@ CAROL · Decision Support · Carolina Admin
 @endpush
 
 @section('content')
+    @if(\App\Support\AdminPermissions::allows(auth()->user(),'inventory'))
+        @foreach(app(\App\Services\DamageWorkspace::class)->advice() as $need)
+            <section class="card">
+                <h3>{{ $need->name }} · {{ $need->replacement_needed }} replacements needed</h3>
+                <p>{{ $need->available }} available · Scheduled demand: {{ $need->demand }} · {{ $need->other }} other damage reports · Average cost: {{ $need->average_cost === null ? 'Unknown' : '₱'.number_format($need->average_cost,2) }}</p>
+                <p>{{ $need->available < $need->demand + $need->replacement_needed ? 'Review restocking before the next assignment.' : 'Check existing stock against scheduled assignments first.' }}</p>
+                <a class="btn btn-secondary" href="{{ route('admin.room-operations.damage',['report'=>$need->id]) }}">Review damage #{{ $need->id }}</a>
+            </section>
+        @endforeach
+    @endif
         <x-admin.page-header class="admin-topbar">
             <div><p class="admin-kicker">CAROL · DECISION SUPPORT</p><h1>Operations</h1><p class="admin-subtitle"><strong>Carolina Assistant for Reservations, Operations &amp; Lodging</strong></p><p class="admin-subtitle">Review recurring issues, inspections, repairs, room availability, and turnover risks.</p></div>
             <div class="admin-user"><span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span><div><b>{{ auth()->user()->name }}</b><small>Organization Admin</small></div></div>

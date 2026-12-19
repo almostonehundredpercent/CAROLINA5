@@ -62,7 +62,7 @@
                     <ul class="room-assigned-items room-assigned-items-editable">
                         @foreach($rows as $row)
                             <li data-assigned-row>
-                                <span>{{ $row->name }} @unless($canAssignStock)<strong>× {{ number_format($row->quantity) }}</strong>@endunless @if($row->under_repair) <small> · {{ $row->under_repair }} under repair</small>@endif</span>
+                                <span>{{ $row->name }} @unless($canAssignStock)<strong>× {{ number_format($row->quantity) }}</strong>@endunless @if($row->under_repair) <small> · {{ $row->under_repair }} under repair</small>@endif <a class="btn btn-ghost btn-sm" href="{{ route('admin.room-operations.damage',['pick'=>'room-'.$row->id]) }}">Report damage</a></span>
                                 @if($canAssignStock)
                                     @php($adjustForm = 'room-adjust-'.$room->id.'-'.$row->inventory_item_id)
                                     <div class="room-item-adjustments">

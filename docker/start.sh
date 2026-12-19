@@ -11,6 +11,8 @@ else
     # Apply required additive migrations without running unrelated pending schema changes.
     php artisan migrate --force --path=database/migrations/2026_12_08_000001_create_admin_notification_reads.php
     php artisan migrate --force --path=database/migrations/2026_12_11_000001_create_carol_action_reviews_table.php
+    php artisan migrate --force --path=database/migrations/2026_12_19_000001_track_damage_quantities.php
+    php artisan migrate --force --path=database/migrations/2026_12_19_000002_link_damage_receipts.php
 fi
 
 if [ "${RUN_INITIAL_SEED:-false}" = "true" ]; then

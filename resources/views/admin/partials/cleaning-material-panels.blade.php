@@ -7,7 +7,12 @@
                     <tbody>
                     @forelse($cleaningTools as $tool)
                         <tr data-cleaning-tool="{{ ($cleaningToolLoans ?? collect())->get($tool->id, collect())->pluck('quantity', 'room_id')->toJson() }}" data-tool-stock="{{ $tool->stock }}">
-                            <td><div class="cleaning-material-label cleaning-tool-label"><span><strong>{{ $tool->name }}</strong><small data-tool-loan-status></small></span></div></td>
+                            <td><div class="cleaning-material-label cleaning-tool-label"><span><strong>{{ $tool->name }}</strong><small data-tool-loan-status></small>
+                                @foreach(($cleaningToolLoans ?? collect())->get($tool->id, collect()) as $loan)
+                                    @if($loan->generation)
+                                        <a hidden data-loan-room="{{ $loan->room_id }}" href="{{ route('admin.room-operations.damage',['pick'=>'cleaning-'.$loan->generation]) }}">Report damage</a>
+                                    @endif
+                                @endforeach</span></div></td>
                             <td><div class="cleaning-materials-stepper">
                                 @unless($planning ?? false)
                                 <input type="hidden" name="tool_ids[]" value="{{ $tool->id }}" disabled>

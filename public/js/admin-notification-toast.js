@@ -2,6 +2,8 @@
     const toast = document.querySelector('[data-admin-notice]');
     if (!toast) return;
 
+    const link = toast.querySelector('a');
+    const inbox = link.href;
     const message = toast.querySelector('[data-admin-notice-message]');
     const count = toast.querySelector('[data-admin-notice-count]');
     const detail = toast.querySelector('[data-admin-notice-detail]');
@@ -47,6 +49,8 @@
             toast.hidden = false;
             count.textContent = events.length === 1 ? 'New notification' : `${events.length} new notifications · Latest`;
             message.textContent = latest.title;
+            link.href = latest.url || inbox;
+            link.textContent = latest.url ? 'Open update →' : 'Open notifications →';
             detail.textContent = [latest.room, latest.reference && `Booking ${latest.reference}`, latest.time].filter(Boolean).join(' · ');
             cursor = latest.id;
             try { sessionStorage.setItem(key, String(cursor)); } catch { /* Memory only. */ }

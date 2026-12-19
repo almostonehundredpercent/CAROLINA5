@@ -1,5 +1,25 @@
 (() => {
-    const form = document.querySelector('.damage-form');
+    const form = document.querySelector('.damage-entry');
+    document.querySelectorAll('[data-decision]').forEach(panel => {
+        panel.addEventListener('submit', event => {
+            if (['dispose','replace'].includes(panel.elements.action?.value)
+                && !confirm('Permanently dispose of ' + panel.elements.quantity.value + ' unit(s)? This cannot be undone.')) event.preventDefault();
+        });
+    });
+    const report = new URLSearchParams(location.search).get('report');
+    const modal = document.querySelector('[data-decision-error]')?.closest('dialog') || document.getElementById('report-' + report);
+    modal?.showModal();
+    document.querySelectorAll('[data-report-dialog]').forEach(button => {
+        button.onclick = () => document.getElementById(button.dataset.reportDialog).showModal();
+    });
+    document.querySelectorAll('[data-close-report]').forEach(button => {
+        button.onclick = () => button.closest('dialog').close();
+    });
+    const picker = document.getElementById('damage-source');
+    picker.addEventListener('change', () => {
+        if (form) form.hidden = picker.value !== (new URLSearchParams(location.search).get('pick') || '');
+    });
+    if (!form) return;
     const room = form.elements.room_id;
     const item = form.elements.item;
     const items = JSON.parse(document.getElementById('damage-room-items').textContent);
@@ -10,6 +30,7 @@
     let previewUrl;
 
     function showRoomItems() {
+        if (!list) return;
         list.replaceChildren(...(items[room.value] ?? []).map(name => new Option(name)));
     }
 
@@ -21,7 +42,7 @@
         else image.removeAttribute('src');
     }
 
-    room.addEventListener('change', () => {
+    room?.addEventListener('change', () => {
         item.value = '';
         showRoomItems();
     });
@@ -39,8 +60,9 @@
     });
     document.querySelector('[data-damage-focus]')?.addEventListener('click', event => {
         event.preventDefault();
-        room.focus({ preventScroll: true });
-        room.scrollIntoView({ block: 'center' });
+        const target = document.getElementById('damage-source');
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: 'center' });
     });
     preview.querySelector('button').addEventListener('click', () => {
         photo.value = '';
@@ -51,12 +73,7 @@
         showRoomItems();
         showPhoto();
     }));
-    document.querySelectorAll('[data-report-dialog]').forEach(button => {
-        button.addEventListener('click', () => document.getElementById(button.dataset.reportDialog).showModal());
-    });
-    document.querySelectorAll('[data-close-report]').forEach(button => {
-        button.addEventListener('click', () => button.closest('dialog').close());
-    });
+
     document.querySelectorAll('select[name="inventory_action"]').forEach(select => {
         select.addEventListener('change', () => {
             const matchingStatus = { repair: 'repair', restore: 'repaired', replace: 'replaced' }[select.value];

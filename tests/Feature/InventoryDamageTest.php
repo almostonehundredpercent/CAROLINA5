@@ -41,6 +41,41 @@ describe('Isolation', function () {
         };
     });
 
+    it('Visibility links staff screens and protects costs and replacement alerts', function () {
+        $this->actingAsStaff($this->actor);
+        DB::table('inventory_items')->where('id', $this->item)->update(['minimum' => 4, 'average_cost' => 150]);
+        $this->get(route('admin.inventory'))->assertOk()->assertSee('pick=stockroom');
+        $this->get(route('admin.room-operations'))->assertOk()->assertSee('Report damage');
+        $this->get(route('admin.room-operations.damage'))->assertOk()->assertSee('5 eligible');
+        $service = app(InventoryDamage::class);
+        $id = $service->file($this->actor, ['estimated_cost' => '1234.00'] + $this->data);
+        expect(fn () => $service->file($this->actor, ['estimated_cost' => '1234.01'] + $this->data))->toThrow(ValidationException::class);
+        $service->file($this->actor, ['estimated_cost' => '1234.0'] + $this->data);
+        $service->resolve($this->actor, $id, ['action' => 'replace', 'operation_id' => 'approve', 'quantity' => 1]);
+        expect(DB::table('activity_logs')->where('event', 'inventory_low_stock')->count())->toBe(1);
+        foreach (['notifications', 'notifications.preview', 'notifications.recent'] as $page) {
+            $this->get(route('admin.'.$page, ['after' => 0]))->assertOk()->assertSee('Replacement needed');
+        }
+        foreach (['inventory', 'reports'] as $page) {
+            $this->get(route('admin.'.$page, ['valuation' => $this->item]))->assertOk()->assertSee('₱600.00')->assertSee('₱150.00')->assertSee('1 outstanding');
+        }
+        $this->get(route('admin.decision-support'))->assertOk()->assertSee('Scheduled demand');
+        $this->actingAsStaff(User::factory()->create(['staff_role' => 'housekeeping']));
+        $this->get(route('admin.room-operations.damage'))->assertOk()->assertDontSee('1,234.00')->assertDontSee('Restock replacement');
+        $this->get(route('admin.notifications'))->assertDontSee('Replacement needed');
+        $this->post(route('admin.inventory.fulfill', $id))->assertForbidden();
+    });
+
+    it('Visibility links active tools and permanent room assignments', function () {
+        $this->actingAsStaff($this->actor);
+        $loan = ($this->issue)();
+        $this->get(route('admin.frontdesk'))->assertOk()->assertSee($loan['generation']);
+        $this->get(route('admin.room-operations.damage', ['pick'=>'cleaning-'.$loan['generation']]))
+            ->assertOk()->assertSee('name="generation" value="'.$loan['generation'].'"', false)->assertSee('1 eligible');
+        $id = DB::table('room_inventory')->insertGetId(['inventory_item_id' => $this->item, 'room_id' => $this->room->id, 'quantity' => 1]);
+        $this->get(route('admin.room-operations', ['view' => 'checklists', 'room_id' => $this->room->id]))->assertOk()->assertSee('pick=room-'.$id);
+    });
+
     it('Purchase freezes broom loss and records one receipt on retry', function () {
         $this->actingAsStaff($this->actor);
         DB::table('inventory_items')->where('id', $this->item)->update(['stock' => 0]);

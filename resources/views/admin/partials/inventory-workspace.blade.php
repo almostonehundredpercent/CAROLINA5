@@ -88,6 +88,8 @@
                 <tr class="inventory-item-row" style="--stockroom-row-index: {{ min($loop->index, 9) }}" data-category="{{ $item->category }}" data-stock-name="{{ $item->name }}">
                     <th scope="row">
                         <button type="button" class="inventory-item-name" data-item="{{ $item->id }}" aria-pressed="false">{{ $item->name }}</button>
+                        <a class="btn btn-ghost btn-sm" href="{{ route('admin.room-operations.damage', ['pick'=>'stockroom-'.$item->id]) }}">Report damage</a>
+                        <a class="btn btn-ghost btn-sm" href="{{ request()->fullUrlWithQuery(['valuation'=>$item->id]) }}#valuation">Value & condition</a>
                         <small>{{ $item->unit }}</small>
                     </th>
                     <td>{{ number_format($item->stock) }}</td>

@@ -25,7 +25,7 @@ class PropertyDamageController extends Controller
         'disposed' => 'Disposed',
     ];
 
-    public function index(Request $request)
+    public function index(Request $request, \App\Services\DamageWorkspace $workspace)
     {
         $filters = $request->validate([
             'status' => ['nullable', Rule::in(array_keys(self::STATUSES))],
@@ -34,6 +34,8 @@ class PropertyDamageController extends Controller
         $status = $filters['status'] ?? null;
         $search = trim($filters['q'] ?? '');
         $query = DB::table('property_damage_reports as reports')->leftJoin('rooms', 'rooms.id', '=', 'reports.room_id')
+            ->leftJoin('users as reporter','reporter.id','=','reports.reported_by')
+            ->when($request->integer('report'),fn($q,$id)=>$q->where('reports.id',$id))
             ->when($search !== '', fn ($query) => $query->where(fn ($match) => $match
                 ->whereLike('rooms.name', '%'.$search.'%')->orWhereLike('reports.item', '%'.$search.'%')
                 ->orWhereLike('reports.description', '%'.$search.'%')));
@@ -41,7 +43,9 @@ class PropertyDamageController extends Controller
         $reports = $query->when($status, fn ($query) => $query->where('reports.status', $status))
             ->orderByDesc('reports.reported_on')->orderByDesc('reports.id')
             ->select('reports.id', 'rooms.name as room', 'reports.reported_on', 'reports.item', 'reports.damage_type',
-                'reports.description', 'reports.action_required', 'reports.estimated_cost', 'reports.actual_cost', 'reports.status', 'reports.photo_type', 'reports.inventory_condition')
+                'reports.description', 'reports.action_required', 'reports.estimated_cost', 'reports.actual_cost', 'reports.status', 'reports.photo_type', 'reports.inventory_condition',
+                'reports.created_at','reporter.name as reporter','reports.workflow_version','reports.inventory_item_id','reports.quantity',
+                'reports.source','reports.isolated_quantity','reports.disposed_quantity','reports.replacement_needed')
             ->paginate(15)->withQueryString();
         $rooms = Room::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'amenities']);
         $assigned = DB::table('room_inventory')->join('inventory_items', 'inventory_items.id', '=', 'room_inventory.inventory_item_id')
@@ -50,6 +54,9 @@ class PropertyDamageController extends Controller
             ->merge($assigned->get($room->id, collect())->pluck('name'))->filter()->unique()->sort(SORT_NATURAL | SORT_FLAG_CASE)->values()]);
 
         return view('admin.property-damage', compact('rooms', 'reports', 'counts', 'status', 'search', 'itemsByRoom') + [
+            'canManage'=>AdminPermissions::allows($request->user(),'inventory'),
+            'sites'=>$workspace->sources($rooms->pluck('name','id')),
+            'decisions'=>$workspace->decisions($reports->pluck('id')),
             'types' => self::TYPES, 'actions' => self::ACTIONS, 'statuses' => self::STATUSES, 'today' => PropertyTime::today(),
         ]);
     }

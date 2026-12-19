@@ -15,7 +15,7 @@ Notifications · Carolina
             <div>
 
                 <h1>Notifications</h1>
-                <p class="admin-subtitle">Booking and room operations updates you have access to.</p>
+                <p class="admin-subtitle">Booking, room operations and inventory updates you have access to.</p>
             </div>
         </x-admin.page-header>
         <section class="panel admin-notifications" aria-label="Notification inbox">
@@ -40,7 +40,7 @@ Notifications · Carolina
                             <a href="{{ route('admin.bookings.show', $log->booking) }}">Booking {{ $log->booking->reference }} →</a>
                         @endif
                         @if($log->queueUrl)
-                            <a href="{{ $log->queueUrl }}">{{ $log->event === 'room_inspection_flagged' ? 'Open room checkup' : 'Open work queue' }} →</a>
+                            <a href="{{ $log->queueUrl }}">{{ match($log->subject_type) {'damage_report'=>'Open damage report','inventory_item'=>'Open inventory',default=>$log->event === 'room_inspection_flagged' ? 'Open room checkup' : 'Open work queue'} }} →</a>
                         @endif
                     </div>
                     @if($read->has($log->id))

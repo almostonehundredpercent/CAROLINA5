@@ -60,6 +60,9 @@
                 const stock = Number(row.dataset.toolStock);
                 const input = row.querySelector('input[type="number"]');
                 row.dataset.currentLoan = current;
+                row.querySelectorAll('[data-loan-room]').forEach(link => {
+                    link.hidden = link.dataset.loanRoom !== button.dataset.cleaningRoomId || button.dataset.cleaningActive !== 'yes';
+                });
                 input.min = 0;
                 input.max = Math.max(0, Math.min(1000000 - current, stock));
                 input.value = 0;

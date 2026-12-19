@@ -49,6 +49,9 @@
 @endpush
 
 @section('content')
+    @if(in_array($section,['inventory','equipment']) && \App\Support\AdminPermissions::allows(auth()->user(),'inventory'))
+        @include('admin.partials.inventory-valuation')
+    @endif
     @if($section === 'equipment')
     <x-admin.page-header class="admin-topbar"><div><h1>Equipment &amp; Operations Report</h1><p class="admin-subtitle">Track stock levels, room operations, cleaning, and repair work.</p></div><div class="admin-user"><span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span><div><b>{{ auth()->user()->name }}</b><small>Organization Admin</small></div></div></x-admin.page-header>
     @elseif($section === 'inventory')
@@ -254,7 +257,7 @@
     @elseif($section === 'operations')
         <div>
         <section class="panel ops-panel ops-top-work-queue">
-        <div class="ops-queue-heading"><h2 id="work-queue-title">Work Queue</h2><a class="ops-link btn-secondary" href="#new-work-order">+ New work order</a></div>
+        <div class="ops-queue-heading"><h2 id="work-queue-title">Work Queue</h2><a class="ops-link btn-secondary" href="{{ route('admin.room-operations.damage') }}">Report damage</a><a class="ops-link btn-secondary" href="#new-work-order">+ New work order</a></div>
         @php
             $queueStatus = request()->query('status', 'board');
             $queueStatuses = collect(['board' => ['label' => 'Board']])->union($jobsByStatus);
@@ -317,6 +320,7 @@
                         @if($job->problem)<strong>{{ $job->problem }}</strong>@endif
                     @else
                     <th scope="row">{{ $job->room_name }} · {{ $job->kind === 'quote_review' ? 'Quote follow-up' : ucfirst($job->kind) }}
+                        <a class="btn btn-ghost btn-sm" href="{{ route('admin.room-operations.damage',['room'=>$job->room_id,'work'=>$job->id]) }}">Report damage</a>
                     @if($job->problem)<small>{{ $job->problem }}</small>@endif
                     @endif
                     @if($job->asset_reference)<small>{{ $job->asset_reference }}</small>@endif

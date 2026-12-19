@@ -429,6 +429,7 @@ class InventoryOperationsController extends Controller
             'receipt_key' => $receipt['request_key'] ?? null,
             'created_at' => now()]);
         $name = DB::table('inventory_items')->where('id', $item)->value('name');
+        app(\App\Services\InventoryDamage::class)->stockEvent($item,$request->user()->id,$delta,$receipt['damage_report_id'] ?? null);
         $this->audit($request, 'inventory_changed', $reason.' · '.$name.' · stock change '.($delta > 0 ? '+' : '').$delta
             .($room ? ' · Room #'.$room : '')
             .($cost !== null ? ' · Cost ₱'.number_format((float) $cost, 2).' · '.($receipt['purchase_source'] ?? '') : ''), $item);

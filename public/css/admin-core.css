@@ -1,3 +1,6 @@
+@media (max-width: 1023px) {
+    .admin-shell.cs-shell > #cs-sidebar.admin-sidebar { display: none !important; }
+}
 /* Shared admin design tokens and components. */
 .admin-shell,
 body:has(.admin-shell) dialog {

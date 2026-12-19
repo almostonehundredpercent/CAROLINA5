@@ -74,6 +74,11 @@ html.dark-mode .damage-page { --damage-header:var(--ink); --damage-tint:var(--ad
 .damage-more { width:32px; height:36px; border:0; border-radius:6px; background:none; color:var(--ink); cursor:pointer; font-size:1.18rem; }
 .damage-more:hover { background:var(--damage-tint); }
 .damage-dialog { width:min(440px,calc(100vw - 32px)); }
+.damage-entry { margin-top:16px; }
+.damage-entry[hidden] { display:none; }
+.damage-dialog [data-decision] { display:grid; gap:12px; margin:12px 0 20px; }
+.damage-table td small { display:block; }
+.damage-form select { max-width:100%; }
 .damage-dialog::backdrop { background:#20140c80; }
 .damage-dialog p { overflow-wrap:anywhere; }
 .damage-pagination { display:flex; justify-content:flex-end; gap:12px; margin-top:12px; font-size:.85rem; }

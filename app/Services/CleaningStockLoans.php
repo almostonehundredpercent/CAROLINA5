@@ -92,6 +92,7 @@ class CleaningStockLoans
 
     private function record(int $item, int $room, int $delta, string $reason, ?int $userId = null): void
     {
+        app(InventoryDamage::class)->stockEvent($item,$userId,$delta);
         DB::table('inventory_movements')->insert([
             'inventory_item_id' => $item, 'room_id' => $room, 'stock_delta' => $delta, 'user_id' => $userId,
             'reason' => $reason, 'created_at' => now(), 'movement_date' => PropertyTime::today(),
