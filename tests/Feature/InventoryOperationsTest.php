@@ -386,7 +386,7 @@ test('confirmed bookings reserve supplies, cancellations release them and check-
     $room = Room::create(['name' => 'Supply room', 'slug' => 'supply-room-test', 'room_type' => 'Fan room',
         'description' => 'Test', 'beds' => 1, 'guests' => 2, 'price_per_night' => 450, 'rate_label' => 'per stay', 'is_active' => true]);
     $item = DB::table('inventory_items')->where('name', 'Hygiene kit')->value('id');
-    DB::table('inventory_items')->where('id', $item)->update(['stock' => 5]);
+    DB::table('inventory_items')->where('id', $item)->update(['stock' => 5, 'minimum' => 3]);
     $this->actingAsStaff($admin)->post(route('admin.inventory.supply-rules'), [
         'room_id' => $room->id, 'item_id' => $item, 'per_guest' => 1,
     ])->assertRedirect()->assertSessionHasNoErrors();
@@ -408,6 +408,9 @@ test('confirmed bookings reserve supplies, cancellations release them and check-
     $this->assertDatabaseHas('booking_supplies', ['booking_id' => $next->id, 'quantity' => 2, 'deducted' => 2]);
     $this->assertDatabaseHas('inventory_items', ['id' => $item, 'stock' => 3]);
     $this->assertDatabaseCount('inventory_movements', 1);
+    expect(DB::table('activity_logs')->where([
+        'event' => 'inventory_low_stock', 'subject_type' => 'inventory_item', 'subject_id' => $item,
+    ])->count())->toBe(1);
     $return = route('admin.room-operations.supplies.return', [$next, $item]);
     $this->post($return, ['amount' => 1])->assertUnprocessable();
     $this->get(route('admin.room-operations'))->assertOk()->assertDontSee('Checkout supply returns');

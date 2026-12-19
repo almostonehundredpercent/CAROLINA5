@@ -60,6 +60,9 @@ class BookingSupplies
                     'user_id' => auth()->id(), 'stock_delta' => -$deducted, 'created_at' => now(),
                     'reason' => 'Check-in '.$booking->reference.' · '.$deducted.' of '.$allocation->quantity.' deducted',
                 ]);
+                if ($deducted > 0) {
+                    app(InventoryDamage::class)->stockEvent($item->id, auth()->id(), -$deducted);
+                }
             }
         });
     }
